@@ -9,8 +9,11 @@
 // les artefacts sont publiés en 0.1-master ou 0.1-MR42, le jar du plugin
 // s'appelle plugin-0.1-master.jar et la même version apparaît dans plugin.yml.
 //
-// Le déploiement publie tous les modules dans le dépôt Maven DEPLOY_REPOSITORY_URL
-// (par défaut le dépôt fichier /srv/artifacts/maven de la machine Jenkins).
+// Le dépôt Maven ARTIFACTS_REPOSITORY_URL (par défaut /srv/artifacts/maven sur la
+// machine Jenkins) sert dans les deux sens : on y cherche d'abord les dépendances
+// Tesseract (TesseractLib, TesseractCore), et on y publie tous les modules de SRP.
+// GitHub Packages reste un secours, utilisé seulement si PACKAGES_CREDENTIALS_ID
+// est renseigné.
 
 pipeline {
     agent none
@@ -22,10 +25,14 @@ pipeline {
     }
 
     parameters {
-        string(name: 'DEPLOY_REPOSITORY_URL', defaultValue: 'file:///srv/artifacts/maven',
-               description: 'Dépôt Maven où publier les artefacts.')
-        string(name: 'PACKAGES_CREDENTIALS_ID', defaultValue: 'github-packages',
-               description: 'Identifiant Jenkins (utilisateur + token) pour lire TesseractCore sur GitHub Packages.')
+        string(name: 'ARTIFACTS_REPOSITORY_URL', defaultValue: 'file:///srv/artifacts/maven',
+               description: 'Dépôt Maven où chercher les dépendances Tesseract et publier les artefacts.')
+        string(name: 'PACKAGES_CREDENTIALS_ID', defaultValue: '',
+               description: 'Facultatif : identifiant Jenkins (utilisateur + token) pour lire aussi GitHub Packages.')
+    }
+
+    environment {
+        ARTIFACTS_REPOSITORY_URL = "${params.ARTIFACTS_REPOSITORY_URL}"
     }
 
     stages {
@@ -54,12 +61,10 @@ pipeline {
 
                 stage('Build et deploy') {
                     steps {
-                        withCredentials([usernamePassword(credentialsId: params.PACKAGES_CREDENTIALS_ID,
-                                                          usernameVariable: 'PACKAGES_USERNAME',
-                                                          passwordVariable: 'PACKAGES_ACCESS_TOKEN')]) {
-                            script {
+                        script {
+                            withPackagesCredentials {
                                 runMaven("clean deploy -Drevision=${env.BUILD_VERSION} " +
-                                         "-DaltDeploymentRepository=tesseract-artifacts::${params.DEPLOY_REPOSITORY_URL}")
+                                         "-DaltDeploymentRepository=tesseract-artifacts::${env.ARTIFACTS_REPOSITORY_URL}")
                             }
                         }
                     }
@@ -82,10 +87,23 @@ def buildSuffix() {
     return env.CHANGE_ID ? "MR${env.CHANGE_ID}" : 'master'
 }
 
-// Lance Maven avec les réglages GitHub Packages du dépôt : le wrapper sous Unix,
+// Exécute le bloc avec les identifiants GitHub Packages s'ils sont configurés, sans eux sinon.
+def withPackagesCredentials(Closure body) {
+    def credentialsId = params.PACKAGES_CREDENTIALS_ID?.trim()
+    if (!credentialsId) {
+        return body()
+    }
+    withCredentials([usernamePassword(credentialsId: credentialsId,
+                                      usernameVariable: 'PACKAGES_USERNAME',
+                                      passwordVariable: 'PACKAGES_ACCESS_TOKEN')]) {
+        body()
+    }
+}
+
+// Lance Maven avec les réglages Jenkins du dépôt : le wrapper sous Unix,
 // le Maven du PATH sous Windows (le dépôt n'a pas de mvnw.cmd).
 def runMaven(String arguments, boolean returnStdout = false) {
-    def command = "-B -s .github/workflows/maven-settings.xml ${arguments}"
+    def command = "-B -s .jenkins/maven-settings.xml ${arguments}"
     if (isUnix()) {
         return sh(script: "./mvnw ${command}", returnStdout: returnStdout)
     }
