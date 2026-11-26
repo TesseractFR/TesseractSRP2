@@ -9,9 +9,10 @@
 // les artefacts sont publiés en 0.1-master ou 0.1-MR42, le jar du plugin
 // s'appelle plugin-0.1-master.jar et la même version apparaît dans plugin.yml.
 //
-// Le dépôt Maven ARTIFACTS_REPOSITORY_URL (par défaut /srv/artifacts/maven sur la
-// machine Jenkins) sert dans les deux sens : on y cherche d'abord les dépendances
-// Tesseract (TesseractLib, TesseractCore), et on y publie tous les modules de SRP.
+// Les dépendances Tesseract (CommandBuilder, TesseractLib, TesseractCore) sont
+// cherchées d'abord sur DEPENDENCIES_REPOSITORY_URL (https://maven.tesseract.onl/).
+// Tous les modules de SRP sont publiés dans DEPLOY_REPOSITORY_URL
+// (/srv/artifacts/maven sur la machine Jenkins, servi par ce même site).
 // GitHub Packages reste un secours, utilisé seulement si PACKAGES_CREDENTIALS_ID
 // est renseigné.
 
@@ -25,14 +26,16 @@ pipeline {
     }
 
     parameters {
-        string(name: 'ARTIFACTS_REPOSITORY_URL', defaultValue: 'file:///srv/artifacts/maven',
-               description: 'Dépôt Maven où chercher les dépendances Tesseract et publier les artefacts.')
+        string(name: 'DEPENDENCIES_REPOSITORY_URL', defaultValue: 'https://maven.tesseract.onl/',
+               description: 'Dépôt Maven où chercher les dépendances Tesseract.')
+        string(name: 'DEPLOY_REPOSITORY_URL', defaultValue: 'file:///srv/artifacts/maven',
+               description: 'Dépôt Maven où publier les artefacts.')
         string(name: 'PACKAGES_CREDENTIALS_ID', defaultValue: '',
                description: 'Facultatif : identifiant Jenkins (utilisateur + token) pour lire aussi GitHub Packages.')
     }
 
     environment {
-        ARTIFACTS_REPOSITORY_URL = "${params.ARTIFACTS_REPOSITORY_URL}"
+        DEPENDENCIES_REPOSITORY_URL = "${params.DEPENDENCIES_REPOSITORY_URL}"
     }
 
     stages {
@@ -64,7 +67,7 @@ pipeline {
                         script {
                             withPackagesCredentials {
                                 runMaven("clean deploy -Drevision=${env.BUILD_VERSION} " +
-                                         "-DaltDeploymentRepository=tesseract-artifacts::${env.ARTIFACTS_REPOSITORY_URL}")
+                                         "-DaltDeploymentRepository=tesseract-artifacts::${params.DEPLOY_REPOSITORY_URL}")
                             }
                         }
                     }

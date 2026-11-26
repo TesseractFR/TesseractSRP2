@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Réglages Maven du pipeline Jenkins.
      Les dépendances Tesseract (TesseractLib, TesseractCore…) sont cherchées d'abord
-     dans le dépôt Maven de la machine Jenkins, puis sur GitHub Packages en secours
+     sur le dépôt Maven Tesseract (https://maven.tesseract.onl/), puis sur GitHub Packages en secours
      (identifiants fournis par le credential PACKAGES_CREDENTIALS_ID, s'il est renseigné). -->
 <settings xmlns="http://maven.apache.org/SETTINGS/1.0.0"
           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
@@ -14,8 +14,8 @@
             <id>jenkins</id>
             <repositories>
                 <repository>
-                    <id>tesseract-artifacts</id>
-                    <url>${env.ARTIFACTS_REPOSITORY_URL}</url>
+                    <id>tesseract</id>
+                    <url>${env.DEPENDENCIES_REPOSITORY_URL}</url>
                     <snapshots>
                         <enabled>true</enabled>
                         <updatePolicy>always</updatePolicy>
