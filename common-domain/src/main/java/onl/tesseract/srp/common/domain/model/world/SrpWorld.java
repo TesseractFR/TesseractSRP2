@@ -17,12 +17,12 @@ public enum SrpWorld{
 
     private final String displayName;
     private final WorldName bukkitName;
-    private final Boolean resourceWorld;
+    private final boolean resourceWorld;
 
     SrpWorld(
             String displayName,
             WorldName bukkitName,
-            Boolean resourceWorld
+            boolean resourceWorld
     ){
         this.displayName = displayName;
         this.bukkitName = bukkitName;

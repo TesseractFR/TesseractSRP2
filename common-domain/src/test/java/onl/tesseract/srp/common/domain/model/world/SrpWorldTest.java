@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SrpWorldTest {
@@ -31,5 +32,20 @@ class SrpWorldTest {
 
         // then
         assertTrue(world.isEmpty());
+    }
+
+    @Test
+    void isResourceWorld_isTrueForResourceWorlds() {
+        // given
+        SrpWorld resourceWorld = SrpWorld.Anterra;
+        SrpWorld hubWorld = SrpWorld.Elysea;
+
+        // when
+        boolean anterraIsResourceWorld = resourceWorld.isResourceWorld();
+        boolean elyseaIsResourceWorld = hubWorld.isResourceWorld();
+
+        // then
+        assertTrue(anterraIsResourceWorld);
+        assertFalse(elyseaIsResourceWorld);
     }
 }
