@@ -28,6 +28,7 @@ import org.bukkit.scheduler.BukkitRunnable;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 /**
  * Menu qui affiche des boutons dans l'inventaire du haut et dans celui du bas. Les boutons du bas se placent avec {@link #addBottomButton(int, ItemStack, Consumer)}.
@@ -67,7 +68,7 @@ public abstract class BiMenu extends Menu {
         addBottomButton(index, button);
     }
 
-    protected void addBottomButton(int index, java.util.function.Supplier<ItemStack> async, Consumer<InventoryClickEvent> function) {
+    protected void addBottomButton(int index, Supplier<ItemStack> async, Consumer<InventoryClickEvent> function) {
         AButton button = new AsyncButton(async, ServiceContainer.get(Plugin.class), function);
         addBottomButton(index, button);
     }
