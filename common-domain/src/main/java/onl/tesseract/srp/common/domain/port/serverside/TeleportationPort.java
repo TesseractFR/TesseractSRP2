@@ -3,19 +3,22 @@ package onl.tesseract.srp.common.domain.port.serverside;
 import onl.tesseract.srp.common.domain.model.Coordinate;
 import onl.tesseract.srp.common.domain.model.PlayerId;
 
+/** Déplace les joueurs et renseigne sur l'état de leur destination. */
 public interface TeleportationPort {
-    Coordinate getLocation(PlayerId playerId);
-    boolean isOnline(PlayerId playerId);
-    boolean isDestinationChunkLoaded(Coordinate destination);
-    void applyTeleportEffects(PlayerId playerId, int duration);
-    void playPortalSound(PlayerId playerId);
-    void animate(Coordinate location,String animationId, double duration);
-    void teleport(PlayerId playerId, Coordinate destination);
-    void removeBlindness(PlayerId playerId);
-    void sendCancelledMessage(PlayerId playerId);
-    Cancellable runTimer(long initialDelayTicks, long periodTicks, Runnable task);
 
-    interface Cancellable {
-        void cancel();
-    }
+    /**
+     * Téléporte immédiatement le joueur. Sans effet s'il n'est pas connecté.
+     *
+     * @param playerId    joueur à téléporter
+     * @param destination position d'arrivée
+     */
+    void teleport(PlayerId playerId, Coordinate destination);
+
+    /**
+     * Indique si le chunk de la destination est déjà chargé.
+     *
+     * @param destination position d'arrivée
+     * @return {@code true} si le chunk est chargé
+     */
+    boolean isDestinationChunkLoaded(Coordinate destination);
 }
