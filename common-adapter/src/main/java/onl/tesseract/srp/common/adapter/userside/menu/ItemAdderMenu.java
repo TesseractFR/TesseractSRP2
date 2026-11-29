@@ -37,7 +37,7 @@ public abstract class ItemAdderMenu extends Menu {
         try{
             return CustomStack.getInstance(customMenuButton.getItemTag().value()).getItemStack();
         }catch(Exception e){
-            throw new RuntimeException("Could not get item stack for custom menu button "+customMenuButton,e);
+            throw new RuntimeException("Impossible de récupérer l'objet du bouton de menu " + customMenuButton,e);
         }
     }
 }
