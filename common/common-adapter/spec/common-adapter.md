@@ -1,4 +1,4 @@
-﻿# Spécification — `common-adapter`
+# Spécification — `common-adapter`
 
 ## Périmètre et dépendances
 
@@ -23,22 +23,16 @@ flowchart LR
 
 ## Téléportation Bukkit
 
-`TeleportationPortImpl` fournit au service du domaine les opérations concrètes suivantes :
+Quatre composants implémentent les ports de téléportation du domaine :
 
-- Lire la position actuelle d’un joueur, retourner sa présence en ligne et vérifier si le chunk de destination est chargé.
-- Appliquer cécité pendant `duration + 20` ticks et nausée pendant `duration * 1,75`, niveau d’effet 1.
-- Jouer le son `BLOCK_PORTAL_TRIGGER` à volume et hauteur 1.
-- Résoudre `animationId` en `TeleportationAnimation` par `valueOf`, puis lancer l’animation au lieu ciblé.
-- Téléporter le joueur vers la `Location` reconstruite, retirer la cécité, ou envoyer le message d’annulation.
-- Planifier un timer récurrent avec `TaskScheduler`; l’objet `Cancellable` annule la tâche Bukkit associée.
+- `BukkitTeleportationPort` (`TeleportationPort`) : téléporte le joueur vers la `Location` reconstruite et vérifie si le chunk de destination est chargé.
+- `BukkitPlayerLocationPort` (`PlayerLocationPort`) : lit la position actuelle d’un joueur, renvoyée dans un `Optional` vide s’il n’est pas connecté, et sa présence en ligne.
+- `BukkitTeleportationEffectsPort` (`TeleportationEffectsPort`) : applique cécité pendant `duration + 20` ticks et nausée pendant `duration * 1,75`, niveau d’effet 1 ; joue le son `BLOCK_PORTAL_TRIGGER` à volume et hauteur 1 ; résout `animationId` en `TeleportationAnimation` par `valueOf` puis lance l’animation au lieu ciblé ; retire la cécité ou envoie le message d’annulation.
+- `BukkitTaskSchedulerPort` (`TaskSchedulerPort`) : planifie un timer récurrent avec le `TaskScheduler` de la lib ; l’objet `Cancellable` annule la tâche Bukkit associée.
 
-Les opérations dépendant du joueur utilisent une recherche Bukkit par UUID et deviennent sans effet si le joueur est absent. La lecture de position retourne `null` lorsqu’il ne peut être résolu. L’accès à un monde de destination absent n’est pas protégé par `LocationMapper`.
+Les opérations dépendant du joueur utilisent une recherche Bukkit par UUID et deviennent sans effet si le joueur est absent. L’accès à un monde de destination absent n’est pas protégé par `LocationMapper`.
 
-`TeleportationSettingsPortImpl` combine le délai de téléportation du rang SRP (lu via `SrpPlayerProfileService` de [player-domain](../../../player/player-domain/spec/player-domain.md)) et le nom de l’animation active dans les informations de boutique du joueur. `TeleportationServiceProvider` assemble le service domaine avec ces deux ports.
-
-## Monde
-
-`WorldServiceProvider` publie un bean `WorldService` du domaine. La résolution effective des mondes SRP est définie par le service dans `commun-domain`.
+`CoreTeleportationSettingsPort` combine le délai de téléportation du rang SRP (lu via `SrpPlayerProfileService` de [player-domain](../../../player/player-domain/spec/player-domain.md)) et le nom de l’animation active dans les informations de boutique du joueur. `TeleportationServiceProvider` assemble le service domaine avec ces cinq ports.
 
 ## Menus partagés
 
@@ -48,9 +42,10 @@ Les opérations dépendant du joueur utilisent une recherche Bukkit par UUID et 
 
 ## Utilitaires Bukkit
 
-- `EntityUtils.isSaddlable` et `isLivingMount` reconnaissent Pig, Strider, Horse, Donkey, Mule et Camel.
-- `PlayerUtils.asPlayer` retourne directement un `Player`, ou le tireur joueur d’un projectile, sinon `null`.
-- `PlayerUtils.tryFreeChestplateSlot` considère le slot libéré si vide ou si l’ajout du plastron à l’inventaire ne laisse aucun surplus. Le code tente une copie via l’ajout d’item, sans vider explicitement le slot d’armure.
+- `MountableEntityChecker.isMountable` (package `entity`) reconnaît les montures vivantes : Pig, Strider, Horse, Donkey, Mule et Camel.
+- `PlayerActorResolver.findPlayer` (package `player`) renvoie le joueur derrière un acteur : le `Player` lui-même, ou le tireur joueur d’un projectile ; sinon un `Optional` vide.
+- `QualityDisplay` (package `userside.display`) associe à chaque `Quality` son libellé français et sa couleur ; `from` lève une `IllegalArgumentException` pour une qualité sans affichage.
+- `ChestplateSlotFreer.tryFree` (package `player`) considère le slot libéré si vide ou si l’ajout du plastron à l’inventaire ne laisse aucun surplus. Le code tente une copie via l’ajout d’item, sans vider explicitement le slot d’armure.
 
 ## Limites
 

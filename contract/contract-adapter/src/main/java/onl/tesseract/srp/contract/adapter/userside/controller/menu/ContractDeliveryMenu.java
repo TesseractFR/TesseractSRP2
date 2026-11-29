@@ -6,7 +6,7 @@ import onl.tesseract.lib.itembuilder.ItemBuilder;
 import onl.tesseract.lib.itembuilder.ItemLoreBuilder;
 import onl.tesseract.lib.menu.MenuSize;
 import onl.tesseract.srp.common.adapter.userside.menu.ItemAdderMenu;
-import onl.tesseract.srp.common.adapter.utils.QualityAdapter;
+import onl.tesseract.srp.common.adapter.userside.display.QualityDisplay;
 import onl.tesseract.srp.common.domain.model.MoneyValue;
 import onl.tesseract.srp.common.domain.model.PlayerId;
 import onl.tesseract.srp.contract.adapter.userside.controller.message.ContractMessageFormatter;
@@ -100,7 +100,7 @@ public class ContractDeliveryMenu extends ItemAdderMenu {
 
     private List<Component> buildLore() {
         boolean isCraft = contract.type() == ContractType.CRAFT;
-        QualityAdapter minimalQuality = QualityAdapter.from(contract.minimalQuality());
+        QualityDisplay minimalQuality = QualityDisplay.from(contract.minimalQuality());
         int ownedQuantity = contractDeliveryService.countOwnedItems(playerId, contract);
         boolean hasEnoughItems = contractDeliveryService.hasEnoughItems(playerId, contract);
         String moneyBonus = contractDeliveryService.findMoneyBonus(playerId, contract)

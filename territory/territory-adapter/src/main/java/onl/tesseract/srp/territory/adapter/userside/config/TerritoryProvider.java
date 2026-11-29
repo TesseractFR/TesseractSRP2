@@ -1,6 +1,6 @@
 package onl.tesseract.srp.territory.adapter.userside.config;
 
-import onl.tesseract.srp.common.domain.port.userside.plugin.EventPublisher;
+import onl.tesseract.srp.common.domain.port.serverside.EventPublisher;
 import onl.tesseract.srp.territory.adapter.serverside.repository.*;
 import onl.tesseract.srp.territory.adapter.serverside.scheduler.TerritoryBorderTaskSchedulerImpl;
 import onl.tesseract.srp.territory.adapter.serverside.service.MoneyServiceImpl;

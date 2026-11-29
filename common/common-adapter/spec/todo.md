@@ -5,7 +5,7 @@ Ce document déduit les travaux des limites signalées dans [common-adapter.md](
 ## Corrections / complétions identifiées
 
 - [ ] Gérer explicitement un monde absent dans `LocationMapper.toLocation` (retour contrôlé ou erreur métier claire) et couvrir cette situation.
-- [ ] Vérifier/corriger `PlayerUtils.tryFreeChestplateSlot` : déplacer réellement le plastron hors du slot d’armure et ne pas dupliquer l’objet si la tentative échoue.
+- [ ] Vérifier/corriger `ChestplateSlotFreer.tryFree` : déplacer réellement le plastron hors du slot d’armure et ne pas dupliquer l’objet si la tentative échoue.
 
 ## Vérifications à faire
 

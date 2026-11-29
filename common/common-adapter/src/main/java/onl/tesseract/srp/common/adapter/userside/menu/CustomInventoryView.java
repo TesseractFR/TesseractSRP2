@@ -103,7 +103,7 @@ public class CustomInventoryView implements InventoryView {
 
     @Override
     public void open() {
-        // no-op
+        // Volontairement vide
     }
 
     @Override

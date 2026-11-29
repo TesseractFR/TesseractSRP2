@@ -10,25 +10,30 @@ Fournir les concepts partagés par les autres domaines : identité des joueurs (
 - `Coordinate` et `ChunkCoord` représentent les coordonnées monde et chunk utilisées par les domaines spatiaux. `WorldName` encapsule un nom de monde ; `SrpWorld` associe les mondes SRP à leur nom Bukkit.
 - `Quality` est un référentiel partagé. `InteractionAllowResult` et `StaffSetRoleResult` codifient des résultats d’opérations métier.
 - `EventPublisher` définit le port de publication sans imposer de bus d’événements.
-- `WorldService.getSrpWorld` recherche un monde par égalité de nom Bukkit et retourne `null` en l’absence de correspondance.
+- `SrpWorld.findByWorldName` recherche un monde par égalité de nom Bukkit et renvoie `Optional.empty()` en l’absence de correspondance.
 
 ## Interfaces et dépendances
 
-Le domaine expose `EventPublisher` et `WorldService`. Les autres modules peuvent réutiliser ses types. Le cœur des modèles ne doit pas dépendre d’une implémentation Bukkit ; les adaptateurs fournissent les intégrations concrètes.
+Le domaine expose `EventPublisher`. Les autres modules peuvent réutiliser ses types. Le cœur des modèles ne doit pas dépendre d’une implémentation Bukkit ; les adaptateurs fournissent les intégrations concrètes.
 
 ## Critères d’acceptation
 
-1. La résolution d’un nom Bukkit connu renvoie le `SrpWorld` correspondant ; un nom inconnu renvoie `null`.
+1. La résolution d’un nom Bukkit connu renvoie le `SrpWorld` correspondant ; un nom inconnu renvoie un `Optional` vide.
 
 ## Limites constatées
 
-`WorldService` est une classe concrète et non un port abstrait.
-
 ## Détail de la téléportation différée
 
-`TeleportationService.teleport(player, destination, callback)` lit d’abord les paramètres via `TeleportationSettingsPort`, puis utilise la surcharge durée/animation. La surcharge valide les références et rejette une durée négative. Elle mémorise la position de départ, applique les effets et le son, lance l’animation au départ et, si le chunk de destination est déjà chargé, à destination également.
+`TeleportationService` s’appuie sur quatre ports serveur ciblés, en plus de `TeleportationSettingsPort` :
 
-Un timer déclenché immédiatement puis toutes les 10 ticks accumule le temps par tranches de 10. À expiration, il annule le timer, téléporte et exécute le callback. Avant l’expiration, le départ du joueur arrête le timer; un changement de bloc (monde ou coordonnées entières) annule la téléportation, retire la cécité et envoie le message d’annulation. Une simple rotation ou un déplacement dans le même bloc ne l’annule pas. La comparaison de départ ne protège pas contre un joueur hors ligne dès le premier tick avant la fin. Les durées ne sont pas nécessairement multiples de 10 et l’expiration est donc arrondie au prochain tick de vérification.
+- `TeleportationPort` : téléporter un joueur et savoir si le chunk de destination est chargé.
+- `PlayerLocationPort` : `findLocation` renvoie la position du joueur, ou un `Optional` vide s’il n’est pas connecté ; `isOnline` indique s’il est connecté.
+- `TeleportationEffectsPort` : effets de potion, son de portail, animation, retrait de la cécité et message d’annulation.
+- `TaskSchedulerPort` : timer récurrent, arrêtable par l’objet `Cancellable` qu’il renvoie.
+
+`TeleportationService.teleport(player, destination, callback)` lit d’abord les paramètres via `TeleportationSettingsPort`, puis utilise la surcharge durée/animation. Des surcharges sans callback existent pour les deux formes ; le callback est obligatoire dans les autres. La surcharge complète valide les références et rejette une durée négative. Si le joueur n’est pas connecté, rien n’est lancé. Sinon, elle mémorise la position de départ, applique les effets et le son, lance l’animation au départ et, si le chunk de destination est déjà chargé, à destination également.
+
+Un timer déclenché immédiatement puis toutes les 10 ticks accumule le temps par tranches de 10. À expiration, il annule le timer, téléporte et exécute le callback. Avant l’expiration, le départ du joueur arrête le timer; un changement de bloc (monde ou coordonnées entières), ou une position courante introuvable, annule la téléportation, retire la cécité et envoie le message d’annulation. Une simple rotation ou un déplacement dans le même bloc ne l’annule pas. Les durées ne sont pas nécessairement multiples de 10 et l’expiration est donc arrondie au prochain tick de vérification.
 
 ## Types partagés complémentaires
 

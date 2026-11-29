@@ -7,12 +7,12 @@ import onl.tesseract.core.boutique.BoutiqueService;
 import org.springframework.stereotype.Component;
 
 @Component
-public class TeleportationSettingsPortImpl implements TeleportationSettingsPort {
+public class CoreTeleportationSettingsPort implements TeleportationSettingsPort {
 
     private final SrpPlayerProfileService playerProfileService;
     private final BoutiqueService boutiqueService;
 
-    public TeleportationSettingsPortImpl(SrpPlayerProfileService playerProfileService, BoutiqueService boutiqueService) {
+    public CoreTeleportationSettingsPort(SrpPlayerProfileService playerProfileService, BoutiqueService boutiqueService) {
         this.playerProfileService = playerProfileService;
         this.boutiqueService = boutiqueService;
     }
