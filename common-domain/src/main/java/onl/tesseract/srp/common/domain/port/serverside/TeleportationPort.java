@@ -7,15 +7,19 @@ import onl.tesseract.srp.common.domain.model.PlayerId;
 public interface TeleportationPort {
 
     /**
-     * Téléporte immédiatement le joueur. Sans effet s'il n'est pas connecté.
+     * Déplace immédiatement le joueur, sans délai ni effet.
+     * Sans effet si le joueur n'est pas connecté.
+     * Le monde de la destination doit exister sur le serveur.
      *
-     * @param playerId    joueur à téléporter
+     * @param playerId    joueur à déplacer
      * @param destination position d'arrivée
      */
     void teleport(PlayerId playerId, Coordinate destination);
 
     /**
-     * Indique si le chunk de la destination est déjà chargé.
+     * Indique si le chunk de la destination est déjà chargé, sans le charger.
+     * Sert à n'animer la destination que si des joueurs peuvent la voir.
+     * Le monde de la destination doit exister sur le serveur.
      *
      * @param destination position d'arrivée
      * @return {@code true} si le chunk est chargé
