@@ -1,7 +1,7 @@
 package onl.tesseract.srp.player.domain.port.userside;
 
 import onl.tesseract.srp.common.domain.model.PlayerId;
-import onl.tesseract.srp.common.domain.port.userside.plugin.EventPublisher;
+import onl.tesseract.srp.common.domain.port.serverside.EventPublisher;
 import onl.tesseract.srp.player.domain.model.PlayerRank;
 import onl.tesseract.srp.player.domain.model.SrpPlayer;
 import onl.tesseract.srp.player.domain.model.event.PlayerRankChangedEvent;
