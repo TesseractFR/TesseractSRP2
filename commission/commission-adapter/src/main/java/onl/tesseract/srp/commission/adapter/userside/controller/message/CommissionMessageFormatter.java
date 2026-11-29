@@ -123,8 +123,8 @@ public class CommissionMessageFormatter {
             case ItemQualityTooLowException qualityTooLow ->
                     "Il faut au moins la qualité " + QualityDisplay.from(qualityTooLow.getMinimalQuality()).label() + ".";
             case CommissionBoardManagementNotAllowedException ignored -> "Seuls les adjoints et le chef peuvent gérer le tableau.";
-            case CommissionBoardUpgradeMaxLevelReachedException maxLevelReached ->
-                    "L'amélioration " + CommissionLabels.formatUpgradeName(maxLevelReached.getUpgradeType()) + " est déjà au niveau maximal.";
+            case CommissionBoardUpgradeMaxLevelReachedException maxLevelReached -> "L'amélioration "
+                    + CommissionLabels.formatUpgradeName(maxLevelReached.getUpgradeType()) + " est déjà au niveau maximal.";
             case CommissionBoardTierTooLowException tierTooLow ->
                     "Il faut un tableau tier " + tierTooLow.getRequiredBoardTier() + " (actuel : " + tierTooLow.getBoardTier() + ").";
             case NotEnoughDeliveredItemsException notEnoughDelivered -> formatMissingDeliveries(notEnoughDelivered);

@@ -28,7 +28,7 @@ public record CommissionQualityWeights(@NonNull Map<Quality, Double> weights) {
     }
 
     /** @return poids de la qualité, zéro si elle n'est pas configurée */
-    public double weightOf(Quality quality) {
+    public double getWeightOf(Quality quality) {
         return weights.getOrDefault(quality, 0.0);
     }
 
@@ -47,7 +47,7 @@ public record CommissionQualityWeights(@NonNull Map<Quality, Double> weights) {
         // Toujours remplacée dans la boucle : le constructeur garantit au moins un poids strictement positif.
         Quality lastDrawableQuality = Quality.values()[0];
         for (Quality quality : Quality.values()) {
-            double weight = weightOf(quality);
+            double weight = getWeightOf(quality);
             if (weight > 0) {
                 lastDrawableQuality = quality;
                 remainingWeight -= weight;

@@ -57,9 +57,9 @@ public class CommissionDeliveryService {
         boolean isGuildMember = commissionBoardAccessService.isGuildMember(player, commissionBoard);
         int guildTax = isGuildMember ? 0 : commissionBoard.computeUsageTaxOn(itemsValue);
         boolean completesCommission = itemCount > 0 && itemCount == commission.getRemainingQuantity();
-        return new CommissionDelivery(commission.id(), commissionBoard.getId(), itemCount,
-                MoneyValue.of(itemsValue - guildTax), MoneyValue.of(guildTax), computeGuildXp(commissionBoard, commission, itemCount), isGuildMember,
-                completesCommission);
+        int guildXp = computeGuildXp(commissionBoard, commission, itemCount);
+        return new CommissionDelivery(commission.id(), commissionBoard.getId(), itemCount, MoneyValue.of(itemsValue - guildTax),
+                MoneyValue.of(guildTax), guildXp, isGuildMember, completesCommission);
     }
 
     /**

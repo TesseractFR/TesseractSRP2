@@ -18,7 +18,10 @@ public record CommissionBoardLevels(int boardTier, int maxHarvestTier, int maxCr
     /** Nombre maximal de commissions d'un type dans une partie du tableau : le menu n'en affiche pas plus. */
     public static final int MAX_SLOTS = 6;
 
-    /** Vérifie que les tiers valent au moins 1, que les emplacements sont entre zéro et {@link #MAX_SLOTS}, et que le bonus n'est pas négatif. */
+    /**
+     * Vérifie que les tiers valent au moins 1, que les emplacements sont entre zéro et {@link #MAX_SLOTS},
+     * et que le bonus n'est pas négatif.
+     */
     public CommissionBoardLevels {
         if (boardTier < 1 || maxHarvestTier < 1 || maxCraftTier < 1) {
             throw new IllegalArgumentException("Les tiers d'un tableau valent au moins 1 : tableau " + boardTier

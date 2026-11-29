@@ -27,7 +27,8 @@ quantity-by-rarity:
   LEGENDARY: { quantity: 5, variance: 50 }
 
 # Poids de tirage de la qualité minimale demandée par une commission : plus le poids est bas, plus la
-# qualité est rare. Une qualité absente n'est jamais tirée ; section absente : 30/35/20/10/5.
+# qualité est rare. Une qualité absente n'est jamais tirée ; la section est obligatoire, avec au moins
+# un poids strictement positif.
 quality-weights:
   POOR: 30
   NORMAL: 35

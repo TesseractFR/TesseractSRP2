@@ -195,7 +195,7 @@ public class CommissionManagementMenu extends ItemAdderMenu {
         loreLines.add(CommissionDisplay.coloredText("• Le tier du tableau fixe jusqu'où", NamedTextColor.GRAY));
         loreLines.add(CommissionDisplay.coloredText("  vont les autres améliorations", NamedTextColor.GRAY));
         loreLines.add(CommissionDisplay.coloredText("• Il monte quand assez d'items ont été", NamedTextColor.GRAY));
-        loreLines.add(CommissionDisplay.coloredText("  livrés sur ce tableau, de bonne qualité", NamedTextColor.GRAY));
+        loreLines.add(CommissionDisplay.coloredText("  livrés sur ce tableau, à la qualité demandée", NamedTextColor.GRAY));
         loreLines.add(CommissionDisplay.coloredText("• Tout est payé par la banque de la guilde", NamedTextColor.GRAY));
         loreLines.add(CommissionDisplay.coloredText("• Les commissions en cours ne changent pas", NamedTextColor.GRAY));
         loreLines.add(Component.empty());

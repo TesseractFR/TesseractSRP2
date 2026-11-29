@@ -177,6 +177,33 @@ class CommissionBoardRefillServiceTest {
     }
 
     @Test
+    void refillBoard_appliesTheMoneyBonusOfTheBoard() {
+        // given : 10 items à 2 lys, avec un bonus d'argent de 10 % au niveau 2
+        when(commissionCatalogRepository.findAllCatalogItems(any())).thenReturn(List.of(new CommissionCatalogItem(WOOD, 1, 1, 10, 0)));
+        when(commissionConfigRepository.getMoneyBonusRate(2)).thenReturn(0.1);
+
+        // when
+        commissionBoardRefillService.refillBoard(guildBoard(new CommissionBoardLevels(1, 1, 1, 1, 1, 2)));
+
+        // then
+        assertTrue(captureNewCommissions().stream().allMatch(draft -> draft.reward().equals(MoneyValue.of(22))));
+    }
+
+    @Test
+    void refillBoard_paysAtLeastOneLys() {
+        // given : 1 item à 1 lys, payé à 40 % au spawn, soit 0,4 lys
+        when(commissionCatalogRepository.findAllCatalogItems(any())).thenReturn(List.of(new CommissionCatalogItem(WOOD, 1, 1, 1, 0)));
+        when(commissionCatalogRepository.getUnitValue(any(), any())).thenReturn(MoneyValue.of(1));
+        when(commissionConfigRepository.getSpawnRewardRate()).thenReturn(0.4);
+
+        // when
+        commissionBoardRefillService.refillBoard(spawnBoard());
+
+        // then
+        assertTrue(captureNewCommissions().stream().allMatch(draft -> draft.reward().equals(MoneyValue.of(1))));
+    }
+
+    @Test
     void refillBoard_replacesACompletedCommission() {
         // given : seule la liste de récolte publique a déjà une commission, terminée
         when(commissionRepository.findAllByBoard(GUILD_BOARD_ID)).thenReturn(List.of(commission(GUILD_BOARD_ID, 10)));
