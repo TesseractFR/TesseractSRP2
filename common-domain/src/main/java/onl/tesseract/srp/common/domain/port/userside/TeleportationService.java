@@ -35,9 +35,11 @@ public class TeleportationService {
 
     /**
      * Téléporte le joueur avec la durée et l'animation de son profil, sans action à la fin.
+     * Voir {@link #teleport(PlayerId, Coordinate, int, String, Runnable)} pour le déroulement.
      *
      * @param playerId    joueur à téléporter
      * @param destination position d'arrivée
+     * @throws NullPointerException si un argument est null
      */
     public void teleport(PlayerId playerId, Coordinate destination) {
         teleport(playerId, destination, () -> {});
@@ -50,25 +52,40 @@ public class TeleportationService {
      * @param destination position d'arrivée
      * @param duration    délai avant la téléportation, en ticks, positif ou nul
      * @param animationId identifiant de l'animation à jouer
+     * @throws NullPointerException     si un argument objet est null
+     * @throws IllegalArgumentException si la durée est négative
      */
     public void teleport(PlayerId playerId, Coordinate destination, int duration, String animationId) {
         teleport(playerId, destination, duration, animationId, () -> {});
     }
 
+    /**
+     * Téléporte le joueur avec la durée et l'animation de son profil, puis exécute le callback.
+     * Voir {@link #teleport(PlayerId, Coordinate, int, String, Runnable)} pour le déroulement.
+     *
+     * @param playerId    joueur à téléporter
+     * @param destination position d'arrivée
+     * @param callback    action exécutée juste après la téléportation, jamais si elle est annulée
+     * @throws NullPointerException si un argument est null
+     */
     public void teleport(PlayerId playerId, Coordinate destination, Runnable callback) {
         var settings = settingsPort.getSettings(playerId);
         teleport(playerId, destination, settings.duration(), settings.animationId(), callback);
     }
 
     /**
-     * Lance une téléportation différée. Si le joueur n'est pas connecté, rien n'est lancé.
-     * La téléportation est annulée si le joueur change de bloc ou se déconnecte avant la fin du délai.
+     * Lance une téléportation différée : effets et animation tout de suite, déplacement à la fin du délai.
+     * Si le joueur n'est pas connecté, rien n'est lancé et le callback n'est pas exécuté.
+     * La téléportation est annulée, sans exécuter le callback, si le joueur change de bloc avant la fin
+     * du délai ; elle s'arrête sans message s'il se déconnecte.
      *
      * @param playerId    joueur à téléporter
      * @param destination position d'arrivée
      * @param duration    délai avant la téléportation, en ticks, positif ou nul
      * @param animationId identifiant de l'animation à jouer
-     * @param callback    action exécutée après la téléportation
+     * @param callback    action exécutée juste après la téléportation
+     * @throws NullPointerException     si un argument objet est null
+     * @throws IllegalArgumentException si la durée est négative
      */
     public void teleport(PlayerId playerId, Coordinate destination, int duration,
                          String animationId, Runnable callback) {
