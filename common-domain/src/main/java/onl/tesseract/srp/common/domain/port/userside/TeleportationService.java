@@ -19,6 +19,28 @@ public class TeleportationService {
     }
 
 
+    /**
+     * Téléporte le joueur avec la durée et l'animation de son profil, sans action à la fin.
+     *
+     * @param playerId    joueur à téléporter
+     * @param destination position d'arrivée
+     */
+    public void teleport(PlayerId playerId, Coordinate destination) {
+        teleport(playerId, destination, () -> {});
+    }
+
+    /**
+     * Téléporte le joueur avec la durée et l'animation données, sans action à la fin.
+     *
+     * @param playerId    joueur à téléporter
+     * @param destination position d'arrivée
+     * @param duration    délai avant la téléportation, en ticks, positif ou nul
+     * @param animationId identifiant de l'animation à jouer
+     */
+    public void teleport(PlayerId playerId, Coordinate destination, int duration, String animationId) {
+        teleport(playerId, destination, duration, animationId, () -> {});
+    }
+
     public void teleport(PlayerId playerId, Coordinate destination, Runnable callback) {
         var settings = settingsPort.getSettings(playerId);
         teleport(playerId, destination, settings.duration(), settings.animationId(), callback);
@@ -28,6 +50,7 @@ public class TeleportationService {
                          String animationId, Runnable callback) {
         Objects.requireNonNull(playerId);
         Objects.requireNonNull(destination);
+        Objects.requireNonNull(callback);
         if (duration < 0) throw new IllegalArgumentException("Teleport duration cannot be negative");
 
         Coordinate start = teleportationPort.getLocation(playerId);
@@ -44,7 +67,7 @@ public class TeleportationService {
             if (elapsedTicks.addAndGet(10) >= duration) {
                 task[0].cancel();
                 teleportationPort.teleport(playerId, destination);
-                if (callback != null) callback.run();
+                callback.run();
                 return;
             }
             if (!teleportationPort.isOnline(playerId)) {
