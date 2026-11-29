@@ -20,8 +20,7 @@
         <module>skill</module>
         <module>job</module>
         <module>contract</module>
-        <module>commission-domain</module>
-        <module>commission-adapter</module>
+        <module>commission</module>
         <module>plugin</module>
     </modules>
 
