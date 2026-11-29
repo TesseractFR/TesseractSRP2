@@ -2,6 +2,7 @@ package onl.tesseract.srp.commission.adapter.serverside.guild;
 
 import onl.tesseract.srp.commission.domain.model.board.GuildId;
 import onl.tesseract.srp.commission.domain.port.serverside.GuildBankPort;
+import onl.tesseract.srp.common.domain.model.MoneyValue;
 import onl.tesseract.srp.territory.domain.port.userside.guild.GuildService;
 import org.springframework.stereotype.Component;
 
@@ -21,7 +22,7 @@ public class GuildServiceBankPort implements GuildBankPort {
     }
 
     @Override
-    public boolean withdrawFromBank(GuildId guildId, int amount) {
-        return guildService.payFromBank(guildId.value(), amount);
+    public boolean withdrawFromBank(GuildId guildId, MoneyValue amount) {
+        return guildService.payFromBank(guildId.value(), amount.value().intValueExact());
     }
 }

@@ -1,6 +1,7 @@
 package onl.tesseract.srp.commission.domain.model.board;
 
 import lombok.Getter;
+import lombok.NonNull;
 
 import java.util.List;
 import java.util.Optional;
@@ -21,7 +22,8 @@ public class CommissionBoard {
     @Getter
     private UsageTaxRate usageTaxRate;
 
-    private CommissionBoard(CommissionBoardId id, GuildId guildId, CommissionBoardLevels levels, UsageTaxRate usageTaxRate) {
+    private CommissionBoard(@NonNull CommissionBoardId id, GuildId guildId, @NonNull CommissionBoardLevels levels,
+                            @NonNull UsageTaxRate usageTaxRate) {
         this.id = id;
         this.guildId = guildId;
         this.levels = levels;
@@ -34,7 +36,7 @@ public class CommissionBoard {
     }
 
     /** @return un tableau de guilde */
-    public static CommissionBoard guildBoard(CommissionBoardId id, GuildId guildId,
+    public static CommissionBoard guildBoard(CommissionBoardId id, @NonNull GuildId guildId,
                                              CommissionBoardLevels levels, UsageTaxRate usageTaxRate) {
         return new CommissionBoard(id, guildId, levels, usageTaxRate);
     }
@@ -64,13 +66,13 @@ public class CommissionBoard {
      *
      * @throws IllegalStateException sur le tableau du spawn, qui ne s'améliore pas
      */
-    public void upgrade(CommissionBoardUpgradeType upgradeType) {
+    public void upgrade(@NonNull CommissionBoardUpgradeType upgradeType) {
         requireGuildBoard();
         levels = levels.withUpgrade(upgradeType);
     }
 
     /** @throws IllegalStateException sur le tableau du spawn, qui ne prélève aucune taxe */
-    public void changeUsageTax(UsageTaxRate newUsageTaxRate) {
+    public void changeUsageTax(@NonNull UsageTaxRate newUsageTaxRate) {
         requireGuildBoard();
         usageTaxRate = newUsageTaxRate;
     }

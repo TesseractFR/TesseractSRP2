@@ -68,9 +68,9 @@ public class SkillCustomItemCommissionCatalogRepository implements CommissionCat
     }
 
     private CommissionCatalogItem toCatalogItem(MaterialName material, int tier) {
-        String rarityName = resolveRarity(material).name();
-        CommissionRarityQuantity rarityQuantity = commissionCatalogConfig.getRarityQuantity(rarityName);
-        return new CommissionCatalogItem(material, tier, commissionCatalogConfig.getRarityWeight(rarityName), rarityQuantity.quantity(),
+        Rarity rarity = resolveRarity(material);
+        CommissionRarityQuantity rarityQuantity = commissionCatalogConfig.getRarityQuantity(rarity);
+        return new CommissionCatalogItem(material, tier, commissionCatalogConfig.getRarityWeight(rarity), rarityQuantity.quantity(),
                 rarityQuantity.variancePercent());
     }
 

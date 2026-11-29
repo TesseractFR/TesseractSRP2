@@ -1,8 +1,12 @@
 package onl.tesseract.srp.commission.domain.model.board;
 
+import onl.tesseract.srp.commission.domain.model.commission.CommissionType;
 import onl.tesseract.srp.commission.domain.model.exception.InvalidUsageTaxRateException;
+import onl.tesseract.srp.common.domain.model.MoneyValue;
+import onl.tesseract.srp.common.domain.model.enums.Quality;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
@@ -87,5 +91,53 @@ class CommissionBoardModelTest {
         // when / then
         assertThrows(IllegalStateException.class, () -> commissionBoard.changeSpawnSlots(4));
         assertEquals(CommissionBoardLevels.GUILD_BOARD_START, commissionBoard.getLevels());
+    }
+
+    @Test
+    void levelsConstructor_throwsOnAnInvalidLevel() {
+        // when / then
+        assertThrows(IllegalArgumentException.class, () -> new CommissionBoardLevels(0, 1, 1, 1, 1, 0));
+        assertThrows(IllegalArgumentException.class, () -> new CommissionBoardLevels(1, 0, 1, 1, 1, 0));
+        assertThrows(IllegalArgumentException.class, () -> new CommissionBoardLevels(1, 1, 0, 1, 1, 0));
+        assertThrows(IllegalArgumentException.class, () -> new CommissionBoardLevels(1, 1, 1, -1, 1, 0));
+        assertThrows(IllegalArgumentException.class, () -> new CommissionBoardLevels(1, 1, 1, 1, -1, 0));
+        assertThrows(IllegalArgumentException.class, () -> new CommissionBoardLevels(1, 1, 1, 1, 1, -1));
+    }
+
+    @Test
+    void deliveryProgressConstructor_throwsWhenTheDeliveredCountIsNegative() {
+        // given
+        CommissionBoardDeliveryRequirement requirement = new CommissionBoardDeliveryRequirement(CommissionType.HARVEST, Quality.GOOD, 10);
+
+        // when / then
+        assertThrows(IllegalArgumentException.class, () -> new CommissionBoardDeliveryProgress(requirement, -1));
+    }
+
+    @Test
+    void upgradeStepConstructor_throwsWhenTheRequiredBoardTierIsNotPositive() {
+        // when / then
+        assertThrows(IllegalArgumentException.class, () -> new CommissionBoardUpgradeStep(MoneyValue.of(100), 0, List.of()));
+    }
+
+    @Test
+    void computeUsageTaxOn_throwsOnANegativeAmount() {
+        // given
+        CommissionBoard commissionBoard = guildBoard();
+
+        // when / then
+        assertThrows(IllegalArgumentException.class, () -> commissionBoard.computeUsageTaxOn(-1));
+    }
+
+    @Test
+    void boardIdConstructor_throwsWhenTheValueIsNotPositive() {
+        // when / then
+        assertThrows(IllegalArgumentException.class, () -> new CommissionBoardId(0));
+    }
+
+    @Test
+    void guildBoard_throwsWithoutAGuild() {
+        // when / then
+        assertThrows(NullPointerException.class,
+                () -> CommissionBoard.guildBoard(BOARD_ID, null, CommissionBoardLevels.GUILD_BOARD_START, USAGE_TAX_RATE));
     }
 }

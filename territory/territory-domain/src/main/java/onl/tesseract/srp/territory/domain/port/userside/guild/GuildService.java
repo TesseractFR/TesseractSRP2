@@ -753,8 +753,8 @@ public class GuildService extends TerritoryService<GuildChunk, Guild> {
         return getGuild(guildId).getMembers().stream().map(GuildMember::getPlayerID).toList();
     }
 
-    /** Verse à la guilde la taxe et l'XP d'une livraison de commission, et publie ses montées de niveau. */
-    public synchronized void addCommissionIncome(UUID guildId, int money, int xp) {
+    /** Verse de l'argent à la banque de la guilde et lui donne de l'XP, puis publie ses montées de niveau. */
+    public synchronized void addIncome(UUID guildId, int money, int xp) {
         var guild = getGuild(guildId);
         guild.addMoney(money);
         List<Integer> levelUps = addXp(guild, xp);

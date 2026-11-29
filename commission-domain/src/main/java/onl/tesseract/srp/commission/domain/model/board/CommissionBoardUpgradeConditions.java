@@ -1,5 +1,7 @@
 package onl.tesseract.srp.commission.domain.model.board;
 
+import lombok.NonNull;
+
 import java.util.List;
 
 /**
@@ -11,8 +13,8 @@ import java.util.List;
  * @param hasBoardTier     {@code true} si le tableau a le tier demandé par le palier
  * @param deliveryProgress avancement sur chaque condition de livraison du palier, liste vide s'il n'en a pas
  */
-public record CommissionBoardUpgradeConditions(CommissionBoardUpgradeStep step, boolean hasEnoughMoney, boolean hasBoardTier,
-                                               List<CommissionBoardDeliveryProgress> deliveryProgress) {
+public record CommissionBoardUpgradeConditions(@NonNull CommissionBoardUpgradeStep step, boolean hasEnoughMoney, boolean hasBoardTier,
+                                               @NonNull List<CommissionBoardDeliveryProgress> deliveryProgress) {
 
     public CommissionBoardUpgradeConditions {
         deliveryProgress = List.copyOf(deliveryProgress);

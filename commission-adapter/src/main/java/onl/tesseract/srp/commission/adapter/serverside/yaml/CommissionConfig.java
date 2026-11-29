@@ -7,14 +7,14 @@ import onl.tesseract.srp.commission.domain.model.commission.CommissionQualityWei
 import onl.tesseract.srp.commission.domain.model.commission.QuantityRate;
 import onl.tesseract.srp.common.domain.model.enums.Quality;
 import onl.tesseract.srp.common.domain.model.item.MaterialName;
+import onl.tesseract.srp.customitem.domain.model.Rarity;
 
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.Optional;
 
 /**
- * Configuration des commissions lue dans {@code commissions.yml}. Les raretés sont indexées par nom,
- * les paliers d'amélioration et les taux de bonus d'argent par niveau.
+ * Configuration des commissions lue dans {@code commissions.yml}. Les paliers d'amélioration et les taux de bonus d'argent par niveau.
  *
  * @param spawnRewardRate       part de la valeur des items payée au spawn, strictement positive
  * @param guildXpPerLys         XP de guilde accordée par lys de récompense, positive ou nulle
@@ -29,8 +29,8 @@ import java.util.Optional;
  * @param moneyBonusRates       taux du bonus d'argent par niveau, positifs ou nuls
  */
 public record CommissionConfig(double spawnRewardRate, double guildXpPerLys, UsageTaxRate defaultUsageTaxRate,
-                               int spawnSlotsPerType, Map<String, Double> rarityWeights,
-                               Map<String, CommissionRarityQuantity> quantityByRarity,
+                               int spawnSlotsPerType, Map<Rarity, Double> rarityWeights,
+                               Map<Rarity, CommissionRarityQuantity> quantityByRarity,
                                CommissionQualityWeights qualityWeights, Map<Quality, QuantityRate> quantityRateByQuality,
                                Map<MaterialName, Integer> harvestTiers,
                                Map<CommissionBoardUpgradeType, Map<Integer, CommissionBoardUpgradeStep>> upgradeSteps,
@@ -51,9 +51,9 @@ public record CommissionConfig(double spawnRewardRate, double guildXpPerLys, Usa
                 throw new IllegalArgumentException("Le tier de " + material.value() + " vaut au moins 1 : " + tier);
             }
         });
-        rarityWeights.forEach((rarityName, weight) -> {
+        rarityWeights.forEach((rarity, weight) -> {
             if (weight < 0) {
-                throw new IllegalArgumentException("Le poids de la rareté " + rarityName + " ne peut pas être négatif : " + weight);
+                throw new IllegalArgumentException("Le poids de la rareté " + rarity + " ne peut pas être négatif : " + weight);
             }
         });
         moneyBonusRates.forEach((level, rate) -> {
@@ -73,13 +73,13 @@ public record CommissionConfig(double spawnRewardRate, double guildXpPerLys, Usa
     }
 
     /** @return poids de tirage de cette rareté, zéro si elle n'est pas configurée : ses items ne sont pas tirés */
-    public double getRarityWeight(String rarityName) {
-        return rarityWeights.getOrDefault(rarityName, 0.0);
+    public double getRarityWeight(Rarity rarity) {
+        return rarityWeights.getOrDefault(rarity, 0.0);
     }
 
     /** @return quantité de base et variance de cette rareté, {@link CommissionRarityQuantity#DEFAULT} si elle n'est pas configurée */
-    public CommissionRarityQuantity getRarityQuantity(String rarityName) {
-        return quantityByRarity.getOrDefault(rarityName, CommissionRarityQuantity.DEFAULT);
+    public CommissionRarityQuantity getRarityQuantity(Rarity rarity) {
+        return quantityByRarity.getOrDefault(rarity, CommissionRarityQuantity.DEFAULT);
     }
 
     /** @return coefficient de quantité de cette qualité, {@link QuantityRate#NEUTRAL} si elle n'est pas configurée */

@@ -4,6 +4,7 @@ import onl.tesseract.srp.commission.domain.model.board.GuildId;
 import onl.tesseract.srp.commission.domain.port.serverside.GuildMembershipPort;
 import onl.tesseract.srp.common.domain.model.PlayerId;
 import onl.tesseract.srp.territory.domain.model.guild.Guild;
+import onl.tesseract.srp.territory.domain.model.guild.enums.GuildRole;
 import onl.tesseract.srp.territory.domain.port.userside.guild.GuildService;
 import org.springframework.stereotype.Component;
 
@@ -28,9 +29,10 @@ public class GuildServiceMembershipPort implements GuildMembershipPort {
                 .isPresent();
     }
 
+    /** Les adjoints et le chef gèrent le tableau de leur guilde. */
     @Override
     public boolean canManageBoard(GuildId guildId, PlayerId player) {
-        return isMember(guildId, player) && guildService.getMemberRole(player.value()).canManageBoard();
+        return isMember(guildId, player) && guildService.getMemberRole(player.value()).compareTo(GuildRole.Adjoint) >= 0;
     }
 
     @Override

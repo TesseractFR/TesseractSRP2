@@ -99,10 +99,10 @@ Le domaine n’a aucune annotation Spring. Il utilise `PlayerId`, `MaterialName`
 | B7 #170, valeur et récompense | Prix de base de `itemValue.yml` |
 | B2 #72, `MoneyService` et journal | `PlayerMoneyService.addMoney` |
 | A7 #70, comptage à partir d’une qualité | Boucle sur les qualités avec `CustomItemService` |
-| E4 #92, banque de guilde | `GuildService.payFromBank` et `GuildService.addCommissionIncome` |
+| E4 #92, banque de guilde | `GuildService.payFromBank` et `GuildService.addIncome` |
 | F8 #146, structures du spawn | Aucune : les recettes de tier 1 ne sont pas encore disponibles au spawn |
 
-`GuildService.addCommissionIncome` crédite la banque et donne l’XP de guilde, avec le passage de niveau et son `GuildLevelUpEvent`.
+`GuildService.addIncome` crédite la banque et donne l’XP de guilde, avec le passage de niveau et son `GuildLevelUpEvent`.
 
 ## Critères d’acceptation
 

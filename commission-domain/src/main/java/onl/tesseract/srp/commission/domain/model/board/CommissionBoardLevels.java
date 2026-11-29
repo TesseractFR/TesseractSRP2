@@ -13,7 +13,23 @@ import onl.tesseract.srp.commission.domain.model.commission.CommissionType;
  * @param moneyBonusLevel niveau du bonus d'argent, dont le taux vient de la configuration
  */
 public record CommissionBoardLevels(int boardTier, int maxHarvestTier, int maxCraftTier, int harvestSlots, int craftSlots,
-                          int moneyBonusLevel) {
+                                    int moneyBonusLevel) {
+
+    /** Vérifie que les tiers valent au moins 1, et que les emplacements et le bonus ne sont pas négatifs. */
+    public CommissionBoardLevels {
+        if (boardTier < 1 || maxHarvestTier < 1 || maxCraftTier < 1) {
+            throw new IllegalArgumentException("Les tiers d'un tableau valent au moins 1 : tableau " + boardTier
+                    + ", récolte " + maxHarvestTier + ", artisanat " + maxCraftTier);
+        }
+        if (harvestSlots < 0 || craftSlots < 0) {
+            throw new IllegalArgumentException("Le nombre d'emplacements ne peut pas être négatif : récolte " + harvestSlots
+                    + ", artisanat " + craftSlots);
+        }
+        if (moneyBonusLevel < 0) {
+            throw new IllegalArgumentException("Le niveau du bonus d'argent ne peut pas être négatif : " + moneyBonusLevel);
+        }
+    }
+
     /** Niveaux de départ d'un tableau de guilde : tout au premier niveau, une commission par type et par partie. */
     public static final CommissionBoardLevels GUILD_BOARD_START = new CommissionBoardLevels(1, 1, 1, 1, 1, 0);
 

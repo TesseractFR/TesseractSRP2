@@ -68,6 +68,8 @@ Un refus métier est une **exception** de la hiérarchie `CommissionException`. 
 
 ## 2. Modèle
 
+Chaque modèle garantit sa propre intégrité à la création : les champs objets sont `@NonNull` (Lombok), les identifiants valent au moins 1, les quantités et les tiers au moins 1, les compteurs, montants et emplacements ne sont jamais négatifs. Les méthodes refusent aussi un argument hors de son intervalle (nombre d'items au-delà du reste à livrer, tirage hors de [0 ; 1[).
+
 ### `CommissionBoard` (agrégat)
 
 Classe et non record : ses niveaux et sa taxe changent, mais seulement par des méthodes métier. La pose du tableau dans le monde n'est pas gérée ici : c'est le moteur des structures qui s'en charge.
@@ -105,7 +107,7 @@ L'état des conditions du prochain palier d'une amélioration : le palier visé,
 
 ### `CommissionBoardUpgradeStep` et `CommissionBoardDeliveryRequirement` (records)
 
-Un palier a un coût en lys, un tier de tableau minimal (1 pour le tier du tableau lui-même) et une liste de `CommissionBoardDeliveryRequirement` : type de commission, qualité minimale et nombre d'items. Seul le tier du tableau a des conditions de livraison.
+Un palier a un coût en lys (`MoneyValue`, strictement positif), un tier de tableau minimal (1 pour le tier du tableau lui-même) et une liste de `CommissionBoardDeliveryRequirement` : type de commission, qualité minimale et nombre d'items. Seul le tier du tableau a des conditions de livraison.
 
 ### `Commission` et `CommissionDraft` (records)
 
@@ -125,7 +127,7 @@ La somme des parts vaut donc exactement `total`, quel que soit le découpage des
 
 Une livraison calculée : `commissionId`, `boardId`, `itemCount`, `playerEarnings`, `guildTax`, `guildXp`, `isGuildMember`, `completesCommission`. Elle sert à l'affichage dans les menus et à l'enregistrement.
 
-Les montants sont des `int` et non des `MoneyValue` : une petite livraison peut rapporter zéro lys, et `MoneyValue` n'accepte que des montants strictement positifs.
+Les montants sont stockés en `int` validés (positifs ou nuls) : une petite livraison peut rapporter zéro lys, et la taxe vaut zéro pour un membre ou au spawn, alors que `MoneyValue` n'accepte que des montants strictement positifs. `findPlayerEarnings` et `findGuildTax` les exposent en `Optional<MoneyValue>`, vide quand le montant est nul, comme `Contract.computeMoneyBonus`.
 
 ### `CommissionCatalogItem` (record)
 
@@ -161,7 +163,7 @@ Les montants sont des `int` et non des `MoneyValue` : une petite livraison peut 
 | `GuildMembershipPort` | `isMember`, `canManageBoard`, `findAllMembers` | Appartenance, rôle et membres |
 | `GuildBankPort` | `getBankBalance`, `withdrawFromBank` | Banque ; `withdrawFromBank` renvoie `false` sans rien retirer si les fonds manquent |
 | `GuildIncomePort` | `addCommissionIncome(guildId, usageTax, xp)` | Verse à la guilde la taxe et l'XP d'une livraison |
-| `PlayerPaymentPort` | `pay(player, amount)` | Verse un gain de livraison, positif ou nul, au joueur |
+| `PlayerPaymentPort` | `pay(player, MoneyValue)` | Verse un gain de livraison au joueur ; un gain nul n'est pas versé |
 | `PlayerMaterialPort` | `countAtLeast`, `removeAtLeast` | Comptage et retrait à partir d'une qualité ; l'appelant compte avant de retirer |
 
 ## 4. `CommissionBoardRefillService`
@@ -242,7 +244,7 @@ sequenceDiagram
 
 - La progression est enregistrée **avant** le retrait des items et les paiements : si la base échoue, rien n'a été retiré ni versé, et il n'y a jamais d'items à rendre.
 - Tout s'exécute sur le thread principal du serveur : entre la lecture de la commission, le comptage des items et leur retrait, rien ne peut changer. Il n'y a donc ni contrôle de concurrence, ni cas « items manquants au retrait ».
-- Un gain n'est jamais négatif : `PlayerPaymentPort.pay` ne refuse jamais le versement.
+- Un gain est strictement positif quand il est versé (`findPlayerEarnings`) : `PlayerPaymentPort.pay` ne refuse jamais le versement.
 - Risque accepté : la progression, le retrait et les paiements ne sont pas dans une même transaction. Si le retrait ou un paiement échoue après l'enregistrement, la progression a avancé sans que tout soit appliqué ; c'est limité à la quantité de cette livraison.
 - La livraison n'est pas en tout ou rien : le joueur donne ce qu'il peut, jusqu'à la quantité restante.
 - Sans item livrable, c'est `ItemQualityTooLowException` si le joueur a l'item à une qualité plus basse, sinon `NoItemToDeliverException`.

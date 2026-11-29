@@ -22,6 +22,7 @@ import onl.tesseract.srp.commission.domain.port.serverside.CommissionConfigRepos
 import onl.tesseract.srp.commission.domain.port.serverside.CommissionRepository;
 import onl.tesseract.srp.commission.domain.port.serverside.GuildBankPort;
 import onl.tesseract.srp.commission.domain.port.serverside.GuildMembershipPort;
+import onl.tesseract.srp.common.domain.model.MoneyValue;
 import onl.tesseract.srp.common.domain.model.PlayerId;
 import onl.tesseract.srp.common.domain.model.enums.Quality;
 import org.junit.jupiter.api.BeforeEach;
@@ -36,7 +37,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -78,10 +78,10 @@ class CommissionBoardManagementServiceTest {
         when(commissionBoardService.getBoard(GUILD_BOARD_ID)).thenReturn(guildBoard);
         when(guildMembershipPort.canManageBoard(GUILD_ID, MANAGER)).thenReturn(true);
         when(commissionConfigRepository.findUpgradeStep(CommissionBoardUpgradeType.HARVEST_SLOTS, 2))
-                .thenReturn(Optional.of(new CommissionBoardUpgradeStep(1000, 1, List.of())));
+                .thenReturn(Optional.of(new CommissionBoardUpgradeStep(MoneyValue.of(1000), 1, List.of())));
         when(commissionConfigRepository.findUpgradeStep(CommissionBoardUpgradeType.BOARD_TIER, 2))
-                .thenReturn(Optional.of(new CommissionBoardUpgradeStep(1000, 1, List.of(GOOD_HARVEST))));
-        when(guildBankPort.withdrawFromBank(GUILD_ID, 1000)).thenReturn(true);
+                .thenReturn(Optional.of(new CommissionBoardUpgradeStep(MoneyValue.of(1000), 1, List.of(GOOD_HARVEST))));
+        when(guildBankPort.withdrawFromBank(GUILD_ID, MoneyValue.of(1000))).thenReturn(true);
     }
 
     @Test
@@ -102,7 +102,7 @@ class CommissionBoardManagementServiceTest {
         // then
         assertEquals(2, guildBoard.getLevels().harvestSlots());
         assertEquals(1, guildBoard.getLevels().craftSlots());
-        verify(guildBankPort).withdrawFromBank(GUILD_ID, 1000);
+        verify(guildBankPort).withdrawFromBank(GUILD_ID, MoneyValue.of(1000));
         verify(commissionBoardRepository).save(guildBoard);
         verify(commissionBoardRefillService).refillBoard(guildBoard);
     }
@@ -112,7 +112,7 @@ class CommissionBoardManagementServiceTest {
         // when / then
         assertThrows(CommissionBoardManagementNotAllowedException.class,
                 () -> commissionBoardManagementService.upgradeBoard(EXTERNAL, GUILD_BOARD_ID, CommissionBoardUpgradeType.HARVEST_SLOTS));
-        verify(guildBankPort, never()).withdrawFromBank(any(), anyInt());
+        verify(guildBankPort, never()).withdrawFromBank(any(), any());
     }
 
     @Test
@@ -139,12 +139,12 @@ class CommissionBoardManagementServiceTest {
     void upgradeBoard_throwsAndKeepsTheBankWhenTheBoardTierIsTooLow() {
         // given
         when(commissionConfigRepository.findUpgradeStep(CommissionBoardUpgradeType.HARVEST_SLOTS, 2))
-                .thenReturn(Optional.of(new CommissionBoardUpgradeStep(1000, 2, List.of())));
+                .thenReturn(Optional.of(new CommissionBoardUpgradeStep(MoneyValue.of(1000), 2, List.of())));
 
         // when / then
         assertThrows(CommissionBoardTierTooLowException.class,
                 () -> commissionBoardManagementService.upgradeBoard(MANAGER, GUILD_BOARD_ID, CommissionBoardUpgradeType.HARVEST_SLOTS));
-        verify(guildBankPort, never()).withdrawFromBank(any(), anyInt());
+        verify(guildBankPort, never()).withdrawFromBank(any(), any());
     }
 
     @Test
@@ -155,7 +155,7 @@ class CommissionBoardManagementServiceTest {
         // when / then
         assertThrows(NotEnoughDeliveredItemsException.class,
                 () -> commissionBoardManagementService.upgradeBoard(MANAGER, GUILD_BOARD_ID, CommissionBoardUpgradeType.BOARD_TIER));
-        verify(guildBankPort, never()).withdrawFromBank(any(), anyInt());
+        verify(guildBankPort, never()).withdrawFromBank(any(), any());
     }
 
     @Test
@@ -190,7 +190,7 @@ class CommissionBoardManagementServiceTest {
     @Test
     void upgradeBoard_throwsAndKeepsTheBoardWhenTheBankCannotPay() {
         // given
-        when(guildBankPort.withdrawFromBank(GUILD_ID, 1000)).thenReturn(false);
+        when(guildBankPort.withdrawFromBank(GUILD_ID, MoneyValue.of(1000))).thenReturn(false);
 
         // when / then
         assertThrows(NotEnoughBankMoneyException.class,
@@ -229,7 +229,7 @@ class CommissionBoardManagementServiceTest {
     void getMaxLevelAtBoardTier_stopsAtTheFirstStepThatNeedsAHigherBoardTier() {
         // given : le palier 2 est accessible au tier 1, le palier 3 demande le tier 2
         when(commissionConfigRepository.findUpgradeStep(CommissionBoardUpgradeType.HARVEST_SLOTS, 3))
-                .thenReturn(Optional.of(new CommissionBoardUpgradeStep(2000, 2, List.of())));
+                .thenReturn(Optional.of(new CommissionBoardUpgradeStep(MoneyValue.of(2000), 2, List.of())));
 
         // when
         int maxLevel = commissionBoardManagementService.getMaxLevelAtBoardTier(guildBoard, CommissionBoardUpgradeType.HARVEST_SLOTS);

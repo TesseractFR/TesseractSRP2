@@ -22,6 +22,7 @@ import onl.tesseract.srp.commission.domain.port.serverside.GuildBankPort;
 import onl.tesseract.srp.commission.domain.port.serverside.GuildMembershipPort;
 import onl.tesseract.srp.common.domain.model.PlayerId;
 
+import java.math.BigDecimal;
 import java.util.Optional;
 
 /** Gère un tableau de guilde : qui peut le gérer, ses améliorations payées par la banque, et sa taxe d'usage. */
@@ -149,7 +150,7 @@ public class CommissionBoardManagementService {
 
     private CommissionBoardUpgradeConditions evaluateConditions(CommissionBoard commissionBoard, CommissionBoardUpgradeStep step) {
         boolean hasEnoughMoney = commissionBoard.findGuildId()
-                .map(guildId -> guildBankPort.getBankBalance(guildId) >= step.cost())
+                .map(guildId -> BigDecimal.valueOf(guildBankPort.getBankBalance(guildId)).compareTo(step.cost().value()) >= 0)
                 .orElse(false);
         boolean hasBoardTier = commissionBoard.getLevels().boardTier() >= step.requiredBoardTier();
         return new CommissionBoardUpgradeConditions(step, hasEnoughMoney, hasBoardTier, step.deliveryRequirements().stream()

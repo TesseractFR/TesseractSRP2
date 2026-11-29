@@ -115,7 +115,7 @@ Une panne de base annule toute la transaction. Les gains du livreur et de la gui
 Lit `plugins/Tesseract/commission/commissions.yml` (chemin relatif au dossier du serveur). Le modèle est dans les ressources du plugin, qui le copie sur le serveur au démarrage, avant de créer les beans : le fichier est donc toujours présent. La classe implémente le port `CommissionConfigRepository` du domaine et l'interface `CommissionCatalogConfig` de l'adapter, qui sert au catalogue.
 
 - **Chargement** : le fichier est lu une fois, à la création du bean, dans un record `CommissionConfig` ; une modification demande un redémarrage.
-- **Validation au démarrage** : une valeur invalide empêche le démarrage au lieu de faire échouer un clic plus tard. `CommissionConfig` vérifie les taux (part du spawn strictement positive, XP, bonus et poids de rareté positifs ou nuls), les slots du spawn (au moins 1) et les tiers de récolte (au moins 1) ; `UsageTaxRate` la taxe par défaut ; `CommissionQualityWeights` et `QuantityRate` les poids et coefficients de qualité ; `CommissionRarityQuantity` vérifie la quantité (au moins 1) et la variance ; `CommissionBoardUpgradeStep` le prix et le tier requis. Une qualité ou un type inconnu, ou une condition de livraison sans `quality`, est aussi refusé. Seules les erreurs qu'une modification du fichier peut produire sont vérifiées.
+- **Validation au démarrage** : une valeur invalide empêche le démarrage au lieu de faire échouer un clic plus tard. `CommissionConfig` vérifie les taux (part du spawn strictement positive, XP, bonus et poids de rareté positifs ou nuls), les slots du spawn (au moins 1) et les tiers de récolte (au moins 1) ; `UsageTaxRate` la taxe par défaut ; `CommissionQualityWeights` et `QuantityRate` les poids et coefficients de qualité ; `CommissionRarityQuantity` vérifie la quantité (au moins 1) et la variance ; `CommissionBoardUpgradeStep` le tier requis, et `MoneyValue` un prix strictement positif. Une qualité, une rareté ou un type inconnu, ou une condition de livraison sans `quality`, est aussi refusé. Seules les erreurs qu'une modification du fichier peut produire sont vérifiées.
 
 | Méthode | Clé | Absent du fichier |
 |---|---|---|
@@ -152,13 +152,13 @@ Un item sans prix (`customItemService.hasMoneyValue`) est ignoré avec un warnin
 
 Tous s'appuient sur `GuildService` de `territory-domain` :
 
-- `GuildServiceMembershipPort` : `isMember` compare la guilde du joueur à celle du tableau ; `canManageBoard` demande en plus `GuildRole.canManageBoard()` (Adjoint ou chef).
+- `GuildServiceMembershipPort` : `isMember` compare la guilde du joueur à celle du tableau ; `canManageBoard` demande en plus le rang Adjoint ou chef.
 - `GuildServiceBankPort` : `getGuildMoney` et `payFromBank`.
-- `GuildServiceIncomePort` : `addCommissionIncome`.
+- `GuildServiceIncomePort` : `GuildService.addIncome`.
 
 ### 5.2 bis `PlayerServicePaymentPort` (→ `PlayerPaymentPort`)
 
-`PlayerMoneyService.addMoney`, qui ne refuse jamais un gain positif ou nul. Le bean est nommé `commissionPlayerPaymentPort`, car le module contrat déclare une classe du même nom.
+`PlayerMoneyService.addMoney`, avec le `MoneyValue` converti en `int`. Le gain versé est strictement positif, donc jamais refusé. Le bean est nommé `commissionPlayerPaymentPort`, car le module contrat déclare une classe du même nom.
 
 ### 5.3 `CustomItemPlayerMaterialPort` (→ `PlayerMaterialPort`)
 
@@ -232,7 +232,7 @@ Lignes de lore et libellés : `describeCommissionHeader` (type et tier, ou type 
 
 ## 8. Liens avec les autres modules
 
-- `territory-domain` : `GuildService` fournit `getGuildMoney`, `getMemberIds`, `addCommissionIncome`, `payFromBank`, et publie `GuildDeletedEvent` à la suppression ; `GuildRole.canManageBoard()`.
+- `territory-domain` : `GuildService` fournit `getGuildMoney`, `getMemberIds`, `addIncome`, `payFromBank`, et publie `GuildDeletedEvent` à la suppression.
 - `territory-adapter` : `NatureProtectionListener` laisse le staff poser l'item du tableau dans la nature, pour les tableaux du spawn. La pose des tableaux de guilde relève du moteur des structures.
 - `skill-domain` : `SkillService.findAllSkills()` fournit les recettes au catalogue.
 - `customItem` : `MoneyRepository.hasValue` et `CustomItemService.hasMoneyValue`.
@@ -263,7 +263,7 @@ sequenceDiagram
     S->>R: recordDelivery (progression, compteurs)
     S->>M: removeAtLeast
     S->>P: pay
-    S->>G: addCommissionIncome (tableau de guilde)
+    S->>G: addIncome (tableau de guilde)
     D->>J: message de réussite ou de refus
     D->>B: reopenWithUpToDateBoard
 ```

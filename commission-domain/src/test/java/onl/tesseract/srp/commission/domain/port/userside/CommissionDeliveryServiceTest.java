@@ -108,7 +108,7 @@ class CommissionDeliveryServiceTest {
         InOrder deliveryOrder = inOrder(commissionRepository, playerMaterialPort, playerPaymentPort, guildIncomePort);
         deliveryOrder.verify(commissionRepository).recordDelivery(delivery);
         deliveryOrder.verify(playerMaterialPort).removeAtLeast(MEMBER, WOOD, Quality.NORMAL, 5);
-        deliveryOrder.verify(playerPaymentPort).pay(MEMBER, 50);
+        deliveryOrder.verify(playerPaymentPort).pay(MEMBER, MoneyValue.of(50));
         deliveryOrder.verify(guildIncomePort).addCommissionIncome(GUILD_ID, 0, delivery.guildXp());
         assertEquals(50, delivery.playerEarnings());
     }
@@ -123,7 +123,7 @@ class CommissionDeliveryServiceTest {
         commissionDeliveryService.deliver(EXTERNAL, COMMISSION_ID);
 
         // then
-        verify(playerPaymentPort).pay(EXTERNAL, 38);
+        verify(playerPaymentPort).pay(EXTERNAL, MoneyValue.of(38));
         verify(guildIncomePort).addCommissionIncome(GUILD_ID, 12, 25);
     }
 
@@ -139,8 +139,22 @@ class CommissionDeliveryServiceTest {
         commissionDeliveryService.deliver(EXTERNAL, COMMISSION_ID);
 
         // then
-        verify(playerPaymentPort).pay(EXTERNAL, 50);
+        verify(playerPaymentPort).pay(EXTERNAL, MoneyValue.of(50));
         verify(guildIncomePort, never()).addCommissionIncome(any(), anyInt(), anyInt());
+    }
+
+    @Test
+    void deliver_paysNothingWhenTheShareRoundsToZero() {
+        // given : 300 items pour 100 lys, un seul item livré rapporte moins d'un lys
+        givenCommission(new Commission(COMMISSION_ID, GUILD_BOARD_ID, CommissionBoardPart.PUBLIC, CommissionType.HARVEST, WOOD, 300, 0,
+                Quality.NORMAL, MoneyValue.of(100)));
+        givenOwnedItems(MEMBER, 1);
+
+        // when
+        commissionDeliveryService.deliver(MEMBER, COMMISSION_ID);
+
+        // then
+        verify(playerPaymentPort, never()).pay(any(), any());
     }
 
     @Test

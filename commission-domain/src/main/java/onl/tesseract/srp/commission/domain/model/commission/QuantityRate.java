@@ -19,6 +19,9 @@ public record QuantityRate(double value) {
 
     /** @return {@code quantité × coefficient}, arrondi à l'unité la plus proche, avec un minimum de un */
     public int applyTo(int quantity) {
+        if (quantity < 1) {
+            throw new IllegalArgumentException("La quantité doit être au moins 1 : " + quantity);
+        }
         return (int) Math.max(1, Math.round(quantity * value));
     }
 }

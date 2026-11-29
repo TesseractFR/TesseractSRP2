@@ -17,6 +17,6 @@ public class GuildServiceIncomePort implements GuildIncomePort {
 
     @Override
     public void addCommissionIncome(GuildId guildId, int usageTax, int xp) {
-        guildService.addCommissionIncome(guildId.value(), usageTax, xp);
+        guildService.addIncome(guildId.value(), usageTax, xp);
     }
 }

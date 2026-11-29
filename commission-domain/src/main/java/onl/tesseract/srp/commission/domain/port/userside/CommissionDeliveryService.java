@@ -88,7 +88,7 @@ public class CommissionDeliveryService {
 
         commissionRepository.recordDelivery(delivery);
         playerMaterialPort.removeAtLeast(player, commission.material(), commission.minimalQuality(), delivery.itemCount());
-        playerPaymentPort.pay(player, delivery.playerEarnings());
+        delivery.findPlayerEarnings().ifPresent(earnings -> playerPaymentPort.pay(player, earnings));
         commissionBoard.findGuildId()
                 .ifPresent(guildId -> guildIncomePort.addCommissionIncome(guildId, delivery.guildTax(), delivery.guildXp()));
         if (delivery.completesCommission()) {

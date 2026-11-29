@@ -22,4 +22,10 @@ class QuantityRateTest {
         // when / then
         assertThrows(IllegalArgumentException.class, () -> new QuantityRate(0));
     }
+
+    @Test
+    void applyTo_throwsWhenTheQuantityIsNotPositive() {
+        // when / then
+        assertThrows(IllegalArgumentException.class, () -> QuantityRate.NEUTRAL.applyTo(0));
+    }
 }

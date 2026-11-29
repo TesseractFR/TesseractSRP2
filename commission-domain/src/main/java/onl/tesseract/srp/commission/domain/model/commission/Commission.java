@@ -1,5 +1,6 @@
 package onl.tesseract.srp.commission.domain.model.commission;
 
+import lombok.NonNull;
 import onl.tesseract.srp.commission.domain.model.board.CommissionBoardId;
 import onl.tesseract.srp.commission.domain.model.board.CommissionBoardPart;
 import onl.tesseract.srp.common.domain.model.MoneyValue;
@@ -12,9 +13,19 @@ import onl.tesseract.srp.common.domain.model.item.MaterialName;
  * @param deliveredQuantity quantité déjà livrée, entre zéro et {@code quantity}
  * @param reward            récompense totale, figée à la génération
  */
-public record Commission(CommissionId id, CommissionBoardId boardId, CommissionBoardPart part,
-                         CommissionType type, MaterialName material, int quantity,
-                         int deliveredQuantity, Quality minimalQuality, MoneyValue reward) {
+public record Commission(@NonNull CommissionId id, @NonNull CommissionBoardId boardId, @NonNull CommissionBoardPart part,
+                         @NonNull CommissionType type, @NonNull MaterialName material, int quantity,
+                         int deliveredQuantity, @NonNull Quality minimalQuality, @NonNull MoneyValue reward) {
+
+    /** Vérifie que la quantité demandée vaut au moins 1 et que la quantité livrée reste entre zéro et elle. */
+    public Commission {
+        if (quantity < 1) {
+            throw new IllegalArgumentException("La quantité d'une commission doit être au moins 1 : " + quantity);
+        }
+        if (deliveredQuantity < 0 || deliveredQuantity > quantity) {
+            throw new IllegalArgumentException("La quantité livrée doit être entre 0 et " + quantity + " : " + deliveredQuantity);
+        }
+    }
 
     /** @return quantité qu'il reste à livrer */
     public int getRemainingQuantity() {
@@ -41,9 +52,16 @@ public record Commission(CommissionId id, CommissionBoardId boardId, CommissionB
      * exactement {@code total}, quel que soit le découpage des livraisons.
      *
      * @param total montant réparti sur toute la commission : sa récompense, ou l'XP qu'elle donne à la guilde
+     * @param itemCount entre zéro et la quantité restante
      * @return part de {@code total} rapportée par les {@code itemCount} prochains items
      */
     public int computeProgressShareOf(int total, int itemCount) {
+        if (total < 0) {
+            throw new IllegalArgumentException("Le montant à répartir ne peut pas être négatif : " + total);
+        }
+        if (itemCount < 0 || itemCount > getRemainingQuantity()) {
+            throw new IllegalArgumentException("Le nombre d'items doit être entre 0 et " + getRemainingQuantity() + " : " + itemCount);
+        }
         return computeTotalShareAfter(total, deliveredQuantity + itemCount) - computeTotalShareAfter(total, deliveredQuantity);
     }
 

@@ -119,7 +119,7 @@ public class CommissionManagementMenu extends ItemAdderMenu {
     private static List<Component> describeConditions(CommissionBoardUpgradeConditions conditions) {
         List<Component> loreLines = new ArrayList<>();
         loreLines.add(CommissionDisplay.coloredText("Conditions", NamedTextColor.GOLD));
-        loreLines.add(CommissionDisplay.labeledValue("• Coût : ", conditions.step().cost() + " lys",
+        loreLines.add(CommissionDisplay.labeledValue("• Coût : ", conditions.step().cost().value() + " lys",
                 toConditionColor(conditions.hasEnoughMoney())));
         if (conditions.step().requiredBoardTier() > 1) {
             loreLines.add(CommissionDisplay.labeledValue("• Tier du tableau : ", String.valueOf(conditions.step().requiredBoardTier()),

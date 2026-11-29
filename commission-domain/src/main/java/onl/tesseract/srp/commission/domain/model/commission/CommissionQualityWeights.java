@@ -1,5 +1,6 @@
 package onl.tesseract.srp.commission.domain.model.commission;
 
+import lombok.NonNull;
 import onl.tesseract.srp.common.domain.model.enums.Quality;
 
 import java.util.EnumMap;
@@ -11,7 +12,7 @@ import java.util.Map;
  *
  * @param weights poids par qualité, positifs ou nuls, dont au moins un strictement positif
  */
-public record CommissionQualityWeights(Map<Quality, Double> weights) {
+public record CommissionQualityWeights(@NonNull Map<Quality, Double> weights) {
 
     public CommissionQualityWeights {
         weights.forEach((quality, weight) -> {
@@ -39,6 +40,9 @@ public record CommissionQualityWeights(Map<Quality, Double> weights) {
      * @return la qualité tirée, jamais une qualité de poids nul
      */
     public Quality pick(double uniformDraw) {
+        if (uniformDraw < 0 || uniformDraw >= 1) {
+            throw new IllegalArgumentException("Le tirage doit être dans [0, 1[ : " + uniformDraw);
+        }
         double remainingWeight = uniformDraw * weights.values().stream().mapToDouble(Double::doubleValue).sum();
         // Toujours remplacée dans la boucle : le constructeur garantit au moins un poids strictement positif.
         Quality lastDrawableQuality = Quality.values()[0];

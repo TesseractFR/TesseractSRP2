@@ -55,10 +55,10 @@ public final class CommissionDisplay {
         }
         loreLines.add(coloredText("Ta livraison", NamedTextColor.GOLD));
         loreLines.add(labeledValue(BULLET + "Items : ", String.valueOf(delivery.itemCount()), NamedTextColor.WHITE));
-        if (delivery.guildTax() > 0) {
+        delivery.findGuildTax().ifPresent(guildTax -> {
             loreLines.add(labeledValue(BULLET + "Valeur : ", delivery.getItemsValue() + " lys", NamedTextColor.WHITE));
-            loreLines.add(labeledValue(BULLET + "Taxe de la guilde : ", "-" + delivery.guildTax() + " lys", NamedTextColor.RED));
-        }
+            loreLines.add(labeledValue(BULLET + "Taxe de la guilde : ", "-" + guildTax.value() + " lys", NamedTextColor.RED));
+        });
         loreLines.add(labeledValue(BULLET + "Gain total : ", delivery.playerEarnings() + " lys", NamedTextColor.GREEN));
         if (delivery.isGuildMember() && delivery.guildXp() > 0) {
             loreLines.add(labeledValue(BULLET + "XP de guilde : ", "+" + delivery.guildXp(), NamedTextColor.AQUA));

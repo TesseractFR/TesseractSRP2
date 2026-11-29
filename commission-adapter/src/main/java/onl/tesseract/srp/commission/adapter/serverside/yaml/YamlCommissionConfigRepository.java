@@ -8,8 +8,10 @@ import onl.tesseract.srp.commission.domain.model.commission.CommissionQualityWei
 import onl.tesseract.srp.commission.domain.model.commission.CommissionType;
 import onl.tesseract.srp.commission.domain.model.commission.QuantityRate;
 import onl.tesseract.srp.commission.domain.port.serverside.CommissionConfigRepository;
+import onl.tesseract.srp.common.domain.model.MoneyValue;
 import onl.tesseract.srp.common.domain.model.enums.Quality;
 import onl.tesseract.srp.common.domain.model.item.MaterialName;
+import onl.tesseract.srp.customitem.domain.model.Rarity;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.springframework.stereotype.Component;
@@ -86,13 +88,13 @@ public class YamlCommissionConfigRepository implements CommissionConfigRepositor
     }
 
     @Override
-    public CommissionRarityQuantity getRarityQuantity(String rarityName) {
-        return commissionConfig.getRarityQuantity(rarityName);
+    public CommissionRarityQuantity getRarityQuantity(Rarity rarity) {
+        return commissionConfig.getRarityQuantity(rarity);
     }
 
     @Override
-    public double getRarityWeight(String rarityName) {
-        return commissionConfig.getRarityWeight(rarityName);
+    public double getRarityWeight(Rarity rarity) {
+        return commissionConfig.getRarityWeight(rarity);
     }
 
     /** Une valeur invalide empêche le démarrage. */
@@ -109,8 +111,8 @@ public class YamlCommissionConfigRepository implements CommissionConfigRepositor
                 yaml.getDouble("guild-xp-per-lys"),
                 readDefaultUsageTaxRate(yaml),
                 yaml.getInt("spawn-slots-per-type"),
-                readSection(yaml, "rarity-weights", ConfigurationSection::getDouble),
-                readSection(yaml, "quantity-by-rarity", YamlCommissionConfigRepository::readRarityQuantity),
+                readByRarity(yaml, "rarity-weights", ConfigurationSection::getDouble),
+                readByRarity(yaml, "quantity-by-rarity", YamlCommissionConfigRepository::readRarityQuantity),
                 readQualityWeights(yaml),
                 readByQuality(yaml, "quantity-rate-by-quality", (section, qualityName) -> new QuantityRate(section.getDouble(qualityName))),
                 harvestTiers,
@@ -133,6 +135,14 @@ public class YamlCommissionConfigRepository implements CommissionConfigRepositor
                                                      BiFunction<ConfigurationSection, String, T> valueReader) {
         Map<Quality, T> values = new EnumMap<>(Quality.class);
         readSection(yaml, sectionName, valueReader).forEach((qualityName, value) -> values.put(Quality.valueOf(qualityName), value));
+        return values;
+    }
+
+    /** @return les valeurs de la section indexées par rareté ; un nom de rareté inconnu empêche le démarrage */
+    private static <T> Map<Rarity, T> readByRarity(ConfigurationSection yaml, String sectionName,
+                                                   BiFunction<ConfigurationSection, String, T> valueReader) {
+        Map<Rarity, T> values = new EnumMap<>(Rarity.class);
+        readSection(yaml, sectionName, valueReader).forEach((rarityName, value) -> values.put(Rarity.valueOf(rarityName), value));
         return values;
     }
 
@@ -159,7 +169,7 @@ public class YamlCommissionConfigRepository implements CommissionConfigRepositor
         if (stepSection == null) {
             throw new IllegalArgumentException("Le palier " + upgradeSection.getCurrentPath() + "." + level + " doit être une section");
         }
-        return new CommissionBoardUpgradeStep(stepSection.getInt("cost"), stepSection.getInt("board-tier", 1),
+        return new CommissionBoardUpgradeStep(MoneyValue.of(stepSection.getInt("cost")), stepSection.getInt("board-tier", 1),
                 readDeliveryRequirements(stepSection));
     }
 

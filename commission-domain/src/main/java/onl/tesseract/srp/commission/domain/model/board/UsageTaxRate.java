@@ -25,6 +25,9 @@ public record UsageTaxRate(int percent) {
 
     /** La taxe est arrondie à l'unité inférieure : le joueur n'est jamais taxé plus que le taux affiché. */
     public int computeTaxOn(int amount) {
+        if (amount < 0) {
+            throw new IllegalArgumentException("Le montant taxé ne peut pas être négatif : " + amount);
+        }
         return amount * percent / 100;
     }
 }

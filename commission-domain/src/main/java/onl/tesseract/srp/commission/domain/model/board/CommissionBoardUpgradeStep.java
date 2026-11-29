@@ -1,5 +1,8 @@
 package onl.tesseract.srp.commission.domain.model.board;
 
+import lombok.NonNull;
+import onl.tesseract.srp.common.domain.model.MoneyValue;
+
 import java.util.List;
 
 /**
@@ -9,12 +12,11 @@ import java.util.List;
  * @param requiredBoardTier    tier du tableau minimal ; 1 pour le tier du tableau lui-même
  * @param deliveryRequirements livraisons à avoir faites, pour le tier du tableau ; liste vide pour les autres
  */
-public record CommissionBoardUpgradeStep(int cost, int requiredBoardTier,
-                                         List<CommissionBoardDeliveryRequirement> deliveryRequirements) {
+public record CommissionBoardUpgradeStep(@NonNull MoneyValue cost, int requiredBoardTier,
+                                         @NonNull List<CommissionBoardDeliveryRequirement> deliveryRequirements) {
+
+    /** Vérifie que le tier de tableau requis vaut au moins 1. */
     public CommissionBoardUpgradeStep {
-        if (cost < 0) {
-            throw new IllegalArgumentException("Le prix d'une amélioration ne peut pas être négatif : " + cost);
-        }
         if (requiredBoardTier < 1) {
             throw new IllegalArgumentException("Le tier de tableau requis vaut au moins 1 : " + requiredBoardTier);
         }

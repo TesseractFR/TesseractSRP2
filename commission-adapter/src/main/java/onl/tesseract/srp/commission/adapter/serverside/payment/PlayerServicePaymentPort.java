@@ -1,6 +1,7 @@
 package onl.tesseract.srp.commission.adapter.serverside.payment;
 
 import onl.tesseract.srp.commission.domain.port.serverside.PlayerPaymentPort;
+import onl.tesseract.srp.common.domain.model.MoneyValue;
 import onl.tesseract.srp.common.domain.model.PlayerId;
 import onl.tesseract.srp.player.domain.port.userside.PlayerMoneyService;
 import org.springframework.stereotype.Component;
@@ -19,7 +20,7 @@ public class PlayerServicePaymentPort implements PlayerPaymentPort {
     }
 
     @Override
-    public void pay(PlayerId player, int amount) {
-        playerMoneyService.addMoney(player, amount);
+    public void pay(PlayerId player, MoneyValue amount) {
+        playerMoneyService.addMoney(player, amount.value().intValueExact());
     }
 }

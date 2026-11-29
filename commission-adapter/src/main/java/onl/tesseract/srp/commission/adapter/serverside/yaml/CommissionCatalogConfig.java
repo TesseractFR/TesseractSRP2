@@ -1,6 +1,7 @@
 package onl.tesseract.srp.commission.adapter.serverside.yaml;
 
 import onl.tesseract.srp.common.domain.model.item.MaterialName;
+import onl.tesseract.srp.customitem.domain.model.Rarity;
 
 import java.util.Map;
 
@@ -13,8 +14,8 @@ public interface CommissionCatalogConfig {
      * @return quantité de base et variance d'un item de cette rareté,
      * {@link CommissionRarityQuantity#DEFAULT} si elle n'est pas configurée
      */
-    CommissionRarityQuantity getRarityQuantity(String rarityName);
+    CommissionRarityQuantity getRarityQuantity(Rarity rarity);
 
     /** @return poids de tirage d'un item de cette rareté, zéro si elle n'est pas configurée */
-    double getRarityWeight(String rarityName);
+    double getRarityWeight(Rarity rarity);
 }

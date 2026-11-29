@@ -1,6 +1,7 @@
 package onl.tesseract.srp.commission.domain.port.serverside;
 
 import onl.tesseract.srp.commission.domain.model.board.GuildId;
+import onl.tesseract.srp.common.domain.model.MoneyValue;
 
 /** Port d'accès à la banque des guildes, pour payer les améliorations. */
 public interface GuildBankPort {
@@ -12,5 +13,5 @@ public interface GuildBankPort {
      *
      * @return {@code false} si la banque n'a pas assez de lys : rien n'est retiré
      */
-    boolean withdrawFromBank(GuildId guildId, int amount);
+    boolean withdrawFromBank(GuildId guildId, MoneyValue amount);
 }

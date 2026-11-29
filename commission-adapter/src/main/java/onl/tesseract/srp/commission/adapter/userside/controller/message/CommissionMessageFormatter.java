@@ -78,9 +78,7 @@ public class CommissionMessageFormatter {
      */
     public Optional<Component> formatGuildDeliveryNotice(String delivererName, Commission commission, CommissionDelivery delivery) {
         List<Component> guildGains = new ArrayList<>();
-        if (delivery.guildTax() > 0) {
-            guildGains.add(Component.text("+" + delivery.guildTax() + " lys", NamedTextColor.GREEN));
-        }
+        delivery.findGuildTax().ifPresent(guildTax -> guildGains.add(Component.text("+" + guildTax.value() + " lys", NamedTextColor.GREEN)));
         if (delivery.guildXp() > 0) {
             guildGains.add(formatGuildXp(delivery));
         }

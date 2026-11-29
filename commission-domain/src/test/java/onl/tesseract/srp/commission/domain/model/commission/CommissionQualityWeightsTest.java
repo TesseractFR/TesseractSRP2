@@ -38,4 +38,14 @@ class CommissionQualityWeightsTest {
         // when / then
         assertThrows(IllegalArgumentException.class, () -> new CommissionQualityWeights(weights));
     }
+
+    @Test
+    void pick_throwsWhenTheDrawIsOutsideZeroToOne() {
+        // given
+        CommissionQualityWeights weights = new CommissionQualityWeights(Map.of(Quality.POOR, 1.0));
+
+        // when / then
+        assertThrows(IllegalArgumentException.class, () -> weights.pick(1.0));
+        assertThrows(IllegalArgumentException.class, () -> weights.pick(-0.1));
+    }
 }
