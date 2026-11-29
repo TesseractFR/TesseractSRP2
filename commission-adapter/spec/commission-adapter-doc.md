@@ -115,7 +115,7 @@ Une panne de base annule toute la transaction. Les gains du livreur et de la gui
 Lit `plugins/Tesseract/commission/commissions.yml` (chemin relatif au dossier du serveur). Le modèle est dans les ressources du plugin, qui le copie sur le serveur au démarrage, avant de créer les beans : le fichier est donc toujours présent. La classe implémente le port `CommissionConfigRepository` du domaine et l'interface `CommissionCatalogConfig` de l'adapter, qui sert au catalogue.
 
 - **Chargement** : le fichier est lu une fois, à la création du bean, dans un record `CommissionConfig` ; une modification demande un redémarrage.
-- **Validation au démarrage** : une valeur invalide empêche le démarrage au lieu de faire échouer un clic plus tard. `CommissionConfig` vérifie les taux (part du spawn strictement positive, XP, bonus et poids de rareté positifs ou nuls), les slots du spawn (au moins 1) et les tiers de récolte (au moins 1) ; `UsageTaxRate` la taxe par défaut ; `CommissionQualityWeights` et `QuantityRate` les poids et coefficients de qualité ; `CommissionRarityQuantity` vérifie la quantité (au moins 1) et la variance ; `CommissionBoardUpgradeStep` le tier requis, et `MoneyValue` un prix strictement positif. Une qualité, une rareté ou un type inconnu, ou une condition de livraison sans `quality`, est aussi refusé. Seules les erreurs qu'une modification du fichier peut produire sont vérifiées.
+- **Validation au démarrage** : une valeur invalide empêche le démarrage au lieu de faire échouer un clic plus tard. `CommissionConfig` vérifie les taux (part du spawn strictement positive, XP, bonus et poids de rareté positifs ou nuls), les slots du spawn et des paliers d'emplacements (entre 1 et `CommissionBoardLevels.MAX_SLOTS`, soit 6, ce que le menu affiche) et les tiers de récolte (au moins 1) ; `UsageTaxRate` la taxe par défaut ; `CommissionQualityWeights` et `QuantityRate` les poids et coefficients de qualité ; `CommissionRarityQuantity` vérifie la quantité (au moins 1) et la variance ; `CommissionBoardUpgradeStep` le tier requis, et `MoneyValue` un prix positif ou nul. Les clés `cost` d'un palier et `value` du bonus d'argent sont obligatoires : Bukkit lirait une clé absente comme zéro, ce qui rendrait un palier gratuit sans prévenir. Une qualité, une rareté ou un type inconnu, ou une condition de livraison sans `quality`, est aussi refusé. Seules les erreurs qu'une modification du fichier peut produire sont vérifiées.
 
 | Méthode | Clé | Absent du fichier |
 |---|---|---|
@@ -158,7 +158,7 @@ Tous s'appuient sur `GuildService` de `territory-domain` :
 
 ### 5.2 bis `PlayerServicePaymentPort` (→ `PlayerPaymentPort`)
 
-`PlayerMoneyService.addMoney`, avec le `MoneyValue` converti en `int`. Le gain versé est strictement positif, donc jamais refusé. Le bean est nommé `commissionPlayerPaymentPort`, car le module contrat déclare une classe du même nom.
+`PlayerMoneyService.addMoney`, avec le `MoneyValue` converti en `int`. Un gain nul n'est pas versé, donc le montant reçu n'est jamais refusé. Le bean est nommé `commissionPlayerPaymentPort`, car le module contrat déclare une classe du même nom.
 
 ### 5.3 `CustomItemPlayerMaterialPort` (→ `PlayerMaterialPort`)
 
@@ -173,7 +173,7 @@ S'appuie sur `CustomItemService`, en bouclant sur les qualités :
 
 Composant Spring qui construit tous les messages de chat, préfixés par `CommissionChatFormats`, en vert pour une réussite et en rouge pour un refus.
 
-- `formatRefusal(exception)` : un `switch` sur la hiérarchie scellée `CommissionException`, avec un texte par exception. Ajouter une exception au domaine fait échouer la compilation tant qu'elle n'a pas de texte.
+- `formatRefusal(exception)` : un `switch` sur la hiérarchie scellée `CommissionException`, avec un texte par exception, qui reprend les données qu'elle transporte (coût demandé, tier requis et actuel, livraisons faites et demandées, qualité minimale, taux refusé). Ajouter une exception au domaine fait échouer la compilation tant qu'elle n'a pas de texte.
 - `formatDeliverySucceeded(commission, delivery)` : une seule ligne pour le livreur, ses items et ses lys (taxe déjà déduite, détaillée dans le menu avant la livraison), l'XP de sa guilde s'il en est membre, et « Commission terminée ! » au bout si c'est la dernière livraison.
 - `formatGuildDeliveryNotice(livreur, commission, delivery)` : aux autres membres connectés de la guilde propriétaire (le livreur a déjà sa ligne), le nom du livreur, ses items et ce que gagne la guilde (taxe d'un externe, XP). Rien n'est envoyé au spawn ni si la guilde ne gagne rien.
 - `formatMaterialName(material)` : le nom affiché d'un item, lu dans la configuration des items custom (`display_name`) ; un item vanilla garde un nom tiré de son identifiant (`IRON_ORE` → « Iron ore »). Les menus et les messages l'utilisent.
@@ -228,7 +228,7 @@ Au spawn, les 12 slots de droite sont des vitres grises « Pas de commissions de
 
 ### 7.5 `CommissionDisplay`
 
-Lignes de lore et libellés : `describeCommissionHeader` (type et tier, ou type seul si l'item a quitté le catalogue), `describeCommission` (progression, qualité minimale, récompense, XP de guilde totale pour un membre, puis items, taxe, gain et XP pour un membre), `describeBoard(board, spawnRewardRate)` (au spawn, la part payée affichée vient de `spawn-reward-rate`), `describeUpgrade`, `formatUpgradeLevel(type, niveau, taux)`. Les libellés communs aux menus et au chat (type de commission, nom d'amélioration, pourcentages, taxe) sont dans `CommissionLabels`, du package `message` : les menus dépendent des messages, jamais l'inverse. Les libellés et couleurs de qualité viennent de `QualityAdapter` (`common-adapter`).
+Lignes de lore et libellés : `describeCommissionHeader` (type et tier, ou type seul si l'item a quitté le catalogue), `describeCommission` (progression, qualité minimale, récompense, XP de guilde totale pour un membre, puis items, taxe, gain et XP pour un membre), `describeBoard(board, spawnRewardRate)` (au spawn, la part payée affichée vient de `spawn-reward-rate`), `describeUpgrade`, `formatUpgradeLevel(type, niveau, taux)`. Les libellés communs aux menus et au chat (type de commission, nom d'amélioration, pourcentages, taxe) sont dans `CommissionLabels`, du package `message` : les menus dépendent des messages, jamais l'inverse. Les libellés et couleurs de qualité viennent de `QualityDisplay` (`common-adapter`).
 
 ## 8. Liens avec les autres modules
 
@@ -236,7 +236,7 @@ Lignes de lore et libellés : `describeCommissionHeader` (type et tier, ou type 
 - `territory-adapter` : `NatureProtectionListener` laisse le staff poser l'item du tableau dans la nature, pour les tableaux du spawn. La pose des tableaux de guilde relève du moteur des structures.
 - `skill-domain` : `SkillService.findAllSkills()` fournit les recettes au catalogue.
 - `customItem` : `MoneyRepository.hasValue` et `CustomItemService.hasMoneyValue`.
-- `common-adapter` : `ItemAdderMenu` s'ouvre sans fond, avec un warning, si la texture n'existe pas ; `QualityAdapter` y est partagé.
+- `common-adapter` : `ItemAdderMenu` s'ouvre sans fond, avec un warning, si la texture n'existe pas ; `QualityDisplay` y est partagé.
 - `plugin` : dépendances vers les deux modules et modèle `Tesseract/commission/commissions.yml`.
 
 ## 9. Flux complets

@@ -2,6 +2,7 @@ package onl.tesseract.srp.commission.adapter.serverside.guild;
 
 import onl.tesseract.srp.commission.domain.model.board.GuildId;
 import onl.tesseract.srp.commission.domain.port.serverside.GuildIncomePort;
+import onl.tesseract.srp.common.domain.model.MoneyValue;
 import onl.tesseract.srp.territory.domain.port.userside.guild.GuildService;
 import org.springframework.stereotype.Component;
 
@@ -16,7 +17,7 @@ public class GuildServiceIncomePort implements GuildIncomePort {
     }
 
     @Override
-    public void addCommissionIncome(GuildId guildId, int usageTax, int xp) {
-        guildService.addIncome(guildId.value(), usageTax, xp);
+    public void addCommissionIncome(GuildId guildId, MoneyValue usageTax, int xp) {
+        guildService.addIncome(guildId.value(), usageTax.value().intValueExact(), xp);
     }
 }

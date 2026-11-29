@@ -6,7 +6,10 @@ import onl.tesseract.srp.territory.domain.model.guild.event.GuildDeletedEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
-/** Supprime le tableau d'une guilde, dans le monde et en base, avec ses commissions quand la guilde est supprimée. */
+/**
+ * Supprime de la base le tableau d'une guilde et ses commissions quand la guilde est supprimée.
+ * Le meuble posé dans le monde n'est pas retiré.
+ */
 @Component
 public class CommissionGuildDeletedListener {
 

@@ -13,7 +13,6 @@ import onl.tesseract.srp.commission.domain.model.board.CommissionBoardUpgradeTyp
 import onl.tesseract.srp.commission.domain.model.commission.CommissionType;
 import onl.tesseract.srp.commission.domain.model.exception.CommissionBoardManagementNotAllowedException;
 import onl.tesseract.srp.commission.domain.model.exception.CommissionBoardTierTooLowException;
-import onl.tesseract.srp.commission.domain.model.exception.InvalidUsageTaxRateException;
 import onl.tesseract.srp.commission.domain.model.exception.NotEnoughBankMoneyException;
 import onl.tesseract.srp.commission.domain.model.exception.NotEnoughDeliveredItemsException;
 import onl.tesseract.srp.commission.domain.model.exception.CommissionBoardUpgradeMaxLevelReachedException;
@@ -42,7 +41,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-class CommissionBoardManagementServiceTest {
+class CommissionBoardUpgradeServiceTest {
 
     private static final CommissionBoardId GUILD_BOARD_ID = new CommissionBoardId(1);
     private static final CommissionBoardId SPAWN_BOARD_ID = new CommissionBoardId(2);
@@ -59,7 +58,7 @@ class CommissionBoardManagementServiceTest {
     private CommissionBoardService commissionBoardService;
     private GuildMembershipPort guildMembershipPort;
     private CommissionBoardRefillService commissionBoardRefillService;
-    private CommissionBoardManagementService commissionBoardManagementService;
+    private CommissionBoardUpgradeService commissionBoardUpgradeService;
     private CommissionBoard guildBoard;
 
     @BeforeEach
@@ -71,8 +70,9 @@ class CommissionBoardManagementServiceTest {
         commissionBoardService = mock(CommissionBoardService.class);
         guildMembershipPort = mock(GuildMembershipPort.class);
         commissionBoardRefillService = mock(CommissionBoardRefillService.class);
-        commissionBoardManagementService = new CommissionBoardManagementService(commissionBoardRepository, commissionConfigRepository,
-                commissionRepository, guildBankPort, guildMembershipPort, commissionBoardService, commissionBoardRefillService);
+        CommissionBoardAccessService commissionBoardAccessService = new CommissionBoardAccessService(guildMembershipPort);
+        commissionBoardUpgradeService = new CommissionBoardUpgradeService(commissionBoardRepository, commissionConfigRepository,
+                commissionRepository, guildBankPort, commissionBoardService, commissionBoardAccessService, commissionBoardRefillService);
         guildBoard = CommissionBoard.guildBoard(GUILD_BOARD_ID, GUILD_ID, CommissionBoardLevels.GUILD_BOARD_START, USAGE_TAX_RATE);
 
         when(commissionBoardService.getBoard(GUILD_BOARD_ID)).thenReturn(guildBoard);
@@ -85,19 +85,9 @@ class CommissionBoardManagementServiceTest {
     }
 
     @Test
-    void canManageBoard_isAlwaysFalseOnTheSpawnBoard() {
-        // given
-        CommissionBoard spawnBoard = CommissionBoard.spawnBoard(SPAWN_BOARD_ID, 6);
-
-        // when / then
-        assertFalse(commissionBoardManagementService.canManageBoard(MANAGER, spawnBoard));
-        verify(guildMembershipPort, never()).canManageBoard(any(), any());
-    }
-
-    @Test
     void upgradeBoard_paysWithTheBankThenSavesAndFillsTheNewSlot() {
         // when
-        commissionBoardManagementService.upgradeBoard(MANAGER, GUILD_BOARD_ID, CommissionBoardUpgradeType.HARVEST_SLOTS);
+        commissionBoardUpgradeService.upgradeBoard(MANAGER, GUILD_BOARD_ID, CommissionBoardUpgradeType.HARVEST_SLOTS);
 
         // then
         assertEquals(2, guildBoard.getLevels().harvestSlots());
@@ -111,7 +101,7 @@ class CommissionBoardManagementServiceTest {
     void upgradeBoard_throwsWhenThePlayerCannotManageTheBoard() {
         // when / then
         assertThrows(CommissionBoardManagementNotAllowedException.class,
-                () -> commissionBoardManagementService.upgradeBoard(EXTERNAL, GUILD_BOARD_ID, CommissionBoardUpgradeType.HARVEST_SLOTS));
+                () -> commissionBoardUpgradeService.upgradeBoard(EXTERNAL, GUILD_BOARD_ID, CommissionBoardUpgradeType.HARVEST_SLOTS));
         verify(guildBankPort, never()).withdrawFromBank(any(), any());
     }
 
@@ -122,7 +112,7 @@ class CommissionBoardManagementServiceTest {
 
         // when / then
         assertThrows(CommissionBoardManagementNotAllowedException.class,
-                () -> commissionBoardManagementService.upgradeBoard(MANAGER, SPAWN_BOARD_ID, CommissionBoardUpgradeType.HARVEST_SLOTS));
+                () -> commissionBoardUpgradeService.upgradeBoard(MANAGER, SPAWN_BOARD_ID, CommissionBoardUpgradeType.HARVEST_SLOTS));
     }
 
     @Test
@@ -132,7 +122,7 @@ class CommissionBoardManagementServiceTest {
 
         // when / then
         assertThrows(CommissionBoardUpgradeMaxLevelReachedException.class,
-                () -> commissionBoardManagementService.upgradeBoard(MANAGER, GUILD_BOARD_ID, CommissionBoardUpgradeType.HARVEST_SLOTS));
+                () -> commissionBoardUpgradeService.upgradeBoard(MANAGER, GUILD_BOARD_ID, CommissionBoardUpgradeType.HARVEST_SLOTS));
     }
 
     @Test
@@ -143,7 +133,7 @@ class CommissionBoardManagementServiceTest {
 
         // when / then
         assertThrows(CommissionBoardTierTooLowException.class,
-                () -> commissionBoardManagementService.upgradeBoard(MANAGER, GUILD_BOARD_ID, CommissionBoardUpgradeType.HARVEST_SLOTS));
+                () -> commissionBoardUpgradeService.upgradeBoard(MANAGER, GUILD_BOARD_ID, CommissionBoardUpgradeType.HARVEST_SLOTS));
         verify(guildBankPort, never()).withdrawFromBank(any(), any());
     }
 
@@ -154,7 +144,7 @@ class CommissionBoardManagementServiceTest {
 
         // when / then
         assertThrows(NotEnoughDeliveredItemsException.class,
-                () -> commissionBoardManagementService.upgradeBoard(MANAGER, GUILD_BOARD_ID, CommissionBoardUpgradeType.BOARD_TIER));
+                () -> commissionBoardUpgradeService.upgradeBoard(MANAGER, GUILD_BOARD_ID, CommissionBoardUpgradeType.BOARD_TIER));
         verify(guildBankPort, never()).withdrawFromBank(any(), any());
     }
 
@@ -164,7 +154,7 @@ class CommissionBoardManagementServiceTest {
         when(commissionRepository.countDeliveredItemsAtLeast(GUILD_BOARD_ID, CommissionType.HARVEST, Quality.GOOD)).thenReturn(100);
 
         // when
-        commissionBoardManagementService.upgradeBoard(MANAGER, GUILD_BOARD_ID, CommissionBoardUpgradeType.BOARD_TIER);
+        commissionBoardUpgradeService.upgradeBoard(MANAGER, GUILD_BOARD_ID, CommissionBoardUpgradeType.BOARD_TIER);
 
         // then
         assertEquals(2, guildBoard.getLevels().boardTier());
@@ -177,7 +167,7 @@ class CommissionBoardManagementServiceTest {
         when(commissionRepository.countDeliveredItemsAtLeast(GUILD_BOARD_ID, CommissionType.HARVEST, Quality.GOOD)).thenReturn(40);
 
         // when
-        CommissionBoardUpgradeConditions conditions = commissionBoardManagementService
+        CommissionBoardUpgradeConditions conditions = commissionBoardUpgradeService
                 .findNextUpgradeConditions(guildBoard, CommissionBoardUpgradeType.BOARD_TIER).orElseThrow();
 
         // then
@@ -194,35 +184,9 @@ class CommissionBoardManagementServiceTest {
 
         // when / then
         assertThrows(NotEnoughBankMoneyException.class,
-                () -> commissionBoardManagementService.upgradeBoard(MANAGER, GUILD_BOARD_ID, CommissionBoardUpgradeType.HARVEST_SLOTS));
+                () -> commissionBoardUpgradeService.upgradeBoard(MANAGER, GUILD_BOARD_ID, CommissionBoardUpgradeType.HARVEST_SLOTS));
         assertEquals(1, guildBoard.getLevels().harvestSlots());
         verify(commissionBoardRepository, never()).save(any());
-    }
-
-    @Test
-    void changeUsageTax_savesTheNewRate() {
-        // when
-        commissionBoardManagementService.changeUsageTax(MANAGER, GUILD_BOARD_ID, 10);
-
-        // then
-        assertEquals(new UsageTaxRate(10), guildBoard.getUsageTaxRate());
-        verify(commissionBoardRepository).save(guildBoard);
-    }
-
-    @Test
-    void changeUsageTax_throwsAndSavesNothingOutsideTheAllowedRange() {
-        // when / then
-        assertThrows(InvalidUsageTaxRateException.class,
-                () -> commissionBoardManagementService.changeUsageTax(MANAGER, GUILD_BOARD_ID, 60));
-        verify(commissionBoardRepository, never()).save(any());
-    }
-
-    @Test
-    void changeUsageTax_throwsAndKeepsTheRateWhenThePlayerCannotManageTheBoard() {
-        // when / then
-        assertThrows(CommissionBoardManagementNotAllowedException.class,
-                () -> commissionBoardManagementService.changeUsageTax(EXTERNAL, GUILD_BOARD_ID, 10));
-        assertEquals(USAGE_TAX_RATE, guildBoard.getUsageTaxRate());
     }
 
     @Test
@@ -232,7 +196,7 @@ class CommissionBoardManagementServiceTest {
                 .thenReturn(Optional.of(new CommissionBoardUpgradeStep(MoneyValue.of(2000), 2, List.of())));
 
         // when
-        int maxLevel = commissionBoardManagementService.getMaxLevelAtBoardTier(guildBoard, CommissionBoardUpgradeType.HARVEST_SLOTS);
+        int maxLevel = commissionBoardUpgradeService.getMaxLevelAtBoardTier(guildBoard, CommissionBoardUpgradeType.HARVEST_SLOTS);
 
         // then
         assertEquals(2, maxLevel);

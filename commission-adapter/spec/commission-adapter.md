@@ -142,7 +142,7 @@ Les étiquettes « Public » et « Guilde » font partie de la texture. Un table
 - Chaque commission affiche son type, son tier s’il est connu, son item, sa progression (par exemple 5 / 10), sa qualité minimale et sa récompense.
 - Le montant affiché est **net pour ce joueur** ; la taxe est indiquée à l’externe avant de livrer.
 - Un slot verrouillé indique qu’il reste à débloquer.
-- Les libellés et couleurs de qualité viennent de `QualityAdapter` (`common-adapter`), partagé avec les items custom et les contrats.
+- Les libellés et couleurs de qualité viennent de `QualityDisplay` (`common-adapter`), partagé avec les items custom et les contrats.
 
 ### Livraison
 

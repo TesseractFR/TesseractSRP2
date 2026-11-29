@@ -104,7 +104,7 @@ public class YamlCommissionConfigRepository implements CommissionConfigRepositor
         readSection(yaml, "harvest-tiers", ConfigurationSection::getInt)
                 .forEach((material, tier) -> harvestTiers.put(new MaterialName(material), tier));
         Map<Integer, Double> moneyBonusRates = new HashMap<>();
-        readSection(yaml, "upgrades." + MONEY_BONUS_PATH, (section, level) -> section.getDouble(level + ".value"))
+        readSection(yaml, "upgrades." + MONEY_BONUS_PATH, (section, level) -> getRequiredDouble(section, level + ".value"))
                 .forEach((level, rate) -> moneyBonusRates.put(Integer.parseInt(level), rate));
         return new CommissionConfig(
                 yaml.getDouble("spawn-reward-rate"),
@@ -169,7 +169,7 @@ public class YamlCommissionConfigRepository implements CommissionConfigRepositor
         if (stepSection == null) {
             throw new IllegalArgumentException("Le palier " + upgradeSection.getCurrentPath() + "." + level + " doit être une section");
         }
-        return new CommissionBoardUpgradeStep(MoneyValue.of(stepSection.getInt("cost")), stepSection.getInt("board-tier", 1),
+        return new CommissionBoardUpgradeStep(MoneyValue.of(getRequiredInt(stepSection, "cost")), stepSection.getInt("board-tier", 1),
                 readDeliveryRequirements(stepSection));
     }
 
@@ -183,6 +183,24 @@ public class YamlCommissionConfigRepository implements CommissionConfigRepositor
             return new CommissionBoardDeliveryRequirement(CommissionType.valueOf(typeName), Quality.valueOf(qualityName),
                     deliveries.getInt(typeName + ".count"));
         }).values());
+    }
+
+    /** Bukkit lit une clé absente comme zéro : une clé obligatoire oubliée doit au contraire empêcher le démarrage. */
+    private static int getRequiredInt(ConfigurationSection section, String key) {
+        checkKeyIsSet(section, key);
+        return section.getInt(key);
+    }
+
+    /** Bukkit lit une clé absente comme zéro : une clé obligatoire oubliée doit au contraire empêcher le démarrage. */
+    private static double getRequiredDouble(ConfigurationSection section, String key) {
+        checkKeyIsSet(section, key);
+        return section.getDouble(key);
+    }
+
+    private static void checkKeyIsSet(ConfigurationSection section, String key) {
+        if (!section.isSet(key)) {
+            throw new IllegalArgumentException("Clé obligatoire manquante : " + section.getCurrentPath() + "." + key);
+        }
     }
 
     private static String toUpgradePath(CommissionBoardUpgradeType upgradeType) {

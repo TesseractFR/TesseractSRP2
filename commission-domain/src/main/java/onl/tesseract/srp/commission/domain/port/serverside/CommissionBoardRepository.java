@@ -5,6 +5,7 @@ import onl.tesseract.srp.commission.domain.model.board.CommissionBoardLevels;
 import onl.tesseract.srp.commission.domain.model.board.CommissionBoard;
 import onl.tesseract.srp.commission.domain.model.board.GuildId;
 import onl.tesseract.srp.commission.domain.model.board.UsageTaxRate;
+import onl.tesseract.srp.commission.domain.model.exception.CommissionBoardNotFoundException;
 
 import java.util.Optional;
 
@@ -16,7 +17,11 @@ public interface CommissionBoardRepository {
     /** Enregistre le tableau d'une guilde avec les niveaux {@link CommissionBoardLevels#GUILD_BOARD_START} et cette taxe. */
     CommissionBoard createGuildBoard(GuildId guildId, UsageTaxRate usageTaxRate);
 
-    /** Enregistre les niveaux et la taxe du tableau. */
+    /**
+     * Enregistre les niveaux et la taxe du tableau.
+     *
+     * @throws CommissionBoardNotFoundException si le tableau n'existe plus en base
+     */
     void save(CommissionBoard commissionBoard);
 
     /** @return le tableau, ou {@link Optional#empty()} s'il n'existe pas */

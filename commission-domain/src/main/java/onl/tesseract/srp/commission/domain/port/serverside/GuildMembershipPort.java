@@ -13,6 +13,9 @@ public interface GuildMembershipPort {
     /** @return {@code true} si le joueur est membre de la guilde avec un rôle qui gère le tableau (Adjoint ou chef) */
     boolean canManageBoard(GuildId guildId, PlayerId player);
 
-    /** @return les membres de la guilde, liste vide si elle n'en a aucun */
+    /**
+     * @return les membres de la guilde, liste vide si elle n'en a aucun
+     * @throws IllegalArgumentException si la guilde n'existe pas
+     */
     List<PlayerId> findAllMembers(GuildId guildId);
 }

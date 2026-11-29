@@ -14,6 +14,7 @@ import onl.tesseract.srp.commission.domain.port.serverside.CommissionRepository;
 import onl.tesseract.srp.commission.domain.port.serverside.GuildIncomePort;
 import onl.tesseract.srp.commission.domain.port.serverside.PlayerMaterialPort;
 import onl.tesseract.srp.commission.domain.port.serverside.PlayerPaymentPort;
+import onl.tesseract.srp.common.domain.model.MoneyValue;
 import onl.tesseract.srp.common.domain.model.PlayerId;
 import onl.tesseract.srp.common.domain.model.enums.Quality;
 
@@ -57,7 +58,7 @@ public class CommissionDeliveryService {
         int guildTax = isGuildMember ? 0 : commissionBoard.computeUsageTaxOn(itemsValue);
         boolean completesCommission = itemCount > 0 && itemCount == commission.getRemainingQuantity();
         return new CommissionDelivery(commission.id(), commissionBoard.getId(), itemCount,
-                itemsValue - guildTax, guildTax, computeGuildXp(commissionBoard, commission, itemCount), isGuildMember,
+                MoneyValue.of(itemsValue - guildTax), MoneyValue.of(guildTax), computeGuildXp(commissionBoard, commission, itemCount), isGuildMember,
                 completesCommission);
     }
 
@@ -88,7 +89,9 @@ public class CommissionDeliveryService {
 
         commissionRepository.recordDelivery(delivery);
         playerMaterialPort.removeAtLeast(player, commission.material(), commission.minimalQuality(), delivery.itemCount());
-        delivery.findPlayerEarnings().ifPresent(earnings -> playerPaymentPort.pay(player, earnings));
+        if (delivery.hasPlayerEarnings()) {
+            playerPaymentPort.pay(player, delivery.playerEarnings());
+        }
         commissionBoard.findGuildId()
                 .ifPresent(guildId -> guildIncomePort.addCommissionIncome(guildId, delivery.guildTax(), delivery.guildXp()));
         if (delivery.completesCommission()) {

@@ -6,6 +6,7 @@ import onl.tesseract.srp.commission.domain.model.commission.CommissionDraft;
 import onl.tesseract.srp.commission.domain.model.commission.CommissionId;
 import onl.tesseract.srp.commission.domain.model.commission.CommissionType;
 import onl.tesseract.srp.commission.domain.model.commission.CommissionDelivery;
+import onl.tesseract.srp.commission.domain.model.exception.CommissionNotAvailableException;
 import onl.tesseract.srp.common.domain.model.enums.Quality;
 
 import java.util.List;
@@ -23,6 +24,8 @@ public interface CommissionRepository {
      * Enregistre en une seule transaction la progression de la commission, le compteur de commissions
      * terminées du tableau et celui des items livrés, compté à la qualité minimale de la commission.
      * Les gains ne passent pas par ce port.
+     *
+     * @throws CommissionNotAvailableException si la commission n'existe plus
      */
     void recordDelivery(CommissionDelivery delivery);
 

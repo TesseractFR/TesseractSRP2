@@ -15,11 +15,12 @@ import onl.tesseract.srp.commission.domain.model.board.GuildId;
 import onl.tesseract.srp.commission.domain.model.board.UsageTaxRate;
 import onl.tesseract.srp.commission.domain.model.commission.CommissionType;
 import onl.tesseract.srp.commission.domain.model.exception.CommissionException;
-import onl.tesseract.srp.commission.domain.port.userside.CommissionBoardManagementService;
+import onl.tesseract.srp.commission.domain.port.userside.CommissionBoardTaxService;
+import onl.tesseract.srp.commission.domain.port.userside.CommissionBoardUpgradeService;
 import onl.tesseract.srp.commission.domain.port.userside.CommissionBoardService;
+import onl.tesseract.srp.common.adapter.userside.display.QualityDisplay;
 import onl.tesseract.srp.common.adapter.userside.menu.CustomMenuButton;
 import onl.tesseract.srp.common.adapter.userside.menu.ItemAdderMenu;
-import onl.tesseract.srp.common.adapter.utils.QualityAdapter;
 import onl.tesseract.srp.common.domain.model.PlayerId;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -48,19 +49,22 @@ public class CommissionManagementMenu extends ItemAdderMenu {
     private final GuildId guildId;
     private final CommissionBoardMenu commissionBoardMenu;
     private final CommissionBoardService commissionBoardService;
-    private final CommissionBoardManagementService commissionBoardManagementService;
+    private final CommissionBoardUpgradeService commissionBoardUpgradeService;
+    private final CommissionBoardTaxService commissionBoardTaxService;
     private final CommissionMessageFormatter commissionMessageFormatter;
 
     public CommissionManagementMenu(CommissionBoard commissionBoard, GuildId guildId, CommissionBoardMenu commissionBoardMenu,
                                     CommissionBoardService commissionBoardService,
-                                    CommissionBoardManagementService commissionBoardManagementService,
+                                    CommissionBoardUpgradeService commissionBoardUpgradeService,
+                                    CommissionBoardTaxService commissionBoardTaxService,
                                     CommissionMessageFormatter commissionMessageFormatter) {
         super(MenuSize.Five, BACKGROUND_ID, "", null, TEXTURE_OFFSET);
         this.commissionBoard = commissionBoard;
         this.guildId = guildId;
         this.commissionBoardMenu = commissionBoardMenu;
         this.commissionBoardService = commissionBoardService;
-        this.commissionBoardManagementService = commissionBoardManagementService;
+        this.commissionBoardUpgradeService = commissionBoardUpgradeService;
+        this.commissionBoardTaxService = commissionBoardTaxService;
         this.commissionMessageFormatter = commissionMessageFormatter;
     }
 
@@ -85,7 +89,7 @@ public class CommissionManagementMenu extends ItemAdderMenu {
                 .forEach(line -> loreLines.add(CommissionDisplay.coloredText(line, NamedTextColor.GRAY)));
         loreLines.add(Component.empty());
         loreLines.add(CommissionDisplay.labeledValue("Actuel : ", formatLevel(upgradeType, currentLevel), NamedTextColor.WHITE));
-        commissionBoardManagementService.findNextUpgradeConditions(commissionBoard, upgradeType).ifPresentOrElse(conditions -> {
+        commissionBoardUpgradeService.findNextUpgradeConditions(commissionBoard, upgradeType).ifPresentOrElse(conditions -> {
             loreLines.add(CommissionDisplay.labeledValue("Prochain : ", formatLevel(upgradeType, currentLevel + 1), NamedTextColor.GREEN));
             loreLines.add(Component.empty());
             loreLines.addAll(describeConditions(conditions));
@@ -103,7 +107,7 @@ public class CommissionManagementMenu extends ItemAdderMenu {
 
     private void upgradeBoard(Player viewer, CommissionBoardUpgradeType upgradeType) {
         try {
-            commissionBoardManagementService.upgradeBoard(new PlayerId(viewer.getUniqueId()), commissionBoard.getId(), upgradeType);
+            commissionBoardUpgradeService.upgradeBoard(new PlayerId(viewer.getUniqueId()), commissionBoard.getId(), upgradeType);
             viewer.sendMessage(commissionMessageFormatter.formatUpgradeSucceeded(upgradeType));
         } catch (CommissionException refusal) {
             viewer.sendMessage(commissionMessageFormatter.formatRefusal(refusal));
@@ -111,7 +115,7 @@ public class CommissionManagementMenu extends ItemAdderMenu {
     }
 
     private String formatLevel(CommissionBoardUpgradeType upgradeType, int upgradeLevel) {
-        double moneyBonusRate = commissionBoardManagementService.getMoneyBonusRate(upgradeLevel);
+        double moneyBonusRate = commissionBoardUpgradeService.getMoneyBonusRate(upgradeLevel);
         return CommissionDisplay.formatUpgradeLevel(upgradeType, upgradeLevel, moneyBonusRate);
     }
 
@@ -139,7 +143,7 @@ public class CommissionManagementMenu extends ItemAdderMenu {
                 ? "• Items de récolte livrés : "
                 : "• Items d'artisanat livrés : ";
         String count = Math.min(progress.deliveredItemCount(), requirement.itemCount()) + " / " + requirement.itemCount();
-        QualityAdapter minimalQuality = QualityAdapter.from(requirement.minimalQuality());
+        QualityDisplay minimalQuality = QualityDisplay.from(requirement.minimalQuality());
         return List.of(
                 CommissionDisplay.labeledValue(itemKind, count, toConditionColor(progress.isMet())),
                 CommissionDisplay.coloredText("   sur des commissions de qualité ", NamedTextColor.DARK_GRAY)
@@ -173,7 +177,7 @@ public class CommissionManagementMenu extends ItemAdderMenu {
 
     private void changeUsageTax(Player viewer, int usageTaxPercent) {
         try {
-            commissionBoardManagementService.changeUsageTax(new PlayerId(viewer.getUniqueId()), commissionBoard.getId(), usageTaxPercent);
+            commissionBoardTaxService.changeUsageTax(new PlayerId(viewer.getUniqueId()), commissionBoard.getId(), usageTaxPercent);
             viewer.sendMessage(commissionMessageFormatter.formatUsageTaxChanged(new UsageTaxRate(usageTaxPercent)));
         } catch (CommissionException refusal) {
             viewer.sendMessage(commissionMessageFormatter.formatRefusal(refusal));
@@ -183,7 +187,7 @@ public class CommissionManagementMenu extends ItemAdderMenu {
     private void addInformationButton() {
         int boardTier = commissionBoard.getLevels().boardTier();
         List<Component> loreLines = new ArrayList<>();
-        int bankBalance = commissionBoardManagementService.getBankBalance(guildId);
+        int bankBalance = commissionBoardUpgradeService.getBankBalance(guildId);
         loreLines.add(CommissionDisplay.labeledValue("Banque de la guilde : ", bankBalance + " lys", NamedTextColor.GREEN));
         loreLines.add(CommissionDisplay.labeledValue("Tier du tableau : ", String.valueOf(boardTier), NamedTextColor.WHITE));
         loreLines.add(Component.empty());
@@ -198,7 +202,7 @@ public class CommissionManagementMenu extends ItemAdderMenu {
         loreLines.add(CommissionDisplay.coloredText("Maximum au tier " + boardTier, NamedTextColor.GOLD));
         for (CommissionBoardUpgradeType upgradeType : CommissionBoardUpgradeType.values()) {
             if (upgradeType != CommissionBoardUpgradeType.BOARD_TIER) {
-                int maxLevel = commissionBoardManagementService.getMaxLevelAtBoardTier(commissionBoard, upgradeType);
+                int maxLevel = commissionBoardUpgradeService.getMaxLevelAtBoardTier(commissionBoard, upgradeType);
                 loreLines.add(CommissionDisplay.labeledValue("• " + CommissionLabels.formatUpgradeName(upgradeType) + " : ",
                         formatLevel(upgradeType, maxLevel), NamedTextColor.WHITE));
             }
@@ -213,6 +217,6 @@ public class CommissionManagementMenu extends ItemAdderMenu {
 
     private void reopenWithUpToDateBoard(Player viewer) {
         new CommissionManagementMenu(commissionBoardService.openGuildBoard(guildId), guildId, commissionBoardMenu, commissionBoardService,
-                commissionBoardManagementService, commissionMessageFormatter).open(viewer);
+                commissionBoardUpgradeService, commissionBoardTaxService, commissionMessageFormatter).open(viewer);
     }
 }

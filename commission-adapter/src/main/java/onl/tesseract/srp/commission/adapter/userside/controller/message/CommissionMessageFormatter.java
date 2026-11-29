@@ -3,6 +3,7 @@ package onl.tesseract.srp.commission.adapter.userside.controller.message;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.JoinConfiguration;
 import net.kyori.adventure.text.format.NamedTextColor;
+import onl.tesseract.srp.commission.domain.model.board.CommissionBoardDeliveryRequirement;
 import onl.tesseract.srp.commission.domain.model.board.CommissionBoardUpgradeType;
 import onl.tesseract.srp.commission.domain.model.board.UsageTaxRate;
 import onl.tesseract.srp.commission.domain.model.commission.Commission;
@@ -19,6 +20,7 @@ import onl.tesseract.srp.commission.domain.model.exception.NoItemToDeliverExcept
 import onl.tesseract.srp.commission.domain.model.exception.NotEnoughBankMoneyException;
 import onl.tesseract.srp.commission.domain.model.exception.NotEnoughDeliveredItemsException;
 import onl.tesseract.srp.commission.domain.model.exception.CommissionBoardUpgradeMaxLevelReachedException;
+import onl.tesseract.srp.common.adapter.userside.display.QualityDisplay;
 import onl.tesseract.srp.common.domain.model.item.MaterialName;
 import onl.tesseract.srp.customitem.domain.port.userside.CustomItemService;
 
@@ -57,7 +59,7 @@ public class CommissionMessageFormatter {
      */
     public Component formatDeliverySucceeded(Commission commission, CommissionDelivery delivery) {
         List<Component> gains = new ArrayList<>();
-        gains.add(Component.text("+" + delivery.playerEarnings() + " lys", NamedTextColor.GREEN));
+        gains.add(Component.text("+" + delivery.playerEarnings().value() + " lys", NamedTextColor.GREEN));
         if (delivery.isGuildMember() && delivery.guildXp() > 0) {
             gains.add(formatGuildXp(delivery));
         }
@@ -78,7 +80,9 @@ public class CommissionMessageFormatter {
      */
     public Optional<Component> formatGuildDeliveryNotice(String delivererName, Commission commission, CommissionDelivery delivery) {
         List<Component> guildGains = new ArrayList<>();
-        delivery.findGuildTax().ifPresent(guildTax -> guildGains.add(Component.text("+" + guildTax.value() + " lys", NamedTextColor.GREEN)));
+        if (delivery.hasGuildTax()) {
+            guildGains.add(Component.text("+" + delivery.guildTax().value() + " lys", NamedTextColor.GREEN));
+        }
         if (delivery.guildXp() > 0) {
             guildGains.add(formatGuildXp(delivery));
         }
@@ -116,15 +120,26 @@ public class CommissionMessageFormatter {
             case CommissionBoardNotFoundException ignored -> "Ce tableau n'existe plus.";
             case CommissionBoardPartAccessDeniedException ignored -> "Cette commission est réservée aux membres de la guilde.";
             case NoItemToDeliverException ignored -> "Tu n'as aucun item à livrer pour cette commission.";
-            case ItemQualityTooLowException ignored -> "Tes items ne sont pas d'une qualité suffisante.";
+            case ItemQualityTooLowException qualityTooLow ->
+                    "Il faut au moins la qualité " + QualityDisplay.from(qualityTooLow.getMinimalQuality()).label() + ".";
             case CommissionBoardManagementNotAllowedException ignored -> "Seuls les adjoints et le chef peuvent gérer le tableau.";
-            case CommissionBoardUpgradeMaxLevelReachedException ignored -> "Cette amélioration est déjà au niveau maximal.";
-            case CommissionBoardTierTooLowException ignored -> "Le tier du tableau est trop bas pour cette amélioration.";
-            case NotEnoughDeliveredItemsException ignored -> "Le tableau n'a pas encore reçu assez de livraisons pour monter de tier.";
-            case NotEnoughBankMoneyException ignored -> "La banque de la guilde n'a pas assez de lys.";
-            case InvalidUsageTaxRateException ignored ->
-                    "La taxe doit rester entre 0 % et " + UsageTaxRate.MAX_PERCENT + " %.";
+            case CommissionBoardUpgradeMaxLevelReachedException maxLevelReached ->
+                    "L'amélioration " + CommissionLabels.formatUpgradeName(maxLevelReached.getUpgradeType()) + " est déjà au niveau maximal.";
+            case CommissionBoardTierTooLowException tierTooLow ->
+                    "Il faut un tableau tier " + tierTooLow.getRequiredBoardTier() + " (actuel : " + tierTooLow.getBoardTier() + ").";
+            case NotEnoughDeliveredItemsException notEnoughDelivered -> formatMissingDeliveries(notEnoughDelivered);
+            case NotEnoughBankMoneyException notEnoughMoney ->
+                    "La banque de la guilde n'a pas les " + notEnoughMoney.getCost().value() + " lys demandés.";
+            case InvalidUsageTaxRateException invalidRate ->
+                    "La taxe doit rester entre 0 % et " + UsageTaxRate.MAX_PERCENT + " % (demandé : " + invalidRate.getPercent() + " %).";
         });
+    }
+
+    private static String formatMissingDeliveries(NotEnoughDeliveredItemsException refusal) {
+        CommissionBoardDeliveryRequirement requirement = refusal.getRequirement();
+        return "Livraisons pour monter de tier : " + refusal.getDeliveredItemCount() + " / " + requirement.itemCount() + " en "
+                + CommissionLabels.formatCommissionType(requirement.type()).toLowerCase(Locale.ROOT) + ", qualité "
+                + QualityDisplay.from(requirement.minimalQuality()).label() + " ou mieux.";
     }
 
     private static String formatVanillaMaterialName(MaterialName material) {

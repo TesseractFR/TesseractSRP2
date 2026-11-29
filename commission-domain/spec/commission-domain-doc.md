@@ -28,8 +28,9 @@ commission-domain
 └── port
     ├── userside                     ce que le jeu appelle, un service par cas d'usage
     │   ├── CommissionBoardService             ouverture des tableaux, commissions visibles, suppression
-    │   ├── CommissionBoardAccessService       accès aux parties du tableau et membres de la guilde propriétaire
-    │   ├── CommissionBoardManagementService   améliorations et taxe d'usage
+    │   ├── CommissionBoardAccessService       accès aux parties du tableau, droit de le gérer, membres de la guilde
+    │   ├── CommissionBoardUpgradeService      améliorations payées par la banque de la guilde
+    │   ├── CommissionBoardTaxService          taxe d'usage
     │   ├── CommissionDeliveryService          commissions visibles et livraison
     │   └── CommissionBoardRefillService       tirage et remplacement des commissions
     └── serverside                   ce dont le domaine a besoin, implémenté par l'adapter
@@ -44,15 +45,19 @@ Schéma des appels :
 ```mermaid
 flowchart TD
     JEU[Adapter : menus, listeners] --> BS[CommissionBoardService]
-    JEU --> MS[CommissionBoardManagementService]
+    JEU --> US[CommissionBoardUpgradeService]
+    JEU --> TS[CommissionBoardTaxService]
     JEU --> DS[CommissionDeliveryService]
     JEU --> AS[CommissionBoardAccessService]
     BS --> AS
-    MS --> BS
+    US --> BS
+    US --> AS
+    TS --> BS
+    TS --> AS
     DS --> BS
     DS --> AS
     BS --> RS[CommissionBoardRefillService]
-    MS --> RS
+    US --> RS
     DS --> RS
     RS --> CAT[CommissionCatalogRepository]
     RS --> CR[CommissionRepository]
@@ -68,7 +73,7 @@ Un refus métier est une **exception** de la hiérarchie `CommissionException`. 
 
 ## 2. Modèle
 
-Chaque modèle garantit sa propre intégrité à la création : les champs objets sont `@NonNull` (Lombok), les identifiants valent au moins 1, les quantités et les tiers au moins 1, les compteurs, montants et emplacements ne sont jamais négatifs. Les méthodes refusent aussi un argument hors de son intervalle (nombre d'items au-delà du reste à livrer, tirage hors de [0 ; 1[).
+Chaque modèle garantit sa propre intégrité à la création : les champs objets sont `@NonNull` (Lombok), les identifiants valent au moins 1, les quantités et les tiers au moins 1, les compteurs, montants et emplacements ne sont jamais négatifs, et un tableau a au plus `CommissionBoardLevels.MAX_SLOTS` (6) emplacements par type. Les méthodes refusent aussi un argument hors de son intervalle (nombre d'items au-delà du reste à livrer, tirage hors de [0 ; 1[).
 
 ### `CommissionBoard` (agrégat)
 
@@ -99,7 +104,7 @@ L'état des conditions du prochain palier d'une amélioration : le palier visé,
 
 ### `CommissionBoardLevels` (record)
 
-`boardTier`, `maxHarvestTier`, `maxCraftTier`, `harvestSlots`, `craftSlots` et `moneyBonusLevel`. Le constructeur refuse un tier ou un nombre de slots sous 1, et un bonus négatif.
+`boardTier`, `maxHarvestTier`, `maxCraftTier`, `harvestSlots`, `craftSlots` et `moneyBonusLevel`. Le constructeur refuse un tier sous 1, un nombre de slots négatif ou au-delà de `MAX_SLOTS` (6, ce que le menu affiche), et un bonus négatif.
 
 - `GUILD_BOARD_START` : tout à 1, sans bonus. `spawn(slots)` : tiers à 1 et le nombre de slots de la configuration pour les deux types.
 - `getMaxTierFor(type)`, `getSlotsFor(type)` : le tier et le nombre de slots d'un type de commission.
@@ -107,7 +112,7 @@ L'état des conditions du prochain palier d'une amélioration : le palier visé,
 
 ### `CommissionBoardUpgradeStep` et `CommissionBoardDeliveryRequirement` (records)
 
-Un palier a un coût en lys (`MoneyValue`, strictement positif), un tier de tableau minimal (1 pour le tier du tableau lui-même) et une liste de `CommissionBoardDeliveryRequirement` : type de commission, qualité minimale et nombre d'items. Seul le tier du tableau a des conditions de livraison.
+Un palier a un coût en lys (`MoneyValue`, positif ou nul), un tier de tableau minimal (1 pour le tier du tableau lui-même) et une liste de `CommissionBoardDeliveryRequirement` : type de commission, qualité minimale et nombre d'items. Seul le tier du tableau a des conditions de livraison.
 
 ### `Commission` et `CommissionDraft` (records)
 
@@ -127,7 +132,7 @@ La somme des parts vaut donc exactement `total`, quel que soit le découpage des
 
 Une livraison calculée : `commissionId`, `boardId`, `itemCount`, `playerEarnings`, `guildTax`, `guildXp`, `isGuildMember`, `completesCommission`. Elle sert à l'affichage dans les menus et à l'enregistrement.
 
-Les montants sont stockés en `int` validés (positifs ou nuls) : une petite livraison peut rapporter zéro lys, et la taxe vaut zéro pour un membre ou au spawn, alors que `MoneyValue` n'accepte que des montants strictement positifs. `findPlayerEarnings` et `findGuildTax` les exposent en `Optional<MoneyValue>`, vide quand le montant est nul, comme `Contract.computeMoneyBonus`.
+Le gain et la taxe sont des `MoneyValue`, qui peuvent valoir zéro : une petite livraison peut ne rien rapporter, et la taxe est nulle pour un membre ou au spawn. `hasPlayerEarnings` et `hasGuildTax` disent s'ils sont non nuls, et `getItemsValue` rend leur somme.
 
 ### `CommissionCatalogItem` (record)
 
@@ -162,7 +167,7 @@ Les montants sont stockés en `int` validés (positifs ou nuls) : une petite liv
 | `CommissionConfigRepository` | `getSpawnRewardRate`, `getMoneyBonusRate`, `getGuildXpPerLys`, `getDefaultUsageTaxRate`, `getQualityWeights`, `getQuantityRate(qualité)`, `getSpawnSlotsPerType`, `findUpgradeStep` | Valeurs de configuration ; `findUpgradeStep` vide au niveau maximal |
 | `GuildMembershipPort` | `isMember`, `canManageBoard`, `findAllMembers` | Appartenance, rôle et membres |
 | `GuildBankPort` | `getBankBalance`, `withdrawFromBank` | Banque ; `withdrawFromBank` renvoie `false` sans rien retirer si les fonds manquent |
-| `GuildIncomePort` | `addCommissionIncome(guildId, usageTax, xp)` | Verse à la guilde la taxe et l'XP d'une livraison |
+| `GuildIncomePort` | `addCommissionIncome(guildId, MoneyValue usageTax, xp)` | Verse à la guilde la taxe, éventuellement nulle, et l'XP d'une livraison |
 | `PlayerPaymentPort` | `pay(player, MoneyValue)` | Verse un gain de livraison au joueur ; un gain nul n'est pas versé |
 | `PlayerMaterialPort` | `countAtLeast`, `removeAtLeast` | Comptage et retrait à partir d'une qualité ; l'appelant compte avant de retirer |
 
@@ -244,14 +249,16 @@ sequenceDiagram
 
 - La progression est enregistrée **avant** le retrait des items et les paiements : si la base échoue, rien n'a été retiré ni versé, et il n'y a jamais d'items à rendre.
 - Tout s'exécute sur le thread principal du serveur : entre la lecture de la commission, le comptage des items et leur retrait, rien ne peut changer. Il n'y a donc ni contrôle de concurrence, ni cas « items manquants au retrait ».
-- Un gain est strictement positif quand il est versé (`findPlayerEarnings`) : `PlayerPaymentPort.pay` ne refuse jamais le versement.
+- Un gain nul n'est pas versé (`hasPlayerEarnings`) : `PlayerPaymentPort.pay` ne reçoit que des montants positifs.
 - Risque accepté : la progression, le retrait et les paiements ne sont pas dans une même transaction. Si le retrait ou un paiement échoue après l'enregistrement, la progression a avancé sans que tout soit appliqué ; c'est limité à la quantité de cette livraison.
 - La livraison n'est pas en tout ou rien : le joueur donne ce qu'il peut, jusqu'à la quantité restante.
 - Sans item livrable, c'est `ItemQualityTooLowException` si le joueur a l'item à une qualité plus basse, sinon `NoItemToDeliverException`.
 
-### 5.3 `CommissionBoardManagementService`
+### 5.3 Droit de gérer un tableau (`CommissionBoardAccessService`)
 
-`canManageBoard(player, board)` : vrai pour un Adjoint ou le chef de la guilde propriétaire, toujours faux au spawn. Le menu s'en sert pour afficher le bouton de gestion, et `upgradeBoard` comme `changeUsageTax` appliquent la même règle.
+`canManageBoard(player, board)` : vrai pour un Adjoint ou le chef de la guilde propriétaire, toujours faux au spawn. Le menu s'en sert pour afficher le bouton de gestion. `getManagedGuildId(player, board)` rend cette guilde ou lève `CommissionBoardManagementNotAllowedException` : `upgradeBoard` et `changeUsageTax` appliquent ainsi la même règle.
+
+### 5.4 `CommissionBoardUpgradeService`
 
 `findNextUpgradeConditions(board, type)` : les conditions du prochain palier (`CommissionBoardUpgradeConditions`), vides au niveau maximal. Les livraisons sont comptées par `countDeliveredItemsAtLeast`, qui inclut les qualités supérieures à celle demandée.
 
@@ -268,9 +275,11 @@ Risque accepté : la banque est débitée avant l'enregistrement du tableau, san
 
 Une amélioration ne touche pas aux commissions en cours : elle s'applique à la prochaine génération. Le bonus d'argent ne change pas les récompenses déjà figées.
 
-`changeUsageTax(player, boardId, usageTaxPercent)` : même vérification du rôle, puis `changeUsageTax` du tableau avec un `UsageTaxRate`, qui refuse un taux hors limites. Le nouveau taux s'applique dès la livraison suivante, y compris aux commissions déjà générées.
-
 `findNextUpgradeConditions`, `getMaxLevelAtBoardTier` (le plus haut niveau qu'une amélioration peut atteindre au tier actuel du tableau), `getMoneyBonusRate` et `getBankBalance` servent à l'affichage du menu de gestion.
+
+### 5.5 `CommissionBoardTaxService`
+
+`changeUsageTax(player, boardId, usageTaxPercent)` : même vérification du rôle, puis `changeUsageTax` du tableau avec un `UsageTaxRate`, qui refuse un taux hors limites. Le nouveau taux s'applique dès la livraison suivante, y compris aux commissions déjà générées.
 
 ## 6. Cycle de vie
 

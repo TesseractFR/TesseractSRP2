@@ -48,4 +48,13 @@ class CommissionQualityWeightsTest {
         assertThrows(IllegalArgumentException.class, () -> weights.pick(1.0));
         assertThrows(IllegalArgumentException.class, () -> weights.pick(-0.1));
     }
+
+    @Test
+    void constructor_throwsWhenAWeightIsNegative() {
+        // given
+        Map<Quality, Double> weights = Map.of(Quality.POOR, -1.0, Quality.GOOD, 2.0);
+
+        // when / then
+        assertThrows(IllegalArgumentException.class, () -> new CommissionQualityWeights(weights));
+    }
 }

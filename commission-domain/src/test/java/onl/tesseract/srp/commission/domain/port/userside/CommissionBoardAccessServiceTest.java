@@ -6,6 +6,7 @@ import onl.tesseract.srp.commission.domain.model.board.CommissionBoardId;
 import onl.tesseract.srp.commission.domain.model.board.CommissionBoardLevels;
 import onl.tesseract.srp.commission.domain.model.board.CommissionBoardPart;
 import onl.tesseract.srp.commission.domain.model.board.GuildId;
+import onl.tesseract.srp.commission.domain.model.exception.CommissionBoardManagementNotAllowedException;
 import onl.tesseract.srp.commission.domain.port.serverside.GuildMembershipPort;
 import onl.tesseract.srp.common.domain.model.PlayerId;
 import org.junit.jupiter.api.BeforeEach;
@@ -16,8 +17,12 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class CommissionBoardAccessServiceTest {
@@ -57,5 +62,30 @@ class CommissionBoardAccessServiceTest {
         // when / then
         assertEquals(List.of(MEMBER), commissionBoardAccessService.findAllGuildMembers(GUILD_BOARD));
         assertEquals(List.of(), commissionBoardAccessService.findAllGuildMembers(SPAWN_BOARD));
+    }
+
+    @Test
+    void canManageBoard_isAlwaysFalseOnTheSpawnBoard() {
+        // when / then
+        assertFalse(commissionBoardAccessService.canManageBoard(MEMBER, SPAWN_BOARD));
+        verify(guildMembershipPort, never()).canManageBoard(any(), any());
+    }
+
+    @Test
+    void getManagedGuildId_givesTheOwnerGuildToAManager() {
+        // given
+        when(guildMembershipPort.canManageBoard(GUILD_ID, MEMBER)).thenReturn(true);
+
+        // when / then
+        assertEquals(GUILD_ID, commissionBoardAccessService.getManagedGuildId(MEMBER, GUILD_BOARD));
+    }
+
+    @Test
+    void getManagedGuildId_throwsWhenThePlayerCannotManageTheBoard() {
+        // when / then
+        assertThrows(CommissionBoardManagementNotAllowedException.class,
+                () -> commissionBoardAccessService.getManagedGuildId(EXTERNAL, GUILD_BOARD));
+        assertThrows(CommissionBoardManagementNotAllowedException.class,
+                () -> commissionBoardAccessService.getManagedGuildId(MEMBER, SPAWN_BOARD));
     }
 }

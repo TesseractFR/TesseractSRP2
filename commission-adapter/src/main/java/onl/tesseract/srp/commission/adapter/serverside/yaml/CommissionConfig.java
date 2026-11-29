@@ -1,5 +1,6 @@
 package onl.tesseract.srp.commission.adapter.serverside.yaml;
 
+import onl.tesseract.srp.commission.domain.model.board.CommissionBoardLevels;
 import onl.tesseract.srp.commission.domain.model.board.CommissionBoardUpgradeStep;
 import onl.tesseract.srp.commission.domain.model.board.CommissionBoardUpgradeType;
 import onl.tesseract.srp.commission.domain.model.board.UsageTaxRate;
@@ -19,7 +20,7 @@ import java.util.Optional;
  * @param spawnRewardRate       part de la valeur des items payée au spawn, strictement positive
  * @param guildXpPerLys         XP de guilde accordée par lys de récompense, positive ou nulle
  * @param defaultUsageTaxRate   taxe d'usage d'un tableau de guilde neuf
- * @param spawnSlotsPerType     nombre de commissions par type au spawn, au moins un
+ * @param spawnSlotsPerType     nombre de commissions par type au spawn, entre 1 et {@link CommissionBoardLevels#MAX_SLOTS}
  * @param rarityWeights         poids de tirage par rareté
  * @param quantityByRarity      quantité de base et variance par rareté
  * @param qualityWeights        poids de tirage de la qualité minimale des commissions
@@ -43,9 +44,12 @@ public record CommissionConfig(double spawnRewardRate, double guildXpPerLys, Usa
         if (guildXpPerLys < 0) {
             throw new IllegalArgumentException("L'XP de guilde par lys ne peut pas être négative : " + guildXpPerLys);
         }
-        if (spawnSlotsPerType < 1) {
-            throw new IllegalArgumentException("Le spawn a au moins une commission par type : " + spawnSlotsPerType);
+        if (spawnSlotsPerType < 1 || spawnSlotsPerType > CommissionBoardLevels.MAX_SLOTS) {
+            throw new IllegalArgumentException("Le spawn a entre 1 et " + CommissionBoardLevels.MAX_SLOTS
+                    + " commissions par type : " + spawnSlotsPerType);
         }
+        checkSlotLevels(upgradeSteps, CommissionBoardUpgradeType.HARVEST_SLOTS);
+        checkSlotLevels(upgradeSteps, CommissionBoardUpgradeType.CRAFT_SLOTS);
         harvestTiers.forEach((material, tier) -> {
             if (tier < 1) {
                 throw new IllegalArgumentException("Le tier de " + material.value() + " vaut au moins 1 : " + tier);
@@ -70,6 +74,17 @@ public record CommissionConfig(double spawnRewardRate, double guildXpPerLys, Usa
         upgradeSteps.forEach((upgradeType, steps) -> frozenSteps.put(upgradeType, Map.copyOf(steps)));
         upgradeSteps = Map.copyOf(frozenSteps);
         moneyBonusRates = Map.copyOf(moneyBonusRates);
+    }
+
+    /** Un palier d'emplacements au-delà de {@link CommissionBoardLevels#MAX_SLOTS} donnerait des commissions que le menu n'affiche pas. */
+    private static void checkSlotLevels(Map<CommissionBoardUpgradeType, Map<Integer, CommissionBoardUpgradeStep>> upgradeSteps,
+                                        CommissionBoardUpgradeType slotUpgrade) {
+        upgradeSteps.getOrDefault(slotUpgrade, Map.of()).keySet().forEach(level -> {
+            if (level > CommissionBoardLevels.MAX_SLOTS) {
+                throw new IllegalArgumentException("Le palier " + level + " de " + slotUpgrade + " dépasse "
+                        + CommissionBoardLevels.MAX_SLOTS + " emplacements");
+            }
+        });
     }
 
     /** @return poids de tirage de cette rareté, zéro si elle n'est pas configurée : ses items ne sont pas tirés */

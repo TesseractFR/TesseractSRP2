@@ -7,7 +7,6 @@ import onl.tesseract.srp.common.domain.model.enums.Quality;
 import onl.tesseract.srp.common.domain.model.item.MaterialName;
 import org.junit.jupiter.api.Test;
 
-import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -61,13 +60,13 @@ class CommissionModelTest {
     @Test
     void getItemsValue_addsTheTaxBackToTheEarnings() {
         // given
-        CommissionDelivery delivery = new CommissionDelivery(COMMISSION_ID, BOARD_ID, 10, 75, 25, 0, false, true);
+        CommissionDelivery delivery = delivery(10, 75, 25, 0);
 
         // when
-        int itemsValue = delivery.getItemsValue();
+        MoneyValue itemsValue = delivery.getItemsValue();
 
         // then
-        assertEquals(100, itemsValue);
+        assertEquals(MoneyValue.of(100), itemsValue);
     }
 
     @Test
@@ -119,10 +118,8 @@ class CommissionModelTest {
     @Test
     void deliveryConstructor_throwsOnANegativeValue() {
         // when / then
-        assertThrows(IllegalArgumentException.class, () -> new CommissionDelivery(COMMISSION_ID, BOARD_ID, -1, 0, 0, 0, false, false));
-        assertThrows(IllegalArgumentException.class, () -> new CommissionDelivery(COMMISSION_ID, BOARD_ID, 1, -1, 0, 0, false, false));
-        assertThrows(IllegalArgumentException.class, () -> new CommissionDelivery(COMMISSION_ID, BOARD_ID, 1, 0, -1, 0, false, false));
-        assertThrows(IllegalArgumentException.class, () -> new CommissionDelivery(COMMISSION_ID, BOARD_ID, 1, 0, 0, -1, false, false));
+        assertThrows(IllegalArgumentException.class, () -> delivery(-1, 0, 0, 0));
+        assertThrows(IllegalArgumentException.class, () -> delivery(1, 0, 0, -1));
     }
 
     @Test
@@ -132,22 +129,43 @@ class CommissionModelTest {
     }
 
     @Test
-    void findGuildTax_givesTheTaxAsAMoneyValue() {
+    void hasGuildTax_isTrueWhenTheAmountsArePositive() {
         // given
-        CommissionDelivery delivery = new CommissionDelivery(COMMISSION_ID, BOARD_ID, 10, 75, 25, 0, false, true);
+        CommissionDelivery delivery = delivery(10, 75, 25, 0);
 
         // when / then
-        assertEquals(Optional.of(MoneyValue.of(25)), delivery.findGuildTax());
-        assertEquals(Optional.of(MoneyValue.of(75)), delivery.findPlayerEarnings());
+        assertTrue(delivery.hasGuildTax());
+        assertTrue(delivery.hasPlayerEarnings());
     }
 
     @Test
-    void findGuildTax_isEmptyWhenTheAmountIsZero() {
+    void hasGuildTax_isFalseWhenTheAmountIsZero() {
         // given : un membre ne paie pas de taxe, et une part trop petite ne rapporte rien
-        CommissionDelivery delivery = new CommissionDelivery(COMMISSION_ID, BOARD_ID, 1, 0, 0, 0, true, false);
+        CommissionDelivery delivery = delivery(1, 0, 0, 0);
 
         // when / then
-        assertTrue(delivery.findGuildTax().isEmpty());
-        assertTrue(delivery.findPlayerEarnings().isEmpty());
+        assertFalse(delivery.hasGuildTax());
+        assertFalse(delivery.hasPlayerEarnings());
+    }
+
+    @Test
+    void isEmpty_isTrueOnlyWithoutItems() {
+        // when / then
+        assertTrue(delivery(0, 0, 0, 0).isEmpty());
+        assertFalse(delivery(1, 0, 0, 0).isEmpty());
+    }
+
+    @Test
+    void computeProgressShareOf_givesNothingWhenTheTotalIsZero() {
+        // given : au spawn, une commission ne donne pas d'XP de guilde
+        Commission commission = commission(10, 0, 100);
+
+        // when / then
+        assertEquals(0, commission.computeProgressShareOf(0, 5));
+    }
+
+    private static CommissionDelivery delivery(int itemCount, int playerEarnings, int guildTax, int guildXp) {
+        return new CommissionDelivery(COMMISSION_ID, BOARD_ID, itemCount, MoneyValue.of(playerEarnings), MoneyValue.of(guildTax),
+                guildXp, false, false);
     }
 }

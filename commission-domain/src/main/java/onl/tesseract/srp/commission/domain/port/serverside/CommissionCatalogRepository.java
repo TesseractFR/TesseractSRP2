@@ -14,7 +14,10 @@ public interface CommissionCatalogRepository {
     /** @return items que ce type de commission peut demander, tous avec un prix ; liste vide si aucun */
     List<CommissionCatalogItem> findAllCatalogItems(CommissionType commissionType);
 
-    /** @return valeur d'une unité de l'item à la qualité indiquée */
+    /**
+     * @return valeur d'une unité de l'item à la qualité indiquée
+     * @throws RuntimeException si aucune valeur n'est configurée pour l'item : les items du catalogue en ont toujours une
+     */
     MoneyValue getUnitValue(MaterialName material, Quality quality);
 
     /**

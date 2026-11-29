@@ -15,15 +15,18 @@ import onl.tesseract.srp.commission.domain.model.commission.CommissionType;
 public record CommissionBoardLevels(int boardTier, int maxHarvestTier, int maxCraftTier, int harvestSlots, int craftSlots,
                                     int moneyBonusLevel) {
 
-    /** Vérifie que les tiers valent au moins 1, et que les emplacements et le bonus ne sont pas négatifs. */
+    /** Nombre maximal de commissions d'un type dans une partie du tableau : le menu n'en affiche pas plus. */
+    public static final int MAX_SLOTS = 6;
+
+    /** Vérifie que les tiers valent au moins 1, que les emplacements sont entre zéro et {@link #MAX_SLOTS}, et que le bonus n'est pas négatif. */
     public CommissionBoardLevels {
         if (boardTier < 1 || maxHarvestTier < 1 || maxCraftTier < 1) {
             throw new IllegalArgumentException("Les tiers d'un tableau valent au moins 1 : tableau " + boardTier
                     + ", récolte " + maxHarvestTier + ", artisanat " + maxCraftTier);
         }
-        if (harvestSlots < 0 || craftSlots < 0) {
-            throw new IllegalArgumentException("Le nombre d'emplacements ne peut pas être négatif : récolte " + harvestSlots
-                    + ", artisanat " + craftSlots);
+        if (harvestSlots < 0 || craftSlots < 0 || harvestSlots > MAX_SLOTS || craftSlots > MAX_SLOTS) {
+            throw new IllegalArgumentException("Le nombre d'emplacements doit être entre 0 et " + MAX_SLOTS + " : récolte "
+                    + harvestSlots + ", artisanat " + craftSlots);
         }
         if (moneyBonusLevel < 0) {
             throw new IllegalArgumentException("Le niveau du bonus d'argent ne peut pas être négatif : " + moneyBonusLevel);

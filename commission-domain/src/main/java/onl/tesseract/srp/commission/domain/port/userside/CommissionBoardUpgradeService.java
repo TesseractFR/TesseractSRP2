@@ -7,52 +7,44 @@ import onl.tesseract.srp.commission.domain.model.board.CommissionBoardUpgradeCon
 import onl.tesseract.srp.commission.domain.model.board.CommissionBoardUpgradeStep;
 import onl.tesseract.srp.commission.domain.model.board.CommissionBoardUpgradeType;
 import onl.tesseract.srp.commission.domain.model.board.GuildId;
-import onl.tesseract.srp.commission.domain.model.board.UsageTaxRate;
 import onl.tesseract.srp.commission.domain.model.exception.CommissionBoardManagementNotAllowedException;
 import onl.tesseract.srp.commission.domain.model.exception.CommissionBoardNotFoundException;
 import onl.tesseract.srp.commission.domain.model.exception.CommissionBoardTierTooLowException;
 import onl.tesseract.srp.commission.domain.model.exception.CommissionBoardUpgradeMaxLevelReachedException;
-import onl.tesseract.srp.commission.domain.model.exception.InvalidUsageTaxRateException;
 import onl.tesseract.srp.commission.domain.model.exception.NotEnoughBankMoneyException;
 import onl.tesseract.srp.commission.domain.model.exception.NotEnoughDeliveredItemsException;
 import onl.tesseract.srp.commission.domain.port.serverside.CommissionBoardRepository;
 import onl.tesseract.srp.commission.domain.port.serverside.CommissionConfigRepository;
 import onl.tesseract.srp.commission.domain.port.serverside.CommissionRepository;
 import onl.tesseract.srp.commission.domain.port.serverside.GuildBankPort;
-import onl.tesseract.srp.commission.domain.port.serverside.GuildMembershipPort;
 import onl.tesseract.srp.common.domain.model.PlayerId;
 
 import java.math.BigDecimal;
 import java.util.Optional;
 
-/** Gère un tableau de guilde : qui peut le gérer, ses améliorations payées par la banque, et sa taxe d'usage. */
-public class CommissionBoardManagementService {
+/** Améliore un tableau de guilde : conditions des paliers et achat payé par la banque de la guilde. */
+public class CommissionBoardUpgradeService {
     private final CommissionBoardRepository commissionBoardRepository;
     private final CommissionConfigRepository commissionConfigRepository;
     private final CommissionRepository commissionRepository;
     private final GuildBankPort guildBankPort;
-    private final GuildMembershipPort guildMembershipPort;
     private final CommissionBoardService commissionBoardService;
+    private final CommissionBoardAccessService commissionBoardAccessService;
     private final CommissionBoardRefillService commissionBoardRefillService;
 
-    public CommissionBoardManagementService(CommissionBoardRepository commissionBoardRepository,
-                                            CommissionConfigRepository commissionConfigRepository,
-                                            CommissionRepository commissionRepository,
-                                            GuildBankPort guildBankPort, GuildMembershipPort guildMembershipPort,
-                                            CommissionBoardService commissionBoardService,
-                                            CommissionBoardRefillService commissionBoardRefillService) {
+    public CommissionBoardUpgradeService(CommissionBoardRepository commissionBoardRepository,
+                                         CommissionConfigRepository commissionConfigRepository,
+                                         CommissionRepository commissionRepository, GuildBankPort guildBankPort,
+                                         CommissionBoardService commissionBoardService,
+                                         CommissionBoardAccessService commissionBoardAccessService,
+                                         CommissionBoardRefillService commissionBoardRefillService) {
         this.commissionBoardRepository = commissionBoardRepository;
         this.commissionConfigRepository = commissionConfigRepository;
         this.commissionRepository = commissionRepository;
         this.guildBankPort = guildBankPort;
-        this.guildMembershipPort = guildMembershipPort;
         this.commissionBoardService = commissionBoardService;
+        this.commissionBoardAccessService = commissionBoardAccessService;
         this.commissionBoardRefillService = commissionBoardRefillService;
-    }
-
-    /** @return {@code true} si le joueur peut améliorer le tableau et changer sa taxe (Adjoint ou chef) ; toujours faux au spawn */
-    public boolean canManageBoard(PlayerId player, CommissionBoard commissionBoard) {
-        return findManagedGuildId(player, commissionBoard).isPresent();
     }
 
     /**
@@ -106,7 +98,7 @@ public class CommissionBoardManagementService {
      */
     public void upgradeBoard(PlayerId player, CommissionBoardId boardId, CommissionBoardUpgradeType upgradeType) {
         CommissionBoard commissionBoard = commissionBoardService.getBoard(boardId);
-        GuildId guildId = getManagedGuildId(player, commissionBoard);
+        GuildId guildId = commissionBoardAccessService.getManagedGuildId(player, commissionBoard);
         CommissionBoardUpgradeConditions conditions = findNextUpgradeConditions(commissionBoard, upgradeType)
                 .orElseThrow(() -> new CommissionBoardUpgradeMaxLevelReachedException(boardId, upgradeType));
         CommissionBoardUpgradeStep step = conditions.step();
@@ -124,23 +116,6 @@ public class CommissionBoardManagementService {
         commissionBoard.upgrade(upgradeType);
         commissionBoardRepository.save(commissionBoard);
         commissionBoardRefillService.refillBoard(commissionBoard);
-    }
-
-    /**
-     * Change le taux de taxe d'usage, gratuitement. Le nouveau taux s'applique aux livraisons suivantes.
-     *
-     * @param usageTaxPercent nouveau taux, en pourcentage
-     * @throws CommissionBoardNotFoundException si le tableau n'existe pas
-     * @throws CommissionBoardManagementNotAllowedException si le joueur ne peut pas gérer le tableau
-     * @throws InvalidUsageTaxRateException si le taux sort de l'intervalle autorisé
-     */
-    public void changeUsageTax(PlayerId player, CommissionBoardId boardId, int usageTaxPercent) {
-        CommissionBoard commissionBoard = commissionBoardService.getBoard(boardId);
-        if (!canManageBoard(player, commissionBoard)) {
-            throw new CommissionBoardManagementNotAllowedException(player, boardId);
-        }
-        commissionBoard.changeUsageTax(new UsageTaxRate(usageTaxPercent));
-        commissionBoardRepository.save(commissionBoard);
     }
 
     private Optional<CommissionBoardUpgradeStep> findNextUpgradeStep(CommissionBoard commissionBoard,
@@ -163,14 +138,5 @@ public class CommissionBoardManagementService {
         return commissionConfigRepository.findUpgradeStep(upgradeType, upgradeLevel)
                 .filter(step -> step.requiredBoardTier() <= boardTier)
                 .isPresent();
-    }
-
-    private Optional<GuildId> findManagedGuildId(PlayerId player, CommissionBoard commissionBoard) {
-        return commissionBoard.findGuildId().filter(guildId -> guildMembershipPort.canManageBoard(guildId, player));
-    }
-
-    private GuildId getManagedGuildId(PlayerId player, CommissionBoard commissionBoard) {
-        return findManagedGuildId(player, commissionBoard)
-                .orElseThrow(() -> new CommissionBoardManagementNotAllowedException(player, commissionBoard.getId()));
     }
 }

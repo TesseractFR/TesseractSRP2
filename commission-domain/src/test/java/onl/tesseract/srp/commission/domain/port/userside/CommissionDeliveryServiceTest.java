@@ -109,8 +109,8 @@ class CommissionDeliveryServiceTest {
         deliveryOrder.verify(commissionRepository).recordDelivery(delivery);
         deliveryOrder.verify(playerMaterialPort).removeAtLeast(MEMBER, WOOD, Quality.NORMAL, 5);
         deliveryOrder.verify(playerPaymentPort).pay(MEMBER, MoneyValue.of(50));
-        deliveryOrder.verify(guildIncomePort).addCommissionIncome(GUILD_ID, 0, delivery.guildXp());
-        assertEquals(50, delivery.playerEarnings());
+        deliveryOrder.verify(guildIncomePort).addCommissionIncome(GUILD_ID, MoneyValue.of(0), delivery.guildXp());
+        assertEquals(MoneyValue.of(50), delivery.playerEarnings());
     }
 
     @Test
@@ -124,7 +124,7 @@ class CommissionDeliveryServiceTest {
 
         // then
         verify(playerPaymentPort).pay(EXTERNAL, MoneyValue.of(38));
-        verify(guildIncomePort).addCommissionIncome(GUILD_ID, 12, 25);
+        verify(guildIncomePort).addCommissionIncome(GUILD_ID, MoneyValue.of(12), 25);
     }
 
     @Test
@@ -140,7 +140,7 @@ class CommissionDeliveryServiceTest {
 
         // then
         verify(playerPaymentPort).pay(EXTERNAL, MoneyValue.of(50));
-        verify(guildIncomePort, never()).addCommissionIncome(any(), anyInt(), anyInt());
+        verify(guildIncomePort, never()).addCommissionIncome(any(), any(), anyInt());
     }
 
     @Test
@@ -184,10 +184,10 @@ class CommissionDeliveryServiceTest {
         CommissionDelivery memberDelivery = commissionDeliveryService.computeDelivery(MEMBER, guildBoard, commission);
 
         // then
-        assertEquals(25, externalDelivery.guildTax());
-        assertEquals(75, externalDelivery.playerEarnings());
-        assertEquals(0, memberDelivery.guildTax());
-        assertEquals(100, memberDelivery.playerEarnings());
+        assertEquals(MoneyValue.of(25), externalDelivery.guildTax());
+        assertEquals(MoneyValue.of(75), externalDelivery.playerEarnings());
+        assertEquals(MoneyValue.of(0), memberDelivery.guildTax());
+        assertEquals(MoneyValue.of(100), memberDelivery.playerEarnings());
     }
 
     @Test
@@ -213,7 +213,7 @@ class CommissionDeliveryServiceTest {
 
         // then
         assertEquals(0, delivery.guildXp());
-        assertEquals(0, delivery.guildTax());
+        assertEquals(MoneyValue.of(0), delivery.guildTax());
     }
 
     @Test

@@ -68,13 +68,13 @@ Sur un tableau de guilde, chaque livraison donne de l’XP à la guilde proprié
 
 ## Interfaces et dépendances
 
-Le domaine n’a aucune annotation Spring. Il utilise `PlayerId`, `MaterialName`, `MoneyValue` et `Quality` de `commun-domain`, et atteint les guildes, les items et la monnaie par ses ports.
+Le domaine n’a aucune annotation Spring. Il utilise `PlayerId`, `MaterialName`, `MoneyValue` et `Quality` de `common-domain`, et atteint les guildes, les items et la monnaie par ses ports.
 
 **Côté utilisateur**, un service par cas d’usage :
 - `CommissionBoardService` : ouvrir un tableau, lister les commissions qu’un joueur y voit, supprimer le tableau d’une guilde.
-- `CommissionBoardAccessService` : savoir à quelles parties d’un tableau un joueur a accès, et qui sont les membres de la guilde propriétaire.
-- `CommissionBoardManagementService` gère aussi le droit de gérer le tableau (Adjoint ou chef).
-- `CommissionBoardManagementService` : améliorer le tableau (tier, conditions de livraison, coût) et ajuster la taxe.
+- `CommissionBoardAccessService` : savoir à quelles parties d’un tableau un joueur a accès, s’il peut le gérer (Adjoint ou chef), et qui sont les membres de la guilde propriétaire.
+- `CommissionBoardUpgradeService` : améliorer le tableau (tier, conditions de livraison, coût).
+- `CommissionBoardTaxService` : ajuster la taxe.
 - `CommissionDeliveryService` : lister les commissions visibles, préparer et enregistrer une livraison.
 - `CommissionBoardRefillService` : générer et remplacer les commissions d’un tableau.
 

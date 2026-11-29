@@ -12,7 +12,7 @@ public interface PlayerMaterialPort {
     /**
      * Retire la quantité demandée parmi les unités dont la qualité est au moins celle demandée,
      * en commençant par les qualités les plus basses. L'appelant vérifie au préalable
-     * que le joueur possède cette quantité.
+     * que le joueur possède cette quantité : s'il en a moins, tout ce qu'il a est retiré, sans erreur.
      */
     void removeAtLeast(PlayerId player, MaterialName material, Quality minimalQuality, int quantity);
 }

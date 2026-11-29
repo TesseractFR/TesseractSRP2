@@ -10,7 +10,7 @@ import onl.tesseract.srp.commission.domain.model.board.CommissionBoardUpgradeTyp
 import onl.tesseract.srp.commission.domain.model.commission.Commission;
 import onl.tesseract.srp.commission.domain.model.commission.CommissionType;
 import onl.tesseract.srp.commission.domain.model.commission.CommissionDelivery;
-import onl.tesseract.srp.common.adapter.utils.QualityAdapter;
+import onl.tesseract.srp.common.adapter.userside.display.QualityDisplay;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -39,7 +39,7 @@ public final class CommissionDisplay {
      */
     public static List<Component> describeCommission(Commission commission, int totalGuildXp, CommissionDelivery delivery,
                                                      boolean showsDeliveryHint) {
-        QualityAdapter minimalQuality = QualityAdapter.from(commission.minimalQuality());
+        QualityDisplay minimalQuality = QualityDisplay.from(commission.minimalQuality());
         List<Component> loreLines = new ArrayList<>();
         loreLines.add(Component.empty());
         loreLines.add(buildProgressBar(commission));
@@ -55,11 +55,11 @@ public final class CommissionDisplay {
         }
         loreLines.add(coloredText("Ta livraison", NamedTextColor.GOLD));
         loreLines.add(labeledValue(BULLET + "Items : ", String.valueOf(delivery.itemCount()), NamedTextColor.WHITE));
-        delivery.findGuildTax().ifPresent(guildTax -> {
-            loreLines.add(labeledValue(BULLET + "Valeur : ", delivery.getItemsValue() + " lys", NamedTextColor.WHITE));
-            loreLines.add(labeledValue(BULLET + "Taxe de la guilde : ", "-" + guildTax.value() + " lys", NamedTextColor.RED));
-        });
-        loreLines.add(labeledValue(BULLET + "Gain total : ", delivery.playerEarnings() + " lys", NamedTextColor.GREEN));
+        if (delivery.hasGuildTax()) {
+            loreLines.add(labeledValue(BULLET + "Valeur : ", delivery.getItemsValue().value() + " lys", NamedTextColor.WHITE));
+            loreLines.add(labeledValue(BULLET + "Taxe de la guilde : ", "-" + delivery.guildTax().value() + " lys", NamedTextColor.RED));
+        }
+        loreLines.add(labeledValue(BULLET + "Gain total : ", delivery.playerEarnings().value() + " lys", NamedTextColor.GREEN));
         if (delivery.isGuildMember() && delivery.guildXp() > 0) {
             loreLines.add(labeledValue(BULLET + "XP de guilde : ", "+" + delivery.guildXp(), NamedTextColor.AQUA));
         }

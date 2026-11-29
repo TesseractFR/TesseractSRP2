@@ -12,7 +12,8 @@ import onl.tesseract.srp.commission.domain.model.commission.Commission;
 import onl.tesseract.srp.commission.domain.model.commission.CommissionType;
 import onl.tesseract.srp.commission.domain.model.commission.CommissionDelivery;
 import onl.tesseract.srp.commission.domain.port.userside.CommissionBoardAccessService;
-import onl.tesseract.srp.commission.domain.port.userside.CommissionBoardManagementService;
+import onl.tesseract.srp.commission.domain.port.userside.CommissionBoardTaxService;
+import onl.tesseract.srp.commission.domain.port.userside.CommissionBoardUpgradeService;
 import onl.tesseract.srp.commission.domain.port.userside.CommissionBoardService;
 import onl.tesseract.srp.commission.domain.port.userside.CommissionDeliveryService;
 import onl.tesseract.srp.common.adapter.userside.menu.CustomMenuButton;
@@ -36,6 +37,7 @@ public class CommissionBoardMenu extends ItemAdderMenu {
     private static final int GUILD_HARVEST_ICON_SLOT = 8;
     private static final int PUBLIC_CRAFT_ICON_SLOT = 27;
     private static final int GUILD_CRAFT_ICON_SLOT = 35;
+    // Une liste a CommissionBoardLevels.MAX_SLOTS emplacements : la configuration ne peut pas en demander plus.
     private static final int[] PUBLIC_HARVEST_SLOTS = {1, 2, 3, 10, 11, 12};
     private static final int[] GUILD_HARVEST_SLOTS = {7, 6, 5, 16, 15, 14};
     private static final int[] PUBLIC_CRAFT_SLOTS = {28, 29, 30, 37, 38, 39};
@@ -46,21 +48,24 @@ public class CommissionBoardMenu extends ItemAdderMenu {
     private final CommissionBoard commissionBoard;
     private final CommissionBoardService commissionBoardService;
     private final CommissionBoardAccessService commissionBoardAccessService;
-    private final CommissionBoardManagementService commissionBoardManagementService;
+    private final CommissionBoardUpgradeService commissionBoardUpgradeService;
+    private final CommissionBoardTaxService commissionBoardTaxService;
     private final CommissionDeliveryService commissionDeliveryService;
     private final CustomItemService customItemService;
     private final CommissionMessageFormatter commissionMessageFormatter;
 
     public CommissionBoardMenu(CommissionBoard commissionBoard, CommissionBoardService commissionBoardService,
                                CommissionBoardAccessService commissionBoardAccessService,
-                               CommissionBoardManagementService commissionBoardManagementService,
+                               CommissionBoardUpgradeService commissionBoardUpgradeService,
+                               CommissionBoardTaxService commissionBoardTaxService,
                                CommissionDeliveryService commissionDeliveryService, CustomItemService customItemService,
                                CommissionMessageFormatter commissionMessageFormatter) {
         super(MenuSize.Six, BACKGROUND_ID, "", null, TEXTURE_OFFSET);
         this.commissionBoard = commissionBoard;
         this.commissionBoardService = commissionBoardService;
         this.commissionBoardAccessService = commissionBoardAccessService;
-        this.commissionBoardManagementService = commissionBoardManagementService;
+        this.commissionBoardUpgradeService = commissionBoardUpgradeService;
+        this.commissionBoardTaxService = commissionBoardTaxService;
         this.commissionDeliveryService = commissionDeliveryService;
         this.customItemService = customItemService;
         this.commissionMessageFormatter = commissionMessageFormatter;
@@ -73,7 +78,7 @@ public class CommissionBoardMenu extends ItemAdderMenu {
         placeBoardPart(viewer, CommissionBoardPart.PUBLIC, visibleCommissions);
         placeGuildPart(viewer, visibleCommissions);
         addInformationButton();
-        if (commissionBoardManagementService.canManageBoard(player, commissionBoard)) {
+        if (commissionBoardAccessService.canManageBoard(player, commissionBoard)) {
             addManagementButton(viewer);
         }
     }
@@ -83,8 +88,8 @@ public class CommissionBoardMenu extends ItemAdderMenu {
         CommissionBoard upToDateBoard = commissionBoard.findGuildId()
                 .map(commissionBoardService::openGuildBoard)
                 .orElseGet(commissionBoardService::openSpawnBoard);
-        new CommissionBoardMenu(upToDateBoard, commissionBoardService, commissionBoardAccessService, commissionBoardManagementService,
-                commissionDeliveryService, customItemService, commissionMessageFormatter).open(viewer);
+        new CommissionBoardMenu(upToDateBoard, commissionBoardService, commissionBoardAccessService, commissionBoardUpgradeService,
+                commissionBoardTaxService, commissionDeliveryService, customItemService, commissionMessageFormatter).open(viewer);
     }
 
     private void addManagementButton(Player viewer) {
@@ -93,7 +98,8 @@ public class CommissionBoardMenu extends ItemAdderMenu {
                                 Component.empty(),
                                 CommissionDisplay.coloredText("» Clique pour ouvrir", NamedTextColor.YELLOW))).build(),
                 () -> commissionBoard.findGuildId().ifPresent(guildId -> new CommissionManagementMenu(commissionBoard, guildId, this,
-                        commissionBoardService, commissionBoardManagementService, commissionMessageFormatter).open(viewer)));
+                        commissionBoardService, commissionBoardUpgradeService, commissionBoardTaxService, commissionMessageFormatter)
+                        .open(viewer)));
     }
 
     private void placeGuildPart(Player viewer, List<Commission> visibleCommissions) {

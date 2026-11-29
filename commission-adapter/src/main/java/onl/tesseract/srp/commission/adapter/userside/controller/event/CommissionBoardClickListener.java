@@ -6,7 +6,8 @@ import onl.tesseract.srp.commission.adapter.userside.controller.message.Commissi
 import onl.tesseract.srp.commission.domain.model.board.CommissionBoard;
 import onl.tesseract.srp.commission.domain.model.board.GuildId;
 import onl.tesseract.srp.commission.domain.port.userside.CommissionBoardAccessService;
-import onl.tesseract.srp.commission.domain.port.userside.CommissionBoardManagementService;
+import onl.tesseract.srp.commission.domain.port.userside.CommissionBoardTaxService;
+import onl.tesseract.srp.commission.domain.port.userside.CommissionBoardUpgradeService;
 import onl.tesseract.srp.commission.domain.port.userside.CommissionBoardService;
 import onl.tesseract.srp.commission.domain.port.userside.CommissionDeliveryService;
 import onl.tesseract.srp.common.adapter.mapper.ChunkCoordMapper;
@@ -30,7 +31,8 @@ public class CommissionBoardClickListener implements Listener {
 
     private final CommissionBoardService commissionBoardService;
     private final CommissionBoardAccessService commissionBoardAccessService;
-    private final CommissionBoardManagementService commissionBoardManagementService;
+    private final CommissionBoardUpgradeService commissionBoardUpgradeService;
+    private final CommissionBoardTaxService commissionBoardTaxService;
     private final CommissionDeliveryService commissionDeliveryService;
     private final GuildService guildService;
     private final CustomItemService customItemService;
@@ -38,12 +40,14 @@ public class CommissionBoardClickListener implements Listener {
 
     public CommissionBoardClickListener(CommissionBoardService commissionBoardService,
                                         CommissionBoardAccessService commissionBoardAccessService,
-                                        CommissionBoardManagementService commissionBoardManagementService,
+                                        CommissionBoardUpgradeService commissionBoardUpgradeService,
+                                        CommissionBoardTaxService commissionBoardTaxService,
                                         CommissionDeliveryService commissionDeliveryService, GuildService guildService,
                                         CustomItemService customItemService, CommissionMessageFormatter commissionMessageFormatter) {
         this.commissionBoardService = commissionBoardService;
         this.commissionBoardAccessService = commissionBoardAccessService;
-        this.commissionBoardManagementService = commissionBoardManagementService;
+        this.commissionBoardUpgradeService = commissionBoardUpgradeService;
+        this.commissionBoardTaxService = commissionBoardTaxService;
         this.commissionDeliveryService = commissionDeliveryService;
         this.guildService = guildService;
         this.customItemService = customItemService;
@@ -59,8 +63,9 @@ public class CommissionBoardClickListener implements Listener {
         CommissionBoard commissionBoard = findGuildOwningLocation(event.getBukkitEntity().getLocation())
                 .map(commissionBoardService::openGuildBoard)
                 .orElseGet(commissionBoardService::openSpawnBoard);
-        new CommissionBoardMenu(commissionBoard, commissionBoardService, commissionBoardAccessService, commissionBoardManagementService,
-                commissionDeliveryService, customItemService, commissionMessageFormatter).open(event.getPlayer());
+        new CommissionBoardMenu(commissionBoard, commissionBoardService, commissionBoardAccessService, commissionBoardUpgradeService,
+                commissionBoardTaxService, commissionDeliveryService, customItemService, commissionMessageFormatter)
+                .open(event.getPlayer());
     }
 
     private Optional<GuildId> findGuildOwningLocation(Location location) {
