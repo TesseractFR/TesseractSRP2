@@ -9,6 +9,7 @@ import onl.tesseract.lib.itembuilder.ItemBuilder;
 import onl.tesseract.lib.menu.Menu;
 import onl.tesseract.lib.menu.MenuSize;
 import onl.tesseract.lib.profile.PlayerProfileService;
+import onl.tesseract.srp.common.adapter.player.ChestplateSlotFreer;
 import onl.tesseract.srp.domain.equipment.elytra.ElytraInvocationResult;
 import onl.tesseract.srp.service.equipment.elytra.ElytraService;
 import onl.tesseract.srp.player.domain.port.userside.SrpPlayerProfileService;
@@ -17,7 +18,6 @@ import org.bukkit.entity.Player;
 
 import static onl.tesseract.lib.chat.ChatFormats.ELYTRA_ERROR;
 import static onl.tesseract.lib.chat.ChatFormats.ELYTRA_SUCCESS;
-import static onl.tesseract.srp.common.adapter.utils.PlayerUtils.tryFreeChestplateSlot;
 
 public class ElytraMenu extends ElytraBaseMenu {
     private static final int SLOT_FLANC_ETHERE = 22;
@@ -103,7 +103,7 @@ public class ElytraMenu extends ElytraBaseMenu {
     }
 
     private boolean canEquipElytra(Player viewer) {
-        if (!tryFreeChestplateSlot(viewer)) {
+        if (!ChestplateSlotFreer.tryFree(viewer)) {
             viewer.closeInventory();
             viewer.sendMessage(ELYTRA_ERROR.append(Component.text(
                     "Ton inventaire est plein, impossible d'invoquer tes Ailes Célestes."

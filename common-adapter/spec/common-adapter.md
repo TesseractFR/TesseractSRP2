@@ -44,7 +44,7 @@ Les opérations dépendant du joueur utilisent une recherche Bukkit par UUID et 
 
 - `MountableEntityChecker.isMountable` (package `entity`) reconnaît les montures vivantes : Pig, Strider, Horse, Donkey, Mule et Camel.
 - `PlayerActorResolver.findPlayer` (package `player`) renvoie le joueur derrière un acteur : le `Player` lui-même, ou le tireur joueur d’un projectile ; sinon un `Optional` vide.
-- `PlayerUtils.tryFreeChestplateSlot` considère le slot libéré si vide ou si l’ajout du plastron à l’inventaire ne laisse aucun surplus. Le code tente une copie via l’ajout d’item, sans vider explicitement le slot d’armure.
+- `ChestplateSlotFreer.tryFree` (package `player`) considère le slot libéré si vide ou si l’ajout du plastron à l’inventaire ne laisse aucun surplus. Le code tente une copie via l’ajout d’item, sans vider explicitement le slot d’armure.
 
 ## Limites
 
