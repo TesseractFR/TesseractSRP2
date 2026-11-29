@@ -1,6 +1,6 @@
 # TesseractSRP2
 
-Plugin Paper (Java 25, Maven, Spring, JPA), en architecture hexagonale : modules `<feature>-domain` et `<feature>-adapter`, plus `plugin` pour l'assemblage. Les specs fonctionnelles sont dans `spec/`.
+Plugin Paper (Java 25, Maven, Spring, JPA), en architecture hexagonale : modules `<feature>-domain` et `<feature>-adapter` regroupés dans un dossier `<feature>/` (pom agrégateur `<feature>-parent`), plus `plugin` pour l'assemblage. Les specs fonctionnelles sont dans `spec/`.
 
 Les normes complètes sont dans [CONTRIBUTING.md](CONTRIBUTING.md). Elles s'appliquent à tout code écrit ou modifié. L'essentiel :
 

@@ -25,13 +25,16 @@ Les noms de concepts métier déjà établis dans le code restent tels quels, m�
 
 ## 2. Architecture
 
-Le projet suit une architecture hexagonale. Chaque fonctionnalité est un couple de modules :
+Le projet suit une architecture hexagonale. Chaque fonctionnalité est un couple de modules, regroupés dans un dossier `<feature>/` dont le `pom.xml` (`<feature>-parent`) liste les deux modules et porte ce qui leur est commun :
 
 ```
-<feature>-domain    règles métier, sans Bukkit, Spring ni JPA
-<feature>-adapter   branche le domaine sur Bukkit, Spring, la base de données et la config
-plugin              assemblage, démarrage
+<feature>/
+├── <feature>-domain    règles métier, sans Bukkit, Spring ni JPA
+└── <feature>-adapter   branche le domaine sur Bukkit, Spring, la base de données et la config
+plugin                  assemblage, démarrage
 ```
+
+Le `pom.xml` racine ne déclare que les dossiers `<feature>` et `plugin`.
 
 ### 2.1 Packages du domaine
 
