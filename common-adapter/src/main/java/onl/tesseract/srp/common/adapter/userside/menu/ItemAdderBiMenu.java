@@ -1,6 +1,5 @@
 package onl.tesseract.srp.common.adapter.userside.menu;
 
-import dev.lone.itemsadder.api.CustomStack;
 import dev.lone.itemsadder.api.FontImages.FontImageWrapper;
 import dev.lone.itemsadder.api.FontImages.TexturedInventoryWrapper;
 import net.kyori.adventure.text.Component;
@@ -29,6 +28,6 @@ public abstract class ItemAdderBiMenu extends BiMenu {
                 new FontImageWrapper(backgroundNamespaceId),rawTitle,titleOffset,-8);
     }
     protected ItemStack getCustomButtonItemStack(CustomMenuButton customMenuButton){
-        return CustomStack.getInstance(customMenuButton.getItemTag().value()).getItemStack();
+        return CustomMenuButtonItems.toItemStack(customMenuButton);
     }
 }

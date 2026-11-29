@@ -2,7 +2,6 @@ package onl.tesseract.srp.common.adapter.userside.menu;
 
 import dev.lone.itemsadder.api.FontImages.FontImageWrapper;
 import dev.lone.itemsadder.api.FontImages.TexturedInventoryWrapper;
-import dev.lone.itemsadder.api.CustomStack;
 import lombok.extern.slf4j.Slf4j;
 import onl.tesseract.lib.menu.Menu;
 import onl.tesseract.lib.menu.MenuSize;
@@ -34,10 +33,6 @@ public abstract class ItemAdderMenu extends Menu {
     }
 
     protected ItemStack getCustomButtonItemStack(CustomMenuButton customMenuButton){
-        try{
-            return CustomStack.getInstance(customMenuButton.getItemTag().value()).getItemStack();
-        }catch(Exception e){
-            throw new RuntimeException("Impossible de récupérer l'objet du bouton de menu " + customMenuButton,e);
-        }
+        return CustomMenuButtonItems.toItemStack(customMenuButton);
     }
 }
