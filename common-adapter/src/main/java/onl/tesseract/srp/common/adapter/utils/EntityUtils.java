@@ -3,15 +3,14 @@ package onl.tesseract.srp.common.adapter.utils;
 import org.bukkit.entity.*;
 
 /**
- * Utility methods for working with Bukkit Entities.
+ * Règles sur les entités Bukkit.
  */
 public final class EntityUtils {
     private EntityUtils() {
-        // Utility class
     }
 
     /**
-     * Checks if the entity can be saddled.
+     * Indique si l'entité peut recevoir une selle.
      */
     public static boolean isSaddlable(Entity entity) {
         return entity instanceof Pig || entity instanceof Strider
@@ -20,7 +19,7 @@ public final class EntityUtils {
     }
 
     /**
-     * Checks if the entity can be used as a mount.
+     * Indique si l'entité est une monture vivante, sur laquelle un joueur peut monter.
      */
     public static boolean isLivingMount(Entity entity) {
         return entity instanceof Horse || entity instanceof Donkey

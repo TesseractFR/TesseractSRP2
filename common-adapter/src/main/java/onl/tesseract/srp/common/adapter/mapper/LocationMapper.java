@@ -5,15 +5,14 @@ import org.bukkit.Bukkit;
 import org.bukkit.Location;
 
 /**
- * Converts domain Coordinate objects to Bukkit Location objects.
+ * Convertit les {@link Coordinate} du domaine en positions Bukkit.
  */
 public final class LocationMapper {
     private LocationMapper() {
-        // Utility class
     }
 
     /**
-     * Converts a domain Coordinate to a Bukkit Location.
+     * Convertit une {@link Coordinate} en position Bukkit. Le monde n'est pas vérifié : s'il n'existe pas, la position n'a pas de monde.
      */
     public static Location toLocation(Coordinate coordinate) {
         var world = Bukkit.getWorld(coordinate.chunkCoord().world());

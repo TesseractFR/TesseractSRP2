@@ -5,11 +5,10 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 
 /**
- * Pre-defined chat formats for different game sections.
+ * Préfixes de chat des différentes sections du jeu.
  */
 public final class SrpChatFormats {
     private SrpChatFormats() {
-        // Utility class
     }
 
     public static final Component JOBS_CHAT_FORMAT = Component.empty().color(NamedTextColor.GRAY)

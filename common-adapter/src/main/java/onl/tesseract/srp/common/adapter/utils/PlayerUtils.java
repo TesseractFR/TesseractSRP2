@@ -4,15 +4,14 @@ import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
 
 /**
- * Utility methods for working with Bukkit Players.
+ * Opérations courantes sur les joueurs Bukkit.
  */
 public final class PlayerUtils {
     private PlayerUtils() {
-        // Utility class
     }
 
     /**
-     * Converts an actor (Player or Projectile shooter) to a Player.
+     * Renvoie le joueur derrière un acteur : le joueur lui-même, ou le tireur d'un projectile ; {@code null} si l'acteur n'est pas un joueur.
      */
     public static Player asPlayer(Object actor) {
         if (actor instanceof Player player) {
@@ -28,8 +27,8 @@ public final class PlayerUtils {
     }
 
     /**
-     * Attempts to free the chestplate slot by moving it to an inventory slot.
-     * @return true if the slot is now free or was already empty, false if no room found.
+     * Tente de libérer l'emplacement de plastron en déplaçant la pièce dans l'inventaire.
+     * @return {@code true} si l'emplacement est libre ou l'était déjà, {@code false} si l'inventaire est plein
      */
     public static boolean tryFreeChestplateSlot(Player player) {
         org.bukkit.inventory.ItemStack chestplate = player.getInventory().getChestplate();
