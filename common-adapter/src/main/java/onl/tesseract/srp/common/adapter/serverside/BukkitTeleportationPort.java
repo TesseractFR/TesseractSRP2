@@ -9,7 +9,7 @@ import org.bukkit.Bukkit;
 import java.util.Optional;
 
 @org.springframework.stereotype.Component
-public class TeleportationPortImpl implements TeleportationPort {
+public class BukkitTeleportationPort implements TeleportationPort {
 
     @Override
     public boolean isDestinationChunkLoaded(Coordinate destination) {

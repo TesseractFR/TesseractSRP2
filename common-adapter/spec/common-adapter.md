@@ -25,14 +25,14 @@ flowchart LR
 
 Quatre composants implémentent les ports de téléportation du domaine :
 
-- `TeleportationPortImpl` (`TeleportationPort`) : téléporte le joueur vers la `Location` reconstruite et vérifie si le chunk de destination est chargé.
+- `BukkitTeleportationPort` (`TeleportationPort`) : téléporte le joueur vers la `Location` reconstruite et vérifie si le chunk de destination est chargé.
 - `BukkitPlayerLocationPort` (`PlayerLocationPort`) : lit la position actuelle d’un joueur, renvoyée dans un `Optional` vide s’il n’est pas connecté, et sa présence en ligne.
 - `BukkitTeleportationEffectsPort` (`TeleportationEffectsPort`) : applique cécité pendant `duration + 20` ticks et nausée pendant `duration * 1,75`, niveau d’effet 1 ; joue le son `BLOCK_PORTAL_TRIGGER` à volume et hauteur 1 ; résout `animationId` en `TeleportationAnimation` par `valueOf` puis lance l’animation au lieu ciblé ; retire la cécité ou envoie le message d’annulation.
 - `BukkitTaskSchedulerPort` (`TaskSchedulerPort`) : planifie un timer récurrent avec le `TaskScheduler` de la lib ; l’objet `Cancellable` annule la tâche Bukkit associée.
 
 Les opérations dépendant du joueur utilisent une recherche Bukkit par UUID et deviennent sans effet si le joueur est absent. L’accès à un monde de destination absent n’est pas protégé par `LocationMapper`.
 
-`TeleportationSettingsPortImpl` combine le délai de téléportation du rang SRP (lu via `SrpPlayerProfileService` de [player-domain](../../player-domain/spec/player-domain.md)) et le nom de l’animation active dans les informations de boutique du joueur. `TeleportationServiceProvider` assemble le service domaine avec ces cinq ports.
+`CoreTeleportationSettingsPort` combine le délai de téléportation du rang SRP (lu via `SrpPlayerProfileService` de [player-domain](../../player-domain/spec/player-domain.md)) et le nom de l’animation active dans les informations de boutique du joueur. `TeleportationServiceProvider` assemble le service domaine avec ces cinq ports.
 
 ## Menus partagés
 
