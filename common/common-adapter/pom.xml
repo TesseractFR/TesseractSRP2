@@ -55,9 +55,5 @@
             <artifactId>common-domain</artifactId>
             <version>${project.version}</version>
         </dependency>
-        <dependency>
-            <groupId>onl.tesseract.srp</groupId>
-            <artifactId>player-domain</artifactId>
-        </dependency>
     </dependencies>
 </project>

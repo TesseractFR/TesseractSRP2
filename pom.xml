@@ -15,6 +15,7 @@
         <module>common</module>
         <module>player</module>
         <module>customItem</module>
+        <module>teleportation</module>
         <module>territory</module>
         <module>skill</module>
         <module>job</module>
@@ -196,6 +197,16 @@
             <dependency>
                 <groupId>onl.tesseract.srp</groupId>
                 <artifactId>customItem-adapter</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>onl.tesseract.srp</groupId>
+                <artifactId>teleportation-domain</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>onl.tesseract.srp</groupId>
+                <artifactId>teleportation-adapter</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>

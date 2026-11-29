@@ -1,4 +1,4 @@
-package onl.tesseract.srp.common.domain.port.serverside;
+package onl.tesseract.srp.teleportation.domain.port.serverside;
 
 import onl.tesseract.srp.common.domain.model.PlayerId;
 

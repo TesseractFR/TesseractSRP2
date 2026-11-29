@@ -12,7 +12,7 @@ import onl.tesseract.srp.common.adapter.mapper.ChunkCoordMapper;
 import onl.tesseract.srp.common.adapter.mapper.CoordinateMapper;
 import onl.tesseract.srp.common.domain.model.Coordinate;
 import onl.tesseract.srp.common.domain.model.PlayerId;
-import onl.tesseract.srp.common.domain.port.userside.TeleportationService;
+import onl.tesseract.srp.teleportation.domain.port.userside.TeleportationService;
 import onl.tesseract.srp.territory.adapter.userside.controller.annexionStick.AnnexionStickService;
 import onl.tesseract.srp.territory.adapter.userside.controller.annexionStick.CampementAnnexionStickInvocable;
 import onl.tesseract.srp.territory.adapter.userside.controller.commands.args.CampOwnerArg;

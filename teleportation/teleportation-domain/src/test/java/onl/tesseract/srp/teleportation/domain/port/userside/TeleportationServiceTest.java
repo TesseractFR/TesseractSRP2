@@ -1,13 +1,13 @@
-package onl.tesseract.srp.common.domain.port.userside;
+package onl.tesseract.srp.teleportation.domain.port.userside;
 
 import onl.tesseract.srp.common.domain.model.ChunkCoord;
 import onl.tesseract.srp.common.domain.model.Coordinate;
 import onl.tesseract.srp.common.domain.model.PlayerId;
 import onl.tesseract.srp.common.domain.port.serverside.PlayerLocationPort;
 import onl.tesseract.srp.common.domain.port.serverside.TaskSchedulerPort;
-import onl.tesseract.srp.common.domain.port.serverside.TeleportationEffectsPort;
-import onl.tesseract.srp.common.domain.port.serverside.TeleportationPort;
-import onl.tesseract.srp.common.domain.port.serverside.TeleportationSettingsPort;
+import onl.tesseract.srp.teleportation.domain.port.serverside.TeleportationEffectsPort;
+import onl.tesseract.srp.teleportation.domain.port.serverside.TeleportationPort;
+import onl.tesseract.srp.teleportation.domain.port.serverside.TeleportationSettingsPort;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;

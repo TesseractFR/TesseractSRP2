@@ -66,6 +66,10 @@
         </dependency>
         <dependency>
             <groupId>onl.tesseract.srp</groupId>
+            <artifactId>teleportation-domain</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>onl.tesseract.srp</groupId>
             <artifactId>common-adapter</artifactId>
             <version>${project.version}</version>
         </dependency>

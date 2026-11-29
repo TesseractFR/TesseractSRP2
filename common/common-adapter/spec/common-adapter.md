@@ -2,7 +2,7 @@
 
 ## Périmètre et dépendances
 
-Ce module implémente des intégrations réutilisables des ports de `commun-domain` avec Bukkit, Spring, JPA et les services Tesseract. Il contient les conversions de coordonnées, l’adaptation de la téléportation, des utilitaires d’entités et les composants de menus partagés.
+Ce module implémente des intégrations réutilisables des ports de `commun-domain` avec Bukkit, Spring, JPA et les services Tesseract. Il contient les conversions de coordonnées, les ports Bukkit génériques (position des joueurs, planificateur), des utilitaires d’entités et les composants de menus partagés.
 
 ```mermaid
 flowchart LR
@@ -21,18 +21,12 @@ flowchart LR
 - `ChunkCoordMapper.toChunkCoord(Location)` calcule X/Z de chunk par décalage de quatre bits des coordonnées de bloc; la surcharge `Chunk` prend directement les indices Bukkit. Les deux incluent le nom du monde.
 - `LocationMapper.toLocation(Coordinate)` résout le monde par son nom via `Bukkit.getWorld` et reconstruit la `Location`. Il ne vérifie pas que le monde a été trouvé.
 
-## Téléportation Bukkit
+## Position des joueurs et planificateur
 
-Quatre composants implémentent les ports de téléportation du domaine :
-
-- `BukkitTeleportationPort` (`TeleportationPort`) : téléporte le joueur vers la `Location` reconstruite et vérifie si le chunk de destination est chargé.
 - `BukkitPlayerLocationPort` (`PlayerLocationPort`) : lit la position actuelle d’un joueur, renvoyée dans un `Optional` vide s’il n’est pas connecté, et sa présence en ligne.
-- `BukkitTeleportationEffectsPort` (`TeleportationEffectsPort`) : applique cécité pendant `duration + 20` ticks et nausée pendant `duration * 1,75`, niveau d’effet 1 ; joue le son `BLOCK_PORTAL_TRIGGER` à volume et hauteur 1 ; résout `animationId` en `TeleportationAnimation` par `valueOf` puis lance l’animation au lieu ciblé ; retire la cécité ou envoie le message d’annulation.
 - `BukkitTaskSchedulerPort` (`TaskSchedulerPort`) : planifie un timer récurrent avec le `TaskScheduler` de la lib ; l’objet `Cancellable` annule la tâche Bukkit associée.
 
-Les opérations dépendant du joueur utilisent une recherche Bukkit par UUID et deviennent sans effet si le joueur est absent. L’accès à un monde de destination absent n’est pas protégé par `LocationMapper`.
-
-`CoreTeleportationSettingsPort` combine le délai de téléportation du rang SRP (lu via `SrpPlayerProfileService` de [player-domain](../../../player/player-domain/spec/player-domain.md)) et le nom de l’animation active dans les informations de boutique du joueur. `TeleportationServiceProvider` assemble le service domaine avec ces cinq ports.
+Ces deux ports servent aujourd’hui à la téléportation différée, dont les adaptateurs Bukkit vivent dans [teleportation-adapter](../../../teleportation/teleportation-adapter/spec/teleportation-adapter.md).
 
 ## Menus partagés
 
