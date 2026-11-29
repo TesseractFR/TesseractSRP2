@@ -1,6 +1,6 @@
 package onl.tesseract.srp.player.adapter.userside.config;
 
-import onl.tesseract.srp.common.domain.port.userside.plugin.EventPublisher;
+import onl.tesseract.srp.common.domain.port.serverside.EventPublisher;
 import onl.tesseract.srp.player.domain.port.serverside.PlayerLedgerPort;
 import onl.tesseract.srp.player.domain.port.serverside.PlayerRepository;
 import onl.tesseract.srp.player.domain.port.userside.PlayerIlluminationService;
