@@ -8,7 +8,6 @@ import onl.tesseract.lib.itembuilder.ItemLoreBuilder;
 import onl.tesseract.lib.menu.Menu;
 import onl.tesseract.lib.menu.MenuService;
 import onl.tesseract.lib.menu.MenuSize;
-import onl.tesseract.srp.common.adapter.utils.PlayerUtils;
 import onl.tesseract.srp.territory.adapter.userside.controller.menu.DecoratedMenu;
 import onl.tesseract.srp.territory.domain.model.guild.Guild;
 import onl.tesseract.srp.territory.domain.model.guild.GuildJoinRequest;
