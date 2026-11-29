@@ -3,7 +3,7 @@ package onl.tesseract.srp.territory.adapter.userside.controller.event.global;
 import io.papermc.paper.event.player.PlayerItemFrameChangeEvent;
 import io.papermc.paper.event.player.PlayerNameEntityEvent;
 import net.kyori.adventure.text.Component;
-import onl.tesseract.srp.common.adapter.utils.EntityUtils;
+import onl.tesseract.srp.common.adapter.entity.MountableEntityChecker;
 import onl.tesseract.srp.common.adapter.utils.PlayerUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.Chunk;
@@ -200,7 +200,7 @@ public abstract class ChunkProtectionListener implements Listener {
     @EventHandler(ignoreCancelled = true)
     public void onPlayerSaddleEntity(PlayerInteractEntityEvent event) {
         Entity entity = event.getRightClicked();
-        if (!hasProcessingResponsibility(entity.getLocation().getChunk()) || !EntityUtils.isSaddlable(entity)) return;
+        if (!hasProcessingResponsibility(entity.getLocation().getChunk()) || !MountableEntityChecker.isMountable(entity)) return;
         if (event.getPlayer().getInventory().getItemInMainHand().getType() != Material.SADDLE
                 && event.getPlayer().getInventory().getItemInOffHand().getType() != Material.SADDLE) return;
         if (!canSaddleEntity(event.getPlayer(), (LivingEntity) entity)) deny(event.getPlayer(), entity.getLocation().getChunk(), event);
@@ -210,7 +210,7 @@ public abstract class ChunkProtectionListener implements Listener {
     public void onEntityMount(EntityMountEvent event) {
         Entity mount = event.getMount();
         if (!(event.getEntity() instanceof Player player) || !hasProcessingResponsibility(mount.getLocation().getChunk())
-                || !EntityUtils.isLivingMount(mount)) return;
+                || !MountableEntityChecker.isMountable(mount)) return;
         if (!canMountEntity(player, mount)) deny(player, mount.getLocation().getChunk(), event);
     }
 
