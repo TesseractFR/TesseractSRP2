@@ -30,7 +30,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 
 /**
- * A menu that can make use of both top and bottom inventories to display buttons. Bottom buttons must be placed with {@link #addBottomButton(int, ItemStack, Consumer)}.
+ * Menu qui affiche des boutons dans l'inventaire du haut et dans celui du bas. Les boutons du bas se placent avec {@link #addBottomButton(int, ItemStack, Consumer)}.
  */
 public abstract class BiMenu extends Menu {
 
@@ -153,7 +153,6 @@ public abstract class BiMenu extends Menu {
         }
         if (event.getCurrentItem() == null) return;
 
-        // If the clicked item is a button
         int realSlot = this.view.convertSlot(event.getRawSlot());
         AButton clickedButton;
         if (event.getClickedInventory() == this.view.getTopInventory()) {

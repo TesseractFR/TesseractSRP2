@@ -4,15 +4,14 @@ import onl.tesseract.srp.common.domain.model.Coordinate;
 import org.bukkit.Location;
 
 /**
- * Converts Bukkit Location objects to domain Coordinate objects.
+ * Convertit les positions Bukkit en {@link Coordinate} du domaine.
  */
 public final class CoordinateMapper {
     private CoordinateMapper() {
-        // Utility class
     }
 
     /**
-     * Converts a Bukkit Location to a domain Coordinate.
+     * Convertit une position Bukkit en {@link Coordinate}, chunk compris.
      */
     public static Coordinate toCoordinate(Location location) {
         return new Coordinate(location.getX(), location.getY(), location.getZ(),
