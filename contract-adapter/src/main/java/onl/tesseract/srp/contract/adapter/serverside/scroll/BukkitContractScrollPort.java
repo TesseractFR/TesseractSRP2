@@ -4,7 +4,7 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import onl.tesseract.lib.itembuilder.ItemBuilder;
 import onl.tesseract.lib.itembuilder.ItemLoreBuilder;
-import onl.tesseract.srp.common.adapter.utils.QualityAdapter;
+import onl.tesseract.srp.common.adapter.userside.display.QualityDisplay;
 import onl.tesseract.srp.common.domain.model.PlayerId;
 import onl.tesseract.srp.contract.adapter.scroll.ContractScrollReader;
 import onl.tesseract.srp.contract.adapter.serverside.yaml.ContractNpcNameConfig;
@@ -94,7 +94,7 @@ public class BukkitContractScrollPort implements ContractScrollPort {
 
     private List<Component> buildLore(Contract contract) {
         boolean isCraft = contract.type() == ContractType.CRAFT;
-        QualityAdapter minimalQuality = QualityAdapter.from(contract.minimalQuality());
+        QualityDisplay minimalQuality = QualityDisplay.from(contract.minimalQuality());
         return new ItemLoreBuilder()
                 .append((isCraft ? "Artisanat" : "Récolte") + " · " + StringUtils.capitalize(contract.client().name()), NamedTextColor.DARK_GRAY)
                 .newline(2)
