@@ -3,7 +3,7 @@ package onl.tesseract.srp.customItem.adapter.serverside;
 
 import onl.tesseract.lib.persistantcontainer.NamedspacedKeyProvider;
 import onl.tesseract.lib.util.Pair;
-import onl.tesseract.srp.common.adapter.utils.QualityAdapter;
+import onl.tesseract.srp.common.adapter.userside.display.QualityDisplay;
 import onl.tesseract.srp.common.domain.model.enums.Quality;
 import onl.tesseract.srp.common.domain.model.item.MaterialName;
 import onl.tesseract.srp.customitem.domain.model.*;
@@ -54,7 +54,7 @@ public class CustomItemstackMapper implements CustomItemRepository {
                 }
         );
         List<Component> lore = itemStack.lore() == null ? new ArrayList<>() : new ArrayList<>(itemStack.lore());
-        QualityAdapter quality = QualityAdapter.from(customItem.quality());
+        QualityDisplay quality = QualityDisplay.from(customItem.quality());
         lore.add(Component.text("Rareté : ", NamedTextColor.GRAY)
                 .append(Component.text(rarity.label(), rarity.color())));
         lore.add(Component.text("Qualité : ", NamedTextColor.GRAY)
