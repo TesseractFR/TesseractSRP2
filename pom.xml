@@ -12,7 +12,7 @@
     <name>SRP Parent</name>
 
     <modules>
-        <module>commun-domain</module>
+        <module>common-domain</module>
         <module>player-domain</module>
         <module>common-adapter</module>
         <module>player-adapter</module>
