@@ -10,19 +10,17 @@ Fournir les concepts partagés par les autres domaines : identité des joueurs (
 - `Coordinate` et `ChunkCoord` représentent les coordonnées monde et chunk utilisées par les domaines spatiaux. `WorldName` encapsule un nom de monde ; `SrpWorld` associe les mondes SRP à leur nom Bukkit.
 - `Quality` est un référentiel partagé. `InteractionAllowResult` et `StaffSetRoleResult` codifient des résultats d’opérations métier.
 - `EventPublisher` définit le port de publication sans imposer de bus d’événements.
-- `WorldService.getSrpWorld` recherche un monde par égalité de nom Bukkit et retourne `null` en l’absence de correspondance.
+- `SrpWorld.findByWorldName` recherche un monde par égalité de nom Bukkit et renvoie `Optional.empty()` en l’absence de correspondance.
 
 ## Interfaces et dépendances
 
-Le domaine expose `EventPublisher` et `WorldService`. Les autres modules peuvent réutiliser ses types. Le cœur des modèles ne doit pas dépendre d’une implémentation Bukkit ; les adaptateurs fournissent les intégrations concrètes.
+Le domaine expose `EventPublisher`. Les autres modules peuvent réutiliser ses types. Le cœur des modèles ne doit pas dépendre d’une implémentation Bukkit ; les adaptateurs fournissent les intégrations concrètes.
 
 ## Critères d’acceptation
 
-1. La résolution d’un nom Bukkit connu renvoie le `SrpWorld` correspondant ; un nom inconnu renvoie `null`.
+1. La résolution d’un nom Bukkit connu renvoie le `SrpWorld` correspondant ; un nom inconnu renvoie un `Optional` vide.
 
 ## Limites constatées
-
-`WorldService` est une classe concrète et non un port abstrait.
 
 ## Détail de la téléportation différée
 

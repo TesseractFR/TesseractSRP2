@@ -5,7 +5,6 @@ import onl.tesseract.srp.common.adapter.SrpChatFormats;
 import onl.tesseract.srp.common.adapter.mapper.ChunkCoordMapper;
 import onl.tesseract.srp.common.domain.model.world.SrpWorld;
 import onl.tesseract.srp.common.domain.model.world.WorldName;
-import onl.tesseract.srp.common.domain.port.userside.world.WorldService;
 import onl.tesseract.srp.territory.domain.port.userside.campement.CampementService;
 import onl.tesseract.srp.territory.domain.port.userside.guild.GuildService;
 import org.bukkit.Chunk;
@@ -21,14 +20,11 @@ import org.bukkit.plugin.Plugin;
 public class NatureProtectionListener extends ChunkProtectionListener {
     private final CampementService campementService;
     private final GuildService guildService;
-    private final WorldService worldService;
 
-    public NatureProtectionListener(CampementService campementService, GuildService guildService,
-                                    WorldService worldService, Plugin plugin) {
+    public NatureProtectionListener(CampementService campementService, GuildService guildService, Plugin plugin) {
         super(plugin);
         this.campementService = campementService;
         this.guildService = guildService;
-        this.worldService = worldService;
     }
 
     @Override
@@ -39,10 +35,18 @@ public class NatureProtectionListener extends ChunkProtectionListener {
 
     @Override
     public Component getProtectionMessage(Chunk chunk) {
-        SrpWorld world = worldService.getSrpWorld(new WorldName(chunk.getWorld().getName()));
-        Component prefix = world == SrpWorld.GuildWorld ? SrpChatFormats.GUILD_CHAT_ERROR
-                : world == SrpWorld.Elysea ? SrpChatFormats.CAMPEMENT_CHAT_ERROR : Component.text("");
+        Component prefix = SrpWorld.findByWorldName(new WorldName(chunk.getWorld().getName()))
+                .map(this::protectionMessagePrefix)
+                .orElse(Component.text(""));
         return prefix.append(Component.text("Tu ne peux pas interagir dans la nature."));
+    }
+
+    private Component protectionMessagePrefix(SrpWorld world) {
+        return switch (world) {
+            case GuildWorld -> SrpChatFormats.GUILD_CHAT_ERROR;
+            case Elysea -> SrpChatFormats.CAMPEMENT_CHAT_ERROR;
+            default -> Component.text("");
+        };
     }
 
     @Override public boolean canPlaceBlock(Player player, Block block) { return false; }

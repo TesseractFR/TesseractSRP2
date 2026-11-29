@@ -2,6 +2,9 @@ package onl.tesseract.srp.common.domain.model.world;
 
 import lombok.Getter;
 
+import java.util.Arrays;
+import java.util.Optional;
+
 @Getter
 public enum SrpWorld{
 
@@ -24,5 +27,16 @@ public enum SrpWorld{
         this.displayName = displayName;
         this.bukkitName = bukkitName;
         this.resourceWorld = resourceWorld;
+    }
+
+    /**
+     * Cherche le monde SRP qui porte ce nom de monde Bukkit.
+     *
+     * @return {@link Optional#empty()} si aucun monde SRP ne correspond (monde hors SRP)
+     */
+    public static Optional<SrpWorld> findByWorldName(WorldName worldName) {
+        return Arrays.stream(values())
+                .filter(srpWorld -> srpWorld.bukkitName.equals(worldName))
+                .findFirst();
     }
 }

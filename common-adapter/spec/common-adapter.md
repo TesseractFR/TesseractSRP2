@@ -36,10 +36,6 @@ Les opérations dépendant du joueur utilisent une recherche Bukkit par UUID et 
 
 `TeleportationSettingsPortImpl` combine le délai de téléportation du rang SRP (lu via `SrpPlayerProfileService` de [player-domain](../../player-domain/spec/player-domain.md)) et le nom de l’animation active dans les informations de boutique du joueur. `TeleportationServiceProvider` assemble le service domaine avec ces deux ports.
 
-## Monde
-
-`WorldServiceProvider` publie un bean `WorldService` du domaine. La résolution effective des mondes SRP est définie par le service dans `commun-domain`.
-
 ## Menus partagés
 
 - `BiMenu` gère un menu à inventaire supérieur et inférieur, l’ouverture, les clics, la fermeture, la boucle de rafraîchissement (`run`), les boutons du bas et les actions retour/fermer. Il permet d’ajouter un `AButton` à l’inventaire supérieur ou inférieur, de vider les deux zones séparément et de déléguer le cycle de vie aux hooks de menu.
