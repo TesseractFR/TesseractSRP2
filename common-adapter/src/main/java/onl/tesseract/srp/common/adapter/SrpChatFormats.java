@@ -18,8 +18,8 @@ public final class SrpChatFormats {
                             .append(Component.text("Métier", NamedTextColor.YELLOW))
                             .append(Component.text("] ", NamedTextColor.GOLD, TextDecoration.BOLD))
             );
-    public static final Component JOBS_CHAT_FORMAT_ERROR = JOBS_CHAT_FORMAT.color(NamedTextColor.RED);
-    public static final Component JOBS_CHAT_FORMAT_SUCCESS = JOBS_CHAT_FORMAT.color(NamedTextColor.GREEN);
+    public static final Component JOBS_CHAT_ERROR = JOBS_CHAT_FORMAT.color(NamedTextColor.RED);
+    public static final Component JOBS_CHAT_SUCCESS = JOBS_CHAT_FORMAT.color(NamedTextColor.GREEN);
 
     public static final Component CAMPEMENT_CHAT_FORMAT = Component.empty().color(NamedTextColor.GRAY)
             .append(
