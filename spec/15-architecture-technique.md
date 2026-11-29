@@ -14,7 +14,8 @@ Chaque couche s'appuie sur celle du dessous. Les modules à créer sont teintés
 
 | Module | Rôle | Reste à faire pour la v1 |
 | --- | --- | --- |
-| commun | Joueur (grade, argent, illumination), coordonnées, téléportation, menus partagés | Règles sur les montants, monde absent |
+| commun | Joueur (grade, argent, illumination), coordonnées, menus partagés | Règles sur les montants, monde absent |
+| teleportation | Téléportation différée : délai du grade, effets, animation, annulation si le joueur bouge | Déconnexion avant le premier contrôle, thread des timers |
 | customItem | Items custom, rareté, qualité, comptage dans l'inventaire | Inventaire plein, retrait en quantité insuffisante |
 | job | Métiers, loot, talents, modèle de mission de livraison | Achat de talents, sources « tuer » et « interagir », dépôt des missions |
 | skill | Tables, recettes, crafts chronométrés, améliorations de table | Sauvegarde du butin, récupération et craft double, qualité des composants |

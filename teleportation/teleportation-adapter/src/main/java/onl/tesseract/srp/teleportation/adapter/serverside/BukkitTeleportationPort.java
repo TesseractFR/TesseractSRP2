@@ -1,9 +1,9 @@
-package onl.tesseract.srp.common.adapter.serverside;
+package onl.tesseract.srp.teleportation.adapter.serverside;
 
 import onl.tesseract.srp.common.adapter.mapper.LocationMapper;
 import onl.tesseract.srp.common.domain.model.Coordinate;
 import onl.tesseract.srp.common.domain.model.PlayerId;
-import onl.tesseract.srp.common.domain.port.serverside.TeleportationPort;
+import onl.tesseract.srp.teleportation.domain.port.serverside.TeleportationPort;
 import org.bukkit.Bukkit;
 
 import java.util.Optional;

@@ -9,7 +9,7 @@ import onl.tesseract.lib.menu.MenuService;
 import onl.tesseract.lib.menu.MenuSize;
 import onl.tesseract.srp.common.domain.model.Coordinate;
 import onl.tesseract.srp.common.domain.model.PlayerId;
-import onl.tesseract.srp.common.domain.port.userside.TeleportationService;
+import onl.tesseract.srp.teleportation.domain.port.userside.TeleportationService;
 import onl.tesseract.srp.territory.domain.model.campement.Campement;
 import onl.tesseract.srp.territory.domain.port.userside.campement.CampementService;
 import org.bukkit.Material;

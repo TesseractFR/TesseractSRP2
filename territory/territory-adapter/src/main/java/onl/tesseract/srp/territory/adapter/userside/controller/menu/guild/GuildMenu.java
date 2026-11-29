@@ -12,7 +12,7 @@ import onl.tesseract.lib.menu.MenuSize;
 import onl.tesseract.lib.util.Util;
 import onl.tesseract.srp.common.domain.model.Coordinate;
 import onl.tesseract.srp.common.domain.model.PlayerId;
-import onl.tesseract.srp.common.domain.port.userside.TeleportationService;
+import onl.tesseract.srp.teleportation.domain.port.userside.TeleportationService;
 import onl.tesseract.srp.territory.adapter.userside.controller.display.GuildRankDisplay;
 import onl.tesseract.srp.territory.domain.model.guild.Guild;
 import onl.tesseract.srp.territory.domain.model.guild.enums.GuildRank;

@@ -1,4 +1,4 @@
-package onl.tesseract.srp.common.adapter.serverside;
+package onl.tesseract.srp.teleportation.adapter.serverside;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -6,7 +6,7 @@ import onl.tesseract.core.cosmetics.TeleportationAnimation;
 import onl.tesseract.srp.common.adapter.mapper.LocationMapper;
 import onl.tesseract.srp.common.domain.model.Coordinate;
 import onl.tesseract.srp.common.domain.model.PlayerId;
-import onl.tesseract.srp.common.domain.port.serverside.TeleportationEffectsPort;
+import onl.tesseract.srp.teleportation.domain.port.serverside.TeleportationEffectsPort;
 import org.bukkit.Bukkit;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;

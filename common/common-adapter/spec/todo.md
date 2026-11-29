@@ -10,5 +10,5 @@ Ce document déduit les travaux des limites signalées dans [common-adapter.md](
 ## Vérifications à faire
 
 - [ ] Vérifier les chemins de clic/fermeture/rafraîchissement des menus partagés et les propriétés `InventoryView` requises par les versions Bukkit supportées.
-- [ ] Vérifier que les opérations Bukkit de téléportation et d’effets s’exécutent sur le thread requis, notamment les timers.
+- [ ] Vérifier que les timers de `BukkitTaskSchedulerPort` s’exécutent sur le thread principal requis par les appels Bukkit.
 - [ ] Vérifier les dépendances obligatoires à ItemAdder/Tesseract au démarrage et documenter les composants qui ne sont disponibles qu’avec ces plugins.
