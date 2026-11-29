@@ -13,20 +13,20 @@ import org.jspecify.annotations.NonNull;
 public abstract class ItemAdderBiMenu extends BiMenu {
 
     private final String backgroundNamespaceId;
-    private final String titleS;
+    private final String rawTitle;
     private final int titleOffset;
 
-    public ItemAdderBiMenu(MenuSize size, String backgroundNamespaceId, String titleS, Menu previous, int titleOffset){
-        super(size, Component.text(titleS), previous);
+    public ItemAdderBiMenu(MenuSize size, String backgroundNamespaceId, String rawTitle, Menu previous, int titleOffset){
+        super(size, Component.text(rawTitle), previous);
         this.backgroundNamespaceId = backgroundNamespaceId;
-        this.titleS = titleS;
+        this.rawTitle = rawTitle;
         this.titleOffset = titleOffset;
     }
 
     public void open(@NonNull Player viewer){
         super.open(viewer);
         TexturedInventoryWrapper.setPlayerInventoryTexture(viewer,
-                new FontImageWrapper(backgroundNamespaceId),titleS,titleOffset,-8);
+                new FontImageWrapper(backgroundNamespaceId),rawTitle,titleOffset,-8);
     }
     protected ItemStack getCustomButtonItemStack(CustomMenuButton customMenuButton){
         return CustomStack.getInstance(customMenuButton.getItemTag().value()).getItemStack();

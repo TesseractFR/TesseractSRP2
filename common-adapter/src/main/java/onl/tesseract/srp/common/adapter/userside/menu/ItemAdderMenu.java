@@ -13,21 +13,21 @@ import org.bukkit.inventory.ItemStack;
 public abstract class ItemAdderMenu extends Menu {
 
     private final String backgroundNamespaceId;
-    private final String titleS;
+    private final String rawTitle;
     private final int textureOffset;
 
-    public ItemAdderMenu(MenuSize size, String backgroundNamespaceId, String titleS, Menu previous, int textureOffset){
-        super(size,titleS,previous);
+    public ItemAdderMenu(MenuSize size, String backgroundNamespaceId, String rawTitle, Menu previous, int textureOffset){
+        super(size,rawTitle,previous);
 
         this.backgroundNamespaceId = backgroundNamespaceId;
-        this.titleS = titleS;
+        this.rawTitle = rawTitle;
         this.textureOffset = textureOffset;
     }
 
     public void open(Player viewer){
         super.open(viewer);
         try {
-            TexturedInventoryWrapper.setPlayerInventoryTexture(viewer, new FontImageWrapper(backgroundNamespaceId),titleS,10,textureOffset);
+            TexturedInventoryWrapper.setPlayerInventoryTexture(viewer, new FontImageWrapper(backgroundNamespaceId),rawTitle,10,textureOffset);
         } catch (IllegalArgumentException e) {
             log.warn("Menu opened without background: {}", e.getMessage());
         }
