@@ -26,7 +26,7 @@ public enum QualityAdapter {
         return Arrays.stream(QualityAdapter.values())
                 .filter(adapter -> adapter.quality == quality)
                 .findFirst()
-                .orElseThrow(() -> new IllegalArgumentException("Unsupported quality: " + quality));
+                .orElseThrow(() -> new IllegalArgumentException("Qualité non prise en charge : " + quality));
     }
 
     public String label() {

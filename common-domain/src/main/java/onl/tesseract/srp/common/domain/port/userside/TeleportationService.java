@@ -92,7 +92,7 @@ public class TeleportationService {
         Objects.requireNonNull(playerId);
         Objects.requireNonNull(destination);
         Objects.requireNonNull(callback);
-        if (duration < 0) throw new IllegalArgumentException("Teleport duration cannot be negative");
+        if (duration < 0) throw new IllegalArgumentException("La durée de téléportation ne peut pas être négative : " + duration);
 
         Optional<Coordinate> foundStart = playerLocationPort.findLocation(playerId);
         if (foundStart.isEmpty()) {

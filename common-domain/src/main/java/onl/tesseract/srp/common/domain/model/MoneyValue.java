@@ -8,9 +8,9 @@ public record MoneyValue(BigDecimal value) {
 
     /** Vérifie que le montant est renseigné et qu'il n'est pas négatif. */
     public MoneyValue {
-        Objects.requireNonNull(value, "value");
+        Objects.requireNonNull(value, "Le montant ne peut pas être null.");
         if (value.signum() < 0) {
-            throw new IllegalArgumentException("value must not be negative");
+            throw new IllegalArgumentException("Le montant ne peut pas être négatif : " + value);
         }
     }
 

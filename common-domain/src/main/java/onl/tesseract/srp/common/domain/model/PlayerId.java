@@ -5,7 +5,7 @@ import java.util.UUID;
 public record PlayerId(UUID value) {
     public PlayerId {
         if (value == null) {
-            throw new IllegalArgumentException("PlayerId value cannot be null");
+            throw new IllegalArgumentException("L'identifiant d'un joueur ne peut pas être null.");
         }
     }
 }

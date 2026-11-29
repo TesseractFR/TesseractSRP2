@@ -5,7 +5,7 @@ public record MaterialName(
 ) {
     public MaterialName {
         if (value == null || value.isBlank()) {
-            throw new IllegalArgumentException("Material cannot be null or empty");
+            throw new IllegalArgumentException("Le nom d'un matériau ne peut pas être vide.");
         }
     }
 }
