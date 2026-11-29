@@ -12,21 +12,14 @@
     <name>SRP Parent</name>
 
     <modules>
-        <module>common-domain</module>
-        <module>player-domain</module>
-        <module>common-adapter</module>
-        <module>player-adapter</module>
-        <module>customItem-domain</module>
-        <module>territory-domain</module>
-        <module>territory-adapter</module>
-        <module>skill-domain</module>
-        <module>job-domain</module>
-        <module>customItem-adapter</module>
-        <module>job-adapter</module>
-        <module>skill-adapter</module>
+        <module>common</module>
+        <module>player</module>
+        <module>customItem</module>
+        <module>territory</module>
+        <module>skill</module>
+        <module>job</module>
+        <module>contract</module>
         <module>plugin</module>
-        <module>contract-domain</module>
-        <module>contract-adapter</module>
     </modules>
 
     <properties>
