@@ -4,7 +4,7 @@ import io.papermc.paper.event.player.PlayerItemFrameChangeEvent;
 import io.papermc.paper.event.player.PlayerNameEntityEvent;
 import net.kyori.adventure.text.Component;
 import onl.tesseract.srp.common.adapter.entity.MountableEntityChecker;
-import onl.tesseract.srp.common.adapter.utils.PlayerUtils;
+import onl.tesseract.srp.common.adapter.player.PlayerActorResolver;
 import org.bukkit.Bukkit;
 import org.bukkit.Chunk;
 import org.bukkit.Material;
@@ -76,7 +76,7 @@ public abstract class ChunkProtectionListener implements Listener {
     public enum ArmorStandAction { EQUIP, UNEQUIP, SWAP }
 
     private void deny(Player player, Chunk chunk, Cancellable event) {
-        if (player != null) player.sendMessage(getProtectionMessage(chunk));
+        player.sendMessage(getProtectionMessage(chunk));
         event.setCancelled(true);
     }
 
@@ -111,8 +111,9 @@ public abstract class ChunkProtectionListener implements Listener {
         Entity victim = event.getEntity();
         if (!(victim instanceof LivingEntity living) || victim instanceof Player || victim instanceof Monster) return;
         if (!hasProcessingResponsibility(victim.getChunk())) return;
-        Player player = PlayerUtils.asPlayer(event.getDamager());
-        if (player != null && !canDamagePassiveEntity(player, living)) deny(player, victim.getChunk(), event);
+        PlayerActorResolver.findPlayer(event.getDamager())
+                .filter(player -> !canDamagePassiveEntity(player, living))
+                .ifPresent(player -> deny(player, victim.getChunk(), event));
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -134,16 +135,21 @@ public abstract class ChunkProtectionListener implements Listener {
         if (hasProcessingResponsibility(block.getChunk()) && !canUseBucket(player, block)) deny(player, block.getChunk(), event);
     }
 
-    private boolean handleIgnitionDecision(Block block, Player player, BlockIgniteEvent.IgniteCause cause) {
-        return player != null ? canPlayerIgnite(player, block) : canNaturallyIgnite(block, cause);
+    private void handleIgnition(Block block, Entity ignitingEntity, BlockIgniteEvent.IgniteCause cause, Cancellable event) {
+        PlayerActorResolver.findPlayer(ignitingEntity).ifPresentOrElse(
+                player -> {
+                    if (!canPlayerIgnite(player, block)) deny(player, block.getChunk(), event);
+                },
+                () -> {
+                    if (!canNaturallyIgnite(block, cause)) event.setCancelled(true);
+                });
     }
 
     @EventHandler(ignoreCancelled = true)
     public void onIgnite(BlockIgniteEvent event) {
         Chunk chunk = event.getBlock().getChunk();
         if (!hasProcessingResponsibility(chunk)) return;
-        Player player = PlayerUtils.asPlayer(event.getIgnitingEntity());
-        if (!handleIgnitionDecision(event.getBlock(), player, event.getCause())) deny(player, chunk, event);
+        handleIgnition(event.getBlock(), event.getIgnitingEntity(), event.getCause(), event);
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -151,14 +157,13 @@ public abstract class ChunkProtectionListener implements Listener {
         Block block = event.getBlock();
         Chunk chunk = block.getChunk();
         if (!hasProcessingResponsibility(chunk)) return;
-        Player player = PlayerUtils.asPlayer(event.getPrimingEntity());
         BlockIgniteEvent.IgniteCause cause = switch (event.getCause()) {
             case FIRE, REDSTONE, BLOCK_BREAK, DISPENSER -> BlockIgniteEvent.IgniteCause.SPREAD;
             case PLAYER -> BlockIgniteEvent.IgniteCause.FLINT_AND_STEEL;
             case EXPLOSION -> BlockIgniteEvent.IgniteCause.EXPLOSION;
             case PROJECTILE -> BlockIgniteEvent.IgniteCause.FIREBALL;
         };
-        if (!handleIgnitionDecision(block, player, cause)) deny(player, chunk, event);
+        handleIgnition(block, event.getPrimingEntity(), cause, event);
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -222,10 +227,10 @@ public abstract class ChunkProtectionListener implements Listener {
     }
 
     private void handleVehicleBreak(Entity attacker, Vehicle vehicle, Cancellable event) {
-        Player player = PlayerUtils.asPlayer(attacker);
-        if (player == null) return;
-        Chunk chunk = vehicle.getLocation().getChunk();
-        if (hasProcessingResponsibility(chunk) && !canBreakVehicle(player, vehicle)) deny(player, chunk, event);
+        PlayerActorResolver.findPlayer(attacker).ifPresent(player -> {
+            Chunk chunk = vehicle.getLocation().getChunk();
+            if (hasProcessingResponsibility(chunk) && !canBreakVehicle(player, vehicle)) deny(player, chunk, event);
+        });
     }
     @EventHandler(ignoreCancelled = true)
     public void onVehicleDamage(VehicleDamageEvent event) { handleVehicleBreak(event.getAttacker(), event.getVehicle(), event); }
@@ -237,16 +242,19 @@ public abstract class ChunkProtectionListener implements Listener {
         Hanging hanging = event.getEntity(); Chunk chunk = hanging.getLocation().getChunk();
         if (!hasProcessingResponsibility(chunk)) return;
         if (!(event instanceof HangingBreakByEntityEvent byEntity)) return;
-        Player player = PlayerUtils.asPlayer(byEntity.getRemover());
-        if (player != null && !canBreakHanging(player, hanging)) deny(player, chunk, event);
+        PlayerActorResolver.findPlayer(byEntity.getRemover())
+                .filter(player -> !canBreakHanging(player, hanging))
+                .ifPresent(player -> deny(player, chunk, event));
     }
 
     @EventHandler(ignoreCancelled = true)
     public void onHitItemFrame(EntityDamageByEntityEvent event) {
         if (!(event.getEntity() instanceof ItemFrame frame)) return;
-        Chunk chunk = frame.getLocation().getChunk(); Player player = PlayerUtils.asPlayer(event.getDamager());
-        if (player != null && hasProcessingResponsibility(chunk) && !canEditItemFrame(player, frame, ItemFrameAction.REMOVE_ITEM))
-            deny(player, chunk, event);
+        Chunk chunk = frame.getLocation().getChunk();
+        PlayerActorResolver.findPlayer(event.getDamager())
+                .filter(player -> hasProcessingResponsibility(chunk)
+                        && !canEditItemFrame(player, frame, ItemFrameAction.REMOVE_ITEM))
+                .ifPresent(player -> deny(player, chunk, event));
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -342,8 +350,11 @@ public abstract class ChunkProtectionListener implements Listener {
         if (!(event.getEntity() instanceof ArmorStand stand)) return;
         Chunk chunk = stand.getLocation().getChunk();
         if (!hasProcessingResponsibility(chunk)) return;
-        Player player = PlayerUtils.asPlayer(event.getDamager());
-        if (player == null || !canBreakArmorStand(player, stand)) deny(player, chunk, event);
+        PlayerActorResolver.findPlayer(event.getDamager()).ifPresentOrElse(
+                player -> {
+                    if (!canBreakArmorStand(player, stand)) deny(player, chunk, event);
+                },
+                () -> event.setCancelled(true));
     }
 }
 
