@@ -119,8 +119,12 @@ class CommissionBoardModelTest {
 
     @Test
     void upgradeStepConstructor_throwsWhenTheRequiredBoardTierIsNotPositive() {
+        // given
+        MoneyValue cost = MoneyValue.of(100);
+        List<CommissionBoardDeliveryRequirement> noDelivery = List.of();
+
         // when / then
-        assertThrows(IllegalArgumentException.class, () -> new CommissionBoardUpgradeStep(MoneyValue.of(100), 0, List.of()));
+        assertThrows(IllegalArgumentException.class, () -> new CommissionBoardUpgradeStep(cost, 0, noDelivery));
     }
 
     @Test
@@ -139,6 +143,8 @@ class CommissionBoardModelTest {
     }
 
     @Test
+    // Le null est voulu : le test vérifie que la création du tableau le refuse.
+    @SuppressWarnings("DataFlowIssue")
     void guildBoard_throwsWithoutAGuild() {
         // when / then
         assertThrows(NullPointerException.class,

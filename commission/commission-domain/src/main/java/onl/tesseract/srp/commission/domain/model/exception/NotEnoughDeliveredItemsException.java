@@ -7,8 +7,8 @@ import onl.tesseract.srp.commission.domain.model.board.CommissionBoardDeliveryRe
 /** Le tableau n'a pas encore reçu assez de livraisons pour monter de tier. */
 @Getter
 public final class NotEnoughDeliveredItemsException extends CommissionException {
-    private final CommissionBoardId boardId;
-    private final CommissionBoardDeliveryRequirement requirement;
+    private final transient CommissionBoardId boardId;
+    private final transient CommissionBoardDeliveryRequirement requirement;
     private final int deliveredItemCount;
 
     public NotEnoughDeliveredItemsException(CommissionBoardId boardId, CommissionBoardDeliveryRequirement requirement,

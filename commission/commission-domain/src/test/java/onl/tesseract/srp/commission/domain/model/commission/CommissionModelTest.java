@@ -83,10 +83,15 @@ class CommissionModelTest {
     }
 
     @Test
+    // Le null est voulu : le test vérifie que le constructeur le refuse.
+    @SuppressWarnings("DataFlowIssue")
     void constructor_throwsWhenAFieldIsNull() {
+        // given
+        MoneyValue reward = MoneyValue.of(100);
+
         // when / then
         assertThrows(NullPointerException.class, () -> new Commission(COMMISSION_ID, BOARD_ID, CommissionBoardPart.PUBLIC,
-                CommissionType.HARVEST, null, 10, 0, Quality.NORMAL, MoneyValue.of(100)));
+                CommissionType.HARVEST, null, 10, 0, Quality.NORMAL, reward));
     }
 
     @Test
@@ -101,9 +106,12 @@ class CommissionModelTest {
 
     @Test
     void draftConstructor_throwsWhenTheQuantityIsNotPositive() {
+        // given
+        MoneyValue reward = MoneyValue.of(100);
+
         // when / then
         assertThrows(IllegalArgumentException.class, () -> new CommissionDraft(BOARD_ID, CommissionBoardPart.PUBLIC,
-                CommissionType.HARVEST, WOOD, 0, Quality.NORMAL, MoneyValue.of(100)));
+                CommissionType.HARVEST, WOOD, 0, Quality.NORMAL, reward));
     }
 
     @Test
