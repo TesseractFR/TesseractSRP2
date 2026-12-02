@@ -73,14 +73,13 @@ public class CommissionBoardService {
      * @return le tableau
      * @throws CommissionBoardNotFoundException s'il n'existe pas
      */
-    public CommissionBoard getBoard(CommissionBoardId boardId) {
-        return commissionBoardRepository.findById(boardId)
-                .orElseThrow(() -> new CommissionBoardNotFoundException(boardId));
+    public CommissionBoard getById(CommissionBoardId boardId) {
+        return commissionBoardRepository.getById(boardId);
     }
 
     /** @return les commissions du tableau que le joueur voit, de la plus ancienne à la plus récente */
-    public List<Commission> findAllVisibleCommissions(PlayerId player, CommissionBoard commissionBoard) {
-        return commissionRepository.findAllByBoard(commissionBoard.getId()).stream()
+    public List<Commission> findVisibleCommissionsByPlayer(PlayerId player, CommissionBoard commissionBoard) {
+        return commissionRepository.findCommissionsByBoard(commissionBoard.getId()).stream()
                 .filter(commission -> commissionBoardAccessService.canAccessPart(player, commissionBoard, commission.part()))
                 .toList();
     }

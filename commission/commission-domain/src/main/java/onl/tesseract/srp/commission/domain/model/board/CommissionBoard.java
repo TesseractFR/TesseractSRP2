@@ -2,6 +2,7 @@ package onl.tesseract.srp.commission.domain.model.board;
 
 import lombok.Getter;
 import lombok.NonNull;
+import onl.tesseract.srp.common.domain.model.MoneyValue;
 
 import java.util.List;
 import java.util.Optional;
@@ -57,7 +58,7 @@ public class CommissionBoard {
     }
 
     /** @return la taxe d'usage due sur ce montant, arrondie à l'unité inférieure */
-    public int computeUsageTaxOn(int amount) {
+    public MoneyValue computeUsageTaxOn(MoneyValue amount) {
         return usageTaxRate.computeTaxOn(amount);
     }
 

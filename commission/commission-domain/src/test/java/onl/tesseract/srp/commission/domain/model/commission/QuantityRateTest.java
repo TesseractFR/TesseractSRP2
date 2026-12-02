@@ -1,5 +1,7 @@
 package onl.tesseract.srp.commission.domain.model.commission;
 
+import onl.tesseract.srp.common.domain.model.item.ItemQuantity;
+
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -13,8 +15,8 @@ class QuantityRateTest {
         QuantityRate quarter = new QuantityRate(0.25);
 
         // when / then
-        assertEquals(150, quarter.applyTo(600));
-        assertEquals(1, quarter.applyTo(1));
+        assertEquals(new ItemQuantity(150), quarter.applyTo(new ItemQuantity(600)));
+        assertEquals(new ItemQuantity(1), quarter.applyTo(new ItemQuantity(1)));
     }
 
     @Test
@@ -25,7 +27,10 @@ class QuantityRateTest {
 
     @Test
     void applyTo_throwsWhenTheQuantityIsNotPositive() {
+        // given
+        ItemQuantity noItem = new ItemQuantity(0);
+
         // when / then
-        assertThrows(IllegalArgumentException.class, () -> QuantityRate.NEUTRAL.applyTo(0));
+        assertThrows(IllegalArgumentException.class, () -> QuantityRate.NEUTRAL.applyTo(noItem));
     }
 }

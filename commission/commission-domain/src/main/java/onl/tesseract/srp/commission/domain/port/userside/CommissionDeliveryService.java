@@ -17,6 +17,7 @@ import onl.tesseract.srp.commission.domain.port.serverside.PlayerPaymentPort;
 import onl.tesseract.srp.common.domain.model.MoneyValue;
 import onl.tesseract.srp.common.domain.model.PlayerId;
 import onl.tesseract.srp.common.domain.model.enums.Quality;
+import onl.tesseract.srp.common.domain.model.item.ItemQuantity;
 
 /** Fait livrer aux joueurs les items d'une commission, et les paie au fil des livraisons. */
 public class CommissionDeliveryService {
@@ -51,15 +52,16 @@ public class CommissionDeliveryService {
      * @return la livraison, vide si le joueur n'a aucun item à la qualité demandée
      */
     public CommissionDelivery computeDelivery(PlayerId player, CommissionBoard commissionBoard, Commission commission) {
-        int ownedQuantity = playerMaterialPort.countAtLeast(player, commission.material(), commission.minimalQuality());
-        int itemCount = Math.min(ownedQuantity, commission.getRemainingQuantity());
-        int itemsValue = commission.computeRewardShareFor(itemCount);
+        ItemQuantity ownedQuantity = playerMaterialPort.countAtLeast(player, commission.material(), commission.minimalQuality());
+        ItemQuantity itemCount = ownedQuantity.min(commission.getRemainingQuantity());
+        MoneyValue itemsValue = commission.computeRewardShareFor(itemCount);
         boolean isGuildMember = commissionBoardAccessService.isGuildMember(player, commissionBoard);
-        int guildTax = isGuildMember ? 0 : commissionBoard.computeUsageTaxOn(itemsValue);
-        boolean completesCommission = itemCount > 0 && itemCount == commission.getRemainingQuantity();
+        MoneyValue guildTax = isGuildMember ? MoneyValue.of(0) : commissionBoard.computeUsageTaxOn(itemsValue);
+        MoneyValue playerEarnings = new MoneyValue(itemsValue.value().subtract(guildTax.value()));
+        boolean completesCommission = !itemCount.isZero() && itemCount.equals(commission.getRemainingQuantity());
         int guildXp = computeGuildXp(commissionBoard, commission, itemCount);
-        return new CommissionDelivery(commission.id(), commissionBoard.getId(), itemCount, MoneyValue.of(itemsValue - guildTax),
-                MoneyValue.of(guildTax), guildXp, isGuildMember, completesCommission);
+        return new CommissionDelivery(commission.id(), commissionBoard.getId(), itemCount, playerEarnings, guildTax, guildXp,
+                isGuildMember, completesCommission);
     }
 
     /**
@@ -75,10 +77,11 @@ public class CommissionDeliveryService {
      * @throws NoItemToDeliverException si le joueur n'a pas l'item
      */
     public CommissionDelivery deliver(PlayerId player, CommissionId commissionId) {
-        Commission commission = commissionRepository.findById(commissionId)
-                .filter(foundCommission -> !foundCommission.isCompleted())
-                .orElseThrow(() -> new CommissionNotAvailableException(commissionId));
-        CommissionBoard commissionBoard = commissionBoardService.getBoard(commission.boardId());
+        Commission commission = commissionRepository.getById(commissionId);
+        if (commission.isCompleted()) {
+            throw new CommissionNotAvailableException(commissionId);
+        }
+        CommissionBoard commissionBoard = commissionBoardService.getById(commission.boardId());
         if (!commissionBoardAccessService.canAccessPart(player, commissionBoard, commission.part())) {
             throw new CommissionBoardPartAccessDeniedException(player, commissionId);
         }
@@ -112,12 +115,12 @@ public class CommissionDeliveryService {
         return (int) Math.round(commission.reward().value().doubleValue() * commissionConfigRepository.getGuildXpPerLys());
     }
 
-    private int computeGuildXp(CommissionBoard commissionBoard, Commission commission, int itemCount) {
+    private int computeGuildXp(CommissionBoard commissionBoard, Commission commission, ItemQuantity itemCount) {
         return commission.computeProgressShareOf(computeTotalGuildXp(commissionBoard, commission), itemCount);
     }
 
     private CommissionException buildNothingToDeliverException(PlayerId player, Commission commission) {
-        boolean ownsLowerQuality = playerMaterialPort.countAtLeast(player, commission.material(), Quality.POOR) > 0;
+        boolean ownsLowerQuality = !playerMaterialPort.countAtLeast(player, commission.material(), Quality.POOR).isZero();
         return ownsLowerQuality
                 ? new ItemQualityTooLowException(player, commission.id(), commission.minimalQuality())
                 : new NoItemToDeliverException(player, commission.id());

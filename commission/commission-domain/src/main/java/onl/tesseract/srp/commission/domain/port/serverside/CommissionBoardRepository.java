@@ -24,8 +24,11 @@ public interface CommissionBoardRepository {
      */
     void save(CommissionBoard commissionBoard);
 
-    /** @return le tableau, ou {@link Optional#empty()} s'il n'existe pas */
-    Optional<CommissionBoard> findById(CommissionBoardId boardId);
+    /**
+     * @return le tableau
+     * @throws CommissionBoardNotFoundException s'il n'existe pas
+     */
+    CommissionBoard getById(CommissionBoardId boardId);
 
     /** @return le tableau du spawn, ou {@link Optional#empty()} s'il n'a pas encore été créé */
     Optional<CommissionBoard> findSpawnBoard();

@@ -12,7 +12,7 @@ import java.util.Optional;
 /** Port d'accès au catalogue des items que les commissions peuvent demander, et à leur valeur. */
 public interface CommissionCatalogRepository {
     /** @return items que ce type de commission peut demander, tous avec un prix ; liste vide si aucun */
-    List<CommissionCatalogItem> findAllCatalogItems(CommissionType commissionType);
+    List<CommissionCatalogItem> findCatalogItemsByType(CommissionType commissionType);
 
     /**
      * @return valeur d'une unité de l'item à la qualité indiquée

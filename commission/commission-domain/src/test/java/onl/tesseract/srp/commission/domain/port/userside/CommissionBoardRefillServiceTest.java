@@ -19,6 +19,7 @@ import onl.tesseract.srp.commission.domain.port.serverside.CommissionConfigRepos
 import onl.tesseract.srp.commission.domain.port.serverside.CommissionRepository;
 import onl.tesseract.srp.common.domain.model.MoneyValue;
 import onl.tesseract.srp.common.domain.model.enums.Quality;
+import onl.tesseract.srp.common.domain.model.item.ItemQuantity;
 import onl.tesseract.srp.common.domain.model.item.MaterialName;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -56,8 +57,8 @@ class CommissionBoardRefillServiceTest {
     }
 
     private static Commission commission(CommissionBoardId boardId, int deliveredQuantity) {
-        return new Commission(COMMISSION_ID, boardId, CommissionBoardPart.PUBLIC, CommissionType.HARVEST, WOOD, 10, deliveredQuantity,
-                Quality.NORMAL, MoneyValue.of(100));
+        return new Commission(COMMISSION_ID, boardId, CommissionBoardPart.PUBLIC, CommissionType.HARVEST, WOOD, new ItemQuantity(10),
+                new ItemQuantity(deliveredQuantity), Quality.NORMAL, MoneyValue.of(100));
     }
 
     private CommissionRepository commissionRepository;
@@ -99,7 +100,7 @@ class CommissionBoardRefillServiceTest {
     @Test
     void refillBoard_fillsOneSlotPerTypeAndPartOnANewGuildBoard() {
         // given
-        when(commissionCatalogRepository.findAllCatalogItems(any())).thenReturn(List.of(new CommissionCatalogItem(WOOD, 1, 1, 10, 0)));
+        when(commissionCatalogRepository.findCatalogItemsByType(any())).thenReturn(List.of(new CommissionCatalogItem(WOOD, 1, 1, new ItemQuantity(10), 0)));
 
         // when
         commissionBoardRefillService.refillBoard(guildBoard(CommissionBoardLevels.GUILD_BOARD_START));
@@ -113,8 +114,8 @@ class CommissionBoardRefillServiceTest {
     @Test
     void refillBoard_neverDrawsAnItemAboveTheTierOfTheBoard() {
         // given
-        when(commissionCatalogRepository.findAllCatalogItems(any()))
-                .thenReturn(List.of(new CommissionCatalogItem(TITANIUM, 2, 100, 10, 0), new CommissionCatalogItem(WOOD, 1, 1, 10, 0)));
+        when(commissionCatalogRepository.findCatalogItemsByType(any()))
+                .thenReturn(List.of(new CommissionCatalogItem(TITANIUM, 2, 100, new ItemQuantity(10), 0), new CommissionCatalogItem(WOOD, 1, 1, new ItemQuantity(10), 0)));
 
         // when
         commissionBoardRefillService.refillBoard(guildBoard(CommissionBoardLevels.GUILD_BOARD_START));
@@ -126,7 +127,7 @@ class CommissionBoardRefillServiceTest {
     @Test
     void refillBoard_drawsTheMinimalQualityWithTheConfiguredWeights() {
         // given : seule la qualité exceptionnelle a un poids
-        when(commissionCatalogRepository.findAllCatalogItems(any())).thenReturn(List.of(new CommissionCatalogItem(WOOD, 1, 1, 10, 0)));
+        when(commissionCatalogRepository.findCatalogItemsByType(any())).thenReturn(List.of(new CommissionCatalogItem(WOOD, 1, 1, new ItemQuantity(10), 0)));
         when(commissionConfigRepository.getQualityWeights()).thenReturn(new CommissionQualityWeights(Map.of(Quality.EXCEPTIONAL, 1.0)));
 
         // when
@@ -139,7 +140,7 @@ class CommissionBoardRefillServiceTest {
     @Test
     void refillBoard_appliesTheQuantityRateOfTheDrawnQuality() {
         // given : 40 items demandés de base, et un quart seulement en qualité exceptionnelle
-        when(commissionCatalogRepository.findAllCatalogItems(any())).thenReturn(List.of(new CommissionCatalogItem(WOOD, 1, 1, 40, 0)));
+        when(commissionCatalogRepository.findCatalogItemsByType(any())).thenReturn(List.of(new CommissionCatalogItem(WOOD, 1, 1, new ItemQuantity(40), 0)));
         when(commissionConfigRepository.getQualityWeights()).thenReturn(new CommissionQualityWeights(Map.of(Quality.EXCEPTIONAL, 1.0)));
         when(commissionConfigRepository.getQuantityRate(Quality.EXCEPTIONAL)).thenReturn(new QuantityRate(0.25));
 
@@ -147,13 +148,13 @@ class CommissionBoardRefillServiceTest {
         commissionBoardRefillService.refillBoard(guildBoard(CommissionBoardLevels.GUILD_BOARD_START));
 
         // then
-        assertTrue(captureNewCommissions().stream().allMatch(draft -> draft.quantity() == 10));
+        assertTrue(captureNewCommissions().stream().allMatch(draft -> draft.quantity().value() == 10));
     }
 
     @Test
     void refillBoard_fillsTheHarvestAndCraftSlotsSeparately() {
         // given : deux slots de récolte et un d'artisanat, dans chacune des deux parties
-        when(commissionCatalogRepository.findAllCatalogItems(any())).thenReturn(List.of(new CommissionCatalogItem(WOOD, 1, 1, 10, 0)));
+        when(commissionCatalogRepository.findCatalogItemsByType(any())).thenReturn(List.of(new CommissionCatalogItem(WOOD, 1, 1, new ItemQuantity(10), 0)));
 
         // when
         commissionBoardRefillService.refillBoard(guildBoard(new CommissionBoardLevels(1, 1, 1, 2, 1, 0)));
@@ -167,7 +168,7 @@ class CommissionBoardRefillServiceTest {
     @Test
     void refillBoard_appliesTheSpawnRewardRate() {
         // given : 10 items à 2 lys, payés à moitié au spawn
-        when(commissionCatalogRepository.findAllCatalogItems(any())).thenReturn(List.of(new CommissionCatalogItem(WOOD, 1, 1, 10, 0)));
+        when(commissionCatalogRepository.findCatalogItemsByType(any())).thenReturn(List.of(new CommissionCatalogItem(WOOD, 1, 1, new ItemQuantity(10), 0)));
 
         // when
         commissionBoardRefillService.refillBoard(spawnBoard());
@@ -179,7 +180,7 @@ class CommissionBoardRefillServiceTest {
     @Test
     void refillBoard_appliesTheMoneyBonusOfTheBoard() {
         // given : 10 items à 2 lys, avec un bonus d'argent de 10 % au niveau 2
-        when(commissionCatalogRepository.findAllCatalogItems(any())).thenReturn(List.of(new CommissionCatalogItem(WOOD, 1, 1, 10, 0)));
+        when(commissionCatalogRepository.findCatalogItemsByType(any())).thenReturn(List.of(new CommissionCatalogItem(WOOD, 1, 1, new ItemQuantity(10), 0)));
         when(commissionConfigRepository.getMoneyBonusRate(2)).thenReturn(0.1);
 
         // when
@@ -192,7 +193,7 @@ class CommissionBoardRefillServiceTest {
     @Test
     void refillBoard_paysAtLeastOneLys() {
         // given : 1 item à 1 lys, payé à 40 % au spawn, soit 0,4 lys
-        when(commissionCatalogRepository.findAllCatalogItems(any())).thenReturn(List.of(new CommissionCatalogItem(WOOD, 1, 1, 1, 0)));
+        when(commissionCatalogRepository.findCatalogItemsByType(any())).thenReturn(List.of(new CommissionCatalogItem(WOOD, 1, 1, new ItemQuantity(1), 0)));
         when(commissionCatalogRepository.getUnitValue(any(), any())).thenReturn(MoneyValue.of(1));
         when(commissionConfigRepository.getSpawnRewardRate()).thenReturn(0.4);
 
@@ -206,8 +207,8 @@ class CommissionBoardRefillServiceTest {
     @Test
     void refillBoard_replacesACompletedCommission() {
         // given : seule la liste de récolte publique a déjà une commission, terminée
-        when(commissionRepository.findAllByBoard(GUILD_BOARD_ID)).thenReturn(List.of(commission(GUILD_BOARD_ID, 10)));
-        when(commissionCatalogRepository.findAllCatalogItems(any())).thenReturn(List.of(new CommissionCatalogItem(STONE, 1, 1, 10, 0)));
+        when(commissionRepository.findCommissionsByBoard(GUILD_BOARD_ID)).thenReturn(List.of(commission(GUILD_BOARD_ID, 10)));
+        when(commissionCatalogRepository.findCatalogItemsByType(any())).thenReturn(List.of(new CommissionCatalogItem(STONE, 1, 1, new ItemQuantity(10), 0)));
 
         // when
         commissionBoardRefillService.refillBoard(guildBoard(CommissionBoardLevels.GUILD_BOARD_START));
@@ -219,8 +220,8 @@ class CommissionBoardRefillServiceTest {
     @Test
     void refillBoard_neverReplacesACommissionInProgress() {
         // given : un slot par type ; la récolte publique a une commission en cours, l'artisanat aucune
-        when(commissionRepository.findAllByBoard(SPAWN_BOARD_ID)).thenReturn(List.of(commission(SPAWN_BOARD_ID, 3)));
-        when(commissionCatalogRepository.findAllCatalogItems(any())).thenReturn(List.of(new CommissionCatalogItem(STONE, 1, 1, 10, 0)));
+        when(commissionRepository.findCommissionsByBoard(SPAWN_BOARD_ID)).thenReturn(List.of(commission(SPAWN_BOARD_ID, 3)));
+        when(commissionCatalogRepository.findCatalogItemsByType(any())).thenReturn(List.of(new CommissionCatalogItem(STONE, 1, 1, new ItemQuantity(10), 0)));
 
         // when
         commissionBoardRefillService.refillBoard(CommissionBoard.spawnBoard(SPAWN_BOARD_ID, 1));
@@ -235,8 +236,8 @@ class CommissionBoardRefillServiceTest {
         // given : un slot par type, chaque liste a déjà sa commission en cours
         Commission harvestCommission = commission(SPAWN_BOARD_ID, 3);
         Commission craftCommission = new Commission(new CommissionId(101), SPAWN_BOARD_ID, CommissionBoardPart.PUBLIC, CommissionType.CRAFT,
-                STONE, 10, 0, Quality.NORMAL, MoneyValue.of(100));
-        when(commissionRepository.findAllByBoard(SPAWN_BOARD_ID)).thenReturn(List.of(harvestCommission, craftCommission));
+                STONE, new ItemQuantity(10), new ItemQuantity(0), Quality.NORMAL, MoneyValue.of(100));
+        when(commissionRepository.findCommissionsByBoard(SPAWN_BOARD_ID)).thenReturn(List.of(harvestCommission, craftCommission));
 
         // when
         commissionBoardRefillService.refillBoard(CommissionBoard.spawnBoard(SPAWN_BOARD_ID, 1));
@@ -248,8 +249,8 @@ class CommissionBoardRefillServiceTest {
     @Test
     void refillBoard_leavesASlotEmptyWhenNoItemIsAllowed() {
         // given : seul un item d'artisanat existe, la récolte n'a rien à proposer
-        when(commissionCatalogRepository.findAllCatalogItems(CommissionType.CRAFT)).thenReturn(List.of(new CommissionCatalogItem(STONE, 1, 1, 10, 0)));
-        when(commissionCatalogRepository.findAllCatalogItems(CommissionType.HARVEST)).thenReturn(List.of());
+        when(commissionCatalogRepository.findCatalogItemsByType(CommissionType.CRAFT)).thenReturn(List.of(new CommissionCatalogItem(STONE, 1, 1, new ItemQuantity(10), 0)));
+        when(commissionCatalogRepository.findCatalogItemsByType(CommissionType.HARVEST)).thenReturn(List.of());
 
         // when
         commissionBoardRefillService.refillBoard(guildBoard(CommissionBoardLevels.GUILD_BOARD_START));
@@ -260,7 +261,7 @@ class CommissionBoardRefillServiceTest {
     @Test
     void refillBoard_drawsTheQuantityAroundTheBaseOfTheItem() {
         // given : base 50, variance 50 % donne [25 ; 75]
-        when(commissionCatalogRepository.findAllCatalogItems(any())).thenReturn(List.of(new CommissionCatalogItem(WOOD, 1, 1, 50, 50)));
+        when(commissionCatalogRepository.findCatalogItemsByType(any())).thenReturn(List.of(new CommissionCatalogItem(WOOD, 1, 1, new ItemQuantity(50), 50)));
         when(random.nextInt(25, 76)).thenReturn(75);
 
         // when
@@ -268,6 +269,6 @@ class CommissionBoardRefillServiceTest {
 
         // then : la récompense suit la quantité tirée, à 2 lys l'unité
         assertTrue(captureNewCommissions().stream()
-                .allMatch(draft -> draft.quantity() == 75 && draft.reward().value().compareTo(BigDecimal.valueOf(150)) == 0));
+                .allMatch(draft -> draft.quantity().value() == 75 && draft.reward().value().compareTo(BigDecimal.valueOf(150)) == 0));
     }
 }

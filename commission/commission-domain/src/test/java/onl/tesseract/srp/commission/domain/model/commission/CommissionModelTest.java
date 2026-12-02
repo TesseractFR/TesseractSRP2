@@ -4,9 +4,9 @@ import onl.tesseract.srp.commission.domain.model.board.CommissionBoardId;
 import onl.tesseract.srp.commission.domain.model.board.CommissionBoardPart;
 import onl.tesseract.srp.common.domain.model.MoneyValue;
 import onl.tesseract.srp.common.domain.model.enums.Quality;
+import onl.tesseract.srp.common.domain.model.item.ItemQuantity;
 import onl.tesseract.srp.common.domain.model.item.MaterialName;
 import org.junit.jupiter.api.Test;
-
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -18,10 +18,12 @@ class CommissionModelTest {
     private static final CommissionId COMMISSION_ID = new CommissionId(100);
     private static final CommissionBoardId BOARD_ID = new CommissionBoardId(1);
     private static final MaterialName WOOD = new MaterialName("BOIS");
+    private static final ItemQuantity NO_ITEM = new ItemQuantity(0);
+    private static final ItemQuantity TEN_ITEMS = new ItemQuantity(10);
 
     private static Commission commission(int quantity, int deliveredQuantity, int reward) {
-        return new Commission(COMMISSION_ID, BOARD_ID, CommissionBoardPart.PUBLIC, CommissionType.HARVEST, WOOD, quantity, deliveredQuantity,
-                Quality.NORMAL, MoneyValue.of(reward));
+        return new Commission(COMMISSION_ID, BOARD_ID, CommissionBoardPart.PUBLIC, CommissionType.HARVEST, WOOD, new ItemQuantity(quantity),
+                new ItemQuantity(deliveredQuantity), Quality.NORMAL, MoneyValue.of(reward));
     }
 
     @Test
@@ -30,10 +32,10 @@ class CommissionModelTest {
         Commission commission = commission(10, 0, 100);
 
         // when
-        int share = commission.computeRewardShareFor(5);
+        MoneyValue share = commission.computeRewardShareFor(new ItemQuantity(5));
 
         // then
-        assertEquals(50, share);
+        assertEquals(MoneyValue.of(50), share);
     }
 
     @Test
@@ -43,7 +45,7 @@ class CommissionModelTest {
 
         // when
         for (int deliveredQuantity = 0; deliveredQuantity < 7; deliveredQuantity++) {
-            totalPaid += commission(7, deliveredQuantity, 10).computeRewardShareFor(1);
+            totalPaid += commission(7, deliveredQuantity, 10).computeRewardShareFor(new ItemQuantity(1)).value().intValueExact();
         }
 
         // then
@@ -76,9 +78,8 @@ class CommissionModelTest {
     }
 
     @Test
-    void constructor_throwsWhenTheDeliveredQuantityLeavesItsRange() {
+    void constructor_throwsWhenTheDeliveredQuantityExceedsTheQuantity() {
         // when / then
-        assertThrows(IllegalArgumentException.class, () -> commission(10, -1, 100));
         assertThrows(IllegalArgumentException.class, () -> commission(10, 11, 100));
     }
 
@@ -91,17 +92,17 @@ class CommissionModelTest {
 
         // when / then
         assertThrows(NullPointerException.class, () -> new Commission(COMMISSION_ID, BOARD_ID, CommissionBoardPart.PUBLIC,
-                CommissionType.HARVEST, null, 10, 0, Quality.NORMAL, reward));
+                CommissionType.HARVEST, null, TEN_ITEMS, NO_ITEM, Quality.NORMAL, reward));
     }
 
     @Test
     void computeRewardShareFor_throwsWhenTheItemCountExceedsTheRemainingQuantity() {
         // given
         Commission commission = commission(10, 8, 100);
+        ItemQuantity tooManyItems = new ItemQuantity(3);
 
         // when / then
-        assertThrows(IllegalArgumentException.class, () -> commission.computeRewardShareFor(3));
-        assertThrows(IllegalArgumentException.class, () -> commission.computeRewardShareFor(-1));
+        assertThrows(IllegalArgumentException.class, () -> commission.computeRewardShareFor(tooManyItems));
     }
 
     @Test
@@ -111,22 +112,21 @@ class CommissionModelTest {
 
         // when / then
         assertThrows(IllegalArgumentException.class, () -> new CommissionDraft(BOARD_ID, CommissionBoardPart.PUBLIC,
-                CommissionType.HARVEST, WOOD, 0, Quality.NORMAL, reward));
+                CommissionType.HARVEST, WOOD, NO_ITEM, Quality.NORMAL, reward));
     }
 
     @Test
     void catalogItemConstructor_throwsOnAnInvalidValue() {
         // when / then
-        assertThrows(IllegalArgumentException.class, () -> new CommissionCatalogItem(WOOD, 0, 1, 10, 0));
-        assertThrows(IllegalArgumentException.class, () -> new CommissionCatalogItem(WOOD, 1, -1, 10, 0));
-        assertThrows(IllegalArgumentException.class, () -> new CommissionCatalogItem(WOOD, 1, 1, 0, 0));
-        assertThrows(IllegalArgumentException.class, () -> new CommissionCatalogItem(WOOD, 1, 1, 10, -1));
+        assertThrows(IllegalArgumentException.class, () -> new CommissionCatalogItem(WOOD, 0, 1, TEN_ITEMS, 0));
+        assertThrows(IllegalArgumentException.class, () -> new CommissionCatalogItem(WOOD, 1, -1, TEN_ITEMS, 0));
+        assertThrows(IllegalArgumentException.class, () -> new CommissionCatalogItem(WOOD, 1, 1, NO_ITEM, 0));
+        assertThrows(IllegalArgumentException.class, () -> new CommissionCatalogItem(WOOD, 1, 1, TEN_ITEMS, -1));
     }
 
     @Test
-    void deliveryConstructor_throwsOnANegativeValue() {
+    void deliveryConstructor_throwsWhenTheGuildXpIsNegative() {
         // when / then
-        assertThrows(IllegalArgumentException.class, () -> delivery(-1, 0, 0, 0));
         assertThrows(IllegalArgumentException.class, () -> delivery(1, 0, 0, -1));
     }
 
@@ -169,11 +169,11 @@ class CommissionModelTest {
         Commission commission = commission(10, 0, 100);
 
         // when / then
-        assertEquals(0, commission.computeProgressShareOf(0, 5));
+        assertEquals(0, commission.computeProgressShareOf(0, new ItemQuantity(5)));
     }
 
     private static CommissionDelivery delivery(int itemCount, int playerEarnings, int guildTax, int guildXp) {
-        return new CommissionDelivery(COMMISSION_ID, BOARD_ID, itemCount, MoneyValue.of(playerEarnings), MoneyValue.of(guildTax),
+        return new CommissionDelivery(COMMISSION_ID, BOARD_ID, new ItemQuantity(itemCount), MoneyValue.of(playerEarnings), MoneyValue.of(guildTax),
                 guildXp, false, false);
     }
 }

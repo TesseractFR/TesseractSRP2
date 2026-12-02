@@ -3,6 +3,7 @@ package onl.tesseract.srp.commission.domain.model.commission;
 import lombok.NonNull;
 import onl.tesseract.srp.commission.domain.model.board.CommissionBoardId;
 import onl.tesseract.srp.common.domain.model.MoneyValue;
+import onl.tesseract.srp.common.domain.model.item.ItemQuantity;
 
 /**
  * Ce qu'un joueur livre à une commission et ce que la livraison rapporte. Les montants peuvent valoir
@@ -15,14 +16,11 @@ import onl.tesseract.srp.common.domain.model.MoneyValue;
  * @param completesCommission     {@code true} si la livraison termine la commission
  */
 public record CommissionDelivery(@NonNull CommissionId commissionId, @NonNull CommissionBoardId boardId,
-                                 int itemCount, @NonNull MoneyValue playerEarnings, @NonNull MoneyValue guildTax, int guildXp,
+                                 @NonNull ItemQuantity itemCount, @NonNull MoneyValue playerEarnings, @NonNull MoneyValue guildTax, int guildXp,
                                  boolean isGuildMember, boolean completesCommission) {
 
-    /** Vérifie que le nombre d'items et l'XP ne sont pas négatifs. */
+    /** Vérifie que l'XP n'est pas négative. */
     public CommissionDelivery {
-        if (itemCount < 0) {
-            throw new IllegalArgumentException("Le nombre d'items livrés ne peut pas être négatif : " + itemCount);
-        }
         if (guildXp < 0) {
             throw new IllegalArgumentException("L'XP de guilde ne peut pas être négative : " + guildXp);
         }
@@ -30,7 +28,7 @@ public record CommissionDelivery(@NonNull CommissionId commissionId, @NonNull Co
 
     /** @return {@code true} si le joueur n'a aucun item à livrer */
     public boolean isEmpty() {
-        return itemCount == 0;
+        return itemCount.isZero();
     }
 
     /** @return {@code true} si la livraison rapporte quelque chose au livreur */

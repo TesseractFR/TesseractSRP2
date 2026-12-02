@@ -17,9 +17,9 @@ import onl.tesseract.srp.commission.domain.port.serverside.CommissionBoardReposi
 import onl.tesseract.srp.commission.domain.port.serverside.CommissionConfigRepository;
 import onl.tesseract.srp.commission.domain.port.serverside.CommissionRepository;
 import onl.tesseract.srp.commission.domain.port.serverside.GuildBankPort;
+import onl.tesseract.srp.common.domain.model.MoneyValue;
 import onl.tesseract.srp.common.domain.model.PlayerId;
 
-import java.math.BigDecimal;
 import java.util.Optional;
 
 /** Améliore un tableau de guilde : conditions des paliers et achat payé par la banque de la guilde. */
@@ -78,8 +78,8 @@ public class CommissionBoardUpgradeService {
         return commissionConfigRepository.getMoneyBonusRate(moneyBonusLevel);
     }
 
-    /** @return solde de la banque de la guilde, en lys */
-    public int getBankBalance(GuildId guildId) {
+    /** @return solde de la banque de la guilde */
+    public MoneyValue getBankBalance(GuildId guildId) {
         return guildBankPort.getBankBalance(guildId);
     }
 
@@ -97,7 +97,7 @@ public class CommissionBoardUpgradeService {
      * @throws NotEnoughBankMoneyException si la banque ne peut pas payer le palier
      */
     public void upgradeBoard(PlayerId player, CommissionBoardId boardId, CommissionBoardUpgradeType upgradeType) {
-        CommissionBoard commissionBoard = commissionBoardService.getBoard(boardId);
+        CommissionBoard commissionBoard = commissionBoardService.getById(boardId);
         GuildId guildId = commissionBoardAccessService.getManagedGuildId(player, commissionBoard);
         CommissionBoardUpgradeConditions conditions = findNextUpgradeConditions(commissionBoard, upgradeType)
                 .orElseThrow(() -> new CommissionBoardUpgradeMaxLevelReachedException(boardId, upgradeType));
@@ -110,9 +110,7 @@ public class CommissionBoardUpgradeService {
                 throw new NotEnoughDeliveredItemsException(boardId, progress.requirement(), progress.deliveredItemCount());
             }
         }
-        if (!guildBankPort.withdrawFromBank(guildId, step.cost())) {
-            throw new NotEnoughBankMoneyException(guildId, step.cost());
-        }
+        guildBankPort.withdraw(guildId, step.cost());
         commissionBoard.upgrade(upgradeType);
         commissionBoardRepository.save(commissionBoard);
         commissionBoardRefillService.refillBoard(commissionBoard);
@@ -125,7 +123,7 @@ public class CommissionBoardUpgradeService {
 
     private CommissionBoardUpgradeConditions evaluateConditions(CommissionBoard commissionBoard, CommissionBoardUpgradeStep step) {
         boolean hasEnoughMoney = commissionBoard.findGuildId()
-                .map(guildId -> BigDecimal.valueOf(guildBankPort.getBankBalance(guildId)).compareTo(step.cost().value()) >= 0)
+                .map(guildId -> guildBankPort.getBankBalance(guildId).value().compareTo(step.cost().value()) >= 0)
                 .orElse(false);
         boolean hasBoardTier = commissionBoard.getLevels().boardTier() >= step.requiredBoardTier();
         return new CommissionBoardUpgradeConditions(step, hasEnoughMoney, hasBoardTier, step.deliveryRequirements().stream()

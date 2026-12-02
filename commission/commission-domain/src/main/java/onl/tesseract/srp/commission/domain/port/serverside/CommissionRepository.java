@@ -8,17 +8,20 @@ import onl.tesseract.srp.commission.domain.model.commission.CommissionType;
 import onl.tesseract.srp.commission.domain.model.commission.CommissionDelivery;
 import onl.tesseract.srp.commission.domain.model.exception.CommissionNotAvailableException;
 import onl.tesseract.srp.common.domain.model.enums.Quality;
+import onl.tesseract.srp.common.domain.model.item.ItemQuantity;
 
 import java.util.List;
-import java.util.Optional;
 
 /** Port de persistance des commissions et de leurs livraisons. */
 public interface CommissionRepository {
-    /** @return la commission, ou {@link Optional#empty()} si elle n'existe plus */
-    Optional<Commission> findById(CommissionId commissionId);
+    /**
+     * @return la commission
+     * @throws CommissionNotAvailableException si elle n'existe plus
+     */
+    Commission getById(CommissionId commissionId);
 
     /** @return les commissions du tableau, de la plus ancienne à la plus récente, liste vide si aucune */
-    List<Commission> findAllByBoard(CommissionBoardId boardId);
+    List<Commission> findCommissionsByBoard(CommissionBoardId boardId);
 
     /**
      * Enregistre en une seule transaction la progression de la commission, le compteur de commissions
@@ -30,7 +33,7 @@ public interface CommissionRepository {
     void recordDelivery(CommissionDelivery delivery);
 
     /** @return items livrés sur ce tableau, sur des commissions de ce type qui demandaient cette qualité ou une qualité supérieure */
-    int countDeliveredItemsAtLeast(CommissionBoardId boardId, CommissionType type, Quality minimalQuality);
+    ItemQuantity countDeliveredItemsAtLeast(CommissionBoardId boardId, CommissionType type, Quality minimalQuality);
 
     /** Supprime {@code removedCommissions} et enregistre {@code newCommissions} en une seule transaction. */
     void replaceCommissions(List<CommissionId> removedCommissions, List<CommissionDraft> newCommissions);

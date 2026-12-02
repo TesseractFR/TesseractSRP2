@@ -17,5 +17,5 @@ public interface GuildMembershipPort {
      * @return les membres de la guilde, liste vide si elle n'en a aucun
      * @throws IllegalArgumentException si la guilde n'existe pas
      */
-    List<PlayerId> findAllMembers(GuildId guildId);
+    List<PlayerId> findMembersByGuild(GuildId guildId);
 }

@@ -12,6 +12,7 @@ import onl.tesseract.srp.commission.domain.port.serverside.CommissionConfigRepos
 import onl.tesseract.srp.commission.domain.port.serverside.CommissionRepository;
 import onl.tesseract.srp.common.domain.model.MoneyValue;
 import onl.tesseract.srp.common.domain.model.enums.Quality;
+import onl.tesseract.srp.common.domain.model.item.ItemQuantity;
 import onl.tesseract.srp.common.domain.model.item.MaterialName;
 
 import java.math.BigDecimal;
@@ -42,7 +43,7 @@ public class CommissionBoardRefillService {
      * sans item possible reste vide jusqu'au prochain remplissage.
      */
     public void refillBoard(CommissionBoard commissionBoard) {
-        List<Commission> commissions = commissionRepository.findAllByBoard(commissionBoard.getId());
+        List<Commission> commissions = commissionRepository.findCommissionsByBoard(commissionBoard.getId());
         List<CommissionDraft> newCommissions = generateMissingCommissions(commissionBoard, commissions);
         List<CommissionId> removedCommissions = commissions.stream()
                 .filter(Commission::isCompleted)
@@ -65,11 +66,11 @@ public class CommissionBoardRefillService {
     /** Le catalogue n'est lu que s'il manque des commissions de ce type. */
     private List<CommissionDraft> generateMissingCommissions(CommissionBoard commissionBoard, CommissionType commissionType,
                                                              List<Commission> existingCommissions) {
-        List<CommissionBoardPart> partsToFill = findAllPartsMissingCommissions(commissionBoard, commissionType, existingCommissions);
+        List<CommissionBoardPart> partsToFill = findPartsMissingCommissions(commissionBoard, commissionType, existingCommissions);
         if (partsToFill.isEmpty()) {
             return List.of();
         }
-        List<CommissionCatalogItem> allowedItems = findAllItemsAllowedOn(commissionBoard, commissionType);
+        List<CommissionCatalogItem> allowedItems = findItemsAllowedOn(commissionBoard, commissionType);
         if (allowedItems.isEmpty()) {
             return List.of();
         }
@@ -78,15 +79,15 @@ public class CommissionBoardRefillService {
                 .toList();
     }
 
-    private List<CommissionCatalogItem> findAllItemsAllowedOn(CommissionBoard commissionBoard, CommissionType commissionType) {
+    private List<CommissionCatalogItem> findItemsAllowedOn(CommissionBoard commissionBoard, CommissionType commissionType) {
         int maxTier = commissionBoard.getLevels().getMaxTierFor(commissionType);
-        return commissionCatalogRepository.findAllCatalogItems(commissionType).stream()
+        return commissionCatalogRepository.findCatalogItemsByType(commissionType).stream()
                 .filter(catalogItem -> catalogItem.tier() <= maxTier && catalogItem.weight() > 0)
                 .toList();
     }
 
     /** @return chaque partie du tableau, autant de fois qu'il lui manque de commissions de ce type */
-    private List<CommissionBoardPart> findAllPartsMissingCommissions(CommissionBoard commissionBoard, CommissionType commissionType,
+    private List<CommissionBoardPart> findPartsMissingCommissions(CommissionBoard commissionBoard, CommissionType commissionType,
                                                            List<Commission> existingCommissions) {
         List<CommissionBoardPart> partsToFill = new ArrayList<>();
         for (CommissionBoardPart boardPart : commissionBoard.findAllParts()) {
@@ -107,7 +108,7 @@ public class CommissionBoardRefillService {
                                            List<CommissionCatalogItem> allowedItems) {
         CommissionCatalogItem catalogItem = drawCatalogItem(allowedItems);
         Quality minimalQuality = commissionConfigRepository.getQualityWeights().pick(random.nextDouble());
-        int quantity = commissionConfigRepository.getQuantityRate(minimalQuality).applyTo(drawQuantity(catalogItem));
+        ItemQuantity quantity = commissionConfigRepository.getQuantityRate(minimalQuality).applyTo(drawQuantity(catalogItem));
         return new CommissionDraft(commissionBoard.getId(), boardPart, commissionType, catalogItem.material(),
                 quantity, minimalQuality, computeReward(commissionBoard, catalogItem.material(), quantity, minimalQuality));
     }
@@ -117,26 +118,26 @@ public class CommissionBoardRefillService {
      * bornes arrondies à l'unité et comprises, avec un minimum de un. La base et la variance viennent
      * de l'item du catalogue.
      */
-    private int drawQuantity(CommissionCatalogItem catalogItem) {
-        int baseQuantity = catalogItem.quantity();
+    private ItemQuantity drawQuantity(CommissionCatalogItem catalogItem) {
+        int baseQuantity = catalogItem.quantity().value();
         double varianceRate = catalogItem.quantityVariancePercent() / 100;
         int minimalQuantity = (int) Math.max(1, Math.round(baseQuantity * (1 - varianceRate)));
         int maximalQuantity = (int) Math.round(baseQuantity * (1 + varianceRate));
         if (minimalQuantity == maximalQuantity) {
-            return minimalQuantity;
+            return new ItemQuantity(minimalQuantity);
         }
-        return random.nextInt(minimalQuantity, maximalQuantity + 1);
+        return new ItemQuantity(random.nextInt(minimalQuantity, maximalQuantity + 1));
     }
 
     /**
      * La récompense vaut la valeur des items demandés, multipliée par la part payée au spawn et par le
      * bonus d'argent du tableau, arrondie à l'unité avec un minimum d'un lys.
      */
-    private MoneyValue computeReward(CommissionBoard commissionBoard, MaterialName material, int quantity, Quality minimalQuality) {
+    private MoneyValue computeReward(CommissionBoard commissionBoard, MaterialName material, ItemQuantity quantity, Quality minimalQuality) {
         BigDecimal unitValue = commissionCatalogRepository.getUnitValue(material, minimalQuality).value();
         double boardRewardRate = commissionBoard.isSpawnBoard() ? commissionConfigRepository.getSpawnRewardRate() : 1;
         double moneyBonusFactor = 1 + commissionConfigRepository.getMoneyBonusRate(commissionBoard.getLevels().moneyBonusLevel());
-        BigDecimal reward = unitValue.multiply(BigDecimal.valueOf(quantity))
+        BigDecimal reward = unitValue.multiply(BigDecimal.valueOf(quantity.value()))
                 .multiply(BigDecimal.valueOf(boardRewardRate * moneyBonusFactor))
                 .setScale(0, RoundingMode.HALF_UP)
                 .max(BigDecimal.ONE);

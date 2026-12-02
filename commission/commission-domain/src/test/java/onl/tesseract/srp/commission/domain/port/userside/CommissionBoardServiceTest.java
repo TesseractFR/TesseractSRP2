@@ -17,6 +17,7 @@ import onl.tesseract.srp.commission.domain.port.serverside.CommissionRepository;
 import onl.tesseract.srp.common.domain.model.MoneyValue;
 import onl.tesseract.srp.common.domain.model.PlayerId;
 import onl.tesseract.srp.common.domain.model.enums.Quality;
+import onl.tesseract.srp.common.domain.model.item.ItemQuantity;
 import onl.tesseract.srp.common.domain.model.item.MaterialName;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -124,34 +125,34 @@ class CommissionBoardServiceTest {
     }
 
     @Test
-    void getBoard_throwsWhenTheBoardDoesNotExist() {
+    void getById_throwsWhenTheBoardDoesNotExist() {
         // given
-        when(commissionBoardRepository.findById(GUILD_BOARD_ID)).thenReturn(Optional.empty());
+        when(commissionBoardRepository.getById(GUILD_BOARD_ID)).thenThrow(new CommissionBoardNotFoundException(GUILD_BOARD_ID));
 
         // when / then
-        assertThrows(CommissionBoardNotFoundException.class, () -> commissionBoardService.getBoard(GUILD_BOARD_ID));
+        assertThrows(CommissionBoardNotFoundException.class, () -> commissionBoardService.getById(GUILD_BOARD_ID));
     }
 
     @Test
-    void findAllVisibleCommissions_hidesTheGuildPartFromAnExternalPlayer() {
+    void findVisibleCommissionsByPlayer_hidesTheGuildPartFromAnExternalPlayer() {
         // given
         CommissionBoard guildBoard = guildBoard();
         Commission publicCommission = commission(new CommissionId(1), CommissionBoardPart.PUBLIC);
         Commission guildCommission = commission(new CommissionId(2), CommissionBoardPart.GUILD);
-        when(commissionRepository.findAllByBoard(GUILD_BOARD_ID)).thenReturn(List.of(publicCommission, guildCommission));
+        when(commissionRepository.findCommissionsByBoard(GUILD_BOARD_ID)).thenReturn(List.of(publicCommission, guildCommission));
         when(commissionBoardAccessService.canAccessPart(EXTERNAL, guildBoard, CommissionBoardPart.PUBLIC)).thenReturn(true);
         when(commissionBoardAccessService.canAccessPart(EXTERNAL, guildBoard, CommissionBoardPart.GUILD)).thenReturn(false);
 
         // when
-        List<Commission> visibleCommissions = commissionBoardService.findAllVisibleCommissions(EXTERNAL, guildBoard);
+        List<Commission> visibleCommissions = commissionBoardService.findVisibleCommissionsByPlayer(EXTERNAL, guildBoard);
 
         // then
         assertEquals(List.of(publicCommission), visibleCommissions);
     }
 
     private static Commission commission(CommissionId commissionId, CommissionBoardPart part) {
-        return new Commission(commissionId, GUILD_BOARD_ID, part, CommissionType.HARVEST, new MaterialName("BOIS"), 10, 0,
-                Quality.NORMAL, MoneyValue.of(100));
+        return new Commission(commissionId, GUILD_BOARD_ID, part, CommissionType.HARVEST, new MaterialName("BOIS"), new ItemQuantity(10),
+                new ItemQuantity(0), Quality.NORMAL, MoneyValue.of(100));
     }
 
     @Test

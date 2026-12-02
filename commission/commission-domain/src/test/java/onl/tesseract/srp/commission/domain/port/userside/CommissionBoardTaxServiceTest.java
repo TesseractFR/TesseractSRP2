@@ -44,7 +44,7 @@ class CommissionBoardTaxServiceTest {
                 new CommissionBoardAccessService(guildMembershipPort));
         guildBoard = CommissionBoard.guildBoard(GUILD_BOARD_ID, GUILD_ID, CommissionBoardLevels.GUILD_BOARD_START, USAGE_TAX_RATE);
 
-        when(commissionBoardService.getBoard(GUILD_BOARD_ID)).thenReturn(guildBoard);
+        when(commissionBoardService.getById(GUILD_BOARD_ID)).thenReturn(guildBoard);
         when(guildMembershipPort.canManageBoard(GUILD_ID, MANAGER)).thenReturn(true);
     }
 

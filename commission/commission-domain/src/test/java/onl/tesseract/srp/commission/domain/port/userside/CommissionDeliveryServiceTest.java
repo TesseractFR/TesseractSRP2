@@ -22,12 +22,12 @@ import onl.tesseract.srp.commission.domain.port.serverside.PlayerPaymentPort;
 import onl.tesseract.srp.common.domain.model.MoneyValue;
 import onl.tesseract.srp.common.domain.model.PlayerId;
 import onl.tesseract.srp.common.domain.model.enums.Quality;
+import onl.tesseract.srp.common.domain.model.item.ItemQuantity;
 import onl.tesseract.srp.common.domain.model.item.MaterialName;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.InOrder;
 
-import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -52,8 +52,8 @@ class CommissionDeliveryServiceTest {
     private static final MaterialName WOOD = new MaterialName("BOIS");
 
     private static Commission commission(CommissionBoardId boardId, CommissionBoardPart part, int deliveredQuantity) {
-        return new Commission(COMMISSION_ID, boardId, part, CommissionType.HARVEST, WOOD, 10, deliveredQuantity,
-                Quality.NORMAL, MoneyValue.of(100));
+        return new Commission(COMMISSION_ID, boardId, part, CommissionType.HARVEST, WOOD, new ItemQuantity(10),
+                new ItemQuantity(deliveredQuantity), Quality.NORMAL, MoneyValue.of(100));
     }
 
     private CommissionRepository commissionRepository;
@@ -81,18 +81,19 @@ class CommissionDeliveryServiceTest {
                 commissionBoardRefillService);
         guildBoard = CommissionBoard.guildBoard(GUILD_BOARD_ID, GUILD_ID, CommissionBoardLevels.GUILD_BOARD_START, new UsageTaxRate(25));
 
-        when(commissionBoardService.getBoard(GUILD_BOARD_ID)).thenReturn(guildBoard);
+        when(commissionBoardService.getById(GUILD_BOARD_ID)).thenReturn(guildBoard);
         when(commissionBoardAccessService.isGuildMember(MEMBER, guildBoard)).thenReturn(true);
         when(commissionBoardAccessService.canAccessPart(any(), any(), any())).thenReturn(true);
+        when(playerMaterialPort.countAtLeast(any(), any(), any())).thenReturn(new ItemQuantity(0));
         when(commissionConfigRepository.getGuildXpPerLys()).thenReturn(0.5);
     }
 
     private void givenCommission(Commission commission) {
-        when(commissionRepository.findById(COMMISSION_ID)).thenReturn(Optional.of(commission));
+        when(commissionRepository.getById(COMMISSION_ID)).thenReturn(commission);
     }
 
     private void givenOwnedItems(PlayerId player, int ownedQuantity) {
-        when(playerMaterialPort.countAtLeast(player, WOOD, Quality.NORMAL)).thenReturn(ownedQuantity);
+        when(playerMaterialPort.countAtLeast(player, WOOD, Quality.NORMAL)).thenReturn(new ItemQuantity(ownedQuantity));
     }
 
     @Test
@@ -107,7 +108,7 @@ class CommissionDeliveryServiceTest {
         // then
         InOrder deliveryOrder = inOrder(commissionRepository, playerMaterialPort, playerPaymentPort, guildIncomePort);
         deliveryOrder.verify(commissionRepository).recordDelivery(delivery);
-        deliveryOrder.verify(playerMaterialPort).removeAtLeast(MEMBER, WOOD, Quality.NORMAL, 5);
+        deliveryOrder.verify(playerMaterialPort).removeAtLeast(MEMBER, WOOD, Quality.NORMAL, new ItemQuantity(5));
         deliveryOrder.verify(playerPaymentPort).pay(MEMBER, MoneyValue.of(50));
         deliveryOrder.verify(guildIncomePort).addCommissionIncome(GUILD_ID, MoneyValue.of(0), delivery.guildXp());
         assertEquals(MoneyValue.of(50), delivery.playerEarnings());
@@ -131,7 +132,7 @@ class CommissionDeliveryServiceTest {
     void deliver_paysNoGuildOnTheSpawnBoard() {
         // given
         CommissionBoard spawnBoard = CommissionBoard.spawnBoard(SPAWN_BOARD_ID, 6);
-        when(commissionBoardService.getBoard(SPAWN_BOARD_ID)).thenReturn(spawnBoard);
+        when(commissionBoardService.getById(SPAWN_BOARD_ID)).thenReturn(spawnBoard);
         givenCommission(commission(SPAWN_BOARD_ID, CommissionBoardPart.PUBLIC, 0));
         givenOwnedItems(EXTERNAL, 5);
 
@@ -146,8 +147,8 @@ class CommissionDeliveryServiceTest {
     @Test
     void deliver_paysNothingWhenTheShareRoundsToZero() {
         // given : 300 items pour 100 lys, un seul item livré rapporte moins d'un lys
-        givenCommission(new Commission(COMMISSION_ID, GUILD_BOARD_ID, CommissionBoardPart.PUBLIC, CommissionType.HARVEST, WOOD, 300, 0,
-                Quality.NORMAL, MoneyValue.of(100)));
+        givenCommission(new Commission(COMMISSION_ID, GUILD_BOARD_ID, CommissionBoardPart.PUBLIC, CommissionType.HARVEST, WOOD,
+                new ItemQuantity(300), new ItemQuantity(0), Quality.NORMAL, MoneyValue.of(100)));
         givenOwnedItems(MEMBER, 1);
 
         // when
@@ -167,7 +168,7 @@ class CommissionDeliveryServiceTest {
         CommissionDelivery delivery = commissionDeliveryService.deliver(MEMBER, COMMISSION_ID);
 
         // then
-        assertEquals(2, delivery.itemCount());
+        assertEquals(new ItemQuantity(2), delivery.itemCount());
         assertTrue(delivery.completesCommission());
         verify(commissionBoardRefillService).refillBoard(guildBoard);
     }
@@ -251,7 +252,7 @@ class CommissionDeliveryServiceTest {
         // given
         givenCommission(commission(GUILD_BOARD_ID, CommissionBoardPart.PUBLIC, 0));
         givenOwnedItems(MEMBER, 0);
-        when(playerMaterialPort.countAtLeast(MEMBER, WOOD, Quality.POOR)).thenReturn(3);
+        when(playerMaterialPort.countAtLeast(MEMBER, WOOD, Quality.POOR)).thenReturn(new ItemQuantity(3));
 
         // when / then
         assertThrows(ItemQualityTooLowException.class, () -> commissionDeliveryService.deliver(MEMBER, COMMISSION_ID));

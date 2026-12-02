@@ -31,10 +31,8 @@ public class CommissionBoardTaxService {
      * @throws InvalidUsageTaxRateException si le taux sort de l'intervalle autorisé
      */
     public void changeUsageTax(PlayerId player, CommissionBoardId boardId, int usageTaxPercent) {
-        CommissionBoard commissionBoard = commissionBoardService.getBoard(boardId);
-        if (!commissionBoardAccessService.canManageBoard(player, commissionBoard)) {
-            throw new CommissionBoardManagementNotAllowedException(player, boardId);
-        }
+        CommissionBoard commissionBoard = commissionBoardService.getById(boardId);
+        commissionBoardAccessService.requireCanManageBoard(player, commissionBoard);
         commissionBoard.changeUsageTax(new UsageTaxRate(usageTaxPercent));
         commissionBoardRepository.save(commissionBoard);
     }

@@ -1,6 +1,10 @@
 package onl.tesseract.srp.commission.domain.model.board;
 
 import onl.tesseract.srp.commission.domain.model.exception.InvalidUsageTaxRateException;
+import onl.tesseract.srp.common.domain.model.MoneyValue;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 
 /**
  * Taxe d'usage d'un tableau, payée par les joueurs hors de la guilde propriétaire et versée à sa banque.
@@ -12,6 +16,7 @@ public record UsageTaxRate(int percent) {
 
     /** Taux maximal qu'une guilde peut fixer. */
     public static final int MAX_PERCENT = 50;
+    private static final int PERCENT_DECIMALS = 2;
 
     /** Aucune taxe : celle du tableau du spawn. */
     public static final UsageTaxRate ZERO = new UsageTaxRate(0);
@@ -24,10 +29,7 @@ public record UsageTaxRate(int percent) {
     }
 
     /** La taxe est arrondie à l'unité inférieure : le joueur n'est jamais taxé plus que le taux affiché. */
-    public int computeTaxOn(int amount) {
-        if (amount < 0) {
-            throw new IllegalArgumentException("Le montant taxé ne peut pas être négatif : " + amount);
-        }
-        return amount * percent / 100;
+    public MoneyValue computeTaxOn(MoneyValue amount) {
+        return new MoneyValue(amount.value().multiply(BigDecimal.valueOf(percent)).movePointLeft(PERCENT_DECIMALS).setScale(0, RoundingMode.DOWN));
     }
 }

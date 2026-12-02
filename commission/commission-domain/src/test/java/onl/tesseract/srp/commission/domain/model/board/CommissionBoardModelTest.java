@@ -4,6 +4,7 @@ import onl.tesseract.srp.commission.domain.model.commission.CommissionType;
 import onl.tesseract.srp.commission.domain.model.exception.InvalidUsageTaxRateException;
 import onl.tesseract.srp.common.domain.model.MoneyValue;
 import onl.tesseract.srp.common.domain.model.enums.Quality;
+import onl.tesseract.srp.common.domain.model.item.ItemQuantity;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
@@ -71,10 +72,10 @@ class CommissionBoardModelTest {
         CommissionBoard commissionBoard = guildBoard();
 
         // when
-        int usageTax = commissionBoard.computeUsageTaxOn(10);
+        MoneyValue usageTax = commissionBoard.computeUsageTaxOn(MoneyValue.of(10));
 
         // then
-        assertEquals(2, usageTax);
+        assertEquals(MoneyValue.of(2), usageTax);
     }
 
     @Test
@@ -109,15 +110,6 @@ class CommissionBoardModelTest {
     }
 
     @Test
-    void deliveryProgressConstructor_throwsWhenTheDeliveredCountIsNegative() {
-        // given
-        CommissionBoardDeliveryRequirement requirement = new CommissionBoardDeliveryRequirement(CommissionType.HARVEST, Quality.GOOD, 10);
-
-        // when / then
-        assertThrows(IllegalArgumentException.class, () -> new CommissionBoardDeliveryProgress(requirement, -1));
-    }
-
-    @Test
     void upgradeStepConstructor_throwsWhenTheRequiredBoardTierIsNotPositive() {
         // given
         MoneyValue cost = MoneyValue.of(100);
@@ -125,15 +117,6 @@ class CommissionBoardModelTest {
 
         // when / then
         assertThrows(IllegalArgumentException.class, () -> new CommissionBoardUpgradeStep(cost, 0, noDelivery));
-    }
-
-    @Test
-    void computeUsageTaxOn_throwsOnANegativeAmount() {
-        // given
-        CommissionBoard commissionBoard = guildBoard();
-
-        // when / then
-        assertThrows(IllegalArgumentException.class, () -> commissionBoard.computeUsageTaxOn(-1));
     }
 
     @Test
@@ -185,17 +168,20 @@ class CommissionBoardModelTest {
 
     @Test
     void deliveryRequirementConstructor_throwsWhenTheItemCountIsNotPositive() {
+        // given
+        ItemQuantity noItem = new ItemQuantity(0);
+
         // when / then
-        assertThrows(IllegalArgumentException.class, () -> new CommissionBoardDeliveryRequirement(CommissionType.HARVEST, Quality.GOOD, 0));
+        assertThrows(IllegalArgumentException.class, () -> new CommissionBoardDeliveryRequirement(CommissionType.HARVEST, Quality.GOOD, noItem));
     }
 
     @Test
     void areAllMet_isTrueOnlyWhenEveryConditionIsMet() {
         // given
-        CommissionBoardDeliveryRequirement requirement = new CommissionBoardDeliveryRequirement(CommissionType.HARVEST, Quality.GOOD, 10);
+        CommissionBoardDeliveryRequirement requirement = new CommissionBoardDeliveryRequirement(CommissionType.HARVEST, Quality.GOOD, new ItemQuantity(10));
         CommissionBoardUpgradeStep step = new CommissionBoardUpgradeStep(MoneyValue.of(100), 1, List.of(requirement));
-        List<CommissionBoardDeliveryProgress> deliveriesMet = List.of(new CommissionBoardDeliveryProgress(requirement, 10));
-        List<CommissionBoardDeliveryProgress> deliveriesMissing = List.of(new CommissionBoardDeliveryProgress(requirement, 9));
+        List<CommissionBoardDeliveryProgress> deliveriesMet = List.of(new CommissionBoardDeliveryProgress(requirement, new ItemQuantity(10)));
+        List<CommissionBoardDeliveryProgress> deliveriesMissing = List.of(new CommissionBoardDeliveryProgress(requirement, new ItemQuantity(9)));
 
         // when / then
         assertTrue(new CommissionBoardUpgradeConditions(step, true, true, deliveriesMet).areAllMet());

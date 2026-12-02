@@ -55,13 +55,13 @@ class CommissionBoardAccessServiceTest {
     }
 
     @Test
-    void findAllGuildMembers_listsTheMembersOfTheOwnerGuildAndNobodyAtTheSpawn() {
+    void findGuildMembersByBoard_listsTheMembersOfTheOwnerGuildAndNobodyAtTheSpawn() {
         // given
-        when(guildMembershipPort.findAllMembers(GUILD_ID)).thenReturn(List.of(MEMBER));
+        when(guildMembershipPort.findMembersByGuild(GUILD_ID)).thenReturn(List.of(MEMBER));
 
         // when / then
-        assertEquals(List.of(MEMBER), commissionBoardAccessService.findAllGuildMembers(GUILD_BOARD));
-        assertEquals(List.of(), commissionBoardAccessService.findAllGuildMembers(SPAWN_BOARD));
+        assertEquals(List.of(MEMBER), commissionBoardAccessService.findGuildMembersByBoard(GUILD_BOARD));
+        assertEquals(List.of(), commissionBoardAccessService.findGuildMembersByBoard(SPAWN_BOARD));
     }
 
     @Test

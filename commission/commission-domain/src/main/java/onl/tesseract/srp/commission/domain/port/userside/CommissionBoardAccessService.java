@@ -47,10 +47,15 @@ public class CommissionBoardAccessService {
                 .orElseThrow(() -> new CommissionBoardManagementNotAllowedException(player, commissionBoard.getId()));
     }
 
+    /** @throws CommissionBoardManagementNotAllowedException si le joueur ne peut pas gérer le tableau, toujours au spawn */
+    public void requireCanManageBoard(PlayerId player, CommissionBoard commissionBoard) {
+        getManagedGuildId(player, commissionBoard);
+    }
+
     /** @return les membres de la guilde propriétaire, à prévenir des gains de la guilde ; liste vide au spawn */
-    public List<PlayerId> findAllGuildMembers(CommissionBoard commissionBoard) {
+    public List<PlayerId> findGuildMembersByBoard(CommissionBoard commissionBoard) {
         return commissionBoard.findGuildId()
-                .map(guildMembershipPort::findAllMembers)
+                .map(guildMembershipPort::findMembersByGuild)
                 .orElse(List.of());
     }
 
