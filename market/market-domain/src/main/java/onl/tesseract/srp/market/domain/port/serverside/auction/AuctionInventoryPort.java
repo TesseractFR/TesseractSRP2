@@ -11,10 +11,10 @@ import java.util.List;
 public interface AuctionInventoryPort {
 
     /** @return un lot par matériau et qualité d'item custom que le joueur possède, liste vide s'il n'en a aucun */
-    List<CustomItemLot> findAllCustomItemLots(PlayerId player);
+    List<CustomItemLot> findCustomItemLotsByPlayer(PlayerId player);
 
     /** @return les parchemins dont le contrat est encore valide que le joueur porte, liste vide s'il n'en a aucun */
-    List<ContractScroll> findAllContractScrolls(PlayerId player);
+    List<ContractScroll> findContractScrollsByPlayer(PlayerId player);
 
     /** @return {@code true} si l'inventaire du joueur contient l'objet, dans la quantité du lot */
     boolean hasItem(PlayerId player, AuctionItem item);

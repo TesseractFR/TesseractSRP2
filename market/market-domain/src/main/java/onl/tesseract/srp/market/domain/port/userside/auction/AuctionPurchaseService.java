@@ -51,9 +51,10 @@ public class AuctionPurchaseService {
      * @throws NotEnoughPlayerMoneyException si l'acheteur ne peut pas payer
      */
     public AuctionPurchase buy(PlayerId buyer, ListingId listingId) {
-        AuctionListing listing = auctionListingRepository.findById(listingId)
-                .filter(foundListing -> !foundListing.isExpiredAt(clock.instant()))
-                .orElseThrow(() -> new ListingNotFoundException(listingId));
+        AuctionListing listing = auctionListingRepository.getById(listingId);
+        if (listing.isExpiredAt(clock.instant())) {
+            throw new ListingNotFoundException(listingId);
+        }
         if (listing.seller().equals(buyer)) {
             throw new OwnListingPurchaseException(buyer, listingId);
         }
@@ -61,9 +62,7 @@ public class AuctionPurchaseService {
             auctionListingRepository.delete(listingId);
             throw new InvalidContractScrollException(contractId);
         });
-        if (!playerMoneyPort.withdraw(buyer, listing.price())) {
-            throw new NotEnoughPlayerMoneyException(buyer, listing.price());
-        }
+        playerMoneyPort.withdraw(buyer, listing.price());
         auctionListingRepository.delete(listingId);
         boolean deliveredToRetrievalBox = !auctionInventoryPort.hasSpaceFor(buyer, listing.item());
         if (deliveredToRetrievalBox) {

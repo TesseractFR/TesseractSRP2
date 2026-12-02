@@ -3,6 +3,7 @@ package onl.tesseract.srp.market.domain.model.auction;
 import onl.tesseract.srp.common.domain.model.MoneyValue;
 import onl.tesseract.srp.common.domain.model.PlayerId;
 import onl.tesseract.srp.common.domain.model.enums.Quality;
+import onl.tesseract.srp.common.domain.model.item.ItemQuantity;
 import onl.tesseract.srp.common.domain.model.item.MaterialName;
 import onl.tesseract.srp.market.domain.model.exception.InvalidListingPriceException;
 import onl.tesseract.srp.market.domain.model.exception.InvalidLotQuantityException;
@@ -20,7 +21,7 @@ class AuctionModelTest {
 
     private static final Instant EXPIRES_AT = Instant.parse("2026-11-29T12:00:00Z");
     private static final PlayerId SELLER = new PlayerId(UUID.fromString("00000000-0000-0000-0000-000000000001"));
-    private static final CustomItemLot TITANIUM_LOT = new CustomItemLot(new MaterialName("TITANE"), Quality.GOOD, 16);
+    private static final CustomItemLot TITANIUM_LOT = new CustomItemLot(new MaterialName("TITANE"), Quality.GOOD, new ItemQuantity(16));
     private static final AuctionListing LISTING = new AuctionListing(new ListingId(1), SELLER, TITANIUM_LOT, MoneyValue.of(100), EXPIRES_AT);
 
     @Test
@@ -35,9 +36,10 @@ class AuctionModelTest {
     void constructor_throwsForAnEmptyCustomItemLot() {
         // given
         MaterialName materialName = new MaterialName("TITANE");
+        ItemQuantity noItem = new ItemQuantity(0);
 
         // when / then
-        assertThrows(InvalidLotQuantityException.class, () -> new CustomItemLot(materialName, Quality.GOOD, 0));
+        assertThrows(InvalidLotQuantityException.class, () -> new CustomItemLot(materialName, Quality.GOOD, noItem));
     }
 
     @Test

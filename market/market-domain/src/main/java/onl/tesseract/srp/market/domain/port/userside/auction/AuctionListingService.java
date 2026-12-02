@@ -83,22 +83,22 @@ public class AuctionListingService {
 
     /** @return les annonces en cours du vendeur et le nombre que son grade autorise */
     public ListingQuota getQuota(PlayerId seller) {
-        return new ListingQuota(auctionListingRepository.countBySeller(seller), listingLimitPort.getMaxListings(seller));
+        return new ListingQuota(auctionListingRepository.countBySeller(seller), listingLimitPort.getListingLimit(seller));
     }
 
     /** @return les lots d'items custom que le vendeur peut mettre en vente, un par matériau et qualité, liste vide s'il n'en a aucun */
-    public List<CustomItemLot> findAllSellableLots(PlayerId seller) {
-        return auctionInventoryPort.findAllCustomItemLots(seller);
+    public List<CustomItemLot> findSellableLotsBySeller(PlayerId seller) {
+        return auctionInventoryPort.findCustomItemLotsByPlayer(seller);
     }
 
     /** @return les annonces du vendeur, liste vide si aucune */
-    public List<AuctionListing> findAllBySeller(PlayerId seller) {
-        return auctionListingRepository.findAllBySeller(seller);
+    public List<AuctionListing> findListingsBySeller(PlayerId seller) {
+        return auctionListingRepository.findListingsBySeller(seller);
     }
 
     /** @return les parchemins de contrat encore valides que le vendeur porte, liste vide s'il n'en a aucun */
-    public List<ContractScroll> findAllSellableScrolls(PlayerId seller) {
-        return auctionInventoryPort.findAllContractScrolls(seller);
+    public List<ContractScroll> findSellableScrollsBySeller(PlayerId seller) {
+        return auctionInventoryPort.findContractScrollsByPlayer(seller);
     }
 
     /**

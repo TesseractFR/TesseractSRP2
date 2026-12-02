@@ -3,6 +3,7 @@ package onl.tesseract.srp.market.domain.port.userside.auction;
 import onl.tesseract.srp.common.domain.model.MoneyValue;
 import onl.tesseract.srp.common.domain.model.PlayerId;
 import onl.tesseract.srp.common.domain.model.enums.Quality;
+import onl.tesseract.srp.common.domain.model.item.ItemQuantity;
 import onl.tesseract.srp.common.domain.model.item.MaterialName;
 import onl.tesseract.srp.market.domain.model.auction.AuctionItem;
 import onl.tesseract.srp.market.domain.model.auction.AuctionListing;
@@ -30,13 +31,13 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -47,7 +48,7 @@ class AuctionPurchaseServiceTest {
     private static final Instant NOW = Instant.parse("2026-11-26T12:00:00Z");
     private static final PlayerId SELLER = new PlayerId(UUID.fromString("00000000-0000-0000-0000-000000000001"));
     private static final PlayerId BUYER = new PlayerId(UUID.fromString("00000000-0000-0000-0000-000000000002"));
-    private static final CustomItemLot TITANIUM_LOT = new CustomItemLot(new MaterialName("TITANE"), Quality.GOOD, 16);
+    private static final CustomItemLot TITANIUM_LOT = new CustomItemLot(new MaterialName("TITANE"), Quality.GOOD, new ItemQuantity(16));
     private static final ListingId LISTING_ID = new ListingId(7);
 
     private AuctionListingRepository auctionListingRepository;
@@ -69,13 +70,12 @@ class AuctionPurchaseServiceTest {
                 playerMoneyPort, new ContractScrollValidityService(contractScrollPort), auctionConfigRepository, Clock.fixed(NOW, ZoneOffset.UTC));
 
         when(auctionConfigRepository.getTax()).thenReturn(new AuctionTax(List.of(new AuctionTaxBracket(MoneyValue.of(0), 10))));
-        when(playerMoneyPort.withdraw(any(), any())).thenReturn(true);
         when(auctionInventoryPort.hasSpaceFor(any(), any())).thenReturn(true);
     }
 
     private void givenListing(AuctionItem item, Instant expiresAt) {
-        when(auctionListingRepository.findById(LISTING_ID))
-                .thenReturn(Optional.of(new AuctionListing(LISTING_ID, SELLER, item, MoneyValue.of(200), expiresAt)));
+        when(auctionListingRepository.getById(LISTING_ID))
+                .thenReturn(new AuctionListing(LISTING_ID, SELLER, item, MoneyValue.of(200), expiresAt));
     }
 
     @Test
@@ -113,11 +113,12 @@ class AuctionPurchaseServiceTest {
     void buy_throwsAndKeepsTheListingWhenTheBuyerCannotPay() {
         // given
         givenListing(TITANIUM_LOT, NOW.plusSeconds(60));
-        when(playerMoneyPort.withdraw(BUYER, MoneyValue.of(200))).thenReturn(false);
+        doThrow(new NotEnoughPlayerMoneyException(BUYER, MoneyValue.of(200))).when(playerMoneyPort).withdraw(BUYER, MoneyValue.of(200));
 
         // when / then
         assertThrows(NotEnoughPlayerMoneyException.class, () -> auctionPurchaseService.buy(BUYER, LISTING_ID));
         verify(auctionListingRepository, never()).delete(any());
+        verify(auctionInventoryPort, never()).give(any(), any());
     }
 
     @Test

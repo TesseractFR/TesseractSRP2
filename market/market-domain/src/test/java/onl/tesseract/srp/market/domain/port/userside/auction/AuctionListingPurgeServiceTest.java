@@ -3,6 +3,7 @@ package onl.tesseract.srp.market.domain.port.userside.auction;
 import onl.tesseract.srp.common.domain.model.MoneyValue;
 import onl.tesseract.srp.common.domain.model.PlayerId;
 import onl.tesseract.srp.common.domain.model.enums.Quality;
+import onl.tesseract.srp.common.domain.model.item.ItemQuantity;
 import onl.tesseract.srp.common.domain.model.item.MaterialName;
 import onl.tesseract.srp.market.domain.model.auction.AuctionItem;
 import onl.tesseract.srp.market.domain.model.auction.AuctionListing;
@@ -32,7 +33,7 @@ class AuctionListingPurgeServiceTest {
 
     private static final Instant NOW = Instant.parse("2026-11-26T12:00:00Z");
     private static final PlayerId SELLER = new PlayerId(UUID.fromString("00000000-0000-0000-0000-000000000001"));
-    private static final CustomItemLot TITANIUM_LOT = new CustomItemLot(new MaterialName("TITANE"), Quality.GOOD, 16);
+    private static final CustomItemLot TITANIUM_LOT = new CustomItemLot(new MaterialName("TITANE"), Quality.GOOD, new ItemQuantity(16));
     private static final ListingId LISTING_ID = new ListingId(7);
     private static final ContractScroll SCROLL = new ContractScroll(new ContractId(42));
 

@@ -28,8 +28,8 @@ public class RetrievalBoxService {
     }
 
     /** @return les objets qui attendent le joueur, du plus ancien au plus récent, liste vide si aucun */
-    public List<RetrievalItem> findAllItems(PlayerId player) {
-        return retrievalBoxRepository.findAllByOwner(player);
+    public List<RetrievalItem> findItemsByOwner(PlayerId player) {
+        return retrievalBoxRepository.findItemsByOwner(player);
     }
 
     /**
@@ -40,9 +40,10 @@ public class RetrievalBoxService {
      * @throws NotEnoughRetrievalSpaceException si son inventaire n'a pas la place
      */
     public void retrieve(PlayerId player, RetrievalItemId itemId) {
-        RetrievalItem retrievalItem = retrievalBoxRepository.findById(itemId)
-                .filter(foundItem -> foundItem.owner().equals(player))
-                .orElseThrow(() -> new RetrievalItemNotFoundException(itemId));
+        RetrievalItem retrievalItem = retrievalBoxRepository.getById(itemId);
+        if (!retrievalItem.owner().equals(player)) {
+            throw new RetrievalItemNotFoundException(itemId);
+        }
         contractScrollValidityService.findInvalidContract(retrievalItem.item()).ifPresent(contractId -> {
             retrievalBoxRepository.delete(itemId);
             throw new InvalidContractScrollException(contractId);
@@ -62,7 +63,7 @@ public class RetrievalBoxService {
      */
     public int retrieveAll(PlayerId player) {
         int retrievedCount = 0;
-        for (RetrievalItem retrievalItem : retrievalBoxRepository.findAllByOwner(player)) {
+        for (RetrievalItem retrievalItem : retrievalBoxRepository.findItemsByOwner(player)) {
             if (contractScrollValidityService.findInvalidContract(retrievalItem.item()).isPresent()) {
                 retrievalBoxRepository.delete(retrievalItem.id());
             } else if (auctionInventoryPort.hasSpaceFor(player, retrievalItem.item())) {

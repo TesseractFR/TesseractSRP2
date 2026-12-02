@@ -18,7 +18,7 @@ public class AuctionBrowsingService {
     }
 
     /** @return les annonces qui n'ont pas expiré, liste vide si aucune ; l'ordre est choisi par le joueur */
-    public List<AuctionListing> findAllOngoingListings() {
+    public List<AuctionListing> findOngoingListings() {
         Instant now = clock.instant();
         return auctionListingRepository.findAll().stream()
                 .filter(listing -> !listing.isExpiredAt(now))

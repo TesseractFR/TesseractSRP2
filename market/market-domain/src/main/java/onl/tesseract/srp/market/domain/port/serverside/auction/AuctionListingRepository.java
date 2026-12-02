@@ -4,23 +4,26 @@ import onl.tesseract.srp.common.domain.model.PlayerId;
 import onl.tesseract.srp.market.domain.model.auction.AuctionListing;
 import onl.tesseract.srp.market.domain.model.auction.AuctionListingDraft;
 import onl.tesseract.srp.market.domain.model.auction.ListingId;
+import onl.tesseract.srp.market.domain.model.exception.ListingNotFoundException;
 
 import java.util.List;
-import java.util.Optional;
 
 /** Port de persistance des annonces de l'hôtel des ventes. */
 public interface AuctionListingRepository {
     /** Enregistre une annonce neuve et la renvoie avec son identifiant. */
     AuctionListing create(AuctionListingDraft draft);
 
-    /** @return l'annonce, ou {@link Optional#empty()} si elle n'existe plus */
-    Optional<AuctionListing> findById(ListingId listingId);
+    /**
+     * @return l'annonce
+     * @throws ListingNotFoundException si elle n'existe plus
+     */
+    AuctionListing getById(ListingId listingId);
 
     /** @return toutes les annonces, liste vide si aucune */
     List<AuctionListing> findAll();
 
     /** @return les annonces du vendeur, liste vide si aucune */
-    List<AuctionListing> findAllBySeller(PlayerId seller);
+    List<AuctionListing> findListingsBySeller(PlayerId seller);
 
     /** @return nombre d'annonces du vendeur */
     int countBySeller(PlayerId seller);

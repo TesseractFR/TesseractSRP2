@@ -3,6 +3,7 @@ package onl.tesseract.srp.market.domain.port.userside.auction;
 import onl.tesseract.srp.common.domain.model.MoneyValue;
 import onl.tesseract.srp.common.domain.model.PlayerId;
 import onl.tesseract.srp.common.domain.model.enums.Quality;
+import onl.tesseract.srp.common.domain.model.item.ItemQuantity;
 import onl.tesseract.srp.common.domain.model.item.MaterialName;
 import onl.tesseract.srp.market.domain.model.auction.AuctionItem;
 import onl.tesseract.srp.market.domain.model.auction.AuctionListing;
@@ -15,7 +16,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.time.Instant;
-import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -29,7 +29,7 @@ class AuctionListingWithdrawalServiceTest {
 
     private static final Instant NOW = Instant.parse("2026-11-26T12:00:00Z");
     private static final PlayerId SELLER = new PlayerId(UUID.fromString("00000000-0000-0000-0000-000000000001"));
-    private static final CustomItemLot TITANIUM_LOT = new CustomItemLot(new MaterialName("TITANE"), Quality.GOOD, 16);
+    private static final CustomItemLot TITANIUM_LOT = new CustomItemLot(new MaterialName("TITANE"), Quality.GOOD, new ItemQuantity(16));
     private static final ListingId LISTING_ID = new ListingId(7);
     private static final PlayerId OTHER = new PlayerId(UUID.fromString("00000000-0000-0000-0000-000000000002"));
 
@@ -42,7 +42,7 @@ class AuctionListingWithdrawalServiceTest {
         auctionListingRepository = mock(AuctionListingRepository.class);
         retrievalBoxRepository = mock(RetrievalBoxRepository.class);
         auctionListingWithdrawalService = new AuctionListingWithdrawalService(auctionListingRepository, retrievalBoxRepository);
-        when(auctionListingRepository.findById(LISTING_ID)).thenReturn(Optional.of(listing(TITANIUM_LOT, NOW.plusSeconds(60))));
+        when(auctionListingRepository.getById(LISTING_ID)).thenReturn(listing(TITANIUM_LOT, NOW.plusSeconds(60)));
     }
 
     private static AuctionListing listing(AuctionItem item, Instant expiresAt) {

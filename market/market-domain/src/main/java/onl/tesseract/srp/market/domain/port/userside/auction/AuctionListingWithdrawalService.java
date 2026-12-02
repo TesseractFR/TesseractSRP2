@@ -23,9 +23,10 @@ public class AuctionListingWithdrawalService {
      * @throws ListingNotFoundException si le vendeur n'a pas, ou plus, cette annonce
      */
     public void withdraw(PlayerId seller, ListingId listingId) {
-        AuctionListing listing = auctionListingRepository.findById(listingId)
-                .filter(foundListing -> foundListing.seller().equals(seller))
-                .orElseThrow(() -> new ListingNotFoundException(listingId));
+        AuctionListing listing = auctionListingRepository.getById(listingId);
+        if (!listing.seller().equals(seller)) {
+            throw new ListingNotFoundException(listingId);
+        }
         auctionListingRepository.delete(listingId);
         retrievalBoxRepository.add(seller, listing.item());
     }

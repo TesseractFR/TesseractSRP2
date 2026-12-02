@@ -3,6 +3,7 @@ package onl.tesseract.srp.market.domain.port.userside.auction;
 import onl.tesseract.srp.common.domain.model.MoneyValue;
 import onl.tesseract.srp.common.domain.model.PlayerId;
 import onl.tesseract.srp.common.domain.model.enums.Quality;
+import onl.tesseract.srp.common.domain.model.item.ItemQuantity;
 import onl.tesseract.srp.common.domain.model.item.MaterialName;
 import onl.tesseract.srp.market.domain.model.auction.AuctionListingDraft;
 import onl.tesseract.srp.market.domain.model.auction.ContractId;
@@ -45,7 +46,7 @@ class AuctionListingServiceTest {
     private static final Instant NOW = Instant.parse("2026-11-26T12:00:00Z");
     private static final PlayerId SELLER = new PlayerId(UUID.fromString("00000000-0000-0000-0000-000000000001"));
     private static final MaterialName TITANIUM = new MaterialName("TITANE");
-    private static final CustomItemLot TITANIUM_LOT = new CustomItemLot(TITANIUM, Quality.GOOD, 16);
+    private static final CustomItemLot TITANIUM_LOT = new CustomItemLot(TITANIUM, Quality.GOOD, new ItemQuantity(16));
     private static final ContractScroll SCROLL = new ContractScroll(new ContractId(42));
 
     private AuctionListingRepository auctionListingRepository;
@@ -68,19 +69,19 @@ class AuctionListingServiceTest {
 
         when(customItemPort.isCustomMaterial(TITANIUM)).thenReturn(true);
         when(contractScrollPort.findReward(new ContractId(42))).thenReturn(Optional.of(MoneyValue.of(1000)));
-        when(listingLimitPort.getMaxListings(SELLER)).thenReturn(3);
+        when(listingLimitPort.getListingLimit(SELLER)).thenReturn(3);
         when(auctionConfigRepository.getListingDuration()).thenReturn(Duration.ofDays(3));
         when(auctionConfigRepository.getScrollMaxPricePercent()).thenReturn(70);
         when(auctionInventoryPort.hasItem(any(), any())).thenReturn(true);
     }
 
     @Test
-    void findAllSellableLots_returnsTheCustomItemLotsOfTheSeller() {
+    void findSellableLotsBySeller_returnsTheCustomItemLotsOfTheSeller() {
         // given
-        when(auctionInventoryPort.findAllCustomItemLots(SELLER)).thenReturn(List.of(TITANIUM_LOT));
+        when(auctionInventoryPort.findCustomItemLotsByPlayer(SELLER)).thenReturn(List.of(TITANIUM_LOT));
 
         // when / then
-        assertEquals(List.of(TITANIUM_LOT), auctionListingService.findAllSellableLots(SELLER));
+        assertEquals(List.of(TITANIUM_LOT), auctionListingService.findSellableLotsBySeller(SELLER));
     }
 
     @Test
@@ -96,7 +97,7 @@ class AuctionListingServiceTest {
     @Test
     void createListing_throwsForAVanillaItem() {
         // given
-        CustomItemLot stone = new CustomItemLot(new MaterialName("STONE"), Quality.POOR, 64);
+        CustomItemLot stone = new CustomItemLot(new MaterialName("STONE"), Quality.POOR, new ItemQuantity(64));
         MoneyValue amount = MoneyValue.of(100);
 
         // when / then
@@ -195,11 +196,11 @@ class AuctionListingServiceTest {
     }
 
     @Test
-    void findAllSellableScrolls_returnsTheScrollsOfTheSeller() {
+    void findSellableScrollsBySeller_returnsTheScrollsOfTheSeller() {
         // given
-        when(auctionInventoryPort.findAllContractScrolls(SELLER)).thenReturn(List.of(SCROLL));
+        when(auctionInventoryPort.findContractScrollsByPlayer(SELLER)).thenReturn(List.of(SCROLL));
 
         // when / then
-        assertEquals(List.of(SCROLL), auctionListingService.findAllSellableScrolls(SELLER));
+        assertEquals(List.of(SCROLL), auctionListingService.findSellableScrollsBySeller(SELLER));
     }
 }

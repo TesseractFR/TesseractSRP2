@@ -2,6 +2,7 @@ package onl.tesseract.srp.market.domain.port.userside.auction;
 
 import onl.tesseract.srp.common.domain.model.PlayerId;
 import onl.tesseract.srp.common.domain.model.enums.Quality;
+import onl.tesseract.srp.common.domain.model.item.ItemQuantity;
 import onl.tesseract.srp.common.domain.model.item.MaterialName;
 import onl.tesseract.srp.market.domain.model.auction.ContractId;
 import onl.tesseract.srp.market.domain.model.auction.ContractScroll;
@@ -18,7 +19,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -34,7 +34,7 @@ class RetrievalBoxServiceTest {
     private static final PlayerId PLAYER = new PlayerId(UUID.fromString("00000000-0000-0000-0000-000000000001"));
     private static final PlayerId OTHER = new PlayerId(UUID.fromString("00000000-0000-0000-0000-000000000002"));
     private static final RetrievalItem TITANIUM = new RetrievalItem(new RetrievalItemId(1), PLAYER,
-            new CustomItemLot(new MaterialName("TITANE"), Quality.GOOD, 16));
+            new CustomItemLot(new MaterialName("TITANE"), Quality.GOOD, new ItemQuantity(16)));
     private static final RetrievalItem SCROLL = new RetrievalItem(new RetrievalItemId(2), PLAYER, new ContractScroll(new ContractId(42)));
 
     private static final RetrievalItem EXPIRED_SCROLL = new RetrievalItem(new RetrievalItemId(4), PLAYER, new ContractScroll(new ContractId(43)));
@@ -49,8 +49,8 @@ class RetrievalBoxServiceTest {
         auctionInventoryPort = mock(AuctionInventoryPort.class);
         ContractScrollPort contractScrollPort = mock(ContractScrollPort.class);
         retrievalBoxService = new RetrievalBoxService(retrievalBoxRepository, auctionInventoryPort, new ContractScrollValidityService(contractScrollPort));
-        when(retrievalBoxRepository.findById(TITANIUM.id())).thenReturn(Optional.of(TITANIUM));
-        when(retrievalBoxRepository.findById(EXPIRED_SCROLL.id())).thenReturn(Optional.of(EXPIRED_SCROLL));
+        when(retrievalBoxRepository.getById(TITANIUM.id())).thenReturn(TITANIUM);
+        when(retrievalBoxRepository.getById(EXPIRED_SCROLL.id())).thenReturn(EXPIRED_SCROLL);
         when(contractScrollPort.isValid(new ContractId(42))).thenReturn(true);
         when(contractScrollPort.isValid(new ContractId(43))).thenReturn(false);
     }
@@ -70,7 +70,7 @@ class RetrievalBoxServiceTest {
     @Test
     void retrieveAll_removesTheExpiredScrollsWithoutGivingThem() {
         // given
-        when(retrievalBoxRepository.findAllByOwner(PLAYER)).thenReturn(List.of(EXPIRED_SCROLL, SCROLL));
+        when(retrievalBoxRepository.findItemsByOwner(PLAYER)).thenReturn(List.of(EXPIRED_SCROLL, SCROLL));
         when(auctionInventoryPort.hasSpaceFor(any(), any())).thenReturn(true);
 
         // when
@@ -119,7 +119,7 @@ class RetrievalBoxServiceTest {
     void retrieve_throwsForAnItemNoLongerInTheBox() {
         // given
         RetrievalItemId retrievedItem = new RetrievalItemId(3);
-        when(retrievalBoxRepository.findById(retrievedItem)).thenReturn(Optional.empty());
+        when(retrievalBoxRepository.getById(retrievedItem)).thenThrow(new RetrievalItemNotFoundException(retrievedItem));
 
         // when / then
         assertThrows(RetrievalItemNotFoundException.class, () -> retrievalBoxService.retrieve(PLAYER, retrievedItem));
@@ -128,7 +128,7 @@ class RetrievalBoxServiceTest {
     @Test
     void retrieveAll_givesBackOnlyTheItemsThatFit() {
         // given
-        when(retrievalBoxRepository.findAllByOwner(PLAYER)).thenReturn(List.of(TITANIUM, SCROLL));
+        when(retrievalBoxRepository.findItemsByOwner(PLAYER)).thenReturn(List.of(TITANIUM, SCROLL));
         when(auctionInventoryPort.hasSpaceFor(PLAYER, SCROLL.item())).thenReturn(true);
 
         // when
@@ -143,11 +143,11 @@ class RetrievalBoxServiceTest {
     }
 
     @Test
-    void findAllItems_returnsTheItemsOfThePlayer() {
+    void findItemsByOwner_returnsTheItemsOfThePlayer() {
         // given
-        when(retrievalBoxRepository.findAllByOwner(PLAYER)).thenReturn(List.of(TITANIUM, SCROLL));
+        when(retrievalBoxRepository.findItemsByOwner(PLAYER)).thenReturn(List.of(TITANIUM, SCROLL));
 
         // when / then
-        assertEquals(List.of(TITANIUM, SCROLL), retrievalBoxService.findAllItems(PLAYER));
+        assertEquals(List.of(TITANIUM, SCROLL), retrievalBoxService.findItemsByOwner(PLAYER));
     }
 }

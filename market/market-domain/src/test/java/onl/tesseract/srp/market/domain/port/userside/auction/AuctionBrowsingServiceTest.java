@@ -3,6 +3,7 @@ package onl.tesseract.srp.market.domain.port.userside.auction;
 import onl.tesseract.srp.common.domain.model.MoneyValue;
 import onl.tesseract.srp.common.domain.model.PlayerId;
 import onl.tesseract.srp.common.domain.model.enums.Quality;
+import onl.tesseract.srp.common.domain.model.item.ItemQuantity;
 import onl.tesseract.srp.common.domain.model.item.MaterialName;
 import onl.tesseract.srp.market.domain.model.auction.AuctionItem;
 import onl.tesseract.srp.market.domain.model.auction.AuctionListing;
@@ -44,18 +45,18 @@ class AuctionBrowsingServiceTest {
     }
 
     @Test
-    void findAllOngoingListings_leavesOutTheExpiredListings() {
+    void findOngoingListings_leavesOutTheExpiredListings() {
         // given
         Instant later = NOW.plusSeconds(60);
-        AuctionListing expensiveGood = listing(1, new CustomItemLot(TITANIUM, Quality.GOOD, 16), 300, later);
-        AuctionListing cheapGood = listing(2, new CustomItemLot(TITANIUM, Quality.GOOD, 16), 100, later);
-        AuctionListing poor = listing(3, new CustomItemLot(TITANIUM, Quality.POOR, 16), 50, later);
-        AuctionListing expired = listing(4, new CustomItemLot(TITANIUM, Quality.GOOD, 16), 10, NOW);
+        AuctionListing expensiveGood = listing(1, new CustomItemLot(TITANIUM, Quality.GOOD, new ItemQuantity(16)), 300, later);
+        AuctionListing cheapGood = listing(2, new CustomItemLot(TITANIUM, Quality.GOOD, new ItemQuantity(16)), 100, later);
+        AuctionListing poor = listing(3, new CustomItemLot(TITANIUM, Quality.POOR, new ItemQuantity(16)), 50, later);
+        AuctionListing expired = listing(4, new CustomItemLot(TITANIUM, Quality.GOOD, new ItemQuantity(16)), 10, NOW);
         AuctionListing scroll = listing(5, new ContractScroll(new ContractId(42)), 5, later);
         when(auctionListingRepository.findAll()).thenReturn(List.of(expensiveGood, cheapGood, poor, expired, scroll));
 
         // when
-        List<AuctionListing> listings = auctionBrowsingService.findAllOngoingListings();
+        List<AuctionListing> listings = auctionBrowsingService.findOngoingListings();
 
         // then : sans l'annonce expirée
         assertEquals(List.of(expensiveGood, cheapGood, poor, scroll), listings);

@@ -1,6 +1,7 @@
 package onl.tesseract.srp.market.domain.port.userside.auction;
 
 import onl.tesseract.srp.common.domain.model.enums.Quality;
+import onl.tesseract.srp.common.domain.model.item.ItemQuantity;
 import onl.tesseract.srp.common.domain.model.item.MaterialName;
 import onl.tesseract.srp.market.domain.model.auction.ContractId;
 import onl.tesseract.srp.market.domain.model.auction.ContractScroll;
@@ -50,7 +51,7 @@ class ContractScrollValidityServiceTest {
     @Test
     void findInvalidContract_isEmptyForACustomItemLot() {
         // given
-        CustomItemLot lot = new CustomItemLot(new MaterialName("TITANE"), Quality.GOOD, 16);
+        CustomItemLot lot = new CustomItemLot(new MaterialName("TITANE"), Quality.GOOD, new ItemQuantity(16));
 
         // when / then
         assertEquals(Optional.empty(), contractScrollValidityService.findInvalidContract(lot));
