@@ -3,8 +3,6 @@ package onl.tesseract.srp.market.domain.port.userside.auction;
 import onl.tesseract.srp.common.domain.model.PlayerId;
 import onl.tesseract.srp.market.domain.model.auction.AuctionListing;
 import onl.tesseract.srp.market.domain.model.auction.AuctionPurchase;
-import onl.tesseract.srp.market.domain.model.auction.ContractId;
-import onl.tesseract.srp.market.domain.model.auction.ContractScroll;
 import onl.tesseract.srp.market.domain.model.auction.ListingId;
 import onl.tesseract.srp.market.domain.model.auction.TaxedSale;
 import onl.tesseract.srp.market.domain.model.exception.InvalidContractScrollException;
@@ -15,7 +13,6 @@ import onl.tesseract.srp.market.domain.port.serverside.PlayerMoneyPort;
 import onl.tesseract.srp.market.domain.port.serverside.auction.AuctionConfigRepository;
 import onl.tesseract.srp.market.domain.port.serverside.auction.AuctionInventoryPort;
 import onl.tesseract.srp.market.domain.port.serverside.auction.AuctionListingRepository;
-import onl.tesseract.srp.market.domain.port.serverside.auction.ContractScrollPort;
 import onl.tesseract.srp.market.domain.port.serverside.auction.RetrievalBoxRepository;
 
 import java.time.Clock;
@@ -26,19 +23,19 @@ public class AuctionPurchaseService {
     private final RetrievalBoxRepository retrievalBoxRepository;
     private final AuctionInventoryPort auctionInventoryPort;
     private final PlayerMoneyPort playerMoneyPort;
-    private final ContractScrollPort contractScrollPort;
+    private final ContractScrollValidityService contractScrollValidityService;
     private final AuctionConfigRepository auctionConfigRepository;
     private final Clock clock;
 
     public AuctionPurchaseService(AuctionListingRepository auctionListingRepository, RetrievalBoxRepository retrievalBoxRepository,
                                   AuctionInventoryPort auctionInventoryPort, PlayerMoneyPort playerMoneyPort,
-                                  ContractScrollPort contractScrollPort, AuctionConfigRepository auctionConfigRepository,
-                                  Clock clock) {
+                                  ContractScrollValidityService contractScrollValidityService,
+                                  AuctionConfigRepository auctionConfigRepository, Clock clock) {
         this.auctionListingRepository = auctionListingRepository;
         this.retrievalBoxRepository = retrievalBoxRepository;
         this.auctionInventoryPort = auctionInventoryPort;
         this.playerMoneyPort = playerMoneyPort;
-        this.contractScrollPort = contractScrollPort;
+        this.contractScrollValidityService = contractScrollValidityService;
         this.auctionConfigRepository = auctionConfigRepository;
         this.clock = clock;
     }
@@ -60,10 +57,10 @@ public class AuctionPurchaseService {
         if (listing.seller().equals(buyer)) {
             throw new OwnListingPurchaseException(buyer, listingId);
         }
-        if (listing.item() instanceof ContractScroll(ContractId contractId) && !contractScrollPort.isValid(contractId)) {
+        contractScrollValidityService.findInvalidContract(listing.item()).ifPresent(contractId -> {
             auctionListingRepository.delete(listingId);
             throw new InvalidContractScrollException(contractId);
-        }
+        });
         if (!playerMoneyPort.withdraw(buyer, listing.price())) {
             throw new NotEnoughPlayerMoneyException(buyer, listing.price());
         }

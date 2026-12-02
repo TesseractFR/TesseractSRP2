@@ -8,6 +8,7 @@ package onl.tesseract.srp.market.domain.model.auction;
  */
 public record ListingQuota(int activeListings, int maxListings) {
 
+    /** Vérifie qu'aucun nombre n'est négatif. */
     public ListingQuota {
         if (activeListings < 0 || maxListings < 0) {
             throw new IllegalArgumentException("Quota d'annonces négatif : " + activeListings + " / " + maxListings);

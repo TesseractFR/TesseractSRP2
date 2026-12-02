@@ -1,15 +1,12 @@
 package onl.tesseract.srp.market.domain.port.userside.auction;
 
 import onl.tesseract.srp.common.domain.model.PlayerId;
-import onl.tesseract.srp.market.domain.model.auction.ContractId;
-import onl.tesseract.srp.market.domain.model.auction.ContractScroll;
 import onl.tesseract.srp.market.domain.model.auction.RetrievalItem;
 import onl.tesseract.srp.market.domain.model.auction.RetrievalItemId;
 import onl.tesseract.srp.market.domain.model.exception.InvalidContractScrollException;
 import onl.tesseract.srp.market.domain.model.exception.NotEnoughRetrievalSpaceException;
 import onl.tesseract.srp.market.domain.model.exception.RetrievalItemNotFoundException;
 import onl.tesseract.srp.market.domain.port.serverside.auction.AuctionInventoryPort;
-import onl.tesseract.srp.market.domain.port.serverside.auction.ContractScrollPort;
 import onl.tesseract.srp.market.domain.port.serverside.auction.RetrievalBoxRepository;
 
 import java.util.List;
@@ -21,13 +18,13 @@ import java.util.List;
 public class RetrievalBoxService {
     private final RetrievalBoxRepository retrievalBoxRepository;
     private final AuctionInventoryPort auctionInventoryPort;
-    private final ContractScrollPort contractScrollPort;
+    private final ContractScrollValidityService contractScrollValidityService;
 
     public RetrievalBoxService(RetrievalBoxRepository retrievalBoxRepository, AuctionInventoryPort auctionInventoryPort,
-                               ContractScrollPort contractScrollPort) {
+                               ContractScrollValidityService contractScrollValidityService) {
         this.retrievalBoxRepository = retrievalBoxRepository;
         this.auctionInventoryPort = auctionInventoryPort;
-        this.contractScrollPort = contractScrollPort;
+        this.contractScrollValidityService = contractScrollValidityService;
     }
 
     /** @return les objets qui attendent le joueur, du plus ancien au plus récent, liste vide si aucun */
@@ -46,10 +43,10 @@ public class RetrievalBoxService {
         RetrievalItem retrievalItem = retrievalBoxRepository.findById(itemId)
                 .filter(foundItem -> foundItem.owner().equals(player))
                 .orElseThrow(() -> new RetrievalItemNotFoundException(itemId));
-        if (retrievalItem.item() instanceof ContractScroll(ContractId contractId) && !contractScrollPort.isValid(contractId)) {
+        contractScrollValidityService.findInvalidContract(retrievalItem.item()).ifPresent(contractId -> {
             retrievalBoxRepository.delete(itemId);
             throw new InvalidContractScrollException(contractId);
-        }
+        });
         if (!auctionInventoryPort.hasSpaceFor(player, retrievalItem.item())) {
             throw new NotEnoughRetrievalSpaceException(player, itemId);
         }
@@ -66,7 +63,7 @@ public class RetrievalBoxService {
     public int retrieveAll(PlayerId player) {
         int retrievedCount = 0;
         for (RetrievalItem retrievalItem : retrievalBoxRepository.findAllByOwner(player)) {
-            if (retrievalItem.item() instanceof ContractScroll(ContractId contractId) && !contractScrollPort.isValid(contractId)) {
+            if (contractScrollValidityService.findInvalidContract(retrievalItem.item()).isPresent()) {
                 retrievalBoxRepository.delete(retrievalItem.id());
             } else if (auctionInventoryPort.hasSpaceFor(player, retrievalItem.item())) {
                 retrievalBoxRepository.delete(retrievalItem.id());

@@ -1,10 +1,7 @@
 package onl.tesseract.srp.market.domain.port.userside.auction;
 
 import onl.tesseract.srp.market.domain.model.auction.AuctionListing;
-import onl.tesseract.srp.market.domain.model.auction.ContractId;
-import onl.tesseract.srp.market.domain.model.auction.ContractScroll;
 import onl.tesseract.srp.market.domain.port.serverside.auction.AuctionListingRepository;
-import onl.tesseract.srp.market.domain.port.serverside.auction.ContractScrollPort;
 import onl.tesseract.srp.market.domain.port.serverside.auction.RetrievalBoxRepository;
 
 import java.time.Clock;
@@ -14,14 +11,14 @@ import java.time.Instant;
 public class AuctionListingPurgeService {
     private final AuctionListingRepository auctionListingRepository;
     private final RetrievalBoxRepository retrievalBoxRepository;
-    private final ContractScrollPort contractScrollPort;
+    private final ContractScrollValidityService contractScrollValidityService;
     private final Clock clock;
 
     public AuctionListingPurgeService(AuctionListingRepository auctionListingRepository, RetrievalBoxRepository retrievalBoxRepository,
-                                      ContractScrollPort contractScrollPort, Clock clock) {
+                                      ContractScrollValidityService contractScrollValidityService, Clock clock) {
         this.auctionListingRepository = auctionListingRepository;
         this.retrievalBoxRepository = retrievalBoxRepository;
-        this.contractScrollPort = contractScrollPort;
+        this.contractScrollValidityService = contractScrollValidityService;
         this.clock = clock;
     }
 
@@ -32,7 +29,7 @@ public class AuctionListingPurgeService {
     public void purgeEndedListings() {
         Instant now = clock.instant();
         for (AuctionListing listing : auctionListingRepository.findAll()) {
-            if (listing.item() instanceof ContractScroll(ContractId contractId) && !contractScrollPort.isValid(contractId)) {
+            if (contractScrollValidityService.findInvalidContract(listing.item()).isPresent()) {
                 auctionListingRepository.delete(listing.id());
             } else if (listing.isExpiredAt(now)) {
                 auctionListingRepository.delete(listing.id());

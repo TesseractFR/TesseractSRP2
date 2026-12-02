@@ -5,8 +5,6 @@ import onl.tesseract.srp.common.domain.model.PlayerId;
 import onl.tesseract.srp.common.domain.model.enums.Quality;
 import onl.tesseract.srp.common.domain.model.item.MaterialName;
 import onl.tesseract.srp.market.domain.model.auction.AuctionListingDraft;
-import onl.tesseract.srp.market.domain.model.auction.AuctionTax;
-import onl.tesseract.srp.market.domain.model.auction.AuctionTaxBracket;
 import onl.tesseract.srp.market.domain.model.auction.ContractId;
 import onl.tesseract.srp.market.domain.model.auction.ContractScroll;
 import onl.tesseract.srp.market.domain.model.auction.CustomItemLot;
@@ -72,7 +70,6 @@ class AuctionListingServiceTest {
         when(contractScrollPort.findReward(new ContractId(42))).thenReturn(Optional.of(MoneyValue.of(1000)));
         when(listingLimitPort.getMaxListings(SELLER)).thenReturn(3);
         when(auctionConfigRepository.getListingDuration()).thenReturn(Duration.ofDays(3));
-        when(auctionConfigRepository.getTax()).thenReturn(new AuctionTax(List.of(new AuctionTaxBracket(MoneyValue.of(0), 5))));
         when(auctionConfigRepository.getScrollMaxPricePercent()).thenReturn(70);
         when(auctionInventoryPort.hasItem(any(), any())).thenReturn(true);
     }
@@ -87,9 +84,9 @@ class AuctionListingServiceTest {
     }
 
     @Test
-    void list_takesTheItemFromTheSellerAndCreatesTheListingForTheConfiguredDuration() {
+    void createListing_takesTheItemFromTheSellerAndCreatesTheListingForTheConfiguredDuration() {
         // when
-        auctionListingService.list(SELLER, TITANIUM_LOT, MoneyValue.of(100));
+        auctionListingService.createListing(SELLER, TITANIUM_LOT, MoneyValue.of(100));
 
         // then
         verify(auctionInventoryPort).remove(SELLER, TITANIUM_LOT);
@@ -97,46 +94,46 @@ class AuctionListingServiceTest {
     }
 
     @Test
-    void list_throwsForAVanillaItem() {
+    void createListing_throwsForAVanillaItem() {
         // given
         CustomItemLot stone = new CustomItemLot(new MaterialName("STONE"), Quality.POOR, 64);
         MoneyValue amount = MoneyValue.of(100);
 
         // when / then
-        assertThrows(NotSellableAtAuctionException.class, () -> auctionListingService.list(SELLER, stone, amount));
+        assertThrows(NotSellableAtAuctionException.class, () -> auctionListingService.createListing(SELLER, stone, amount));
         verify(auctionInventoryPort, never()).remove(any(), any());
     }
 
     @Test
-    void list_throwsAndKeepsTheItemsForAFreeListing() {
+    void createListing_throwsAndKeepsTheItemsForAFreeListing() {
         // given
         MoneyValue amount = MoneyValue.of(0);
 
         // when / then
-        assertThrows(InvalidListingPriceException.class, () -> auctionListingService.list(SELLER, TITANIUM_LOT, amount));
+        assertThrows(InvalidListingPriceException.class, () -> auctionListingService.createListing(SELLER, TITANIUM_LOT, amount));
         verify(auctionInventoryPort, never()).remove(any(), any());
     }
 
     @Test
-    void list_throwsWhenTheSellerDoesNotHaveTheItems() {
+    void createListing_throwsWhenTheSellerDoesNotHaveTheItems() {
         // given
         when(auctionInventoryPort.hasItem(SELLER, TITANIUM_LOT)).thenReturn(false);
         MoneyValue amount = MoneyValue.of(100);
 
         // when / then
-        assertThrows(NotEnoughItemsToListException.class, () -> auctionListingService.list(SELLER, TITANIUM_LOT, amount));
+        assertThrows(NotEnoughItemsToListException.class, () -> auctionListingService.createListing(SELLER, TITANIUM_LOT, amount));
         verify(auctionInventoryPort, never()).remove(any(), any());
         verify(auctionListingRepository, never()).create(any());
     }
 
     @Test
-    void list_throwsWhenTheSellerHasReachedTheLimitOfItsGrade() {
+    void createListing_throwsWhenTheSellerHasReachedTheLimitOfItsGrade() {
         // given
         when(auctionListingRepository.countBySeller(SELLER)).thenReturn(3);
         MoneyValue amount = MoneyValue.of(100);
 
         // when / then
-        assertThrows(ListingLimitReachedException.class, () -> auctionListingService.list(SELLER, TITANIUM_LOT, amount));
+        assertThrows(ListingLimitReachedException.class, () -> auctionListingService.createListing(SELLER, TITANIUM_LOT, amount));
         verify(auctionInventoryPort, never()).remove(any(), any());
     }
 
@@ -150,32 +147,44 @@ class AuctionListingServiceTest {
     }
 
     @Test
-    void list_acceptsAScrollAtItsCap() {
+    void createListing_acceptsAScrollAtItsCap() {
         // when : 70 % de 1 000 lys
-        auctionListingService.list(SELLER, SCROLL, MoneyValue.of(700));
+        auctionListingService.createListing(SELLER, SCROLL, MoneyValue.of(700));
 
         // then
-        verify(auctionListingRepository).create(any());
+        verify(auctionInventoryPort).remove(SELLER, SCROLL);
+        verify(auctionListingRepository).create(new AuctionListingDraft(SELLER, SCROLL, MoneyValue.of(700), NOW.plus(Duration.ofDays(3))));
     }
 
     @Test
-    void list_throwsForAScrollAboveItsCap() {
+    void createListing_throwsForAScrollWhenTheSellerHasReachedTheLimitOfItsGrade() {
+        // given
+        when(auctionListingRepository.countBySeller(SELLER)).thenReturn(3);
+        MoneyValue price = MoneyValue.of(700);
+
+        // when / then
+        assertThrows(ListingLimitReachedException.class, () -> auctionListingService.createListing(SELLER, SCROLL, price));
+        verify(auctionInventoryPort, never()).remove(any(), any());
+    }
+
+    @Test
+    void createListing_throwsForAScrollAboveItsCap() {
         // given
         MoneyValue amount = MoneyValue.of(701);
 
         // when / then
-        ScrollPriceAboveCapException exception = assertThrows(ScrollPriceAboveCapException.class, () -> auctionListingService.list(SELLER, SCROLL, amount));
+        ScrollPriceAboveCapException exception = assertThrows(ScrollPriceAboveCapException.class, () -> auctionListingService.createListing(SELLER, SCROLL, amount));
         assertEquals(MoneyValue.of(700), exception.getMaxPrice());
     }
 
     @Test
-    void list_throwsAndKeepsTheScrollWhenItsContractHasExpired() {
+    void createListing_throwsAndKeepsTheScrollWhenItsContractHasExpired() {
         // given
         when(contractScrollPort.findReward(new ContractId(42))).thenReturn(Optional.empty());
         MoneyValue amount = MoneyValue.of(100);
 
         // when / then
-        assertThrows(InvalidContractScrollException.class, () -> auctionListingService.list(SELLER, SCROLL, amount));
+        assertThrows(InvalidContractScrollException.class, () -> auctionListingService.createListing(SELLER, SCROLL, amount));
         verify(auctionInventoryPort, never()).remove(any(), any());
     }
 

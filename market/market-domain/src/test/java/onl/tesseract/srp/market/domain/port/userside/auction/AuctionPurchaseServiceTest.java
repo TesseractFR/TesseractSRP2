@@ -66,7 +66,7 @@ class AuctionPurchaseServiceTest {
         contractScrollPort = mock(ContractScrollPort.class);
         AuctionConfigRepository auctionConfigRepository = mock(AuctionConfigRepository.class);
         auctionPurchaseService = new AuctionPurchaseService(auctionListingRepository, retrievalBoxRepository, auctionInventoryPort,
-                playerMoneyPort, contractScrollPort, auctionConfigRepository, Clock.fixed(NOW, ZoneOffset.UTC));
+                playerMoneyPort, new ContractScrollValidityService(contractScrollPort), auctionConfigRepository, Clock.fixed(NOW, ZoneOffset.UTC));
 
         when(auctionConfigRepository.getTax()).thenReturn(new AuctionTax(List.of(new AuctionTaxBracket(MoneyValue.of(0), 10))));
         when(playerMoneyPort.withdraw(any(), any())).thenReturn(true);
@@ -136,6 +136,22 @@ class AuctionPurchaseServiceTest {
 
         // when / then
         assertThrows(ListingNotFoundException.class, () -> auctionPurchaseService.buy(BUYER, LISTING_ID));
+    }
+
+    @Test
+    void buy_givesAValidScrollToTheBuyer() {
+        // given
+        ContractScroll scroll = new ContractScroll(new ContractId(42));
+        givenListing(scroll, NOW.plusSeconds(60));
+        when(contractScrollPort.isValid(new ContractId(42))).thenReturn(true);
+
+        // when
+        auctionPurchaseService.buy(BUYER, LISTING_ID);
+
+        // then
+        verify(playerMoneyPort).withdraw(BUYER, MoneyValue.of(200));
+        verify(auctionListingRepository).delete(LISTING_ID);
+        verify(auctionInventoryPort).give(BUYER, scroll);
     }
 
     @Test

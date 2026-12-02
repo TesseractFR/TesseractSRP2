@@ -62,7 +62,7 @@ public class AuctionListingService {
      * @throws ListingLimitReachedException si le vendeur a atteint son nombre d'annonces
      * @throws NotEnoughItemsToListException si le vendeur n'a pas l'objet dans son inventaire
      */
-    public AuctionListing list(PlayerId seller, AuctionItem item, MoneyValue price) {
+    public AuctionListing createListing(PlayerId seller, AuctionItem item, MoneyValue price) {
         // L'annonce est construite avant de toucher à l'inventaire : un prix refusé ne retire rien au vendeur.
         AuctionListingDraft draft = new AuctionListingDraft(seller, item, price,
                 clock.instant().plus(auctionConfigRepository.getListingDuration()));
@@ -96,12 +96,6 @@ public class AuctionListingService {
         return auctionListingRepository.findAllBySeller(seller);
     }
 
-    private void requireCustomItem(CustomItemLot lot) {
-        if (!customItemPort.isCustomMaterial(lot.material())) {
-            throw new NotSellableAtAuctionException(lot.material());
-        }
-    }
-
     /** @return les parchemins de contrat encore valides que le vendeur porte, liste vide s'il n'en a aucun */
     public List<ContractScroll> findAllSellableScrolls(PlayerId seller) {
         return auctionInventoryPort.findAllContractScrolls(seller);
@@ -117,6 +111,12 @@ public class AuctionListingService {
         return new MoneyValue(reward.value()
                 .multiply(BigDecimal.valueOf(auctionConfigRepository.getScrollMaxPricePercent()))
                 .divide(ONE_HUNDRED, 0, RoundingMode.FLOOR));
+    }
+
+    private void requireCustomItem(CustomItemLot lot) {
+        if (!customItemPort.isCustomMaterial(lot.material())) {
+            throw new NotSellableAtAuctionException(lot.material());
+        }
     }
 
     private void requirePriceUnderCap(ContractScroll scroll, MoneyValue price) {

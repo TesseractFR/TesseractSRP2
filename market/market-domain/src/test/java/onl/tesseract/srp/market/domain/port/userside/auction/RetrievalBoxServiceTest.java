@@ -48,7 +48,7 @@ class RetrievalBoxServiceTest {
         retrievalBoxRepository = mock(RetrievalBoxRepository.class);
         auctionInventoryPort = mock(AuctionInventoryPort.class);
         ContractScrollPort contractScrollPort = mock(ContractScrollPort.class);
-        retrievalBoxService = new RetrievalBoxService(retrievalBoxRepository, auctionInventoryPort, contractScrollPort);
+        retrievalBoxService = new RetrievalBoxService(retrievalBoxRepository, auctionInventoryPort, new ContractScrollValidityService(contractScrollPort));
         when(retrievalBoxRepository.findById(TITANIUM.id())).thenReturn(Optional.of(TITANIUM));
         when(retrievalBoxRepository.findById(EXPIRED_SCROLL.id())).thenReturn(Optional.of(EXPIRED_SCROLL));
         when(contractScrollPort.isValid(new ContractId(42))).thenReturn(true);
@@ -99,20 +99,20 @@ class RetrievalBoxServiceTest {
     @Test
     void retrieve_throwsAndKeepsTheItemWhenTheInventoryIsFull() {
         // given
-        var argument = TITANIUM.id();
+        RetrievalItemId titaniumId = TITANIUM.id();
 
         // when / then
-        assertThrows(NotEnoughRetrievalSpaceException.class, () -> retrievalBoxService.retrieve(PLAYER, argument));
+        assertThrows(NotEnoughRetrievalSpaceException.class, () -> retrievalBoxService.retrieve(PLAYER, titaniumId));
         verify(retrievalBoxRepository, never()).delete(any());
     }
 
     @Test
     void retrieve_throwsForTheItemOfAnotherPlayer() {
         // given
-        var argument = TITANIUM.id();
+        RetrievalItemId titaniumId = TITANIUM.id();
 
         // when / then
-        assertThrows(RetrievalItemNotFoundException.class, () -> retrievalBoxService.retrieve(OTHER, argument));
+        assertThrows(RetrievalItemNotFoundException.class, () -> retrievalBoxService.retrieve(OTHER, titaniumId));
     }
 
     @Test
@@ -136,7 +136,18 @@ class RetrievalBoxServiceTest {
 
         // then
         assertEquals(1, retrievedCount);
+        verify(retrievalBoxRepository).delete(SCROLL.id());
         verify(auctionInventoryPort).give(PLAYER, SCROLL.item());
+        verify(retrievalBoxRepository, never()).delete(TITANIUM.id());
         verify(auctionInventoryPort, never()).give(PLAYER, TITANIUM.item());
+    }
+
+    @Test
+    void findAllItems_returnsTheItemsOfThePlayer() {
+        // given
+        when(retrievalBoxRepository.findAllByOwner(PLAYER)).thenReturn(List.of(TITANIUM, SCROLL));
+
+        // when / then
+        assertEquals(List.of(TITANIUM, SCROLL), retrievalBoxService.findAllItems(PLAYER));
     }
 }

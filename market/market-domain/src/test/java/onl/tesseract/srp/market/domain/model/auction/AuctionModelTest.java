@@ -50,12 +50,11 @@ class AuctionModelTest {
     void constructor_throwsForAFreeListing() {
         // given
         ListingId listingId = new ListingId(1);
-        MoneyValue amount = MoneyValue.of(0);
+        MoneyValue free = MoneyValue.of(0);
 
         // when / then
-        assertThrows(InvalidListingPriceException.class, () -> new AuctionListing(listingId, SELLER, TITANIUM_LOT, amount, EXPIRES_AT));
-        MoneyValue amount2 = MoneyValue.of(0);
-        assertThrows(InvalidListingPriceException.class, () -> new AuctionListingDraft(SELLER, TITANIUM_LOT, amount2, EXPIRES_AT));
+        assertThrows(InvalidListingPriceException.class, () -> new AuctionListing(listingId, SELLER, TITANIUM_LOT, free, EXPIRES_AT));
+        assertThrows(InvalidListingPriceException.class, () -> new AuctionListingDraft(SELLER, TITANIUM_LOT, free, EXPIRES_AT));
     }
 
     @Test
@@ -77,11 +76,11 @@ class AuctionModelTest {
     @Test
     void constructor_throwsWhenTheTaxExceedsThePrice() {
         // given
-        MoneyValue amount = MoneyValue.of(100);
-        MoneyValue amount2 = MoneyValue.of(101);
+        MoneyValue price = MoneyValue.of(100);
+        MoneyValue tax = MoneyValue.of(101);
 
         // when / then
-        assertThrows(IllegalArgumentException.class, () -> new TaxedSale(amount, amount2));
+        assertThrows(IllegalArgumentException.class, () -> new TaxedSale(price, tax));
     }
 
     @Test

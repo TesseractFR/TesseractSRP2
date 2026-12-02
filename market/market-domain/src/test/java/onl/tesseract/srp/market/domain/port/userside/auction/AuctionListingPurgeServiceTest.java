@@ -46,7 +46,7 @@ class AuctionListingPurgeServiceTest {
         auctionListingRepository = mock(AuctionListingRepository.class);
         retrievalBoxRepository = mock(RetrievalBoxRepository.class);
         contractScrollPort = mock(ContractScrollPort.class);
-        auctionListingPurgeService = new AuctionListingPurgeService(auctionListingRepository, retrievalBoxRepository, contractScrollPort,
+        auctionListingPurgeService = new AuctionListingPurgeService(auctionListingRepository, retrievalBoxRepository, new ContractScrollValidityService(contractScrollPort),
                 Clock.fixed(NOW, ZoneOffset.UTC));
         when(contractScrollPort.isValid(new ContractId(42))).thenReturn(true);
     }
@@ -66,6 +66,19 @@ class AuctionListingPurgeServiceTest {
         // then
         verify(auctionListingRepository).delete(LISTING_ID);
         verify(retrievalBoxRepository).add(SELLER, TITANIUM_LOT);
+    }
+
+    @Test
+    void purgeEndedListings_returnsAValidScrollWhoseListingHasExpired() {
+        // given
+        when(auctionListingRepository.findAll()).thenReturn(List.of(listing(SCROLL, NOW)));
+
+        // when
+        auctionListingPurgeService.purgeEndedListings();
+
+        // then
+        verify(auctionListingRepository).delete(LISTING_ID);
+        verify(retrievalBoxRepository).add(SELLER, SCROLL);
     }
 
     @Test

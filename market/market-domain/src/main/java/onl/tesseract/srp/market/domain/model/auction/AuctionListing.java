@@ -3,6 +3,7 @@ package onl.tesseract.srp.market.domain.model.auction;
 import lombok.NonNull;
 import onl.tesseract.srp.common.domain.model.MoneyValue;
 import onl.tesseract.srp.common.domain.model.PlayerId;
+import onl.tesseract.srp.market.domain.model.exception.InvalidListingPriceException;
 
 import java.time.Instant;
 
@@ -14,7 +15,7 @@ import java.time.Instant;
 public record AuctionListing(@NonNull ListingId id, @NonNull PlayerId seller, @NonNull AuctionItem item, @NonNull MoneyValue price,
                              @NonNull Instant expiresAt) {
 
-    /** Vérifie que le prix est strictement positif, ce que la mise en vente garantit. */
+    /** @throws InvalidListingPriceException si le prix est nul */
     public AuctionListing {
         AuctionListingDraft.requirePositivePrice(price);
     }
