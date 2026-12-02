@@ -19,6 +19,7 @@
         <module>territory</module>
         <module>skill</module>
         <module>job</module>
+        <module>commission</module>
         <module>contract</module>
         <module>plugin</module>
     </modules>
@@ -207,6 +208,11 @@
             <dependency>
                 <groupId>onl.tesseract.srp</groupId>
                 <artifactId>teleportation-adapter</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>onl.tesseract.srp</groupId>
+                <artifactId>commission-domain</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
