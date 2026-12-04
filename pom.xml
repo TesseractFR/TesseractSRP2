@@ -21,6 +21,7 @@
         <module>job</module>
         <module>commission</module>
         <module>contract</module>
+        <module>market</module>
         <module>plugin</module>
     </modules>
 
@@ -228,6 +229,11 @@
             <dependency>
                 <groupId>onl.tesseract.srp</groupId>
                 <artifactId>contract-adapter</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>onl.tesseract.srp</groupId>
+                <artifactId>market-domain</artifactId>
                 <version>${project.version}</version>
             </dependency>
 

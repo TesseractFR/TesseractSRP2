@@ -36,7 +36,7 @@ plugin                  assemblage, démarrage
 
 Le `pom.xml` racine ne déclare que les dossiers `<feature>` et `plugin`.
 
-Les fonctionnalités actuelles sont `common`, `player`, `customItem`, `teleportation`, `territory`, `skill`, `job`, `contract` et `commission`. `common` ne porte que ce qui est partagé par plusieurs fonctionnalités (identifiants, coordonnées, ports génériques comme `PlayerLocationPort`, menus) : un cas d’usage métier, même utilisé par plusieurs modules comme la téléportation, a son propre couple de modules.
+Les fonctionnalités actuelles sont `common`, `player`, `customItem`, `teleportation`, `territory`, `skill`, `job`, `contract`, `market` et `commission`. `common` ne porte que ce qui est partagé par plusieurs fonctionnalités (identifiants, coordonnées, ports génériques comme `PlayerLocationPort`, menus) : un cas d’usage métier, même utilisé par plusieurs modules comme la téléportation, a son propre couple de modules.
 
 ### 2.1 Packages du domaine
 
