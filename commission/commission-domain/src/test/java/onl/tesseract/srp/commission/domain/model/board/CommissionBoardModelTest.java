@@ -24,8 +24,8 @@ class CommissionBoardModelTest {
     private static final GuildId GUILD_ID = new GuildId(UUID.fromString("00000000-0000-0000-0000-000000000001"));
     private static final UsageTaxRate USAGE_TAX_RATE = new UsageTaxRate(25);
 
-    private static CommissionBoard guildBoard() {
-        return CommissionBoard.guildBoard(BOARD_ID, GUILD_ID, CommissionBoardLevels.GUILD_BOARD_START, USAGE_TAX_RATE);
+    private static GuildCommissionBoard guildBoard() {
+        return new GuildCommissionBoard(BOARD_ID, GUILD_ID, CommissionBoardLevels.GUILD_BOARD_START, USAGE_TAX_RATE);
     }
 
     @Test
@@ -46,27 +46,6 @@ class CommissionBoardModelTest {
     }
 
     @Test
-    void changeUsageTax_throwsAndKeepsTheRateOnTheSpawnBoard() {
-        // given
-        CommissionBoard spawnBoard = CommissionBoard.spawnBoard(BOARD_ID, 6);
-        UsageTaxRate newUsageTaxRate = new UsageTaxRate(10);
-
-        // when / then
-        assertThrows(IllegalStateException.class, () -> spawnBoard.changeUsageTax(newUsageTaxRate));
-        assertEquals(UsageTaxRate.ZERO, spawnBoard.getUsageTaxRate());
-    }
-
-    @Test
-    void upgrade_throwsAndKeepsTheLevelsOnTheSpawnBoard() {
-        // given
-        CommissionBoard spawnBoard = CommissionBoard.spawnBoard(BOARD_ID, 6);
-
-        // when / then
-        assertThrows(IllegalStateException.class, () -> spawnBoard.upgrade(CommissionBoardUpgradeType.HARVEST_SLOTS));
-        assertEquals(CommissionBoardLevels.forSpawnBoard(6), spawnBoard.getLevels());
-    }
-
-    @Test
     void computeUsageTaxOn_roundsDownSoThatThePlayerIsNeverOvertaxed() {
         // given : 25 % de 10 lys donne 2,5 lys
         CommissionBoard commissionBoard = guildBoard();
@@ -81,21 +60,11 @@ class CommissionBoardModelTest {
     @Test
     void findAllParts_givesOnlyThePublicPartOnTheSpawnBoard() {
         // given
-        CommissionBoard spawnBoard = CommissionBoard.spawnBoard(BOARD_ID, 6);
+        CommissionBoard spawnBoard = new SpawnCommissionBoard(BOARD_ID, 6);
 
         // when / then
         assertEquals(Set.of(CommissionBoardPart.PUBLIC), Set.copyOf(spawnBoard.findAllParts()));
         assertEquals(Set.of(CommissionBoardPart.PUBLIC, CommissionBoardPart.GUILD), Set.copyOf(guildBoard().findAllParts()));
-    }
-
-    @Test
-    void changeSpawnSlots_throwsAndKeepsTheLevelsOnAGuildBoard() {
-        // given
-        CommissionBoard commissionBoard = guildBoard();
-
-        // when / then
-        assertThrows(IllegalStateException.class, () -> commissionBoard.changeSpawnSlots(4));
-        assertEquals(CommissionBoardLevels.GUILD_BOARD_START, commissionBoard.getLevels());
     }
 
     @Test
@@ -131,7 +100,7 @@ class CommissionBoardModelTest {
     void guildBoard_throwsWithoutAGuild() {
         // when / then
         assertThrows(NullPointerException.class,
-                () -> CommissionBoard.guildBoard(BOARD_ID, null, CommissionBoardLevels.GUILD_BOARD_START, USAGE_TAX_RATE));
+                () -> new GuildCommissionBoard(BOARD_ID, null, CommissionBoardLevels.GUILD_BOARD_START, USAGE_TAX_RATE));
     }
 
     @ParameterizedTest

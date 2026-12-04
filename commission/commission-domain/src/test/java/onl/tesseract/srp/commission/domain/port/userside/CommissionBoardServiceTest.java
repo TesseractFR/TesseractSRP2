@@ -5,7 +5,9 @@ import onl.tesseract.srp.commission.domain.model.board.CommissionBoardId;
 import onl.tesseract.srp.commission.domain.model.board.CommissionBoardLevels;
 import onl.tesseract.srp.commission.domain.model.board.CommissionBoardPart;
 import onl.tesseract.srp.commission.domain.model.board.CommissionBoard;
+import onl.tesseract.srp.commission.domain.model.board.GuildCommissionBoard;
 import onl.tesseract.srp.commission.domain.model.board.GuildId;
+import onl.tesseract.srp.commission.domain.model.board.SpawnCommissionBoard;
 import onl.tesseract.srp.commission.domain.model.commission.Commission;
 import onl.tesseract.srp.commission.domain.model.commission.CommissionId;
 import onl.tesseract.srp.commission.domain.model.commission.CommissionType;
@@ -42,8 +44,8 @@ class CommissionBoardServiceTest {
     private static final GuildId GUILD_ID = new GuildId(UUID.fromString("00000000-0000-0000-0000-000000000001"));
     private static final PlayerId EXTERNAL = new PlayerId(UUID.fromString("00000000-0000-0000-0000-000000000020"));
 
-    private static CommissionBoard guildBoard() {
-        return CommissionBoard.guildBoard(GUILD_BOARD_ID, GUILD_ID, CommissionBoardLevels.GUILD_BOARD_START, new UsageTaxRate(10));
+    private static GuildCommissionBoard guildBoard() {
+        return new GuildCommissionBoard(GUILD_BOARD_ID, GUILD_ID, CommissionBoardLevels.GUILD_BOARD_START, new UsageTaxRate(10));
     }
 
     private CommissionBoardRepository commissionBoardRepository;
@@ -70,7 +72,7 @@ class CommissionBoardServiceTest {
     @Test
     void openGuildBoard_createsTheBoardWithTheConfiguredTaxAndFillsIt() {
         // given
-        CommissionBoard createdBoard = guildBoard();
+        GuildCommissionBoard createdBoard = guildBoard();
         when(commissionBoardRepository.findByGuild(GUILD_ID)).thenReturn(Optional.empty());
         when(commissionBoardRepository.createGuildBoard(GUILD_ID, new UsageTaxRate(10))).thenReturn(createdBoard);
 
@@ -85,7 +87,7 @@ class CommissionBoardServiceTest {
     @Test
     void openSpawnBoard_createsTheBoardWithTheConfiguredSlots() {
         // given
-        CommissionBoard createdBoard = CommissionBoard.spawnBoard(SPAWN_BOARD_ID, 4);
+        SpawnCommissionBoard createdBoard = new SpawnCommissionBoard(SPAWN_BOARD_ID, 4);
         when(commissionBoardRepository.findSpawnBoard()).thenReturn(Optional.empty());
         when(commissionBoardRepository.createSpawnBoard(4)).thenReturn(createdBoard);
 
@@ -100,7 +102,7 @@ class CommissionBoardServiceTest {
     @Test
     void openSpawnBoard_appliesTheConfiguredSlotsToTheExistingBoard() {
         // given : le tableau a été créé avec 6 slots, la configuration en demande maintenant 4
-        CommissionBoard existingBoard = CommissionBoard.spawnBoard(SPAWN_BOARD_ID, 6);
+        SpawnCommissionBoard existingBoard = new SpawnCommissionBoard(SPAWN_BOARD_ID, 6);
         when(commissionBoardRepository.findSpawnBoard()).thenReturn(Optional.of(existingBoard));
 
         // when
@@ -114,7 +116,7 @@ class CommissionBoardServiceTest {
     @Test
     void openSpawnBoard_savesNothingWhenTheSlotsAlreadyMatchTheConfiguration() {
         // given
-        CommissionBoard existingBoard = CommissionBoard.spawnBoard(SPAWN_BOARD_ID, 4);
+        SpawnCommissionBoard existingBoard = new SpawnCommissionBoard(SPAWN_BOARD_ID, 4);
         when(commissionBoardRepository.findSpawnBoard()).thenReturn(Optional.of(existingBoard));
 
         // when

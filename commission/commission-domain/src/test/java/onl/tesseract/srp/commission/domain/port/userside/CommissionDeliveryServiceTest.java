@@ -5,7 +5,9 @@ import onl.tesseract.srp.commission.domain.model.board.CommissionBoardId;
 import onl.tesseract.srp.commission.domain.model.board.CommissionBoardLevels;
 import onl.tesseract.srp.commission.domain.model.board.CommissionBoardPart;
 import onl.tesseract.srp.commission.domain.model.board.CommissionBoard;
+import onl.tesseract.srp.commission.domain.model.board.GuildCommissionBoard;
 import onl.tesseract.srp.commission.domain.model.board.GuildId;
+import onl.tesseract.srp.commission.domain.model.board.SpawnCommissionBoard;
 import onl.tesseract.srp.commission.domain.model.commission.Commission;
 import onl.tesseract.srp.commission.domain.model.commission.CommissionId;
 import onl.tesseract.srp.commission.domain.model.commission.CommissionType;
@@ -79,7 +81,7 @@ class CommissionDeliveryServiceTest {
         commissionDeliveryService = new CommissionDeliveryService(commissionRepository, playerMaterialPort, playerPaymentPort,
                 guildIncomePort, commissionConfigRepository, commissionBoardService, commissionBoardAccessService,
                 commissionBoardRefillService);
-        guildBoard = CommissionBoard.guildBoard(GUILD_BOARD_ID, GUILD_ID, CommissionBoardLevels.GUILD_BOARD_START, new UsageTaxRate(25));
+        guildBoard = new GuildCommissionBoard(GUILD_BOARD_ID, GUILD_ID, CommissionBoardLevels.GUILD_BOARD_START, new UsageTaxRate(25));
 
         when(commissionBoardService.getById(GUILD_BOARD_ID)).thenReturn(guildBoard);
         when(commissionBoardAccessService.isGuildMember(MEMBER, guildBoard)).thenReturn(true);
@@ -131,7 +133,7 @@ class CommissionDeliveryServiceTest {
     @Test
     void deliver_paysNoGuildOnTheSpawnBoard() {
         // given
-        CommissionBoard spawnBoard = CommissionBoard.spawnBoard(SPAWN_BOARD_ID, 6);
+        CommissionBoard spawnBoard = new SpawnCommissionBoard(SPAWN_BOARD_ID, 6);
         when(commissionBoardService.getById(SPAWN_BOARD_ID)).thenReturn(spawnBoard);
         givenCommission(commission(SPAWN_BOARD_ID, CommissionBoardPart.PUBLIC, 0));
         givenOwnedItems(EXTERNAL, 5);
@@ -206,7 +208,7 @@ class CommissionDeliveryServiceTest {
     @Test
     void computeDelivery_givesNoGuildXpAndNoTaxOnTheSpawnBoard() {
         // given
-        CommissionBoard spawnBoard = CommissionBoard.spawnBoard(SPAWN_BOARD_ID, 6);
+        CommissionBoard spawnBoard = new SpawnCommissionBoard(SPAWN_BOARD_ID, 6);
         givenOwnedItems(EXTERNAL, 10);
 
         // when
@@ -220,7 +222,7 @@ class CommissionDeliveryServiceTest {
     @Test
     void computeTotalGuildXp_isTheRewardTimesTheRateOnAGuildBoardAndZeroAtTheSpawn() {
         // given
-        CommissionBoard spawnBoard = CommissionBoard.spawnBoard(SPAWN_BOARD_ID, 6);
+        CommissionBoard spawnBoard = new SpawnCommissionBoard(SPAWN_BOARD_ID, 6);
 
         // when / then : 100 lys à 0,5 XP par lys
         assertEquals(50, commissionDeliveryService.computeTotalGuildXp(guildBoard, commission(GUILD_BOARD_ID, CommissionBoardPart.PUBLIC, 0)));

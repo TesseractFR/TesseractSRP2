@@ -6,7 +6,7 @@ import onl.tesseract.srp.commission.domain.model.board.CommissionBoardId;
 /** Le tier du tableau est trop bas pour le palier d'amélioration. */
 @Getter
 public final class CommissionBoardTierTooLowException extends CommissionException {
-    private final transient CommissionBoardId boardId;
+    private final CommissionBoardId boardId;
     private final int requiredBoardTier;
     private final int boardTier;
 

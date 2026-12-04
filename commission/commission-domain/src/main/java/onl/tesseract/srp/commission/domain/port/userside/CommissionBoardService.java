@@ -2,7 +2,9 @@ package onl.tesseract.srp.commission.domain.port.userside;
 
 import onl.tesseract.srp.commission.domain.model.board.CommissionBoard;
 import onl.tesseract.srp.commission.domain.model.board.CommissionBoardId;
+import onl.tesseract.srp.commission.domain.model.board.GuildCommissionBoard;
 import onl.tesseract.srp.commission.domain.model.board.GuildId;
+import onl.tesseract.srp.commission.domain.model.board.SpawnCommissionBoard;
 import onl.tesseract.srp.commission.domain.model.commission.Commission;
 import onl.tesseract.srp.commission.domain.model.exception.CommissionBoardNotFoundException;
 import onl.tesseract.srp.commission.domain.port.serverside.CommissionBoardRepository;
@@ -43,13 +45,13 @@ public class CommissionBoardService {
      *
      * @return le tableau du spawn, avec ses slots remplis
      */
-    public CommissionBoard openSpawnBoard() {
+    public SpawnCommissionBoard openSpawnBoard() {
         int spawnSlotsPerType = commissionConfigRepository.getSpawnSlotsPerType();
-        CommissionBoard spawnBoard = commissionBoardRepository.findSpawnBoard()
+        SpawnCommissionBoard spawnBoard = commissionBoardRepository.findSpawnBoard()
                 .orElseGet(() -> commissionBoardRepository.createSpawnBoard(spawnSlotsPerType));
         // Au spawn, les deux types ont toujours le même nombre de commissions.
         if (spawnBoard.getLevels().harvestSlots() != spawnSlotsPerType) {
-            spawnBoard.changeSpawnSlots(spawnSlotsPerType);
+            spawnBoard.changeSlotsPerType(spawnSlotsPerType);
             commissionBoardRepository.save(spawnBoard);
         }
         commissionBoardRefillService.refillBoard(spawnBoard);
@@ -62,8 +64,8 @@ public class CommissionBoardService {
      *
      * @return le tableau de la guilde, avec ses slots remplis
      */
-    public CommissionBoard openGuildBoard(GuildId guildId) {
-        CommissionBoard guildBoard = commissionBoardRepository.findByGuild(guildId)
+    public GuildCommissionBoard openGuildBoard(GuildId guildId) {
+        GuildCommissionBoard guildBoard = commissionBoardRepository.findByGuild(guildId)
                 .orElseGet(() -> commissionBoardRepository.createGuildBoard(guildId, commissionConfigRepository.getDefaultUsageTaxRate()));
         commissionBoardRefillService.refillBoard(guildBoard);
         return guildBoard;

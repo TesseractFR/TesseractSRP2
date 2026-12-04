@@ -2,7 +2,8 @@ package onl.tesseract.srp.commission.domain.port.userside;
 
 import onl.tesseract.srp.commission.domain.model.board.CommissionBoard;
 import onl.tesseract.srp.commission.domain.model.board.CommissionBoardPart;
-import onl.tesseract.srp.commission.domain.model.board.GuildId;
+import onl.tesseract.srp.commission.domain.model.board.GuildCommissionBoard;
+import onl.tesseract.srp.commission.domain.model.board.SpawnCommissionBoard;
 import onl.tesseract.srp.commission.domain.model.exception.CommissionBoardManagementNotAllowedException;
 import onl.tesseract.srp.commission.domain.port.serverside.GuildMembershipPort;
 import onl.tesseract.srp.common.domain.model.PlayerId;
@@ -28,38 +29,38 @@ public class CommissionBoardAccessService {
 
     /** @return {@code true} si le joueur est membre de la guilde propriétaire ; toujours faux au spawn */
     public boolean isGuildMember(PlayerId player, CommissionBoard commissionBoard) {
-        return commissionBoard.findGuildId()
-                .map(guildId -> guildMembershipPort.isMember(guildId, player))
-                .orElse(false);
+        return switch (commissionBoard) {
+            case SpawnCommissionBoard spawnBoard -> false;
+            case GuildCommissionBoard guildBoard -> guildMembershipPort.isMember(guildBoard.getGuildId(), player);
+        };
     }
 
     /** @return {@code true} si le joueur peut améliorer le tableau et changer sa taxe (Adjoint ou chef) ; toujours faux au spawn */
     public boolean canManageBoard(PlayerId player, CommissionBoard commissionBoard) {
-        return findManagedGuildId(player, commissionBoard).isPresent();
+        return findManagedBoard(player, commissionBoard).isPresent();
     }
 
     /**
-     * @return la guilde propriétaire du tableau, que le joueur peut gérer
+     * @return le tableau de guilde, que le joueur peut gérer
      * @throws CommissionBoardManagementNotAllowedException si le joueur ne peut pas gérer le tableau, toujours au spawn
      */
-    public GuildId getManagedGuildId(PlayerId player, CommissionBoard commissionBoard) {
-        return findManagedGuildId(player, commissionBoard)
+    public GuildCommissionBoard getManagedBoard(PlayerId player, CommissionBoard commissionBoard) {
+        return findManagedBoard(player, commissionBoard)
                 .orElseThrow(() -> new CommissionBoardManagementNotAllowedException(player, commissionBoard.getId()));
-    }
-
-    /** @throws CommissionBoardManagementNotAllowedException si le joueur ne peut pas gérer le tableau, toujours au spawn */
-    public void requireCanManageBoard(PlayerId player, CommissionBoard commissionBoard) {
-        getManagedGuildId(player, commissionBoard);
     }
 
     /** @return les membres de la guilde propriétaire, à prévenir des gains de la guilde ; liste vide au spawn */
     public List<PlayerId> findGuildMembersByBoard(CommissionBoard commissionBoard) {
-        return commissionBoard.findGuildId()
-                .map(guildMembershipPort::findMembersByGuild)
-                .orElse(List.of());
+        return switch (commissionBoard) {
+            case SpawnCommissionBoard spawnBoard -> List.of();
+            case GuildCommissionBoard guildBoard -> guildMembershipPort.findMembersByGuild(guildBoard.getGuildId());
+        };
     }
 
-    private Optional<GuildId> findManagedGuildId(PlayerId player, CommissionBoard commissionBoard) {
-        return commissionBoard.findGuildId().filter(guildId -> guildMembershipPort.canManageBoard(guildId, player));
+    private Optional<GuildCommissionBoard> findManagedBoard(PlayerId player, CommissionBoard commissionBoard) {
+        return commissionBoard instanceof GuildCommissionBoard guildBoard
+                && guildMembershipPort.canManageBoard(guildBoard.getGuildId(), player)
+                ? Optional.of(guildBoard)
+                : Optional.empty();
     }
 }

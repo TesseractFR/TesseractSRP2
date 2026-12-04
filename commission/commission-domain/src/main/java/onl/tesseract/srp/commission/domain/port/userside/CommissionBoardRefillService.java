@@ -2,6 +2,8 @@ package onl.tesseract.srp.commission.domain.port.userside;
 
 import onl.tesseract.srp.commission.domain.model.board.CommissionBoardPart;
 import onl.tesseract.srp.commission.domain.model.board.CommissionBoard;
+import onl.tesseract.srp.commission.domain.model.board.GuildCommissionBoard;
+import onl.tesseract.srp.commission.domain.model.board.SpawnCommissionBoard;
 import onl.tesseract.srp.commission.domain.model.commission.CommissionCatalogItem;
 import onl.tesseract.srp.commission.domain.model.commission.Commission;
 import onl.tesseract.srp.commission.domain.model.commission.CommissionDraft;
@@ -135,7 +137,10 @@ public class CommissionBoardRefillService {
      */
     private MoneyValue computeReward(CommissionBoard commissionBoard, MaterialName material, ItemQuantity quantity, Quality minimalQuality) {
         BigDecimal unitValue = commissionCatalogRepository.getUnitValue(material, minimalQuality).value();
-        double boardRewardRate = commissionBoard.isSpawnBoard() ? commissionConfigRepository.getSpawnRewardRate() : 1;
+        double boardRewardRate = switch (commissionBoard) {
+            case SpawnCommissionBoard spawnBoard -> commissionConfigRepository.getSpawnRewardRate();
+            case GuildCommissionBoard guildBoard -> 1;
+        };
         double moneyBonusFactor = 1 + commissionConfigRepository.getMoneyBonusRate(commissionBoard.getLevels().moneyBonusLevel());
         BigDecimal reward = unitValue.multiply(BigDecimal.valueOf(quantity.value()))
                 .multiply(BigDecimal.valueOf(boardRewardRate * moneyBonusFactor))

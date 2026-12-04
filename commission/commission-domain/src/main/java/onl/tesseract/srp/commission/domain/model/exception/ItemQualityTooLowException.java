@@ -8,8 +8,8 @@ import onl.tesseract.srp.common.domain.model.enums.Quality;
 /** Le joueur possède l'item demandé, mais seulement sous la qualité minimale. */
 @Getter
 public final class ItemQualityTooLowException extends CommissionException {
-    private final transient PlayerId player;
-    private final transient CommissionId commissionId;
+    private final PlayerId player;
+    private final CommissionId commissionId;
     private final Quality minimalQuality;
 
     public ItemQualityTooLowException(PlayerId player, CommissionId commissionId, Quality minimalQuality) {

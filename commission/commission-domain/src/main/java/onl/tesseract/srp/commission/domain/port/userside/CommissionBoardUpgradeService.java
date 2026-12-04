@@ -1,11 +1,11 @@
 package onl.tesseract.srp.commission.domain.port.userside;
 
-import onl.tesseract.srp.commission.domain.model.board.CommissionBoard;
 import onl.tesseract.srp.commission.domain.model.board.CommissionBoardDeliveryProgress;
 import onl.tesseract.srp.commission.domain.model.board.CommissionBoardId;
 import onl.tesseract.srp.commission.domain.model.board.CommissionBoardUpgradeConditions;
 import onl.tesseract.srp.commission.domain.model.board.CommissionBoardUpgradeStep;
 import onl.tesseract.srp.commission.domain.model.board.CommissionBoardUpgradeType;
+import onl.tesseract.srp.commission.domain.model.board.GuildCommissionBoard;
 import onl.tesseract.srp.commission.domain.model.board.GuildId;
 import onl.tesseract.srp.commission.domain.model.exception.CommissionBoardManagementNotAllowedException;
 import onl.tesseract.srp.commission.domain.model.exception.CommissionBoardNotFoundException;
@@ -53,7 +53,7 @@ public class CommissionBoardUpgradeService {
      *
      * @return les conditions, ou {@link Optional#empty()} si l'amélioration est au niveau maximal
      */
-    public Optional<CommissionBoardUpgradeConditions> findNextUpgradeConditions(CommissionBoard commissionBoard,
+    public Optional<CommissionBoardUpgradeConditions> findNextUpgradeConditions(GuildCommissionBoard commissionBoard,
                                                                                 CommissionBoardUpgradeType upgradeType) {
         return findNextUpgradeStep(commissionBoard, upgradeType).map(step -> evaluateConditions(commissionBoard, step));
     }
@@ -64,7 +64,7 @@ public class CommissionBoardUpgradeService {
      *
      * @return niveau le plus haut que l'amélioration peut atteindre au tier actuel du tableau, au moins son niveau actuel
      */
-    public int getMaxLevelAtBoardTier(CommissionBoard commissionBoard, CommissionBoardUpgradeType upgradeType) {
+    public int getMaxLevelAtBoardTier(GuildCommissionBoard commissionBoard, CommissionBoardUpgradeType upgradeType) {
         int boardTier = commissionBoard.getLevels().boardTier();
         int level = commissionBoard.getLevels().getLevel(upgradeType);
         while (isUnlockedAtBoardTier(upgradeType, level + 1, boardTier)) {
@@ -97,8 +97,7 @@ public class CommissionBoardUpgradeService {
      * @throws NotEnoughBankMoneyException si la banque ne peut pas payer le palier
      */
     public void upgradeBoard(PlayerId player, CommissionBoardId boardId, CommissionBoardUpgradeType upgradeType) {
-        CommissionBoard commissionBoard = commissionBoardService.getById(boardId);
-        GuildId guildId = commissionBoardAccessService.getManagedGuildId(player, commissionBoard);
+        GuildCommissionBoard commissionBoard = commissionBoardAccessService.getManagedBoard(player, commissionBoardService.getById(boardId));
         CommissionBoardUpgradeConditions conditions = findNextUpgradeConditions(commissionBoard, upgradeType)
                 .orElseThrow(() -> new CommissionBoardUpgradeMaxLevelReachedException(boardId, upgradeType));
         CommissionBoardUpgradeStep step = conditions.step();
@@ -110,21 +109,19 @@ public class CommissionBoardUpgradeService {
                 throw new NotEnoughDeliveredItemsException(boardId, progress.requirement(), progress.deliveredItemCount());
             }
         }
-        guildBankPort.withdraw(guildId, step.cost());
+        guildBankPort.withdraw(commissionBoard.getGuildId(), step.cost());
         commissionBoard.upgrade(upgradeType);
         commissionBoardRepository.save(commissionBoard);
         commissionBoardRefillService.refillBoard(commissionBoard);
     }
 
-    private Optional<CommissionBoardUpgradeStep> findNextUpgradeStep(CommissionBoard commissionBoard,
+    private Optional<CommissionBoardUpgradeStep> findNextUpgradeStep(GuildCommissionBoard commissionBoard,
                                                                      CommissionBoardUpgradeType upgradeType) {
         return commissionConfigRepository.findUpgradeStep(upgradeType, commissionBoard.getLevels().getLevel(upgradeType) + 1);
     }
 
-    private CommissionBoardUpgradeConditions evaluateConditions(CommissionBoard commissionBoard, CommissionBoardUpgradeStep step) {
-        boolean hasEnoughMoney = commissionBoard.findGuildId()
-                .map(guildId -> guildBankPort.getBankBalance(guildId).value().compareTo(step.cost().value()) >= 0)
-                .orElse(false);
+    private CommissionBoardUpgradeConditions evaluateConditions(GuildCommissionBoard commissionBoard, CommissionBoardUpgradeStep step) {
+        boolean hasEnoughMoney = guildBankPort.getBankBalance(commissionBoard.getGuildId()).value().compareTo(step.cost().value()) >= 0;
         boolean hasBoardTier = commissionBoard.getLevels().boardTier() >= step.requiredBoardTier();
         return new CommissionBoardUpgradeConditions(step, hasEnoughMoney, hasBoardTier, step.deliveryRequirements().stream()
                 .map(requirement -> new CommissionBoardDeliveryProgress(requirement, commissionRepository.countDeliveredItemsAtLeast(

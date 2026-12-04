@@ -7,8 +7,8 @@ import onl.tesseract.srp.commission.domain.model.commission.CommissionId;
 /** Le joueur n'a pas accès à la partie du tableau où se trouve la commission. */
 @Getter
 public final class CommissionBoardPartAccessDeniedException extends CommissionException {
-    private final transient PlayerId player;
-    private final transient CommissionId commissionId;
+    private final PlayerId player;
+    private final CommissionId commissionId;
 
     public CommissionBoardPartAccessDeniedException(PlayerId player, CommissionId commissionId) {
         super("Le joueur " + player.value() + " n'a pas accès à la commission " + commissionId.value());

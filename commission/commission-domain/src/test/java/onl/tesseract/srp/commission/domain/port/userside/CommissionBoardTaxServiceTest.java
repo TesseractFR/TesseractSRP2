@@ -1,8 +1,8 @@
 package onl.tesseract.srp.commission.domain.port.userside;
 
-import onl.tesseract.srp.commission.domain.model.board.CommissionBoard;
 import onl.tesseract.srp.commission.domain.model.board.CommissionBoardId;
 import onl.tesseract.srp.commission.domain.model.board.CommissionBoardLevels;
+import onl.tesseract.srp.commission.domain.model.board.GuildCommissionBoard;
 import onl.tesseract.srp.commission.domain.model.board.GuildId;
 import onl.tesseract.srp.commission.domain.model.board.UsageTaxRate;
 import onl.tesseract.srp.commission.domain.model.exception.CommissionBoardManagementNotAllowedException;
@@ -33,7 +33,7 @@ class CommissionBoardTaxServiceTest {
 
     private CommissionBoardRepository commissionBoardRepository;
     private CommissionBoardTaxService commissionBoardTaxService;
-    private CommissionBoard guildBoard;
+    private GuildCommissionBoard guildBoard;
 
     @BeforeEach
     void setUp() {
@@ -42,7 +42,7 @@ class CommissionBoardTaxServiceTest {
         GuildMembershipPort guildMembershipPort = mock(GuildMembershipPort.class);
         commissionBoardTaxService = new CommissionBoardTaxService(commissionBoardRepository, commissionBoardService,
                 new CommissionBoardAccessService(guildMembershipPort));
-        guildBoard = CommissionBoard.guildBoard(GUILD_BOARD_ID, GUILD_ID, CommissionBoardLevels.GUILD_BOARD_START, USAGE_TAX_RATE);
+        guildBoard = new GuildCommissionBoard(GUILD_BOARD_ID, GUILD_ID, CommissionBoardLevels.GUILD_BOARD_START, USAGE_TAX_RATE);
 
         when(commissionBoardService.getById(GUILD_BOARD_ID)).thenReturn(guildBoard);
         when(guildMembershipPort.canManageBoard(GUILD_ID, MANAGER)).thenReturn(true);

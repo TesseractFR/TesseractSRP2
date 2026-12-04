@@ -7,7 +7,7 @@ import onl.tesseract.srp.commission.domain.model.board.CommissionBoardUpgradeTyp
 /** L'amélioration du tableau est déjà au niveau maximal. */
 @Getter
 public final class CommissionBoardUpgradeMaxLevelReachedException extends CommissionException {
-    private final transient CommissionBoardId boardId;
+    private final CommissionBoardId boardId;
     private final CommissionBoardUpgradeType upgradeType;
 
     public CommissionBoardUpgradeMaxLevelReachedException(CommissionBoardId boardId, CommissionBoardUpgradeType upgradeType) {

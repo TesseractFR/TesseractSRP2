@@ -1,6 +1,8 @@
 package onl.tesseract.srp.commission.domain.port.userside;
 
 import onl.tesseract.srp.commission.domain.model.board.CommissionBoard;
+import onl.tesseract.srp.commission.domain.model.board.GuildCommissionBoard;
+import onl.tesseract.srp.commission.domain.model.board.SpawnCommissionBoard;
 import onl.tesseract.srp.commission.domain.model.commission.Commission;
 import onl.tesseract.srp.commission.domain.model.commission.CommissionDelivery;
 import onl.tesseract.srp.commission.domain.model.commission.CommissionId;
@@ -95,8 +97,9 @@ public class CommissionDeliveryService {
         if (delivery.hasPlayerEarnings()) {
             playerPaymentPort.pay(player, delivery.playerEarnings());
         }
-        commissionBoard.findGuildId()
-                .ifPresent(guildId -> guildIncomePort.addCommissionIncome(guildId, delivery.guildTax(), delivery.guildXp()));
+        if (commissionBoard instanceof GuildCommissionBoard guildBoard) {
+            guildIncomePort.addCommissionIncome(guildBoard.getGuildId(), delivery.guildTax(), delivery.guildXp());
+        }
         if (delivery.completesCommission()) {
             commissionBoardRefillService.refillBoard(commissionBoard);
         }
@@ -109,10 +112,11 @@ public class CommissionDeliveryService {
      * @return XP que la commission donne à la guilde une fois terminée
      */
     public int computeTotalGuildXp(CommissionBoard commissionBoard, Commission commission) {
-        if (commissionBoard.isSpawnBoard()) {
-            return 0;
-        }
-        return (int) Math.round(commission.reward().value().doubleValue() * commissionConfigRepository.getGuildXpPerLys());
+        return switch (commissionBoard) {
+            case SpawnCommissionBoard spawnBoard -> 0;
+            case GuildCommissionBoard guildBoard ->
+                    (int) Math.round(commission.reward().value().doubleValue() * commissionConfigRepository.getGuildXpPerLys());
+        };
     }
 
     private int computeGuildXp(CommissionBoard commissionBoard, Commission commission, ItemQuantity itemCount) {

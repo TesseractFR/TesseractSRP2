@@ -1,7 +1,7 @@
 package onl.tesseract.srp.commission.domain.port.userside;
 
-import onl.tesseract.srp.commission.domain.model.board.CommissionBoard;
 import onl.tesseract.srp.commission.domain.model.board.CommissionBoardId;
+import onl.tesseract.srp.commission.domain.model.board.GuildCommissionBoard;
 import onl.tesseract.srp.commission.domain.model.board.UsageTaxRate;
 import onl.tesseract.srp.commission.domain.model.exception.CommissionBoardManagementNotAllowedException;
 import onl.tesseract.srp.commission.domain.model.exception.CommissionBoardNotFoundException;
@@ -31,9 +31,8 @@ public class CommissionBoardTaxService {
      * @throws InvalidUsageTaxRateException si le taux sort de l'intervalle autorisé
      */
     public void changeUsageTax(PlayerId player, CommissionBoardId boardId, int usageTaxPercent) {
-        CommissionBoard commissionBoard = commissionBoardService.getById(boardId);
-        commissionBoardAccessService.requireCanManageBoard(player, commissionBoard);
-        commissionBoard.changeUsageTax(new UsageTaxRate(usageTaxPercent));
-        commissionBoardRepository.save(commissionBoard);
+        GuildCommissionBoard guildBoard = commissionBoardAccessService.getManagedBoard(player, commissionBoardService.getById(boardId));
+        guildBoard.changeUsageTax(new UsageTaxRate(usageTaxPercent));
+        commissionBoardRepository.save(guildBoard);
     }
 }

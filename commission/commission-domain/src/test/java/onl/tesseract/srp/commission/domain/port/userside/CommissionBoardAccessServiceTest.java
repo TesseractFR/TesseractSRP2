@@ -5,7 +5,9 @@ import onl.tesseract.srp.commission.domain.model.board.CommissionBoard;
 import onl.tesseract.srp.commission.domain.model.board.CommissionBoardId;
 import onl.tesseract.srp.commission.domain.model.board.CommissionBoardLevels;
 import onl.tesseract.srp.commission.domain.model.board.CommissionBoardPart;
+import onl.tesseract.srp.commission.domain.model.board.GuildCommissionBoard;
 import onl.tesseract.srp.commission.domain.model.board.GuildId;
+import onl.tesseract.srp.commission.domain.model.board.SpawnCommissionBoard;
 import onl.tesseract.srp.commission.domain.model.exception.CommissionBoardManagementNotAllowedException;
 import onl.tesseract.srp.commission.domain.port.serverside.GuildMembershipPort;
 import onl.tesseract.srp.common.domain.model.PlayerId;
@@ -30,9 +32,9 @@ class CommissionBoardAccessServiceTest {
     private static final GuildId GUILD_ID = new GuildId(UUID.fromString("00000000-0000-0000-0000-000000000001"));
     private static final PlayerId MEMBER = new PlayerId(UUID.fromString("00000000-0000-0000-0000-000000000010"));
     private static final PlayerId EXTERNAL = new PlayerId(UUID.fromString("00000000-0000-0000-0000-000000000020"));
-    private static final CommissionBoard GUILD_BOARD = CommissionBoard.guildBoard(new CommissionBoardId(1), GUILD_ID,
+    private static final CommissionBoard GUILD_BOARD = new GuildCommissionBoard(new CommissionBoardId(1), GUILD_ID,
             CommissionBoardLevels.GUILD_BOARD_START, new UsageTaxRate(10));
-    private static final CommissionBoard SPAWN_BOARD = CommissionBoard.spawnBoard(new CommissionBoardId(2), 4);
+    private static final CommissionBoard SPAWN_BOARD = new SpawnCommissionBoard(new CommissionBoardId(2), 4);
 
     private GuildMembershipPort guildMembershipPort;
     private CommissionBoardAccessService commissionBoardAccessService;
@@ -72,20 +74,20 @@ class CommissionBoardAccessServiceTest {
     }
 
     @Test
-    void getManagedGuildId_givesTheOwnerGuildToAManager() {
+    void getManagedBoard_givesTheGuildBoardToAManager() {
         // given
         when(guildMembershipPort.canManageBoard(GUILD_ID, MEMBER)).thenReturn(true);
 
         // when / then
-        assertEquals(GUILD_ID, commissionBoardAccessService.getManagedGuildId(MEMBER, GUILD_BOARD));
+        assertEquals(GUILD_BOARD, commissionBoardAccessService.getManagedBoard(MEMBER, GUILD_BOARD));
     }
 
     @Test
-    void getManagedGuildId_throwsWhenThePlayerCannotManageTheBoard() {
+    void getManagedBoard_throwsWhenThePlayerCannotManageTheBoard() {
         // when / then
         assertThrows(CommissionBoardManagementNotAllowedException.class,
-                () -> commissionBoardAccessService.getManagedGuildId(EXTERNAL, GUILD_BOARD));
+                () -> commissionBoardAccessService.getManagedBoard(EXTERNAL, GUILD_BOARD));
         assertThrows(CommissionBoardManagementNotAllowedException.class,
-                () -> commissionBoardAccessService.getManagedGuildId(MEMBER, SPAWN_BOARD));
+                () -> commissionBoardAccessService.getManagedBoard(MEMBER, SPAWN_BOARD));
     }
 }

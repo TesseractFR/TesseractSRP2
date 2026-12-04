@@ -8,7 +8,9 @@ import onl.tesseract.srp.commission.domain.model.board.CommissionBoardId;
 import onl.tesseract.srp.commission.domain.model.board.CommissionBoardLevels;
 import onl.tesseract.srp.commission.domain.model.board.CommissionBoardPart;
 import onl.tesseract.srp.commission.domain.model.board.CommissionBoard;
+import onl.tesseract.srp.commission.domain.model.board.GuildCommissionBoard;
 import onl.tesseract.srp.commission.domain.model.board.GuildId;
+import onl.tesseract.srp.commission.domain.model.board.SpawnCommissionBoard;
 import onl.tesseract.srp.commission.domain.model.commission.CommissionCatalogItem;
 import onl.tesseract.srp.commission.domain.model.commission.Commission;
 import onl.tesseract.srp.commission.domain.model.commission.CommissionDraft;
@@ -49,11 +51,11 @@ class CommissionBoardRefillServiceTest {
     private static final MaterialName TITANIUM = new MaterialName("TITANE");
 
     private static CommissionBoard guildBoard(CommissionBoardLevels levels) {
-        return CommissionBoard.guildBoard(GUILD_BOARD_ID, GUILD_ID, levels, new UsageTaxRate(25));
+        return new GuildCommissionBoard(GUILD_BOARD_ID, GUILD_ID, levels, new UsageTaxRate(25));
     }
 
     private static CommissionBoard spawnBoard() {
-        return CommissionBoard.spawnBoard(SPAWN_BOARD_ID, 6);
+        return new SpawnCommissionBoard(SPAWN_BOARD_ID, 6);
     }
 
     private static Commission commission(CommissionBoardId boardId, int deliveredQuantity) {
@@ -224,7 +226,7 @@ class CommissionBoardRefillServiceTest {
         when(commissionCatalogRepository.findCatalogItemsByType(any())).thenReturn(List.of(new CommissionCatalogItem(STONE, 1, 1, new ItemQuantity(10), 0)));
 
         // when
-        commissionBoardRefillService.refillBoard(CommissionBoard.spawnBoard(SPAWN_BOARD_ID, 1));
+        commissionBoardRefillService.refillBoard(new SpawnCommissionBoard(SPAWN_BOARD_ID, 1));
 
         // then : seule la liste d'artisanat est complétée, rien n'est retiré
         assertEquals(List.of(), captureRemovedCommissions());
@@ -240,7 +242,7 @@ class CommissionBoardRefillServiceTest {
         when(commissionRepository.findCommissionsByBoard(SPAWN_BOARD_ID)).thenReturn(List.of(harvestCommission, craftCommission));
 
         // when
-        commissionBoardRefillService.refillBoard(CommissionBoard.spawnBoard(SPAWN_BOARD_ID, 1));
+        commissionBoardRefillService.refillBoard(new SpawnCommissionBoard(SPAWN_BOARD_ID, 1));
 
         // then
         verify(commissionRepository, never()).replaceCommissions(any(), any());

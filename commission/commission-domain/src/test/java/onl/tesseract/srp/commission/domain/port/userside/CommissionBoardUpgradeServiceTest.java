@@ -5,11 +5,12 @@ import onl.tesseract.srp.commission.domain.model.board.CommissionBoardUpgradeCon
 import onl.tesseract.srp.commission.domain.model.board.UsageTaxRate;
 import onl.tesseract.srp.commission.domain.model.board.CommissionBoardId;
 import onl.tesseract.srp.commission.domain.model.board.CommissionBoardLevels;
-import onl.tesseract.srp.commission.domain.model.board.CommissionBoard;
 import onl.tesseract.srp.commission.domain.model.board.CommissionBoardDeliveryRequirement;
 import onl.tesseract.srp.commission.domain.model.board.GuildId;
 import onl.tesseract.srp.commission.domain.model.board.CommissionBoardUpgradeStep;
 import onl.tesseract.srp.commission.domain.model.board.CommissionBoardUpgradeType;
+import onl.tesseract.srp.commission.domain.model.board.GuildCommissionBoard;
+import onl.tesseract.srp.commission.domain.model.board.SpawnCommissionBoard;
 import onl.tesseract.srp.commission.domain.model.commission.CommissionType;
 import onl.tesseract.srp.commission.domain.model.exception.CommissionBoardManagementNotAllowedException;
 import onl.tesseract.srp.commission.domain.model.exception.CommissionBoardTierTooLowException;
@@ -61,7 +62,7 @@ class CommissionBoardUpgradeServiceTest {
     private GuildMembershipPort guildMembershipPort;
     private CommissionBoardRefillService commissionBoardRefillService;
     private CommissionBoardUpgradeService commissionBoardUpgradeService;
-    private CommissionBoard guildBoard;
+    private GuildCommissionBoard guildBoard;
 
     @BeforeEach
     void setUp() {
@@ -75,7 +76,7 @@ class CommissionBoardUpgradeServiceTest {
         CommissionBoardAccessService commissionBoardAccessService = new CommissionBoardAccessService(guildMembershipPort);
         commissionBoardUpgradeService = new CommissionBoardUpgradeService(commissionBoardRepository, commissionConfigRepository,
                 commissionRepository, guildBankPort, commissionBoardService, commissionBoardAccessService, commissionBoardRefillService);
-        guildBoard = CommissionBoard.guildBoard(GUILD_BOARD_ID, GUILD_ID, CommissionBoardLevels.GUILD_BOARD_START, USAGE_TAX_RATE);
+        guildBoard = new GuildCommissionBoard(GUILD_BOARD_ID, GUILD_ID, CommissionBoardLevels.GUILD_BOARD_START, USAGE_TAX_RATE);
 
         when(commissionBoardService.getById(GUILD_BOARD_ID)).thenReturn(guildBoard);
         when(guildMembershipPort.canManageBoard(GUILD_ID, MANAGER)).thenReturn(true);
@@ -110,7 +111,7 @@ class CommissionBoardUpgradeServiceTest {
     @Test
     void upgradeBoard_throwsOnTheSpawnBoard() {
         // given
-        when(commissionBoardService.getById(SPAWN_BOARD_ID)).thenReturn(CommissionBoard.spawnBoard(SPAWN_BOARD_ID, 6));
+        when(commissionBoardService.getById(SPAWN_BOARD_ID)).thenReturn(new SpawnCommissionBoard(SPAWN_BOARD_ID, 6));
 
         // when / then
         assertThrows(CommissionBoardManagementNotAllowedException.class,
