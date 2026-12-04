@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>onl.tesseract.srp</groupId>
+        <artifactId>srp-parent</artifactId>
+        <version>${revision}</version>
+    </parent>
+
+    <artifactId>market-parent</artifactId>
+    <packaging>pom</packaging>
+
+    <name>SRP Market</name>
+
+    <!-- Propriétés communes aux modules du marché. -->
+    <properties>
+        <maven.compiler.source>25</maven.compiler.source>
+        <maven.compiler.target>25</maven.compiler.target>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
+
+    <!--
+        Le pom racine fixe source et target à 21 dans la configuration du plugin, ce qui l'emporte sur les propriétés
+        ci-dessus : comme territory-adapter, on les remet à 25 (motifs anonymes « _ »).
+    -->
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <configuration>
+                    <source>25</source>
+                    <target>25</target>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+
+    <!-- Regroupe les modules de la fonctionnalité. -->
+    <modules>
+        <module>market-domain</module>
+    </modules>
+</project>
