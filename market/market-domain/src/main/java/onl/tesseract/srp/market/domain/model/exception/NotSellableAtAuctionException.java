@@ -6,7 +6,7 @@ import onl.tesseract.srp.common.domain.model.item.MaterialName;
 /** Seuls les items custom et les parchemins de contrat se vendent à l'hôtel des ventes. */
 @Getter
 public final class NotSellableAtAuctionException extends MarketException {
-    private final transient MaterialName material;
+    private final MaterialName material;
 
     public NotSellableAtAuctionException(MaterialName material) {
         super("L'item " + material.value() + " n'est pas custom : il se vend en shop");

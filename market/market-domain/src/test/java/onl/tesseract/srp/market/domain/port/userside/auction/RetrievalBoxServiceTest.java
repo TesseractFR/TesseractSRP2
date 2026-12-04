@@ -12,6 +12,7 @@ import onl.tesseract.srp.market.domain.model.auction.RetrievalItemId;
 import onl.tesseract.srp.market.domain.model.exception.InvalidContractScrollException;
 import onl.tesseract.srp.market.domain.model.exception.NotEnoughRetrievalSpaceException;
 import onl.tesseract.srp.market.domain.model.exception.RetrievalItemNotFoundException;
+import onl.tesseract.srp.market.domain.model.exception.RetrievalItemNotOwnedException;
 import onl.tesseract.srp.market.domain.port.serverside.auction.AuctionInventoryPort;
 import onl.tesseract.srp.market.domain.port.serverside.auction.ContractScrollPort;
 import onl.tesseract.srp.market.domain.port.serverside.auction.RetrievalBoxRepository;
@@ -112,7 +113,8 @@ class RetrievalBoxServiceTest {
         RetrievalItemId titaniumId = TITANIUM.id();
 
         // when / then
-        assertThrows(RetrievalItemNotFoundException.class, () -> retrievalBoxService.retrieve(OTHER, titaniumId));
+        assertThrows(RetrievalItemNotOwnedException.class, () -> retrievalBoxService.retrieve(OTHER, titaniumId));
+        verify(retrievalBoxRepository, never()).delete(any());
     }
 
     @Test

@@ -4,6 +4,7 @@ import onl.tesseract.srp.common.domain.model.PlayerId;
 import onl.tesseract.srp.market.domain.model.auction.AuctionListing;
 import onl.tesseract.srp.market.domain.model.auction.ListingId;
 import onl.tesseract.srp.market.domain.model.exception.ListingNotFoundException;
+import onl.tesseract.srp.market.domain.model.exception.ListingNotOwnedException;
 import onl.tesseract.srp.market.domain.port.serverside.auction.AuctionListingRepository;
 import onl.tesseract.srp.market.domain.port.serverside.auction.RetrievalBoxRepository;
 
@@ -20,12 +21,13 @@ public class AuctionListingWithdrawalService {
     /**
      * Retire l'annonce du vendeur : l'objet part dans sa boîte de retrait.
      *
-     * @throws ListingNotFoundException si le vendeur n'a pas, ou plus, cette annonce
+     * @throws ListingNotFoundException si l'annonce n'existe plus
+     * @throws ListingNotOwnedException si l'annonce est celle d'un autre vendeur
      */
     public void withdraw(PlayerId seller, ListingId listingId) {
         AuctionListing listing = auctionListingRepository.getById(listingId);
         if (!listing.seller().equals(seller)) {
-            throw new ListingNotFoundException(listingId);
+            throw new ListingNotOwnedException(seller, listingId);
         }
         auctionListingRepository.delete(listingId);
         retrievalBoxRepository.add(seller, listing.item());

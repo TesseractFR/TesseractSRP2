@@ -6,6 +6,7 @@ import onl.tesseract.srp.market.domain.model.auction.RetrievalItemId;
 import onl.tesseract.srp.market.domain.model.exception.InvalidContractScrollException;
 import onl.tesseract.srp.market.domain.model.exception.NotEnoughRetrievalSpaceException;
 import onl.tesseract.srp.market.domain.model.exception.RetrievalItemNotFoundException;
+import onl.tesseract.srp.market.domain.model.exception.RetrievalItemNotOwnedException;
 import onl.tesseract.srp.market.domain.port.serverside.auction.AuctionInventoryPort;
 import onl.tesseract.srp.market.domain.port.serverside.auction.RetrievalBoxRepository;
 
@@ -35,14 +36,15 @@ public class RetrievalBoxService {
     /**
      * Rend un objet au joueur.
      *
-     * @throws RetrievalItemNotFoundException si l'objet n'est plus dans sa boîte
+     * @throws RetrievalItemNotFoundException si l'objet n'est plus dans la boîte
+     * @throws RetrievalItemNotOwnedException si l'objet est dans la boîte d'un autre joueur
      * @throws InvalidContractScrollException si c'est un parchemin dont le contrat a expiré : il est retiré de la boîte
      * @throws NotEnoughRetrievalSpaceException si son inventaire n'a pas la place
      */
     public void retrieve(PlayerId player, RetrievalItemId itemId) {
         RetrievalItem retrievalItem = retrievalBoxRepository.getById(itemId);
         if (!retrievalItem.owner().equals(player)) {
-            throw new RetrievalItemNotFoundException(itemId);
+            throw new RetrievalItemNotOwnedException(player, itemId);
         }
         contractScrollValidityService.findInvalidContract(retrievalItem.item()).ifPresent(contractId -> {
             retrievalBoxRepository.delete(itemId);

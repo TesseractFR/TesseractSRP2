@@ -7,8 +7,8 @@ import onl.tesseract.srp.market.domain.model.auction.ContractId;
 /** Prix d'un parchemin au-dessus de son plafond, une part de la récompense de son contrat. */
 @Getter
 public final class ScrollPriceAboveCapException extends MarketException {
-    private final transient ContractId contractId;
-    private final transient MoneyValue maxPrice;
+    private final ContractId contractId;
+    private final MoneyValue maxPrice;
 
     public ScrollPriceAboveCapException(ContractId contractId, MoneyValue maxPrice) {
         super("Le parchemin du contrat " + contractId.value() + " se vend au plus " + maxPrice.value() + " lys");

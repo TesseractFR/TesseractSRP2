@@ -9,7 +9,7 @@ import onl.tesseract.srp.market.domain.model.auction.AuctionItem;
 import onl.tesseract.srp.market.domain.model.auction.AuctionListing;
 import onl.tesseract.srp.market.domain.model.auction.CustomItemLot;
 import onl.tesseract.srp.market.domain.model.auction.ListingId;
-import onl.tesseract.srp.market.domain.model.exception.ListingNotFoundException;
+import onl.tesseract.srp.market.domain.model.exception.ListingNotOwnedException;
 import onl.tesseract.srp.market.domain.port.serverside.auction.AuctionListingRepository;
 import onl.tesseract.srp.market.domain.port.serverside.auction.RetrievalBoxRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -62,7 +62,7 @@ class AuctionListingWithdrawalServiceTest {
     @Test
     void withdraw_throwsForAnotherPlayer() {
         // when / then
-        assertThrows(ListingNotFoundException.class, () -> auctionListingWithdrawalService.withdraw(OTHER, LISTING_ID));
+        assertThrows(ListingNotOwnedException.class, () -> auctionListingWithdrawalService.withdraw(OTHER, LISTING_ID));
         verify(auctionListingRepository, never()).delete(any());
     }
 }
