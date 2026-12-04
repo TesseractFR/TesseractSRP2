@@ -22,7 +22,20 @@ public abstract sealed class MarketException extends RuntimeException
         NotEnoughItemsToSellException,
         NotEnoughPlayerMoneyException,
         NotEnoughGuildMoneyException,
-        ShopPriceChangedException {
+        ShopPriceChangedException,
+        NotSellableAtAuctionException,
+        InvalidListingPriceException,
+        InvalidLotQuantityException,
+        NotEnoughItemsToListException,
+        InvalidContractScrollException,
+        ScrollPriceAboveCapException,
+        ListingLimitReachedException,
+        ListingNotFoundException,
+        ListingNotOwnedException,
+        OwnListingPurchaseException,
+        RetrievalItemNotFoundException,
+        RetrievalItemNotOwnedException,
+        NotEnoughRetrievalSpaceException {
 
     protected MarketException(String message) {
         super(message);
