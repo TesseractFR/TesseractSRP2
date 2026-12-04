@@ -1,0 +1,137 @@
+package onl.tesseract.srp.commission.domain.port.userside;
+
+import onl.tesseract.srp.commission.domain.model.board.CommissionBoardDeliveryProgress;
+import onl.tesseract.srp.commission.domain.model.board.CommissionBoardId;
+import onl.tesseract.srp.commission.domain.model.board.CommissionBoardUpgradeConditions;
+import onl.tesseract.srp.commission.domain.model.board.CommissionBoardUpgradeStep;
+import onl.tesseract.srp.commission.domain.model.board.CommissionBoardUpgradeType;
+import onl.tesseract.srp.commission.domain.model.board.GuildCommissionBoard;
+import onl.tesseract.srp.commission.domain.model.board.GuildId;
+import onl.tesseract.srp.commission.domain.model.exception.CommissionBoardManagementNotAllowedException;
+import onl.tesseract.srp.commission.domain.model.exception.CommissionBoardNotFoundException;
+import onl.tesseract.srp.commission.domain.model.exception.CommissionBoardTierTooLowException;
+import onl.tesseract.srp.commission.domain.model.exception.CommissionBoardUpgradeMaxLevelReachedException;
+import onl.tesseract.srp.commission.domain.model.exception.NotEnoughBankMoneyException;
+import onl.tesseract.srp.commission.domain.model.exception.NotEnoughDeliveredItemsException;
+import onl.tesseract.srp.commission.domain.port.serverside.CommissionBoardRepository;
+import onl.tesseract.srp.commission.domain.port.serverside.CommissionConfigRepository;
+import onl.tesseract.srp.commission.domain.port.serverside.CommissionRepository;
+import onl.tesseract.srp.commission.domain.port.serverside.GuildBankPort;
+import onl.tesseract.srp.common.domain.model.MoneyValue;
+import onl.tesseract.srp.common.domain.model.PlayerId;
+
+import java.util.Optional;
+
+/** Améliore un tableau de guilde : conditions des paliers et achat payé par la banque de la guilde. */
+public class CommissionBoardUpgradeService {
+    private final CommissionBoardRepository commissionBoardRepository;
+    private final CommissionConfigRepository commissionConfigRepository;
+    private final CommissionRepository commissionRepository;
+    private final GuildBankPort guildBankPort;
+    private final CommissionBoardService commissionBoardService;
+    private final CommissionBoardAccessService commissionBoardAccessService;
+    private final CommissionBoardRefillService commissionBoardRefillService;
+
+    public CommissionBoardUpgradeService(CommissionBoardRepository commissionBoardRepository,
+                                         CommissionConfigRepository commissionConfigRepository,
+                                         CommissionRepository commissionRepository, GuildBankPort guildBankPort,
+                                         CommissionBoardService commissionBoardService,
+                                         CommissionBoardAccessService commissionBoardAccessService,
+                                         CommissionBoardRefillService commissionBoardRefillService) {
+        this.commissionBoardRepository = commissionBoardRepository;
+        this.commissionConfigRepository = commissionConfigRepository;
+        this.commissionRepository = commissionRepository;
+        this.guildBankPort = guildBankPort;
+        this.commissionBoardService = commissionBoardService;
+        this.commissionBoardAccessService = commissionBoardAccessService;
+        this.commissionBoardRefillService = commissionBoardRefillService;
+    }
+
+    /**
+     * Évalue les conditions du prochain palier de l'amélioration : solde de la banque, tier du tableau et
+     * livraisons faites. Les livraisons comptent sur des commissions de la qualité demandée ou d'une qualité supérieure.
+     *
+     * @return les conditions, ou {@link Optional#empty()} si l'amélioration est au niveau maximal
+     */
+    public Optional<CommissionBoardUpgradeConditions> findNextUpgradeConditions(GuildCommissionBoard commissionBoard,
+                                                                                CommissionBoardUpgradeType upgradeType) {
+        return findNextUpgradeStep(commissionBoard, upgradeType).map(step -> evaluateConditions(commissionBoard, step));
+    }
+
+    /**
+     * Les paliers achetables ne vont pas au-delà de ce que permet le tier du tableau : c'est ce que monter
+     * de tier débloque.
+     *
+     * @return niveau le plus haut que l'amélioration peut atteindre au tier actuel du tableau, au moins son niveau actuel
+     */
+    public int getMaxLevelAtBoardTier(GuildCommissionBoard commissionBoard, CommissionBoardUpgradeType upgradeType) {
+        int boardTier = commissionBoard.getLevels().boardTier();
+        int level = commissionBoard.getLevels().getLevel(upgradeType);
+        while (isUnlockedAtBoardTier(upgradeType, level + 1, boardTier)) {
+            level++;
+        }
+        return level;
+    }
+
+    /** @return taux du bonus d'argent à ce niveau d'amélioration */
+    public double getMoneyBonusRate(int moneyBonusLevel) {
+        return commissionConfigRepository.getMoneyBonusRate(moneyBonusLevel);
+    }
+
+    /** @return solde de la banque de la guilde */
+    public MoneyValue getBankBalance(GuildId guildId) {
+        return guildBankPort.getBankBalance(guildId);
+    }
+
+    /**
+     * Monte l'amélioration d'un palier, payé par la banque de la guilde. Débloquer un slot le remplit
+     * aussitôt ; les autres améliorations ne s'appliquent qu'aux commissions générées ensuite. La banque est
+     * débitée avant l'enregistrement du tableau, hors de toute transaction commune : si l'enregistrement
+     * échoue, la guilde a payé sans être améliorée.
+     *
+     * @throws CommissionBoardNotFoundException si le tableau n'existe pas
+     * @throws CommissionBoardManagementNotAllowedException si le joueur ne peut pas gérer le tableau
+     * @throws CommissionBoardUpgradeMaxLevelReachedException si l'amélioration est au niveau maximal
+     * @throws CommissionBoardTierTooLowException si le tableau n'a pas le tier du palier
+     * @throws NotEnoughDeliveredItemsException si le tableau n'a pas reçu les livraisons demandées par le palier
+     * @throws NotEnoughBankMoneyException si la banque ne peut pas payer le palier
+     */
+    public void upgradeBoard(PlayerId player, CommissionBoardId boardId, CommissionBoardUpgradeType upgradeType) {
+        GuildCommissionBoard commissionBoard = commissionBoardAccessService.getManagedBoard(player, commissionBoardService.getById(boardId));
+        CommissionBoardUpgradeConditions conditions = findNextUpgradeConditions(commissionBoard, upgradeType)
+                .orElseThrow(() -> new CommissionBoardUpgradeMaxLevelReachedException(boardId, upgradeType));
+        CommissionBoardUpgradeStep step = conditions.step();
+        if (!conditions.hasBoardTier()) {
+            throw new CommissionBoardTierTooLowException(boardId, step.requiredBoardTier(), commissionBoard.getLevels().boardTier());
+        }
+        for (CommissionBoardDeliveryProgress progress : conditions.deliveryProgress()) {
+            if (!progress.isMet()) {
+                throw new NotEnoughDeliveredItemsException(boardId, progress.requirement(), progress.deliveredItemCount());
+            }
+        }
+        guildBankPort.withdraw(commissionBoard.getGuildId(), step.cost());
+        commissionBoard.upgrade(upgradeType);
+        commissionBoardRepository.save(commissionBoard);
+        commissionBoardRefillService.refillBoard(commissionBoard);
+    }
+
+    private Optional<CommissionBoardUpgradeStep> findNextUpgradeStep(GuildCommissionBoard commissionBoard,
+                                                                     CommissionBoardUpgradeType upgradeType) {
+        return commissionConfigRepository.findUpgradeStep(upgradeType, commissionBoard.getLevels().getLevel(upgradeType) + 1);
+    }
+
+    private CommissionBoardUpgradeConditions evaluateConditions(GuildCommissionBoard commissionBoard, CommissionBoardUpgradeStep step) {
+        boolean hasEnoughMoney = guildBankPort.getBankBalance(commissionBoard.getGuildId()).value().compareTo(step.cost().value()) >= 0;
+        boolean hasBoardTier = commissionBoard.getLevels().boardTier() >= step.requiredBoardTier();
+        return new CommissionBoardUpgradeConditions(step, hasEnoughMoney, hasBoardTier, step.deliveryRequirements().stream()
+                .map(requirement -> new CommissionBoardDeliveryProgress(requirement, commissionRepository.countDeliveredItemsAtLeast(
+                        commissionBoard.getId(), requirement.type(), requirement.minimalQuality())))
+                .toList());
+    }
+
+    private boolean isUnlockedAtBoardTier(CommissionBoardUpgradeType upgradeType, int upgradeLevel, int boardTier) {
+        return commissionConfigRepository.findUpgradeStep(upgradeType, upgradeLevel)
+                .filter(step -> step.requiredBoardTier() <= boardTier)
+                .isPresent();
+    }
+}
