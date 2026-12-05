@@ -67,20 +67,29 @@ class GuildServiceTest {
     }
 
     @Test
-    void addIncome_addsMoneyAndXpWithoutLevelUpBelowThreshold() {
-        guildService.addIncome(guild.getId(), 10, 500);
+    void depositToBank_creditsBank() {
+        guildService.depositToBank(guild.getId(), 10);
 
         assertEquals(10, guild.getMoney());
+        assertEquals(0, guild.getXp());
+        verify(guildRepository).save(guild);
+    }
+
+    @Test
+    void addXp_addsXpWithoutLevelUpBelowThreshold() {
+        guildService.addXp(guild.getId(), 500);
+
         assertEquals(500, guild.getXp());
         assertEquals(1, guild.getLevel());
+        assertEquals(0, guild.getMoney());
         verify(guildRepository).save(guild);
         verify(eventPublisher, never()).publish(any());
     }
 
     @Test
-    void addIncome_publishesEachLevelUpWhenXpCrossesSeveralLevels() {
+    void addXp_publishesEachLevelUpWhenXpCrossesSeveralLevels() {
         // Le niveau 1 demande 1000 XP et le niveau 2 en demande 2000 : 3000 XP mènent au niveau 3.
-        guildService.addIncome(guild.getId(), 0, 3000);
+        guildService.addXp(guild.getId(), 3000);
 
         assertEquals(3, guild.getLevel());
         assertEquals(0, guild.getXp());

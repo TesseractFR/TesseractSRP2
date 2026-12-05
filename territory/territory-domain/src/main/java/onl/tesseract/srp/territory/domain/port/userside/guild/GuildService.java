@@ -725,13 +725,13 @@ public class GuildService extends TerritoryService<GuildChunk, Guild> {
             return;
         }
         var guild = getGuild(guildId);
-        List<Integer> levelUps = addXp(guild, amount);
+        List<Integer> levelUps = applyXp(guild, amount);
         territoryRepository.save(guild);
         levelUps.forEach(level -> eventService.publish(new GuildLevelUpEvent(guild, level)));
         messaging.staffXpAdded(staff, guild.getName(), amount);
     }
 
-    private List<Integer> addXp(Guild guild, int amount) {
+    private List<Integer> applyXp(Guild guild, int amount) {
         guild.addXp(amount);
         List<Integer> levelUps = new ArrayList<>();
         while (guild.getXp() >= xpToNextLevel(guild.getLevel())) {
@@ -753,11 +753,17 @@ public class GuildService extends TerritoryService<GuildChunk, Guild> {
         return getGuild(guildId).getMembers().stream().map(GuildMember::getPlayerID).toList();
     }
 
-    /** Verse de l'argent à la banque de la guilde et lui donne de l'XP, puis publie ses montées de niveau. */
-    public synchronized void addIncome(UUID guildId, int money, int xp) {
+    /** Verse de l'argent à la banque de la guilde. */
+    public synchronized void depositToBank(UUID guildId, int amount) {
         var guild = getGuild(guildId);
-        guild.addMoney(money);
-        List<Integer> levelUps = addXp(guild, xp);
+        guild.addMoney(amount);
+        territoryRepository.save(guild);
+    }
+
+    /** Donne de l'XP à la guilde, puis publie ses montées de niveau. */
+    public synchronized void addXp(UUID guildId, int amount) {
+        var guild = getGuild(guildId);
+        List<Integer> levelUps = applyXp(guild, amount);
         territoryRepository.save(guild);
         levelUps.forEach(level -> eventService.publish(new GuildLevelUpEvent(guild, level)));
     }
