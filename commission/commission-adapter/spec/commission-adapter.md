@@ -35,7 +35,7 @@ onl.tesseract.srp.commission.adapter
 └── userside
     ├── config/CommissionProvider
     └── controller
-        ├── event/CommissionBoardClickListener, CommissionGuildDeletedListener
+        ├── event/CommissionBoardClickListener
         ├── menu/CommissionBoardMenu, CommissionDeliveryMenu, CommissionManagementMenu, CommissionDisplay
         └── message/CommissionMessageFormatter, CommissionLabels, CommissionChatFormats
 ```
@@ -74,7 +74,7 @@ Le détail de qui a livré quoi n’est pas stocké ici : il relève du journal 
 - **Progression d’abord :** la progression et les compteurs du tableau sont enregistrés dans une seule transaction, avant le retrait des items et les crédits (joueur, banque, XP) : si la base échoue, rien n’est retiré ni versé. Les étapes suivantes ne sont pas dans cette transaction ; un échec après l’enregistrement est un risque accepté, limité à une livraison.
 - **Remplacement :** suppression des commissions terminées et insertion des nouvelles, dans une seule transaction.
 - **Création :** le tableau d’une guilde est créé à son premier accès, ce qui couvre aussi les guildes déjà existantes. Le tableau du spawn est créé au premier clic sur un tableau posé hors des guildes.
-- **Suppression d’une guilde :** `GuildService` publie `GuildDeletedEvent`, et `CommissionGuildDeletedListener` supprime alors le tableau en base, avec ses commissions et ses compteurs. Le meuble posé dans le monde relève du moteur des structures.
+- **Suppression d’une guilde :** `CommissionBoardService.deleteGuildBoard` supprime le tableau en base, avec ses commissions et ses compteurs, mais rien ne l’appelle encore : territory ne publie pas d’événement à la suppression d’une guilde. Le meuble posé dans le monde relève du moteur des structures.
 
 ## Configuration
 
@@ -118,7 +118,7 @@ L’adapter utilise les services des autres domaines, jamais leurs repositories.
 Dans le monde, le tableau est un item ItemsAdder, `tesseract:commission_board`, obtenu par craft ou par achat. Sa pose, sa récupération et le blocage d’un second tableau sont gérés par le moteur des structures, pas par ce module. Ses données en base existent même s’il n’est pas posé.
 
 - Un clic droit sur le tableau ouvre le tableau de la guilde propriétaire du chunk, calculé avec `ChunkCoordMapper`.
-- Un tableau posé hors de toute guilde, quel que soit le monde, ouvre le tableau du spawn. `NatureProtectionListener` autorise le staff à poser cet item dans la nature, avec la permission `staff`.
+- Un tableau posé hors de toute guilde, quel que soit le monde, ouvre le tableau du spawn. La pose de cet item dans la nature n’est pas encore autorisée par la protection de territory.
 
 Il n’y a aucune commande joueur.
 

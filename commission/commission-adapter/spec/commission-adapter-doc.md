@@ -28,7 +28,6 @@ onl.tesseract.srp.commission.adapter
     ├── config/CommissionProvider                     déclaration Spring des services du domaine
     └── controller
         ├── event/CommissionBoardClickListener    clic sur le tableau
-        │   event/CommissionGuildDeletedListener      suppression d'une guilde
         ├── menu/CommissionBoardMenu, CommissionDeliveryMenu, CommissionManagementMenu
         │   menu/CommissionDisplay                    lignes de lore des menus
         │   message/CommissionLabels                  libellés communs aux menus et au chat
@@ -44,7 +43,6 @@ flowchart TD
     BM --> DM[CommissionDeliveryMenu]
     BM --> MM[CommissionManagementMenu]
     BM & DM & MM --> SVC[Services du domaine]
-    GUILDE[GuildDeletedEvent] --> GL[CommissionGuildDeletedListener] --> SVC
     SVC --> PORTS[Implémentations des ports]
 ```
 
@@ -154,9 +152,9 @@ Un item sans prix (`customItemService.hasMoneyValue`) est ignoré avec un warnin
 
 Tous s'appuient sur `GuildService` de `territory-domain` :
 
-- `GuildServiceMembershipPort` : `isMember` compare la guilde du joueur à celle du tableau ; `canManageBoard` demande en plus le rang Adjoint ou chef.
-- `GuildServiceBankPort` : `getGuildMoney`, converti en `MoneyValue`, et `payFromBank` ; quand `payFromBank` refuse faute de fonds, le port lève `NotEnoughBankMoneyException`.
-- `GuildServiceIncomePort` : `GuildService.addIncome`.
+- `GuildServiceMembershipPort` : `isMember` compare la guilde du joueur à celle du tableau ; `canManageBoard` demande en plus le rang Adjoint ou chef ; `findMembersByGuild` renvoie une liste vide tant que `GuildService` n'expose pas les membres d'une guilde.
+- `GuildServiceBankPort` : provisoire, `GuildService` ne sait pas encore lire ni débiter la banque sans joueur. Le solde vaut 0 et `withdraw` lève `NotEnoughBankMoneyException` : les améliorations payées par la guilde sont refusées.
+- `GuildServiceIncomePort` : provisoire, ne verse rien tant que `GuildService` ne sait pas créditer la banque et donner de l'XP sans joueur.
 
 ### 5.2 bis `PlayerServicePaymentPort` (→ `PlayerPaymentPort`)
 
@@ -189,8 +187,6 @@ Composant Spring qui construit tous les messages de chat, préfixés par `Commis
 `CommissionBoardClickListener` :
 
 - `onFurnitureInteract` (`FurnitureInteractEvent` d'ItemsAdder) réagit au clic sur le tableau `BOARD_ITEM_ID` (`tesseract:commission_board`). L'événement est annulé, puis le tableau est choisi selon le chunk du tableau : celui de la guilde propriétaire, sinon celui du spawn, quel que soit le monde. `CommissionBoardMenu` s'ouvre ensuite.
-
-`CommissionGuildDeletedListener` (Spring, `GuildDeletedEvent`) appelle `deleteGuildBoard`.
 
 ### 7.2 `CommissionBoardMenu`
 
@@ -234,8 +230,7 @@ Lignes de lore et libellés : `describeCommissionHeader` (type et tier, ou type 
 
 ## 8. Liens avec les autres modules
 
-- `territory-domain` : `GuildService` fournit `getGuildMoney`, `getMemberIds`, `addIncome`, `payFromBank` (qui s'appuie sur `Guild.canPay`), et publie `GuildDeletedEvent` à la suppression.
-- `territory-adapter` : `NatureProtectionListener` laisse le staff poser l'item du tableau dans la nature, pour les tableaux du spawn. La pose des tableaux de guilde relève du moteur des structures.
+- `territory-domain` : `GuildService` fournit la guilde d'un joueur et son rang. Les opérations sur la banque, les membres et la suppression des guildes viendront d'une branche territory séparée.
 - `skill-domain` : `SkillService.findAllSkills()` fournit les recettes au catalogue.
 - `customItem` : `MoneyRepository.hasValue` et `CustomItemService.hasMoneyValue`.
 - `common-adapter` : `ItemAdderMenu` s'ouvre sans fond, avec un warning, si la texture n'existe pas ; `QualityDisplay` y est partagé.
