@@ -9,11 +9,17 @@ import onl.tesseract.srp.common.domain.model.MoneyValue;
 import onl.tesseract.srp.common.domain.model.PlayerId;
 import onl.tesseract.srp.common.domain.model.item.ItemQuantity;
 import onl.tesseract.srp.common.domain.model.item.MaterialName;
+import onl.tesseract.srp.market.domain.model.auction.AuctionListing;
+import onl.tesseract.srp.market.domain.model.auction.AuctionPurchase;
+import onl.tesseract.srp.market.domain.model.auction.ListingQuota;
+import onl.tesseract.srp.market.domain.model.auction.TaxedSale;
 import onl.tesseract.srp.market.domain.model.exception.*;
 import onl.tesseract.srp.market.domain.model.shop.Shop;
 import onl.tesseract.srp.market.domain.model.shop.ShopTerms;
 import onl.tesseract.srp.market.domain.model.shop.ShopTrade;
 
+import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
 
 import static onl.tesseract.srp.market.adapter.userside.controller.message.MarketChatFormats.MARKET_CHAT_ERROR;
@@ -125,6 +131,65 @@ public class MarketMessageFormatter {
     /** @return le montant suivi de l'unité, par exemple « 1200 lys » */
     public String formatAmount(MoneyValue amount) {
         return amount.value() + " lys";
+    }
+
+    /** @return les annonces du vendeur sur sa limite, « 3 / 5 », en rouge quand la limite est atteinte */
+    public Component formatListingQuota(ListingQuota quota) {
+        return Component.text(quota.activeListings() + " / " + quota.maxListings(),
+                quota.isReached() ? NamedTextColor.RED : NamedTextColor.WHITE);
+    }
+
+    /** @return par exemple « 2 j 5 h », « 3 h 12 min » ou « 4 min », arrondi à la minute inférieure */
+    public String formatRemainingTime(Instant expiresAt, Instant now) {
+        Duration remaining = Duration.between(now, expiresAt);
+        if (remaining.toDays() > 0) {
+            return remaining.toDays() + " j " + remaining.toHoursPart() + " h";
+        }
+        if (remaining.toHours() > 0) {
+            return remaining.toHours() + " h " + remaining.toMinutesPart() + " min";
+        }
+        return Math.max(0, remaining.toMinutes()) + " min";
+    }
+
+    public Component formatListingCreated(Component itemName, AuctionListing listing, TaxedSale sale) {
+        return MARKET_CHAT_SUCCESS.append(Component.text("Mis en vente : ")).append(itemName)
+                .append(FOR_SEPARATOR).append(formatPrice(listing.price()))
+                .append(Component.text(". Tu recevras " + formatAmount(sale.getSellerEarnings()) + " après la taxe."));
+    }
+
+    public Component formatAuctionPurchase(Component itemName, AuctionPurchase purchase) {
+        Component message = MARKET_CHAT_FORMAT.append(Component.text("Achat : ")).append(itemName)
+                .append(FOR_SEPARATOR).append(formatPrice(purchase.listing().price())).append(Component.text("."));
+        return purchase.deliveredToRetrievalBox()
+                ? message.append(Component.text(" Ton inventaire est plein : l'objet t'attend dans ta boîte de retrait (/hdv).",
+                NamedTextColor.YELLOW))
+                : message;
+    }
+
+    public Component formatListingWithdrawn(Component itemName) {
+        return MARKET_CHAT_FORMAT.append(Component.text("Annonce retirée : ")).append(itemName)
+                .append(Component.text(" t'attend dans ta boîte de retrait."));
+    }
+
+    public Component formatItemRetrieved(Component itemName) {
+        return MARKET_CHAT_SUCCESS.append(Component.text("Récupéré : ")).append(itemName).append(Component.text("."));
+    }
+
+    public Component formatItemsRetrieved(int retrievedCount, int remainingCount) {
+        String text = retrievedCount + " objet(s) récupéré(s).";
+        return remainingCount == 0
+                ? success(text)
+                : MARKET_CHAT_FORMAT.append(Component.text(text + " Ton inventaire est plein : " + remainingCount
+                + " objet(s) restent dans la boîte.", NamedTextColor.YELLOW));
+    }
+
+    public Component formatRetrievalBoxNotice(int itemCount) {
+        return MARKET_CHAT_FORMAT.append(Component.text(itemCount + " objet(s) t'attendent dans ta boîte de retrait : ", NamedTextColor.YELLOW))
+                .append(Component.text("/hdv", NamedTextColor.GOLD));
+    }
+
+    public Component formatNoCustomItemToSell() {
+        return error("Tu n'as aucun item custom ni parchemin de contrat à mettre en vente.");
     }
 
     public Component formatRefusal(MarketException refusal) {

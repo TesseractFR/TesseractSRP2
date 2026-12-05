@@ -147,6 +147,13 @@
                 <version>26.3.build.273-stable</version>
             </dependency>
 
+            <!-- InvUI : menus paginés -->
+            <dependency>
+                <groupId>xyz.xenondevs.invui</groupId>
+                <artifactId>invui</artifactId>
+                <version>2.1.1</version>
+            </dependency>
+
             <!-- Citizens -->
             <dependency>
                 <groupId>net.citizensnpcs</groupId>
@@ -361,6 +368,10 @@
         <repository>
             <id>tesseract</id>
             <url>https://maven.tesseract.onl</url>
+        </repository>
+        <repository>
+            <id>xenondevs</id>
+            <url>https://repo.xenondevs.xyz/releases</url>
         </repository>
         <repository>
             <id>matteodev</id>

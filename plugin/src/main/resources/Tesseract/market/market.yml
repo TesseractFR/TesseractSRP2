@@ -1,4 +1,4 @@
-# Configuration du marché : shops de campement et de guilde.
+# Configuration du marché : shops de campement et de guilde, hôtel des ventes.
 # Lue une fois au démarrage : une modification demande un redémarrage. Une valeur invalide empêche le démarrage.
 
 shops:
@@ -23,3 +23,29 @@ shops:
     VILLE: 8
     CITE: 10
     CAPITALE: 12
+
+auction:
+  # Durée d'une annonce avant son expiration ; l'invendu part alors dans la boîte de retrait.
+  listing-duration-hours: 72
+  # Nombre d'annonces en même temps par grade. Un grade absent ne peut rien mettre en vente.
+  max-listings-by-grade:
+    Survivant: 0
+    Explorateur: 1
+    Aventurier: 2
+    Noble: 3
+    Baron: 4
+    Seigneur: 5
+    Vicomte: 6
+    Comte: 7
+    Duc: 8
+    Roi: 9
+    Empereur: 10
+  # Taxe progressive prélevée sur le vendeur et retirée du jeu. Chaque tranche taxe la part du prix
+  # qui tombe dedans, à partir de « from » lys et jusqu'à la tranche suivante. La première part de 0.
+  # Exemple : une vente à 2 000 lys paie 5 % de 1 000 puis 10 % de 1 000, soit 150 lys.
+  tax-brackets:
+    - { from: 0, rate: 5 }
+    - { from: 1000, rate: 10 }
+    - { from: 10000, rate: 15 }
+  # Plafond du prix d'un parchemin de contrat, en pourcentage de la récompense de son contrat.
+  scroll-max-price-percent: 70

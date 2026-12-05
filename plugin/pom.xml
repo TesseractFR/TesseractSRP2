@@ -161,6 +161,12 @@
             <version>${revision}</version>
         </dependency>
 
+        <!-- InvUI, embarqué dans le jar -->
+        <dependency>
+            <groupId>xyz.xenondevs.invui</groupId>
+            <artifactId>invui</artifactId>
+        </dependency>
+
         <!-- Paper API -->
         <dependency>
             <groupId>io.papermc.paper</groupId>

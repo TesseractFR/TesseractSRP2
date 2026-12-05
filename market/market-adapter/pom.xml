@@ -59,6 +59,16 @@
             <scope>provided</scope>
         </dependency>
         <dependency>
+            <groupId>onl.tesseract.srp</groupId>
+            <artifactId>contract-domain</artifactId>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>onl.tesseract.srp</groupId>
+            <artifactId>contract-adapter</artifactId>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
             <scope>provided</scope>
@@ -88,6 +98,17 @@
             <groupId>onl.tesseract.srp</groupId>
             <artifactId>common-adapter</artifactId>
             <version>${project.version}</version>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>beer.devs</groupId>
+            <artifactId>itemsadder-api</artifactId>
+            <version>4.0.17</version>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>xyz.xenondevs.invui</groupId>
+            <artifactId>invui</artifactId>
             <scope>provided</scope>
         </dependency>
         <dependency>
