@@ -10,7 +10,7 @@ Un joueur est identifié par son UUID. En base, une table centrale légère cont
 | --- | --- | --- | --- | --- |
 | t\_srp\_player | uuid | Grade, lys, titre, points d'illumination | commun | existe |
 | Préférences | player\_uuid | PvP activé ou non dans le monde des guildes, animation de téléportation | commun | à créer (ou colonnes de t\_srp\_player) |
-| Progression de métier | player\_uuid + nom du métier | Points de talent disponibles, niveau de chaque talent, XP et niveau | job | existe, XP et niveau à confirmer |
+| Progression de métier | player\_uuid + nom du métier | Points de talent disponibles, niveau de chaque talent, XP et niveau | job | existe, XP et niveau à ajouter (voir `06`) |
 | Contrats | id du contrat | Acheteur d'origine (issued\_to), type, métier, matériau, quantité, qualité minimale, tier, récompense, dates d'émission et d'expiration | contrat | à créer |
 | Tickets de contrat | player\_uuid | Tickets restants, jour du dernier renouvellement, nombre de contrats livrés | contrat | à créer |
 | Crafts | player\_uuid + table | Craft en cours, file d'attente, butin à récupérer | skill | existe |
