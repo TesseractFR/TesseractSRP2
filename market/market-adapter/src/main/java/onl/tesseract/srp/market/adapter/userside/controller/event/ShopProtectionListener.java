@@ -138,8 +138,8 @@ public class ShopProtectionListener implements Listener {
 
     @EventHandler(ignoreCancelled = true)
     public void onHopperTransfer(InventoryMoveItemEvent event) {
-        if (ShopContainers.findShopContainer(event.getSource().getHolder()).isPresent()
-                || ShopContainers.findShopContainer(event.getDestination().getHolder()).isPresent()) {
+        if (ShopContainers.findShopContainer(event.getSource().getHolder(false)).isPresent()
+                || ShopContainers.findShopContainer(event.getDestination().getHolder(false)).isPresent()) {
             event.setCancelled(true);
         }
     }

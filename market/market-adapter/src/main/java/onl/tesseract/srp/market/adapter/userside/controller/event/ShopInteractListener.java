@@ -30,6 +30,7 @@ import org.bukkit.block.BlockFace;
 import org.bukkit.block.data.Directional;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.player.PlayerInteractEvent;
@@ -68,7 +69,11 @@ public class ShopInteractListener implements Listener {
         this.marketMessageFormatter = marketMessageFormatter;
     }
 
-    @EventHandler(ignoreCancelled = true)
+    /**
+     * Avant la protection des territoires, qui interdit aux étrangers d'ouvrir un coffre ou de cliquer une pancarte : le
+     * clic d'un client est annulé ici, puis ignoré par la protection. Le clic d'un gestionnaire reste soumis à la protection.
+     */
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     public void onShopClick(PlayerInteractEvent event) {
         Block block = event.getClickedBlock();
         if (block == null || event.getHand() != EquipmentSlot.HAND) {

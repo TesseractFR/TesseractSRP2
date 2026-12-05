@@ -22,7 +22,8 @@ import java.util.stream.Stream;
  * Repère les conteneurs (coffres et tonneaux) et les pancartes de shop dans le monde. L'identifiant du shop est inscrit dans les données du
  * coffre où le shop a été créé et dans celles de sa pancarte : les protections, appelées très souvent (entonnoirs,
  * explosions), le lisent sans passer par la base. Agrandi en double coffre, le shop garde ce coffre d'origine ; l'autre
- * moitié est reconnue par le double coffre dont elle fait partie.
+ * moitié est reconnue par le double coffre dont elle fait partie. Les lectures se font sans copie du bloc
+ * ({@code getState(false)}) : elles reviennent à chaque transfert d'entonnoir du serveur.
  */
 public final class ShopContainers {
     /** Clé de l'identifiant du shop, dans les données du coffre, de la pancarte et de l'item flottant. */
@@ -77,12 +78,12 @@ public final class ShopContainers {
 
     /** @return l'identifiant du shop de cette pancarte, ou {@link Optional#empty()} si ce n'est pas une pancarte de shop */
     public static Optional<ShopId> findSignShopId(Block block) {
-        return block.getState() instanceof Sign ? findStoredShopId(block) : Optional.empty();
+        return block.getState(false) instanceof Sign ? findStoredShopId(block) : Optional.empty();
     }
 
     /** @return l'autre moitié du double coffre dont fait partie ce coffre, ou {@link Optional#empty()} pour un coffre simple */
     public static Optional<Block> findOtherHalf(Block block) {
-        if (!(block.getState() instanceof Chest chest) || !(chest.getInventory().getHolder() instanceof DoubleChest doubleChest)) {
+        if (!(block.getState(false) instanceof Chest chest) || !(chest.getInventory().getHolder(false) instanceof DoubleChest doubleChest)) {
             return Optional.empty();
         }
         return Stream.of(doubleChest.getLeftSide(), doubleChest.getRightSide())
@@ -94,7 +95,7 @@ public final class ShopContainers {
 
     /** @return la pancarte du shop posée sur son coffre d'origine, ou {@link Optional#empty()} si elle a disparu */
     public static Optional<Block> findSign(Block shopContainer) {
-        if (!(shopContainer.getState() instanceof TileState state)) {
+        if (!(shopContainer.getState(false) instanceof TileState state)) {
             return Optional.empty();
         }
         Optional<ShopId> shopId = findStoredShopId(shopContainer);
@@ -132,7 +133,7 @@ public final class ShopContainers {
     }
 
     private static Optional<ShopId> findStoredShopId(Block block) {
-        if (!(block.getState() instanceof TileState state)) {
+        if (!(block.getState(false) instanceof TileState state)) {
             return Optional.empty();
         }
         return Optional.ofNullable(state.getPersistentDataContainer().get(SHOP_ID_KEY, PersistentDataType.LONG)).map(ShopId::new);
