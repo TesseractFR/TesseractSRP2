@@ -36,6 +36,7 @@
         <sonar.organization>tesseractfr</sonar.organization>
         <sonar.projectKey>TesseractFR_TesseractSRP2</sonar.projectKey>
         <sonar.host.url>https://sonarcloud.io</sonar.host.url>
+        <sonar.coverage.exclusions>**/*-adapter/**</sonar.coverage.exclusions>
     </properties>
 
     <dependencyManagement>
