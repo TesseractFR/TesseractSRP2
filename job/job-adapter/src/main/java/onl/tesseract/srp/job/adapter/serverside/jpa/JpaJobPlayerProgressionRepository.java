@@ -23,6 +23,6 @@ public class JpaJobPlayerProgressionRepository implements JobPlayerProgressionRe
     public PlayerJobProgression getPlayerJobProgression(PlayerId player, JobName jobName) {
         return jobPlayerProgressionJpaRepository.findById(new JobPlayerProgressionEntityKey(player.value(), jobName.value()))
                 .map(JobPlayerProgressionMapper::toDomain)
-                .orElse(new PlayerJobProgression(jobName));
+                .orElseGet(() -> PlayerJobProgression.start(player, jobName));
     }
 }

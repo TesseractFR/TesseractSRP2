@@ -20,8 +20,10 @@ public final class JobBonusDescription {
      */
     public static String of(Bonus bonus) {
         return switch (bonus) {
+            case UNLOCK -> "Débloque la récolte de l'objet";
             case QUALITY -> "Augmente la chance de qualité";
             case LOOT_CHANCE -> "Augmente la chance de butin";
+            case XP -> "Augmente l'expérience de métier gagnée";
             case MONEY -> "Augmente la quantité d'argent gagnée";
         };
     }

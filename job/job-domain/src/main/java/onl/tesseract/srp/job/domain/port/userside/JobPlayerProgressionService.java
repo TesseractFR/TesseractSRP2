@@ -6,6 +6,7 @@ import onl.tesseract.srp.common.domain.model.PlayerId;
 import onl.tesseract.srp.job.domain.model.PlayerJobProgression;
 import onl.tesseract.srp.job.domain.model.talent.Talent;
 import onl.tesseract.srp.job.domain.model.talent.TalentName;
+import onl.tesseract.srp.job.domain.model.talent.TalentPoints;
 import onl.tesseract.srp.job.domain.port.serverside.JobPlayerProgressionRepository;
 
 /**
@@ -54,20 +55,22 @@ public class JobPlayerProgressionService {
      * @throws IllegalStateException si le talent est déjà à son niveau maximal
      */
     public int getTalentCost(PlayerId playerId, JobName job, Talent talent) {
-        return talent.getPriceForLevel(getTalentLevel(playerId, job, talent.name()) + 1);
+        return getJobProgression(playerId, job).findNextTalentPrice(talent)
+                .map(TalentPoints::value)
+                .orElseThrow(() -> new IllegalStateException("Pas d'amélioration possible"));
     }
 
     /**
-     * Indique si le joueur a assez de points de talent disponibles pour acheter le prochain niveau.
+     * Indique si le joueur peut acheter le prochain niveau d'un talent : prérequis remplis, niveau maximal
+     * pas encore atteint et assez de points disponibles.
      *
      * @param playerId le joueur
      * @param jobName  le métier
      * @param talent   le talent
-     * @return {@code true} si les points disponibles couvrent le prix
-     * @throws IllegalStateException si le talent est déjà à son niveau maximal
+     * @return {@code true} si l'achat est possible
      */
     public boolean canBuyUpgrade(PlayerId playerId, JobName jobName, Talent talent){
-        return getTalentCost(playerId, jobName, talent) <= getJobProgression(playerId, jobName).availableTalentPoint();
+        return getJobProgression(playerId, jobName).canPurchaseTalent(talent);
     }
 
 
