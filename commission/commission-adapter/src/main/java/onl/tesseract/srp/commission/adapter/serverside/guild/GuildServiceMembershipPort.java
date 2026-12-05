@@ -37,6 +37,7 @@ public class GuildServiceMembershipPort implements GuildMembershipPort {
 
     @Override
     public List<PlayerId> findMembersByGuild(GuildId guildId) {
-        return guildService.getMemberIds(guildId.value()).stream().map(PlayerId::new).toList();
+        // TODO relier à GuildService quand il exposera les membres d'une guilde (module territory).
+        return List.of();
     }
 }

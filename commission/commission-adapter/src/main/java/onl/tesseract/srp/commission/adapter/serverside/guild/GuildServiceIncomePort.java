@@ -3,21 +3,18 @@ package onl.tesseract.srp.commission.adapter.serverside.guild;
 import onl.tesseract.srp.commission.domain.model.board.GuildId;
 import onl.tesseract.srp.commission.domain.port.serverside.GuildIncomePort;
 import onl.tesseract.srp.common.domain.model.MoneyValue;
-import onl.tesseract.srp.territory.domain.port.userside.guild.GuildService;
 import org.springframework.stereotype.Component;
 
-/** Verse aux guildes la taxe et l'XP des livraisons au moyen de {@link GuildService}. */
+/**
+ * Taxe et XP versées aux guildes par les livraisons. Le module territory ne sait pas encore créditer la banque ni
+ * donner de l'XP sans passer par un joueur : en attendant, rien n'est versé.
+ */
 @Component
 public class GuildServiceIncomePort implements GuildIncomePort {
 
-    private final GuildService guildService;
-
-    public GuildServiceIncomePort(GuildService guildService) {
-        this.guildService = guildService;
-    }
-
+    // TODO relier à GuildService quand la guilde pourra recevoir argent et XP sans joueur (module territory).
     @Override
     public void addCommissionIncome(GuildId guildId, MoneyValue usageTax, int xp) {
-        guildService.addIncome(guildId.value(), usageTax.value().intValueExact(), xp);
+        // Rien à verser tant que territory n'expose pas l'opération.
     }
 }
