@@ -27,7 +27,14 @@ public class JobPlayerProgressionEntity {
 
     private long experience;
 
+    /**
+     * Les colonnes de jointure nomment la colonne de clé qu'elles visent : sans {@code referencedColumnName},
+     * Hibernate les associe dans l'ordre alphabétique des attributs de la clé ({@code jobName}, puis
+     * {@code playerUuid}), ce qui mettait le métier dans {@code player_id} et le joueur dans {@code job_name}.
+     */
     @ElementCollection(fetch = FetchType.EAGER)
-    @CollectionTable(name = "t_job_player_talent_progressions", joinColumns = {@JoinColumn(name = "player_id"), @JoinColumn(name = "job_name")})
+    @CollectionTable(name = "t_job_player_talent_progressions", joinColumns = {
+            @JoinColumn(name = "player_id", referencedColumnName = "playerUuid"),
+            @JoinColumn(name = "job_name", referencedColumnName = "jobName")})
     private List<JobPlayerTalentProgressionEntity> talentProgressions;
 }
