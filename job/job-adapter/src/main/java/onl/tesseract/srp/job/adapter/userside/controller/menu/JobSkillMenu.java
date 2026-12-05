@@ -2,13 +2,16 @@ package onl.tesseract.srp.job.adapter.userside.controller.menu;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextDecoration;
 import onl.tesseract.lib.itembuilder.ItemBuilder;
-import onl.tesseract.lib.menu.InventoryHeadIcons;
-import onl.tesseract.lib.menu.MenuSize;
 import onl.tesseract.lib.itembuilder.ItemLoreBuilder;
-import onl.tesseract.srp.common.adapter.userside.menu.BiMenu;
-import onl.tesseract.srp.job.domain.model.Job;
+import onl.tesseract.lib.menu.MenuSize;
+import onl.tesseract.srp.common.adapter.userside.menu.CustomMenuButton;
+import onl.tesseract.srp.common.adapter.userside.menu.ItemAdderBiMenu;
 import onl.tesseract.srp.common.domain.model.PlayerId;
+import onl.tesseract.srp.common.domain.model.item.MaterialName;
+import onl.tesseract.srp.customitem.domain.port.userside.CustomItemService;
+import onl.tesseract.srp.job.domain.model.Job;
 import onl.tesseract.srp.job.domain.model.talent.Talent;
 import onl.tesseract.srp.job.domain.model.talenttree.Arrow;
 import onl.tesseract.srp.job.domain.model.talenttree.CellType;
@@ -19,29 +22,60 @@ import onl.tesseract.srp.job.domain.port.userside.JobPlayerProgressionService;
 import onl.tesseract.srp.job.domain.port.userside.JobTalentTreeService;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemFlag;
+import org.bukkit.inventory.ItemStack;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-public class JobSkillMenu extends BiMenu {
+import java.util.Optional;
+import java.util.stream.IntStream;
+
+/**
+ * Menu de l'arbre de talents d'un métier.
+ * <p>
+ * L'inventaire du haut affiche une fenêtre de six rangées sur neuf colonnes de l'arbre, la racine en bas,
+ * sur le fond ItemsAdder {@value #BACKGROUND_ID}. L'inventaire du joueur sert de barre de navigation :
+ * une croix de défilement dans les quatre directions autour d'un résumé des points de talent, et un bouton
+ * pour fermer.
+ */
+public class JobSkillMenu extends ItemAdderBiMenu {
     private static final Logger LOGGER = LoggerFactory.getLogger(JobSkillMenu.class);
+
+    private static final String BACKGROUND_ID = "tesseract:job_skill_menu";
+    private static final int TITLE_OFFSET = 10;
+
+    private static final int VISIBLE_ROWS = 6;
+    private static final int VISIBLE_COLUMNS = 9;
+    private static final Material DEFAULT_TALENT_ICON = Material.RABBIT_FOOT;
+
+    private static final int SCROLL_UP_INDEX = 13;
+    private static final int SCROLL_LEFT_INDEX = 21;
+    private static final int INFORMATION_INDEX = 22;
+    private static final int SCROLL_RIGHT_INDEX = 23;
+    private static final int SCROLL_DOWN_INDEX = 31;
+    private static final int CLOSE_INDEX = 35;
 
     private final PlayerId playerId;
     private final Job job;
     private final JobTalentTreeService jobTalentTreeService;
     private final JobPlayerProgressionService jobPlayerProgressionService;
+    private final CustomItemService customItemService;
 
     private TalentTree talentTree;
-    private int scroll;
+    private int rowOffset;
+    private int columnOffset;
 
     public JobSkillMenu(PlayerId playerId,
                         Job job,
                         JobTalentTreeService jobTalentTreeService,
-                        JobPlayerProgressionService jobPlayerProgressionService) {
-        super(MenuSize.Six, Component.text("Compétences"), null);
+                        JobPlayerProgressionService jobPlayerProgressionService,
+                        CustomItemService customItemService) {
+        super(MenuSize.Six, BACKGROUND_ID, job.jobDisplayName().value(), null, TITLE_OFFSET);
         this.playerId = playerId;
         this.job = job;
         this.jobTalentTreeService = jobTalentTreeService;
         this.jobPlayerProgressionService = jobPlayerProgressionService;
+        this.customItemService = customItemService;
     }
 
     @Override
@@ -58,60 +92,134 @@ public class JobSkillMenu extends BiMenu {
             return;
         }
 
-        openScroll(0);
+        showWindow(0, initialColumnOffset());
     }
 
-    private void openScroll(int scroll) {
+    /**
+     * Donne la première colonne affichée à l'ouverture : celle qui centre la racine de l'arbre.
+     */
+    private int initialColumnOffset() {
+        CellType[][] matrix = talentTree.matrix();
+        int rootColumn = matrix.length == 0 ? 0 : IntStream.range(0, matrix[0].length)
+                .filter(column -> matrix[0][column] instanceof RootCell)
+                .findFirst()
+                .orElse(0);
+        return clamp(rootColumn - VISIBLE_COLUMNS / 2, maxColumnOffset());
+    }
+
+    private void showWindow(int rowOffset, int columnOffset) {
         clearTop();
-        this.scroll = scroll;
+        this.rowOffset = clamp(rowOffset, maxRowOffset());
+        this.columnOffset = clamp(columnOffset, maxColumnOffset());
 
         CellType[][] matrix = talentTree.matrix();
-        int maxHeight = Math.min(matrix.length, 6 + scroll);
-        for (int row = scroll; row < maxHeight; row++) {
-            for (int column = 0; column < matrix[row].length; column++) {
-                int index = column + ((5 - (row - scroll)) * 9);
+        int lastRow = Math.min(matrix.length, this.rowOffset + VISIBLE_ROWS);
+        for (int row = this.rowOffset; row < lastRow; row++) {
+            int lastColumn = Math.min(matrix[row].length, this.columnOffset + VISIBLE_COLUMNS);
+            for (int column = this.columnOffset; column < lastColumn; column++) {
+                int index = (column - this.columnOffset)
+                        + ((VISIBLE_ROWS - 1 - (row - this.rowOffset)) * VISIBLE_COLUMNS);
                 placeCell(matrix[row][column], index);
             }
         }
 
-        addBottomButton(13, new ItemBuilder(Material.PLAYER_HEAD)
-                .customHead(InventoryHeadIcons.UP_ARROW.getData(), null)
-                .name("Monter", NamedTextColor.GRAY)
-                .build(), event -> {
-            if (this.scroll < talentTree.matrix().length - 1) {
-                openScroll(this.scroll + 1);
-            }
-        });
+        placeNavigation();
+    }
 
-        addBottomButton(21, new ItemBuilder(Material.PLAYER_HEAD)
-                .customHead(InventoryHeadIcons.LEFT_ARROW_LOG.getData(), null)
-                .name("Gauche", NamedTextColor.GRAY)
-                .build(), null);
+    private static int clamp(int value, int max) {
+        return Math.max(0, Math.min(value, max));
+    }
 
-        addBottomButton(23, new ItemBuilder(Material.PLAYER_HEAD)
-                .customHead(InventoryHeadIcons.RIGHT_ARROW_LOG.getData(), null)
-                .name("Droite", NamedTextColor.GRAY)
-                .build(), null);
+    private int treeHeight() {
+        return talentTree.matrix().length;
+    }
 
-        addBottomButton(31, new ItemBuilder(Material.PLAYER_HEAD)
-                .customHead(InventoryHeadIcons.DOWN_ARROW.getData(), null)
-                .name("Descendre", NamedTextColor.GRAY)
-                .build(), event -> {
-            if (this.scroll > 0) {
-                openScroll(this.scroll - 1);
-            }
-        });
+    private int treeWidth() {
+        CellType[][] matrix = talentTree.matrix();
+        return matrix.length == 0 ? 0 : matrix[0].length;
+    }
+
+    private int maxRowOffset() {
+        return Math.max(0, treeHeight() - VISIBLE_ROWS);
+    }
+
+    private int maxColumnOffset() {
+        return Math.max(0, treeWidth() - VISIBLE_COLUMNS);
+    }
+
+    private void placeNavigation() {
+        placeScrollButton(SCROLL_UP_INDEX, CustomMenuButton.MENU_UP_ARROW_BUTTON, "Monter",
+                "Affiche les talents plus avancés", rowOffset < maxRowOffset(), 1, 0);
+        placeScrollButton(SCROLL_DOWN_INDEX, CustomMenuButton.MENU_DOWN_ARROW_BUTTON, "Descendre",
+                "Revient vers la racine de l'arbre", rowOffset > 0, -1, 0);
+        placeScrollButton(SCROLL_LEFT_INDEX, CustomMenuButton.MENU_LEFT_ARROW_BUTTON, "Gauche",
+                "Affiche les branches de gauche", columnOffset > 0, 0, -1);
+        placeScrollButton(SCROLL_RIGHT_INDEX, CustomMenuButton.MENU_RIGHT_ARROW_BUTTON, "Droite",
+                "Affiche les branches de droite", columnOffset < maxColumnOffset(), 0, 1);
+
+        addBottomButton(INFORMATION_INDEX, informationItem(), null);
+
+        addBottomButton(CLOSE_INDEX, new ItemBuilder(getCustomButtonItemStack(CustomMenuButton.MENU_CLOSE2_BUTTON))
+                .name("Fermer", NamedTextColor.RED)
+                .lore(new ItemLoreBuilder().get())
+                .build(), event -> close());
+    }
+
+    /**
+     * Place une flèche de défilement, masquée quand la fenêtre est déjà au bord de l'arbre dans ce sens.
+     */
+    private void placeScrollButton(int index,
+                                   CustomMenuButton button,
+                                   String name,
+                                   String description,
+                                   boolean enabled,
+                                   int rowStep,
+                                   int columnStep) {
+        ItemStack item = new ItemBuilder(getCustomButtonItemStack(button))
+                .name(name, NamedTextColor.GRAY)
+                .lore(new ItemLoreBuilder().append(description, NamedTextColor.DARK_GRAY).get())
+                .build()
+                .asQuantity(enabled ? 1 : 0);
+        addBottomButton(index, item, event -> showWindow(rowOffset + rowStep, columnOffset + columnStep));
+    }
+
+    private ItemStack informationItem() {
+        ItemLoreBuilder lore = new ItemLoreBuilder()
+                .newline()
+                .addField("Points de talent", String.valueOf(
+                        jobPlayerProgressionService.getAvailableTalentPoints(playerId, job.jobName())
+                ), NamedTextColor.AQUA)
+                .newline()
+                .addField("Rangées", visibleRange(rowOffset, VISIBLE_ROWS, treeHeight()), NamedTextColor.WHITE)
+                .newline()
+                .addField("Colonnes", visibleRange(columnOffset, VISIBLE_COLUMNS, treeWidth()), NamedTextColor.WHITE)
+                .newline()
+                .newline();
+        for (TalentDisplayState state : TalentDisplayState.values()) {
+            lore.append("■ ", state.color()).append(state.label(), NamedTextColor.GRAY).newline();
+        }
+
+        return new ItemBuilder(getCustomButtonItemStack(CustomMenuButton.MENU_INFORMATION_BUTTON))
+                .name(job.jobDisplayName().value(), NamedTextColor.GOLD, TextDecoration.BOLD)
+                .lore(lore.get())
+                .build();
+    }
+
+    private static String visibleRange(int offset, int visible, int total) {
+        return (offset + 1) + " à " + Math.min(total, offset + visible) + " sur " + total;
     }
 
     private void placeCell(CellType cellType, int index) {
         if (cellType instanceof Arrow arrow) {
-            addButton(index, new ItemBuilder(Material.STONE_BUTTON)
+            addButton(index, new ItemBuilder(getCustomButtonItemStack(JobTreeArrowButton.of(arrow.type())))
                     .name(" ")
-                    .customModelData(JobArrowModelData.of(arrow.type()))
+                    .lore(new ItemLoreBuilder().get())
                     .build());
         } else if (cellType instanceof RootCell) {
             addButton(index, new ItemBuilder(Material.DIAMOND_PICKAXE)
-                    .name(job.jobDisplayName().value())
+                    .name(job.jobDisplayName().value(), NamedTextColor.GOLD, TextDecoration.BOLD)
+                    .lore(new ItemLoreBuilder().append("Racine de l'arbre de talents", NamedTextColor.GRAY).get())
+                    .flags(ItemFlag.HIDE_ATTRIBUTES)
                     .build());
         } else if (cellType instanceof SkillCell skillCell) {
             job.talents().findByName(skillCell.talent()).ifPresentOrElse(
@@ -127,36 +235,57 @@ public class JobSkillMenu extends BiMenu {
     }
 
     private void placeTalent(Talent talent, int index) {
+        int level = jobPlayerProgressionService.getTalentLevel(playerId, job.jobName(), talent.name());
+        TalentDisplayState state = displayState(talent, level);
+
         ItemLoreBuilder lore = new ItemLoreBuilder()
                 .newline()
-                .append(JobBonusDescription.of(talent.bonus()))
-                .newline();
-
-        if (jobPlayerProgressionService.getTalentLevel(
-                playerId, job.jobName(), talent.name()) > 0) {
-            lore.append("Acquis", NamedTextColor.GREEN);
-        } else {
-            NamedTextColor color = jobPlayerProgressionService.canBuyUpgrade(
+                .append(JobBonusDescription.of(talent.bonus()), NamedTextColor.GRAY)
+                .newline()
+                .newline()
+                .addField("Niveau", level + " / " + talent.maxLevel(), NamedTextColor.WHITE);
+        if (state != TalentDisplayState.MAXED) {
+            lore.newline().addField("Coût", jobPlayerProgressionService.getTalentCost(
                     playerId, job.jobName(), talent
-            ) ? NamedTextColor.BLUE : NamedTextColor.RED;
-            lore.append("Coût", color)
-                    .append(" : " + jobPlayerProgressionService.getTalentCost(
-                            playerId, job.jobName(), talent
-                    ), NamedTextColor.GRAY);
-            if (!jobPlayerProgressionService.isAvailable(
-                    playerId, job.jobName(), talent
-            )) {
-                lore.newline().append("Bloqué", NamedTextColor.RED);
-            }
+            ) + " point(s)", state == TalentDisplayState.UPGRADABLE ? NamedTextColor.GREEN : NamedTextColor.RED);
         }
+        lore.newline().newline().append(state.label(), state.color());
 
-        addButton(index, new ItemBuilder(Material.RABBIT_FOOT)
-                .name(talent.name().value())
+        addButton(index, new ItemBuilder(talentIcon(talent))
+                .name(talent.name().value(), state.color())
                 .lore(lore.get())
+                .enchanted(level > 0)
+                .flags(ItemFlag.HIDE_ATTRIBUTES)
                 .build(), event -> {
-            if (jobPlayerProgressionService.upgradeSkill(playerId, talent)) {
-                openScroll(this.scroll);
+            if (state == TalentDisplayState.UPGRADABLE
+                    && jobPlayerProgressionService.upgradeSkill(playerId, talent)) {
+                showWindow(rowOffset, columnOffset);
             }
         });
+    }
+
+    private TalentDisplayState displayState(Talent talent, int level) {
+        if (level >= talent.maxLevel()) {
+            return TalentDisplayState.MAXED;
+        }
+        if (!jobPlayerProgressionService.isAvailable(playerId, job.jobName(), talent)) {
+            return TalentDisplayState.LOCKED;
+        }
+        return jobPlayerProgressionService.canBuyUpgrade(playerId, job.jobName(), talent)
+                ? TalentDisplayState.UPGRADABLE
+                : TalentDisplayState.TOO_EXPENSIVE;
+    }
+
+    /**
+     * Donne l'objet configuré pour le talent : l'item ItemsAdder s'il s'agit d'un matériau custom
+     * (comme le titane), sinon l'item vanilla du même nom. Une patte de lapin le remplace s'il est absent ou inconnu.
+     */
+    private ItemStack talentIcon(Talent talent) {
+        return Optional.ofNullable(talent.item())
+                .map(item -> item.value())
+                .filter(name -> !name.isBlank())
+                .flatMap(name -> Optional.ofNullable(customItemService.getItemStack(new MaterialName(name))))
+                .filter(item -> !item.getType().isAir())
+                .orElseGet(() -> new ItemStack(DEFAULT_TALENT_ICON));
     }
 }
