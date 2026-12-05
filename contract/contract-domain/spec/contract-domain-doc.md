@@ -16,7 +16,7 @@ onl.tesseract.srp.contract.domain
     │                 ContractConfigRepository, ContractScrollPort, PlayerMaterialPort,
     │                 DailyTicketQuotaPort, JobMoneyBonusPort, PaymentPort
     └── userside/     ContractPurchaseService, ContractDeliveryService, ContractTicketService,
-                      ContractExpirationService, ContractGenerator
+                      ContractExpirationService, ContractScrollService, ContractGenerator
 ```
 
 ```mermaid
@@ -163,6 +163,15 @@ Le service reçoit `ContractRepository` et une `Clock`.
 - `purgeExpired()` supprime les contrats dont l'échéance est atteinte et renvoie leur nombre.
 - `isScrollValid(contractId)` est vrai si le contrat existe et n'a pas expiré. Un parchemin dont le contrat a disparu est donc invalide.
 
+### 4.5 `ContractScrollService`
+
+Point d'entrée des autres modules, comme l'hôtel des ventes, sur les parchemins. Un parchemin est un simple item qui porte l'identifiant de son contrat : il change de main librement, et le joueur indiqué n'est que celui dont on lit ou modifie l'inventaire. Le service reçoit `ContractRepository`, `ContractScrollPort` et une `Clock`.
+
+- `findValidContract(contractId)` renvoie le contrat s'il existe et n'a pas expiré.
+- `findValidContractsByHolder(player)` renvoie les contrats encore valides des parchemins que le joueur porte.
+- `hasScroll`, `canReceiveScroll` et `removeScroll` délèguent au port.
+- `giveScroll(player, contractId)` recrée le parchemin ; il lève `ContractNotFoundException` si le contrat n'existe plus.
+
 ## 5. Ports `serverside`
 
 | Port | Méthodes | Rôle |
@@ -173,7 +182,7 @@ Le service reçoit `ContractRepository` et une `Clock`.
 | `JobMoneyBonusPort` | `getMoneyBonusRate(player, client, material)` | taux de bonus d'argent du joueur (0,05 pour 5 %) |
 | `PaymentPort` | `pay(player, MoneyValue)` | versement ; lève `PaymentFailedException` si refusé |
 | `PlayerMaterialPort` | `countAtLeast`, `removeAtLeast` | matériaux du joueur à une qualité minimale ; le retrait lève `NotEnoughMaterialException` si le stock manque |
-| `ContractScrollPort` | `canReceiveScroll`, `giveScroll`, `hasScroll`, `removeScroll` | parchemin physique ; `false` si le joueur est hors ligne |
+| `ContractScrollPort` | `canReceiveScroll`, `giveScroll`, `hasScroll`, `removeScroll`, `findScrollsByPlayer` | parchemin physique ; `false` si le joueur est hors ligne |
 | `ContractCatalogRepository` | `findAllCatalogItems`, `getUnitValue(material, quality)` | catalogue et valeur unitaire d'un matériau |
 | `ContractConfigRepository` | `getScrollLifetime` | durée de vie d'un parchemin |
 
@@ -207,6 +216,7 @@ Chaque règle métier a un test JUnit 5 + Mockito dans `src/test`, nommé `metho
 | `ContractDeliveryServiceTest` | 12 | ordre des refus, retraits, suppression, bonus du livreur |
 | `ContractTicketServiceTest` | 10 | solde, quota, dépense, don staff, renouvellement |
 | `ContractExpirationServiceTest` | 4 | purge, validité d'un parchemin |
+| `ContractScrollServiceTest` | 4 | contrats valides, parchemins portés, recréation d'un parchemin |
 
 Sous JDK 26, Mockito a besoin de `-Dnet.bytebuddy.experimental=true`, que le `pom.xml` configure dans `argLine` de Surefire.
 
