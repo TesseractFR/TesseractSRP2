@@ -4,6 +4,7 @@ import onl.tesseract.commandBuilder.CommandContext;
 import onl.tesseract.commandBuilder.annotation.Command;
 import onl.tesseract.srp.common.adapter.SrpCommandInstanceProvider;
 import onl.tesseract.srp.common.domain.model.PlayerId;
+import onl.tesseract.srp.customitem.domain.port.userside.CustomItemService;
 import onl.tesseract.srp.job.adapter.userside.controller.menu.JobSelectionMenu;
 import onl.tesseract.srp.job.adapter.userside.controller.menu.JobSkillMenu;
 import onl.tesseract.srp.job.domain.port.userside.JobPlayerProgressionService;
@@ -18,13 +19,15 @@ public class JobSkillCommand extends CommandContext {
     private final JobCatalogService jobCatalogService;
     private final JobPlayerProgressionService jobPlayerProgressionService;
     private final JobTalentTreeService jobTalentTreeService;
+    private final CustomItemService customItemService;
 
 
-    public JobSkillCommand(SrpCommandInstanceProvider provider, JobCatalogService jobCatalogService, JobPlayerProgressionService jobPlayerProgressionService, JobTalentTreeService jobTalentTreeService) {
+    public JobSkillCommand(SrpCommandInstanceProvider provider, JobCatalogService jobCatalogService, JobPlayerProgressionService jobPlayerProgressionService, JobTalentTreeService jobTalentTreeService, CustomItemService customItemService) {
         super(provider);
         this.jobCatalogService = jobCatalogService;
         this.jobPlayerProgressionService = jobPlayerProgressionService;
         this.jobTalentTreeService = jobTalentTreeService;
+        this.customItemService = customItemService;
     }
 
     @Command
@@ -36,7 +39,8 @@ public class JobSkillCommand extends CommandContext {
                         new PlayerId(viewer.getUniqueId()),
                         job,
                         jobTalentTreeService,
-                        jobPlayerProgressionService
+                        jobPlayerProgressionService,
+                        customItemService
                 ).open(viewer)
         ).open(sender);
     }

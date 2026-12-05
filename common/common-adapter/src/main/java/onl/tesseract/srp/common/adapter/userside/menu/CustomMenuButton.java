@@ -21,7 +21,16 @@ public enum CustomMenuButton {
     MENU_RECIPE_BOOK_BUTTON("menu_recipe_book_button"),
     MENU_STRUCTURE_INFO_BUTTON("menu_structure_info_button"),
     MENU_INFORMATION_BUTTON("menu_information_button"),
-    MENU_CONTRACT_SCROLL_BUTTON("contract_scroll")
+    MENU_CONTRACT_SCROLL_BUTTON("contract_scroll"),
+    JOB_TREE_ARROW_TOP_RIGHT("job_tree_arrow_top_right"),
+    JOB_TREE_ARROW_TOP_LEFT("job_tree_arrow_top_left"),
+    JOB_TREE_ARROW_HORIZONTAL("job_tree_arrow_horizontal"),
+    JOB_TREE_ARROW_VERTICAL("job_tree_arrow_vertical"),
+    JOB_TREE_ARROW_T("job_tree_arrow_t"),
+    JOB_TREE_ARROW_CROSS("job_tree_arrow_cross"),
+    JOB_TREE_ARROW_REVERSED_T("job_tree_arrow_reversed_t"),
+    JOB_TREE_ARROW_RIGHT_T("job_tree_arrow_right_t"),
+    JOB_TREE_ARROW_LEFT_T("job_tree_arrow_left_t")
     ;
     private final static String TESSERACT_BASE = "tesseract:";
     private final ItemTag itemTag;

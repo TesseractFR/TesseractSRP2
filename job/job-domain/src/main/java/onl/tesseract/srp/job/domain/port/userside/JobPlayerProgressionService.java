@@ -71,6 +71,17 @@ public class JobPlayerProgressionService {
     }
 
 
+    /**
+     * Donne le nombre de points de talent que le joueur peut encore dépenser dans un métier.
+     *
+     * @param playerId le joueur
+     * @param jobName  le métier
+     * @return les points de talent disponibles
+     */
+    public int getAvailableTalentPoints(PlayerId playerId, JobName jobName) {
+        return getJobProgression(playerId, jobName).availableTalentPoint();
+    }
+
     private PlayerJobProgression getJobProgression(PlayerId playerId, JobName jobName) {
         return jobPlayerProgressionRepository.getPlayerJobProgression(playerId, jobName);
     }
