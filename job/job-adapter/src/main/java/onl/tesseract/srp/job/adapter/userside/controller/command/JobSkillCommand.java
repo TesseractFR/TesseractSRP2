@@ -6,8 +6,10 @@ import onl.tesseract.srp.common.adapter.SrpCommandInstanceProvider;
 import onl.tesseract.srp.common.domain.model.PlayerId;
 import onl.tesseract.srp.job.adapter.userside.controller.menu.JobSelectionMenu;
 import onl.tesseract.srp.job.adapter.userside.controller.menu.JobSkillMenu;
+import onl.tesseract.srp.job.adapter.userside.controller.message.JobMessageFormatter;
 import onl.tesseract.srp.job.domain.port.userside.JobPlayerProgressionService;
 import onl.tesseract.srp.job.domain.port.userside.JobCatalogService;
+import onl.tesseract.srp.job.domain.port.userside.JobTalentPurchaseService;
 import onl.tesseract.srp.job.domain.port.userside.JobTalentTreeService;
 import org.bukkit.entity.Player;
 import org.springframework.stereotype.Component;
@@ -18,13 +20,21 @@ public class JobSkillCommand extends CommandContext {
     private final JobCatalogService jobCatalogService;
     private final JobPlayerProgressionService jobPlayerProgressionService;
     private final JobTalentTreeService jobTalentTreeService;
+    private final JobTalentPurchaseService jobTalentPurchaseService;
+    private final JobMessageFormatter jobMessageFormatter;
 
-
-    public JobSkillCommand(SrpCommandInstanceProvider provider, JobCatalogService jobCatalogService, JobPlayerProgressionService jobPlayerProgressionService, JobTalentTreeService jobTalentTreeService) {
+    public JobSkillCommand(SrpCommandInstanceProvider provider,
+                           JobCatalogService jobCatalogService,
+                           JobPlayerProgressionService jobPlayerProgressionService,
+                           JobTalentTreeService jobTalentTreeService,
+                           JobTalentPurchaseService jobTalentPurchaseService,
+                           JobMessageFormatter jobMessageFormatter) {
         super(provider);
         this.jobCatalogService = jobCatalogService;
         this.jobPlayerProgressionService = jobPlayerProgressionService;
         this.jobTalentTreeService = jobTalentTreeService;
+        this.jobTalentPurchaseService = jobTalentPurchaseService;
+        this.jobMessageFormatter = jobMessageFormatter;
     }
 
     @Command
@@ -36,7 +46,9 @@ public class JobSkillCommand extends CommandContext {
                         new PlayerId(viewer.getUniqueId()),
                         job,
                         jobTalentTreeService,
-                        jobPlayerProgressionService
+                        jobPlayerProgressionService,
+                        jobTalentPurchaseService,
+                        jobMessageFormatter
                 ).open(viewer)
         ).open(sender);
     }

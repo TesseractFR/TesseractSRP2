@@ -1,48 +1,59 @@
 package onl.tesseract.srp.job.adapter.serverside;
 
-import onl.tesseract.srp.job.domain.model.Job;
 import onl.tesseract.srp.job.domain.model.JobName;
 import onl.tesseract.srp.job.domain.model.talent.TalentName;
 import onl.tesseract.srp.job.domain.model.talenttree.*;
 import onl.tesseract.srp.job.domain.port.serverside.JobTalentTreeRepository;
 import org.springframework.stereotype.Component;
 
-import java.nio.file.Path;
-import java.nio.file.Files;
 import java.io.IOException;
-import java.util.HashMap;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
+/**
+ * Lit l'arbre de talents d'un métier dans {@code plugins/Tesseract/job/<métier>.skills}. Chaque arbre est lu une
+ * seule fois, puis gardé en mémoire jusqu'à l'arrêt du serveur : pas de rechargement à chaud (D11).
+ */
 @Component
 public class YamlJobTalentTreeRepository implements JobTalentTreeRepository {
 
-    private final static Path JOB_DIRECTORY = Path.of("plugins/Tesseract/job");
-    private final static String FILE_EXT = ".skills";
+    private static final Path JOB_DIRECTORY = Path.of("plugins/Tesseract/job");
+    private static final String FILE_EXTENSION = ".skills";
 
-    private final static Map<JobName, TalentTree> skillTrees = new HashMap<>();
+    private final Map<JobName, TalentTree> talentTrees = new ConcurrentHashMap<>();
 
     @Override
-    public TalentTree getTalentTree(JobName jobName) {
-        if (skillTrees.containsKey(jobName) && false) {
-            return skillTrees.get(jobName);
+    public Optional<TalentTree> findTalentTree(JobName jobName) {
+        return Optional.ofNullable(talentTrees.get(jobName))
+                .or(() -> readTalentTree(jobName));
+    }
+
+    private Optional<TalentTree> readTalentTree(JobName jobName) {
+        Path file = JOB_DIRECTORY.resolve(jobName.value() + FILE_EXTENSION);
+        if (!Files.exists(file)) {
+            return Optional.empty();
         }
-        if (jobName == null) {
-            throw new IllegalArgumentException("jobName cannot be null");
+        TalentTree talentTree = parseTalentTree(readLines(file));
+        talentTrees.put(jobName, talentTree);
+        return Optional.of(talentTree);
+    }
+
+    private static List<String> readLines(Path file) {
+        try {
+            return Files.readAllLines(file);
+        } catch (IOException exception) {
+            throw new UncheckedIOException("Lecture impossible de l'arbre de talents " + file, exception);
         }
-        Path file = JOB_DIRECTORY.resolve(jobName.value() + FILE_EXT);
-        if(!Files.exists(file)){
-            throw new IllegalArgumentException("Fichier non trouvé: " + file);
-        }
-        List<String> content;
-        try{
-             content = Files.readAllLines(file);
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
-        content = content.stream()
+    }
+
+    private TalentTree parseTalentTree(List<String> lines) {
+        List<String> content = lines.stream()
                 .map(l->l.replace("\r","")
                         .replace("\n",""))
                 .toList();
@@ -59,10 +70,7 @@ public class YamlJobTalentTreeRepository implements JobTalentTreeRepository {
                         arr -> new TalentName(arr[1])
                 ));
 
-        CellType[][] grid2D = parseGraphToGrid(graph,talentNameMap);
-        TalentTree skillTree = new TalentTree(grid2D);
-        skillTrees.put(jobName, skillTree);
-        return skillTree;
+        return new TalentTree(parseGraphToGrid(graph, talentNameMap));
     }
 
     private CellType[][] parseGraphToGrid(List<String> graphLines, Map<Character, TalentName> talentNameMap) {

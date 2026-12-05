@@ -3,17 +3,18 @@ package onl.tesseract.srp.job.domain.port.serverside;
 import onl.tesseract.srp.job.domain.model.JobName;
 import onl.tesseract.srp.job.domain.model.talenttree.TalentTree;
 
+import java.util.Optional;
+
 /**
  * Port de lecture de l'arbre de talents d'un métier, c'est-à-dire sa disposition dans le menu.
  */
 public interface JobTalentTreeRepository {
 
     /**
-     * Lit l'arbre de talents d'un métier.
+     * Cherche l'arbre de talents d'un métier.
      *
      * @param jobName le métier
-     * @return l'arbre de talents, jamais {@code null}
-     * @throws IllegalArgumentException si {@code jobName} est {@code null} ou si la définition de l'arbre est introuvable
+     * @return l'arbre de talents, ou vide si aucun arbre n'est défini pour ce métier
      */
-    TalentTree getTalentTree(JobName jobName);
+    Optional<TalentTree> findTalentTree(JobName jobName);
 }

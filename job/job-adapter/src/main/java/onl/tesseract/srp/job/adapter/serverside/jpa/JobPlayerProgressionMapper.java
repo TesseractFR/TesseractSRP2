@@ -21,8 +21,9 @@ public final class JobPlayerProgressionMapper {
     }
 
     /**
-     * Construit la progression du domaine à partir de son entité. L'entité ne stocke pas encore le niveau ni
-     * l'expérience : la progression lue est au niveau 1, sans expérience.
+     * Construit la progression du domaine à partir de son entité. Les colonnes du niveau et de l'expérience ont
+     * été ajoutées à une table qui avait déjà des lignes : MySQL les a remplies de 0, et un niveau 0 est lu
+     * comme le niveau 1, celui de départ.
      *
      * @param entity l'entité lue en base
      * @return la progression correspondante
@@ -31,8 +32,8 @@ public final class JobPlayerProgressionMapper {
         return new PlayerJobProgression(
                 new PlayerId(entity.getId().getPlayerUuid()),
                 new JobName(entity.getId().getJobName()),
-                JobLevel.FIRST,
-                JobExperience.NONE,
+                new JobLevel(Math.max(entity.getLevel(), JobLevel.FIRST.value())),
+                new JobExperience(entity.getExperience()),
                 new TalentPoints(entity.getAvailableTalentPoint()),
                 entity.getTalentProgressions().stream()
                         .collect(Collectors.toMap(
@@ -41,8 +42,8 @@ public final class JobPlayerProgressionMapper {
     }
 
     /**
-     * Construit l'entité d'une progression du domaine. L'entité ne stocke pas encore le niveau ni l'expérience ;
-     * le total de points vaut le niveau, puisque chaque niveau rapporte 1 point.
+     * Construit l'entité d'une progression du domaine. Le total de points n'est plus lu, mais sa colonne est
+     * toujours remplie : il vaut le niveau, puisque chaque niveau rapporte 1 point.
      *
      * @param progression la progression à enregistrer
      * @return l'entité correspondante
@@ -52,9 +53,27 @@ public final class JobPlayerProgressionMapper {
                 new JobPlayerProgressionEntityKey(progression.getPlayerId().value(), progression.getJobName().value()),
                 progression.getAvailableTalentPoints().value(),
                 progression.getLevel().value(),
+                progression.getLevel().value(),
+                progression.getExperience().value(),
                 progression.getTalentLevels().entrySet().stream()
                         .map(talentLevel -> new JobPlayerTalentProgressionEntity(
                                 talentLevel.getKey().value(), talentLevel.getValue()))
                         .collect(Collectors.toCollection(ArrayList::new)));
+    }
+
+    /**
+     * Copie une progression, pour que le cache ne partage jamais un objet avec ceux qui la modifient.
+     *
+     * @param progression la progression à copier
+     * @return une progression égale et indépendante
+     */
+    public static PlayerJobProgression copyOf(PlayerJobProgression progression) {
+        return new PlayerJobProgression(
+                progression.getPlayerId(),
+                progression.getJobName(),
+                progression.getLevel(),
+                progression.getExperience(),
+                progression.getAvailableTalentPoints(),
+                progression.getTalentLevels());
     }
 }

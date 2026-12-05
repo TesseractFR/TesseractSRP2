@@ -4,6 +4,9 @@ import onl.tesseract.srp.job.domain.model.JobName;
 import onl.tesseract.srp.job.domain.model.talenttree.TalentTree;
 import onl.tesseract.srp.job.domain.port.serverside.JobTalentTreeRepository;
 
+import java.util.Objects;
+import java.util.Optional;
+
 /**
  * Donne accès à l'arbre de talents des métiers.
  */
@@ -12,17 +15,16 @@ public class JobTalentTreeService {
     private final JobTalentTreeRepository jobTalentTreeRepository;
 
     public JobTalentTreeService(JobTalentTreeRepository jobTalentTreeRepository) {
-        this.jobTalentTreeRepository = jobTalentTreeRepository;
+        this.jobTalentTreeRepository = Objects.requireNonNull(jobTalentTreeRepository);
     }
 
     /**
-     * Lit l'arbre de talents d'un métier.
+     * Cherche l'arbre de talents d'un métier.
      *
      * @param jobName le métier
-     * @return l'arbre de talents, jamais {@code null}
-     * @throws IllegalArgumentException si {@code jobName} est {@code null} ou si la définition de l'arbre est introuvable
+     * @return l'arbre de talents, ou vide si aucun arbre n'est défini pour ce métier
      */
-    public TalentTree getTalentTree(JobName jobName) {
-        return jobTalentTreeRepository.getTalentTree(jobName);
+    public Optional<TalentTree> findTalentTree(JobName jobName) {
+        return jobTalentTreeRepository.findTalentTree(jobName);
     }
 }

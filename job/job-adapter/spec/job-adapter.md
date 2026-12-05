@@ -2,39 +2,53 @@
 
 ## Périmètre
 
-L’adaptateur relie les services du domaine des métiers aux fichiers du serveur, à JPA, aux objets personnalisés et à Bukkit. `JobProvider` assemble `JobTalentTreeService`, `JobPlayerProgressionService`, `JobCatalogService`, `JobTalentBonusService` et `JobHarvestService` avec les dépôts correspondants.
+L'adaptateur relie les services du domaine des métiers aux fichiers du serveur, à JPA, aux objets personnalisés et à Bukkit. `JobProvider` assemble `JobTalentTreeService`, `JobPlayerProgressionService`, `JobCatalogService`, `JobTalentBonusService`, `JobTalentPurchaseService`, `JobExperienceService` et `JobHarvestService` avec les dépôts correspondants et l'`EventPublisher` commun.
 
 ```mermaid
 flowchart LR
     YAML[plugins/Tesseract/job/*.yaml et *.skills] --> S[Services job-domain]
-    Bukkit[Commandes / casse de blocs] --> S
+    Bukkit[Commandes / menus / casse de blocs] --> S
     S --> JPA[JPA progressions]
     S --> ITEMS[CustomItemService]
 ```
 
 ## Chargement de métiers et talents
 
-`YamlJobRepository` lit les fichiers `*.yaml` directement sous `plugins/Tesseract/job` et met les `Job` en cache à la première lecture. Les champs lus sont `name`, `display-name`, `talents` et `break`.
+`YamlJobRepository` lit les fichiers `*.yaml` directement sous `plugins/Tesseract/job` et met les `Job` en cache à la première lecture, sans rechargement à chaud. Les champs lus sont `name`, `display-name`, `progression` (`xp-per-level`, 100 par défaut ; `max-level`, 50 par défaut), `items`, `talents` et `break`. Un métier dont la configuration est refusée par le modèle n'est pas chargé, avec une erreur qui nomme le fichier ; les autres se chargent.
 
-Chaque entrée de talent fournit sa clé/nom, `maxLevel` (défaut 1), `bonus`, `parents`, `prices`, `item` et `values`. La liste `prices` est indexée en niveaux à partir de 1. Chaque entrée `break` associe un nom de matériau source à la liste des matériaux de sortie; le type de source est fixé à `BLOCK`. `findAll` retourne une copie immuable de la collection des valeurs. La map est uniquement chargée lorsqu’elle est vide et n’est pas rechargée dynamiquement.
+Chaque entrée de talent fournit sa clé (nom), `maxLevel` (défaut 1), `bonus`, `parents`, `prices`, `item` et `values`. La liste `prices` est indexée en niveaux à partir de 1. Chaque entrée `break` associe un nom de matériau source à la liste des objets de sortie.
 
-`YamlJobTalentTreeRepository` lit `plugins/Tesseract/job/<jobName>.skills`. Les lignes de correspondance caractère=talent précèdent les lignes du dessin; le dessin se termine à `END`. Il construit une matrice de cellules avec cases vides, racine, cellules de talent et flèches typées. Un fichier absent ou un nom nul déclenche `IllegalArgumentException`; les erreurs de lecture deviennent `RuntimeException`. Bien qu’une map statique soit présente, la condition de cache contient `&& false`, donc le fichier est relu à chaque appel.
+`YamlJobTalentTreeRepository` lit `plugins/Tesseract/job/<métier>.skills`, nom du métier en minuscules (le fichier du mineur est `mineur.skills`). Les lignes `caractère=talent` précèdent le dessin, qui se termine à `END` ; `ROOT` désigne la racine. Le dessin devient une matrice de cases vides, racine, talents et flèches. Un arbre est lu une seule fois puis gardé en mémoire jusqu'à l'arrêt du serveur. Un métier sans fichier n'a pas d'arbre (`Optional` vide) ; une erreur de lecture du fichier lève `UncheckedIOException`.
 
 ## Progressions JPA
 
-- `JobPlayerProgressionEntity` et ses classes associées représentent une progression par joueur/métier et les niveaux de talents, avec une clé composée. L’adaptateur lit une progression pour `(PlayerID, JobName)` et la convertit en `PlayerJobProgression`.
+- Table `t_job_player_progression`, clé composée (UUID du joueur, nom du métier) : points disponibles, niveau, expérience, et total de points (plus lu, toujours écrit et égal au niveau, la colonne étant non nulle). Les niveaux de talent sont dans `t_job_player_talent_progressions`.
+- Le schéma est mis à jour par Hibernate (`hbm2ddl.auto=update`) : les colonnes du niveau et de l'expérience, ajoutées après coup, valent 0 dans les lignes plus anciennes. Un niveau 0 est lu comme le niveau 1.
+- L'enregistrement remplace toute la progression, niveaux de talent compris.
+- Cache `playerJobProgression` (Caffeine, 10 000 entrées, 10 minutes après écriture, déclaré dans `CacheConfig` du `plugin`). La progression étant modifiable, le cache garde sa propre copie et chaque lecture renvoie une nouvelle copie ; l'enregistrement met le cache à jour une fois l'écriture validée. Une progression modifiée sans être enregistrée ne touche donc jamais le cache.
 
 ## Objets et déclencheurs Bukkit
 
-`CustomItemJobRewardPort` traduit un matériau métier, un joueur, une quantité et une qualité en appel `CustomItemService.addItem`. Il utilise le système d’objets partagés, qui choisit entre item personnalisé et vanilla.
+`CustomItemJobRewardPort` traduit un matériau métier, un joueur, une quantité et une qualité en appel `CustomItemService.addItem`.
 
-`JobBlockBreakListener` capte `BlockBreakEvent` et transmet au `JobHarvestService` une `Source` constituée du type du bloc cassé et de `SourceType.BLOCK`, avec l’UUID du joueur. Le traitement de récompense, incluant les tirages de loot et de qualité, est délégué au domaine.
+`JobBlockBreakListener` capte `BlockBreakEvent` et transmet au `JobHarvestService` la source du bloc cassé avec l'UUID du joueur. Le tirage est délégué au domaine.
 
 ## Interface joueur
 
-- `/jobskill` ouvre un sélecteur de métier à deux rangées. Il liste les métiers chargés, avec un bouton par nom; cliquer ouvre l’arbre de talents du métier choisi.
-- `JobSkillMenu` dessine la matrice renversée verticalement, affiche les racines, flèches et talents, et permet de faire défiler verticalement. Une cellule de talent montre sa description de bonus, son état acquis ou son coût prochain, indique si les points disponibles suffisent et si les prérequis bloquent l’achat. Le clic appelle `upgradeSkill`; le menu se rafraîchit uniquement si la méthode retourne vrai. Une erreur de chargement de l’arbre est journalisée, notifiée au joueur et ferme le menu.
+- `/jobskill` ouvre un sélecteur de métier à deux rangées ; cliquer sur un métier ouvre son arbre de talents.
+- `JobSkillMenu` dessine la matrice renversée verticalement (racine, flèches, talents) et défile verticalement. Le bas du menu montre le niveau du joueur dans le métier, son expérience sur celle du niveau suivant (ou « Niveau maximal atteint ») et ses points de talent disponibles.
+- Une case de talent montre la description de son bonus, son niveau actuel (talents à plusieurs niveaux), le coût du niveau suivant (bleu si l'achat est possible, rouge sinon), « Bloqué » si un prérequis manque, « Acquis » au niveau maximal.
+- Un clic sur un talent appelle `JobTalentPurchaseService`. Succès : message « Talent … acquis ». Refus : chaque `JobException` est traduite par `JobMessageFormatter.formatRefusal` (switch exhaustif). Le menu est redessiné dans les deux cas.
+- Un métier sans arbre : message d'erreur au joueur, erreur en console, menu fermé.
+
+## Messages
+
+`JobChatFormats` (préfixe `[Métier]`, neutre, erreur, succès) et `JobMessageFormatter` dans `userside/controller/message`, sur le modèle des contrats. Le domaine ne formate aucun message.
+
+## Commande staff
+
+`/staffSrp job xp <joueur> <métier> <quantité>` donne de l'expérience de métier à un joueur connecté, par `JobExperienceService`, puis affiche son niveau, son expérience et ses points. Quantité nulle ou négative refusée ; métier inconnu traduit par `JobMessageFormatter`.
 
 ## Limites
 
-Le domaine `JobPlayerProgressionService.upgradeSkill` retourne actuellement toujours `false`; le clic d’achat ne peut donc pas aboutir avec cette implémentation. Le dépôt YAML n’observe pas les modifications de fichiers à chaud. La configuration invalide (enum de bonus, champs manquants, matériaux) peut interrompre le chargement. Les détails des annotations JPA et des relations sont définis par les entités; les garanties métier restent celles du domaine.
+Pas de rechargement à chaud des fichiers. La validation des YAML (champs manquants, enum inconnue, nombre invalide) et les actions autres que la casse viennent en Phase 4. Le passage de niveau n'est pas encore annoncé au joueur.
