@@ -80,7 +80,7 @@ public record Talents(Map<TalentName, Talent> value) {
      *
      * @return les talents, liste vide si le métier n'en a aucun
      */
-    public Collection<Talent> findAll() {
-        return value.values();
+    public List<Talent> findAll() {
+        return List.copyOf(value.values());
     }
 }

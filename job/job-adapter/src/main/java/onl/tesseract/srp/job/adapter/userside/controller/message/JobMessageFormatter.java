@@ -32,6 +32,10 @@ public class JobMessageFormatter {
         return error("L'arbre de talents de ce métier est introuvable. Préviens le staff.");
     }
 
+    public Component formatTalentTreeUnreadable() {
+        return error("L'arbre de talents de ce métier est illisible. Préviens le staff.");
+    }
+
     /** Traduit un refus métier en message de chat. Le switch est exhaustif grâce à la hiérarchie scellée. */
     public Component formatRefusal(JobException exception) {
         return switch (exception) {

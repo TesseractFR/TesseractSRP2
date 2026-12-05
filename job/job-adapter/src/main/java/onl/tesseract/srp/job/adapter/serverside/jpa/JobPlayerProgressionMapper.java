@@ -22,19 +22,22 @@ public final class JobPlayerProgressionMapper {
 
     /**
      * Construit la progression du domaine à partir de son entité. Les colonnes du niveau et de l'expérience ont
-     * été ajoutées à une table qui avait déjà des lignes : MySQL les a remplies de 0, et un niveau 0 est lu
-     * comme le niveau 1, celui de départ.
+     * été ajoutées à une table qui avait déjà des lignes : MySQL les a remplies de 0. Une telle ligne est lue
+     * comme une progression de départ : niveau 1, avec le point de talent que ce niveau rapporte, que l'ancien
+     * code ne donnait pas.
      *
      * @param entity l'entité lue en base
      * @return la progression correspondante
      */
     public static PlayerJobProgression toDomain(JobPlayerProgressionEntity entity) {
+        boolean isWrittenBeforeLevels = entity.getLevel() < JobLevel.FIRST.value();
+        TalentPoints availableTalentPoints = new TalentPoints(entity.getAvailableTalentPoint());
         return new PlayerJobProgression(
                 new PlayerId(entity.getId().getPlayerUuid()),
                 new JobName(entity.getId().getJobName()),
-                new JobLevel(Math.max(entity.getLevel(), JobLevel.FIRST.value())),
+                isWrittenBeforeLevels ? JobLevel.FIRST : new JobLevel(entity.getLevel()),
                 new JobExperience(entity.getExperience()),
-                new TalentPoints(entity.getAvailableTalentPoint()),
+                isWrittenBeforeLevels ? availableTalentPoints.add(TalentPoints.ONE) : availableTalentPoints,
                 entity.getTalentProgressions().stream()
                         .collect(Collectors.toMap(
                                 talentProgression -> new TalentName(talentProgression.getTalentName()),

@@ -23,6 +23,7 @@ import org.bukkit.configuration.file.YamlConfiguration;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.*;
@@ -39,15 +40,16 @@ public class YamlJobRepository implements JobRepository {
     private static final int DEFAULT_MAX_LEVEL = 50;
 
     private final Map<JobName, Job> jobs = new HashMap<>();
+    private boolean loaded;
 
     @Override
     public List<Job> findAll() {
-        if(jobs.isEmpty()){
+        if (!loaded) {
             loadJobs();
+            loaded = true;
         }
         return List.copyOf(jobs.values());
     }
-
 
     private void loadJobs(){
         for (Path path : loadFiles()){
@@ -67,7 +69,7 @@ public class YamlJobRepository implements JobRepository {
                     loadTalents(config.getConfigurationSection("talents")),
                     loadSources(config));
             jobs.put(job.jobName(), job);
-        } catch (InvalidJobConfigurationException exception) {
+        } catch (InvalidJobConfigurationException | IllegalArgumentException exception) {
             log.error("Métier non chargé, configuration invalide dans {} : {}", path, exception.getMessage());
         }
     }
@@ -105,7 +107,7 @@ public class YamlJobRepository implements JobRepository {
             if(section == null)continue;
             talents.add(new Talent(
                     new TalentName(key),
-                    Bonus.valueOf(section.getString("bonus")),
+                    getBonus(section),
                     new Material(section.getString("item")),
                     section.getInt("maxLevel", 1),
                     section.getIntegerList("prices").stream().map(TalentPoints::new).toList(),
@@ -113,6 +115,13 @@ public class YamlJobRepository implements JobRepository {
                     section.getStringList("parents").stream().map(TalentName::new).collect(Collectors.toSet())));
         }
         return Talents.of(talents);
+    }
+
+    private static Bonus getBonus(ConfigurationSection talentSection) {
+        return Optional.ofNullable(talentSection.getString("bonus"))
+                .map(Bonus::valueOf)
+                .orElseThrow(() -> new InvalidJobConfigurationException(
+                        "Champ manquant : " + talentSection.getCurrentPath() + ".bonus"));
     }
 
     private Sources loadSources(ConfigurationSection config){
@@ -136,8 +145,8 @@ public class YamlJobRepository implements JobRepository {
         try(Stream<Path> paths = Files.list(JOB_DIRECTORY)) {
              return paths.filter(path -> path.toString().endsWith(FILE_EXT))
                     .collect(Collectors.toList());
-        } catch (IOException e) {
-            throw new RuntimeException(e);
+        } catch (IOException exception) {
+            throw new UncheckedIOException("Lecture impossible du dossier des métiers " + JOB_DIRECTORY, exception);
         }
 
     }

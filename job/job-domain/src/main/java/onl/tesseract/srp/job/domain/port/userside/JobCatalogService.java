@@ -14,13 +14,14 @@ import java.util.Optional;
 
 /**
  * Donne accès au catalogue des métiers et à l'index source → métier,
- * chargés depuis le dépôt au premier besoin.
+ * chargés depuis le dépôt au premier besoin, une seule fois, même si le dépôt n'en donne aucun.
  */
 public class JobCatalogService {
 
     private final Map<JobName, Job> jobs = new HashMap<>();
     private final Map<Source, Job> sourceJobs = new HashMap<>();
     private final JobRepository jobRepository;
+    private boolean loaded;
 
     public JobCatalogService(JobRepository jobRepository) {
         this.jobRepository = jobRepository;
@@ -70,9 +71,10 @@ public class JobCatalogService {
     }
 
     private void loadJobsIfNeeded() {
-        if (!jobs.isEmpty()) {
+        if (loaded) {
             return;
         }
+        loaded = true;
         jobRepository.findAll().forEach(job -> {
             jobs.put(job.jobName(), job);
             if (job.sources() != null && job.sources().value() != null) {

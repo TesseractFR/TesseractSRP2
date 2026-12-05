@@ -1,6 +1,7 @@
 package onl.tesseract.srp.job.domain.port.userside;
 
 import onl.tesseract.srp.job.domain.model.JobName;
+import onl.tesseract.srp.job.domain.model.exception.InvalidJobConfigurationException;
 import onl.tesseract.srp.job.domain.model.talenttree.TalentTree;
 import onl.tesseract.srp.job.domain.port.serverside.JobTalentTreeRepository;
 
@@ -23,6 +24,7 @@ public class JobTalentTreeService {
      *
      * @param jobName le métier
      * @return l'arbre de talents, ou vide si aucun arbre n'est défini pour ce métier
+     * @throws InvalidJobConfigurationException si l'arbre défini est mal écrit
      */
     public Optional<TalentTree> findTalentTree(JobName jobName) {
         return jobTalentTreeRepository.findTalentTree(jobName);

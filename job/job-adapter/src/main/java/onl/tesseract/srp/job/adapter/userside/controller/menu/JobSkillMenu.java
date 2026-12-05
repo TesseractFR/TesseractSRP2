@@ -12,6 +12,7 @@ import onl.tesseract.srp.job.domain.model.Job;
 import onl.tesseract.srp.common.domain.model.PlayerId;
 import onl.tesseract.srp.job.domain.model.JobProgressionCurve;
 import onl.tesseract.srp.job.domain.model.PlayerJobProgression;
+import onl.tesseract.srp.job.domain.model.exception.InvalidJobConfigurationException;
 import onl.tesseract.srp.job.domain.model.exception.JobException;
 import onl.tesseract.srp.job.domain.model.talent.Talent;
 import onl.tesseract.srp.job.domain.model.talenttree.Arrow;
@@ -26,6 +27,9 @@ import onl.tesseract.srp.job.domain.port.userside.JobTalentTreeService;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import lombok.extern.slf4j.Slf4j;
+
+import java.io.UncheckedIOException;
+import java.util.Optional;
 
 /**
  * Arbre de talents d'un métier : un clic sur un talent achète son niveau suivant. Le bas du menu montre le
@@ -62,7 +66,16 @@ public class JobSkillMenu extends BiMenu {
 
     @Override
     public void placeButtons(Player viewer) {
-        jobTalentTreeService.findTalentTree(job.jobName()).ifPresentOrElse(
+        Optional<TalentTree> foundTalentTree;
+        try {
+            foundTalentTree = jobTalentTreeService.findTalentTree(job.jobName());
+        } catch (InvalidJobConfigurationException | UncheckedIOException exception) {
+            log.error("Arbre de talents illisible pour le métier {}", job.jobName().value(), exception);
+            viewer.sendMessage(jobMessageFormatter.formatTalentTreeUnreadable());
+            close();
+            return;
+        }
+        foundTalentTree.ifPresentOrElse(
                 tree -> {
                     talentTree = tree;
                     openScroll(viewer, 0);

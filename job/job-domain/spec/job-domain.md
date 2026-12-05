@@ -22,7 +22,7 @@ Modéliser les métiers, leurs sources de récolte, la progression des joueurs (
 | `JobTalentPurchaseService.purchaseTalent` | Métier et talent introuvables → exception ; délègue la règle à l'agrégat ; enregistre ; publie `JobTalentPurchasedEvent` (niveau du talent après l'achat). En cas de refus, rien n'est enregistré ni publié. |
 | `JobExperienceService.addExperience` | Ajoute l'expérience selon la courbe du métier ; enregistre à chaque appel ; publie un `JobLevelUpEvent` par niveau atteint, dans l'ordre croissant. |
 | `JobPlayerProgressionService` | Lecture : `getProgression` (affichage du menu) et `getTalentLevel`. |
-| `JobCatalogService` | Catalogue des métiers et index source → métier ; `getJob` lève `JobNotFoundException`. |
+| `JobCatalogService` | Catalogue des métiers et index source → métier, lus une seule fois dans le dépôt, même s'il n'en donne aucun ; `getJob` lève `JobNotFoundException`. |
 | `JobTalentBonusService` | Somme des valeurs des talents d'un bonus sur un objet, au niveau du joueur ; 0 si le métier est inconnu. Utilisé par les contrats (`MONEY`). |
 | `JobTalentTreeService.findTalentTree` | Arbre de talents d'un métier, vide s'il n'en a pas. |
 | `JobHarvestService.process` | Tirage de récolte (voir plus bas). |

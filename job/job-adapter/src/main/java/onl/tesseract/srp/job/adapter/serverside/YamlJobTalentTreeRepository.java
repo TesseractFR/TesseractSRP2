@@ -1,6 +1,7 @@
 package onl.tesseract.srp.job.adapter.serverside;
 
 import onl.tesseract.srp.job.domain.model.JobName;
+import onl.tesseract.srp.job.domain.model.exception.InvalidJobConfigurationException;
 import onl.tesseract.srp.job.domain.model.talent.TalentName;
 import onl.tesseract.srp.job.domain.model.talenttree.*;
 import onl.tesseract.srp.job.domain.port.serverside.JobTalentTreeRepository;
@@ -39,7 +40,7 @@ public class YamlJobTalentTreeRepository implements JobTalentTreeRepository {
         if (!Files.exists(file)) {
             return Optional.empty();
         }
-        TalentTree talentTree = parseTalentTree(readLines(file));
+        TalentTree talentTree = parseTalentTree(file, readLines(file));
         talentTrees.put(jobName, talentTree);
         return Optional.of(talentTree);
     }
@@ -52,7 +53,7 @@ public class YamlJobTalentTreeRepository implements JobTalentTreeRepository {
         }
     }
 
-    private TalentTree parseTalentTree(List<String> lines) {
+    private TalentTree parseTalentTree(Path file, List<String> lines) {
         List<String> content = lines.stream()
                 .map(l->l.replace("\r","")
                         .replace("\n",""))
@@ -64,13 +65,22 @@ public class YamlJobTalentTreeRepository implements JobTalentTreeRepository {
 
         Map<Character, TalentName> talentNameMap = content.stream()
                 .takeWhile(line -> !line.startsWith("="))
-                .map(line -> line.split("="))
-                .collect(Collectors.toMap(
-                        arr -> arr[0].charAt(0),
-                        arr -> new TalentName(arr[1])
-                ));
+                .map(line -> parseSymbolLine(file, line))
+                .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue, (first, _) -> {
+                    throw new InvalidJobConfigurationException(
+                            "Symbole associé à deux talents dans " + file + ", dont " + first.value());
+                }));
 
         return new TalentTree(parseGraphToGrid(graph, talentNameMap));
+    }
+
+    private static Map.Entry<Character, TalentName> parseSymbolLine(Path file, String line) {
+        String[] parts = line.split("=", 2);
+        if (parts.length != 2 || parts[0].length() != 1 || parts[1].isBlank()) {
+            throw new InvalidJobConfigurationException(
+                    "Ligne attendue sous la forme caractère=talent dans " + file + " : " + line);
+        }
+        return Map.entry(parts[0].charAt(0), new TalentName(parts[1]));
     }
 
     private CellType[][] parseGraphToGrid(List<String> graphLines, Map<Character, TalentName> talentNameMap) {
