@@ -85,6 +85,11 @@ public class Guild extends Territory<GuildChunk> implements
         return visitorSpawnContainer.getVisitorSpawnpoint();
     }
 
+    /** @return {@code true} si la banque de la guilde a au moins ce montant */
+    public boolean canPay(int amount) {
+        return money >= amount;
+    }
+
     public void addMoney(int amount) {
         int updated = Math.addExact(money, amount);
         if (updated < 0) throw new IllegalArgumentException("Guild money cannot be negative");
