@@ -14,4 +14,7 @@ public interface MarketLimitConfig {
 
     /** @return nombre de shops de guilde autorisés pour ce rang de guilde */
     int getMaxShops(GuildRank guildRank);
+
+    /** @return nombre d'annonces autorisées à l'hôtel des ventes pour ce grade */
+    int getMaxListings(PlayerRank grade);
 }
