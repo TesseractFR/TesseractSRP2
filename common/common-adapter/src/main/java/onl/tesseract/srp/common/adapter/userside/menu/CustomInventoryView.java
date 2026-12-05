@@ -1,10 +1,14 @@
 package onl.tesseract.srp.common.adapter.userside.menu;
 
+import net.kyori.adventure.text.Component;
 import org.bukkit.entity.HumanEntity;
 import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryView;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.MenuType;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 public class CustomInventoryView implements InventoryView {
 
@@ -121,6 +125,11 @@ public class CustomInventoryView implements InventoryView {
         return false;
     }
 
+    @Override
+    public @NotNull Component title() {
+        return Component.text(title);
+    }
+
     @Deprecated
     @Override
     public String getTitle() {
@@ -137,6 +146,11 @@ public class CustomInventoryView implements InventoryView {
     @Override
     public void setTitle(String title) {
         this.title = title;
+    }
+
+    @Override
+    public @Nullable MenuType getMenuType() {
+        return null;
     }
 }
 
