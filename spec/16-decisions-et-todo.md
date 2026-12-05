@@ -16,8 +16,8 @@ Des décisions de design restent à trancher avant d'écrire les specs, puis une
 - [ ] Coût de création d'une guilde, et avantages de rejoindre plutôt que créer.
 - [ ] Mineurs automatiques de colonie : rendement, items custom exclusifs par biome.
 - [ ] Plafond du niveau de guilde selon le nombre de membres.
-- [ ] Liste finale des métiers (8, avec ou sans Éleveur et Apiculteur).
-- [ ] Nombre de paliers de qualité entre POOR et EXCEPTIONAL.
+- [x] Liste finale des métiers : les 8, Éleveur et Apiculteur plus tard (`06`).
+- [x] Nombre de paliers de qualité : cinq rangs, de POOR à EXCEPTIONAL (`06`).
 - [ ] Nombre de disciplines d'artisanat.
 - [ ] Contenu exact des grades et des grades VIP.
 - [ ] Premiers crafts utiles : armes, armures, potions, déco.
