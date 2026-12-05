@@ -19,7 +19,13 @@ public class JobPlayerProgressionEntity {
 
     private int availableTalentPoint;
 
+    /** Plus lu : le total de points vaut le niveau. Toujours écrit, la colonne étant non nulle sans défaut. */
     private int totalTalentPoint;
+
+    /** Colonne ajoutée après les premières lignes, qui valent 0 : voir {@code JobPlayerProgressionMapper}. */
+    private int level;
+
+    private long experience;
 
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "t_job_player_talent_progressions", joinColumns = {@JoinColumn(name = "player_id"), @JoinColumn(name = "job_name")})

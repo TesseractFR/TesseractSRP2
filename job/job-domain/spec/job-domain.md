@@ -2,48 +2,46 @@
 
 ## Objectif
 
-Modéliser les métiers, leurs sources de récolte et produits, la progression des joueurs, les talents et les arbres de talents. Le service de métier transforme les événements de récolte en éventuelles récompenses.
+Modéliser les métiers, leurs sources de récolte, la progression des joueurs (niveau, expérience, points de talent), les talents et les arbres de talents. Le domaine transforme les événements de récolte en éventuelles récompenses, et gère l'achat des talents et le gain d'expérience.
 
 ## Modèle et règles
 
-- Un `Job` regroupe un nom, un libellé d’affichage, un ensemble de talents, des sources et des produits.
-- Une `Source` est classée par `SourceType`. `Sources` associe des sources à des sorties matérielles ; `Products` représente les produits du métier.
-- `PlayerJobProgression` porte la progression et le niveau des talents d’un joueur pour un métier. Les identifiants métier et joueur sont des types dédiés (`JobName`, `PlayerID`).
-- Les talents déclarent leurs prérequis, leur niveau maximal, le coût de chaque niveau et les bonus associés. Un talent sans parent est disponible ; sinon tous ses parents doivent être au niveau supérieur à zéro.
-- `JobCatalogService.findAllJobs` charge les métiers depuis le dépôt et prépare l’index source → métier. `findJobBySource` et `findLoadedJob` cherchent dans le catalogue chargé.
-- `JobTalentBonusService.getBonusValue` additionne la valeur des talents du métier qui portent un bonus sur un objet, selon le niveau du joueur ; il renvoie 0 si le métier est inconnu.
-- `JobHarvestService.process` ignore une source nulle, inconnue ou sans sorties. Pour chaque sortie, il effectue un tirage de chance de butin à partir des bonus du talent, puis attribue un objet de quantité 1 et une qualité déterminée par le bonus de qualité.
-- La qualité part de `POOR` et progresse tant que le tirage aléatoire est inférieur au bonus, jusqu’à `EXCEPTIONAL`.
-- Le coût d’amélioration est le coût du prochain niveau. `canBuyUpgrade` compare ce coût aux points de talent disponibles. L’arbre est fourni par `JobTalentTreeRepository`.
+- Un `Job` regroupe un nom, un libellé d'affichage, une courbe de progression (`JobProgressionCurve`), des objets récoltables (`JobItem`), des talents et des sources. Son constructeur refuse une configuration incohérente (`InvalidJobConfigurationException`) : parent de talent inconnu, cycle de prérequis, objet d'un talent ou d'une source non déclaré dans les objets, plus d'un talent `UNLOCK` par objet.
+- Un `Talent` déclare son bonus (`UNLOCK`, `LOOT_CHANCE`, `QUALITY`, `XP`, `MONEY`), l'objet visé, son niveau maximal (au moins 1), le prix de chaque niveau, la valeur de chaque niveau (aucune pour `UNLOCK`, qui a exactement 1 niveau) et ses prérequis. `findPriceForLevel` renvoie vide au-delà du niveau maximal ; `getValue` compte un niveau au-delà du maximum comme le maximum.
+- `PlayerJobProgression` est l'agrégat de la progression d'un joueur dans un métier : `PlayerId`, `JobName`, `JobLevel`, `JobExperience`, points disponibles (`TalentPoints`) et niveau de chaque talent (absent = 0). Il n'a pas de setter : il change par `purchaseTalent` et `addExperience`.
+- **Départ** : niveau 1, aucune expérience, 1 point de talent. Chaque niveau gagné rapporte 1 point : le total de points vaut le niveau, il n'est pas stocké.
+- **Expérience** : passer du niveau n à n+1 coûte `xp-per-level × n`. Un gain peut faire passer plusieurs niveaux. Au niveau maximal, l'expérience gagnée est perdue et reste à 0.
+- **Achat d'un talent** : refusé si un prérequis n'est pas acquis (`TalentLockedException`), si le talent est à son niveau maximal (`TalentMaxLevelReachedException`) ou si les points ne couvrent pas le prix (`NotEnoughTalentPointsException`). Sinon le prix est débité et le talent gagne 1 niveau. Un talent sans parent est disponible ; sinon chacun de ses parents doit avoir au moins 1 niveau.
+- **Déblocage** : un objet visé par un talent `UNLOCK` est verrouillé tant que ce talent n'est pas acheté ; sans tel talent, il est disponible (`isItemUnlocked`).
+- Les refus faits au joueur héritent de la classe scellée `JobException` (avec `JobNotFoundException` et `TalentNotFoundException`), pour que leur traduction en message soit exhaustive. `InvalidJobConfigurationException` est à part : c'est une erreur de configuration.
 
-## Interfaces et dépendances
+## Services (port userside)
 
-Les ports serveur couvrent la lecture des métiers, des progressions, des arbres et des objets. Les services côté utilisateur sont `JobCatalogService`, `JobTalentBonusService`, `JobHarvestService`, `JobPlayerProgressionService` et `JobTalentTreeService`.
+| Service | Rôle |
+|---|---|
+| `JobTalentPurchaseService.purchaseTalent` | Métier et talent introuvables → exception ; délègue la règle à l'agrégat ; enregistre ; publie `JobTalentPurchasedEvent` (niveau du talent après l'achat). En cas de refus, rien n'est enregistré ni publié. |
+| `JobExperienceService.addExperience` | Ajoute l'expérience selon la courbe du métier ; enregistre à chaque appel ; publie un `JobLevelUpEvent` par niveau atteint, dans l'ordre croissant. |
+| `JobPlayerProgressionService` | Lecture : `getProgression` (affichage du menu) et `getTalentLevel`. |
+| `JobCatalogService` | Catalogue des métiers et index source → métier, lus une seule fois dans le dépôt, même s'il n'en donne aucun ; `getJob` lève `JobNotFoundException`. |
+| `JobTalentBonusService` | Somme des valeurs des talents d'un bonus sur un objet, au niveau du joueur ; 0 si le métier est inconnu. Utilisé par les contrats (`MONEY`). |
+| `JobTalentTreeService.findTalentTree` | Arbre de talents d'un métier, vide s'il n'en a pas. |
+| `JobHarvestService.process` | Tirage de récolte (voir plus bas). |
 
-## Critères d’acceptation
+L'enregistrement précède la publication : si l'écriture échoue, aucun événement n'est publié.
 
-1. Une source associée à un métier et ayant des sorties déclenche un tirage indépendant par sortie.
-2. Le bonus effectif d’un type est la somme des valeurs de bonus de talents correspondantes au niveau actuel du joueur.
-3. Une sortie n’est accordée que si le tirage de chance réussit ; sa qualité est déterminée séparément.
-4. Un talent sans parent est disponible ; un talent à prérequis est disponible uniquement si chacun de ses parents a un niveau positif.
-5. Le coût d’amélioration utilise le niveau suivant, et `canBuyUpgrade` vérifie les points disponibles.
+## Ports (serverside)
 
-## Limites constatées
+- `JobPlayerProgressionRepository` : `getPlayerJobProgression` renvoie la progression enregistrée, ou celle de départ ; `save` remplace entièrement la progression enregistrée (niveaux de talent compris).
+- `JobRepository`, `JobTalentTreeRepository`, `JobRewardPort` : lecture des métiers, des arbres, remise des objets.
+- `EventPublisher` (`common-domain`) : publication des événements.
 
-`upgradeSkill` retourne actuellement toujours `false` : l’achat effectif d’un talent n’est pas implémenté dans ce service. Les bornes des bonus, la normalisation des valeurs de chance et la persistance/cache des métiers doivent être précisées avant de constituer des garanties supplémentaires.
+## Récolte (état actuel, revu en Phases 4 et 5)
 
-## Détails complémentaires du modèle de métier
+`JobHarvestService.process` ignore une source inconnue ou sans sorties. Chaque sortie reçoit un tirage indépendant comparé au bonus cumulé `LOOT_CHANCE` ; si le tirage réussit, un objet est remis et la qualité part de `POOR` et monte d'un rang tant que le tirage est inférieur au bonus `QUALITY`, jusqu'à `EXCEPTIONAL`. Les bonus ne sont pas encore bornés, la chance de base (`base-chance`) et le verrouillage `UNLOCK` ne sont pas encore appliqués, aucune expérience n'est donnée, et l'index ne garde qu'un métier par source.
 
-- Les missions de livraison (ancien `JobMission`, `MissionDepositResult`) ont été **retirées** de ce module : elles sont remplacées par le module `contrat` (`contrat-domain.md`).
-- `Source` est un couple matériau/type; `SourceType` distingue la nature de la source. `Sources` mappe chaque source vers une liste de matériaux de sortie et retourne la liste associée (liste vide si la source n’a aucune sortie). `Products` est un ensemble séparé de matériaux déclarés comme produits.
-- `Talent` contient son identifiant, le bonus, l’objet/matériau visé, les valeurs par niveau, les prérequis, le niveau maximal et le coût par niveau. `getValue(level)` fournit la valeur de bonus au niveau demandé. `Talents.findAllByItemAndBonus(material, bonus)` filtre les talents à la fois par matériau et type de bonus.
-- `TalentTree` contient une matrice de `CellType`; `SkillCell` référence un talent, `RootCell` la racine et `Arrow` une orientation/connexion rendue via `ArrowType` et ses données de modèle d’objet.
-- `JobPlayerProgression` contient métier, points disponibles et progressions de talents. Un talent absent de la map est de niveau zéro.
+## Critères d'acceptation
 
-## État réel des achats de talents
-
-`JobPlayerProgressionService` sait tester la disponibilité des prérequis, lire un niveau, calculer le prix du niveau suivant et comparer ce prix aux points disponibles. Le calcul du prix lève `IllegalStateException` quand le talent a atteint son niveau maximal. Il ne vérifie pas les prérequis dans `canBuyUpgrade`. L’opération `upgradeSkill` n’effectue aucune mutation ni persistance et retourne toujours `false`.
-
-## Détails du traitement de récolte
-
-`JobCatalogService` initialise son cache de métiers et son index source-vers-métier au premier besoin. `JobHarvestService.process` ignore une source nulle/inconnue ou dépourvue de sorties. Chaque matériau de sortie reçoit un tirage indépendant comparé au bonus cumulé `LOOT_CHANCE`; si le tirage réussit, un item est accordé et un autre bonus détermine la qualité. La qualité commence à `POOR` et avance d’un rang par tirage réussi, jusqu’à `EXCEPTIONAL`. Les bonus cumulés ne sont ni bornés ni normalisés ici; la qualité excelle donc immédiatement si le bonus est supérieur ou égal à 1.
+1. Un nouveau joueur est au niveau 1 avec 1 point de talent.
+2. Un achat refusé n'enregistre rien et ne publie rien ; un achat réussi débite le prix du niveau suivant.
+3. Un gain d'expérience suffisant fait passer un ou plusieurs niveaux, chacun rapportant 1 point et un `JobLevelUpEvent`.
+4. Un talent sans parent est disponible ; un talent à prérequis ne l'est que si chacun de ses parents a au moins 1 niveau.

@@ -1,90 +1,45 @@
 package onl.tesseract.srp.job.domain.port.userside;
 
-import lombok.NonNull;
 import onl.tesseract.srp.job.domain.model.JobName;
 import onl.tesseract.srp.common.domain.model.PlayerId;
 import onl.tesseract.srp.job.domain.model.PlayerJobProgression;
-import onl.tesseract.srp.job.domain.model.talent.Talent;
 import onl.tesseract.srp.job.domain.model.talent.TalentName;
 import onl.tesseract.srp.job.domain.port.serverside.JobPlayerProgressionRepository;
 
+import java.util.Objects;
+
 /**
- * Consulte la progression d'un joueur dans les talents de ses métiers : niveaux, coûts et disponibilité.
+ * Consulte la progression d'un joueur dans ses métiers : niveau, expérience, points et niveaux de talent.
+ * L'achat passe par {@link JobTalentPurchaseService}, le gain d'expérience par {@link JobExperienceService}.
  */
 public class JobPlayerProgressionService {
     private final JobPlayerProgressionRepository jobPlayerProgressionRepository;
 
     public JobPlayerProgressionService(JobPlayerProgressionRepository jobPlayerProgressionRepository) {
-        this.jobPlayerProgressionRepository = jobPlayerProgressionRepository;
+        this.jobPlayerProgressionRepository = Objects.requireNonNull(jobPlayerProgressionRepository);
     }
 
-
     /**
-     * Indique si un talent peut être débloqué : il n'a aucun parent, ou le joueur a au moins un niveau
-     * dans chacun de ses parents.
+     * Donne la progression du joueur dans un métier, pour l'afficher. La modifier n'a aucun effet : elle n'est
+     * enregistrée que par les services d'achat et d'expérience.
      *
      * @param playerId le joueur
      * @param jobName  le métier
-     * @param talent   le talent
-     * @return {@code true} si le talent est accessible
+     * @return la progression enregistrée, ou la progression de départ si le joueur n'en a pas
      */
-    public boolean isAvailable(PlayerId playerId,JobName jobName,Talent talent) {
-        return getJobProgression(playerId, jobName).isTalentAvailable(talent);
+    public PlayerJobProgression getProgression(PlayerId playerId, JobName jobName) {
+        return jobPlayerProgressionRepository.getPlayerJobProgression(playerId, jobName);
     }
 
     /**
      * Donne le niveau du joueur dans un talent.
      *
-     * @param playerId    le joueur
-     * @param job         le métier
-     * @param talentName  le talent
-     * @return le niveau, 0 si le joueur ne l'a jamais amélioré
+     * @param playerId   le joueur
+     * @param jobName    le métier
+     * @param talentName le talent
+     * @return le niveau, 0 si le joueur ne l'a jamais acheté
      */
-    public int getTalentLevel(PlayerId playerId, JobName job, TalentName talentName) {
-        return getJobProgression(playerId, job).getTalentLevel(talentName);
-    }
-
-    /**
-     * Donne le prix en points de talent du prochain niveau d'un talent.
-     *
-     * @param playerId le joueur
-     * @param job      le métier
-     * @param talent   le talent
-     * @return le prix du niveau suivant
-     * @throws IllegalStateException si le talent est déjà à son niveau maximal
-     */
-    public int getTalentCost(PlayerId playerId, JobName job, Talent talent) {
-        return talent.getPriceForLevel(getTalentLevel(playerId, job, talent.name()) + 1);
-    }
-
-    /**
-     * Indique si le joueur a assez de points de talent disponibles pour acheter le prochain niveau.
-     *
-     * @param playerId le joueur
-     * @param jobName  le métier
-     * @param talent   le talent
-     * @return {@code true} si les points disponibles couvrent le prix
-     * @throws IllegalStateException si le talent est déjà à son niveau maximal
-     */
-    public boolean canBuyUpgrade(PlayerId playerId, JobName jobName, Talent talent){
-        return getTalentCost(playerId, jobName, talent) <= getJobProgression(playerId, jobName).availableTalentPoint();
-    }
-
-
-    private PlayerJobProgression getJobProgression(PlayerId playerId, JobName jobName) {
-        return jobPlayerProgressionRepository.getPlayerJobProgression(playerId, jobName);
-    }
-
-    /**
-     * Améliore un talent du joueur.
-     * <p>
-     * Non implémenté : ne fait rien et renvoie toujours {@code false}.
-     *
-     * @param playerId le joueur
-     * @param skill    le talent
-     * @return toujours {@code false}
-     */
-    public boolean upgradeSkill(@NonNull PlayerId playerId, Talent skill) {
-        return false;
+    public int getTalentLevel(PlayerId playerId, JobName jobName, TalentName talentName) {
+        return getProgression(playerId, jobName).getTalentLevel(talentName);
     }
 }

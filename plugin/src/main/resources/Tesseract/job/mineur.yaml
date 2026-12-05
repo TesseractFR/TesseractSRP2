@@ -1,5 +1,10 @@
 name: mineur
 display-name: "Mineur"
+progression:
+  xp-per-level: 100
+  max-level: 50
+items:
+  TITANE: { base-chance: 0.0, base-quality: 0.0, xp: 1 }
 talents:
   MINEUR_TITANE_LOOT_CHANCE_1:
     maxLevel: 5
@@ -19,8 +24,8 @@ talents:
     maxLevel: 3
     bonus: MONEY
     parents : [MINEUR_TITANE_UNLOCK]
-    values: [0.01, 0.02, 0.03, 0.04, 0.05]
-    prices: [1,2,3,4,5]
+    values: [0.01, 0.02, 0.03]
+    prices: [1,2,3]
     item: TITANE
   MINEUR_TITANE_UNLOCK:
     maxLevel: 1

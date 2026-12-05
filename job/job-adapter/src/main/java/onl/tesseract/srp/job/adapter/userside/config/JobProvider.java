@@ -1,5 +1,8 @@
 package onl.tesseract.srp.job.adapter.userside.config;
 
+import onl.tesseract.srp.common.domain.port.serverside.EventPublisher;
+import onl.tesseract.srp.job.domain.port.userside.JobExperienceService;
+import onl.tesseract.srp.job.domain.port.userside.JobTalentPurchaseService;
 import onl.tesseract.srp.job.domain.port.serverside.JobRewardPort;
 import onl.tesseract.srp.job.domain.port.serverside.JobPlayerProgressionRepository;
 import onl.tesseract.srp.job.domain.port.serverside.JobRepository;
@@ -34,6 +37,20 @@ public class JobProvider {
     public JobTalentBonusService jobTalentBonusService(JobCatalogService jobCatalogService,
                                                        JobPlayerProgressionService jobPlayerProgressionService) {
         return new JobTalentBonusService(jobCatalogService, jobPlayerProgressionService);
+    }
+
+    @Bean
+    public JobTalentPurchaseService jobTalentPurchaseService(JobCatalogService jobCatalogService,
+                                                             JobPlayerProgressionRepository jobPlayerProgressionRepository,
+                                                             EventPublisher eventPublisher) {
+        return new JobTalentPurchaseService(jobCatalogService, jobPlayerProgressionRepository, eventPublisher);
+    }
+
+    @Bean
+    public JobExperienceService jobExperienceService(JobCatalogService jobCatalogService,
+                                                     JobPlayerProgressionRepository jobPlayerProgressionRepository,
+                                                     EventPublisher eventPublisher) {
+        return new JobExperienceService(jobCatalogService, jobPlayerProgressionRepository, eventPublisher);
     }
 
     @Bean

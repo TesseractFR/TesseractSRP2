@@ -4,6 +4,7 @@ import onl.tesseract.commandBuilder.CommandContext;
 import onl.tesseract.commandBuilder.annotation.Command;
 import onl.tesseract.commandBuilder.annotation.Perm;
 import onl.tesseract.srp.common.adapter.SrpCommandInstanceProvider;
+import onl.tesseract.srp.job.adapter.userside.controller.command.JobStaffCommand;
 import onl.tesseract.srp.player.adapter.userside.controller.commands.staff.IlluminationPointStaffCommand;
 import onl.tesseract.srp.player.adapter.userside.controller.commands.staff.MoneyStaffCommand;
 import onl.tesseract.srp.player.adapter.userside.controller.commands.staff.PlayerRankStaffCommand;
@@ -16,7 +17,8 @@ import onl.tesseract.srp.player.adapter.userside.controller.commands.staff.Playe
     GuildStaffCommand.class,
     IlluminationPointStaffCommand.class,
     ElytraStaffCommand.class,
-    ContractStaffCommand.class
+    ContractStaffCommand.class,
+    JobStaffCommand.class
 })
 public class SrpStaffCommand extends CommandContext {
     public SrpStaffCommand(SrpCommandInstanceProvider commandInstanceProvider) {
