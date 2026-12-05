@@ -237,6 +237,11 @@
                 <artifactId>market-domain</artifactId>
                 <version>${project.version}</version>
             </dependency>
+            <dependency>
+                <groupId>onl.tesseract.srp</groupId>
+                <artifactId>market-adapter</artifactId>
+                <version>${project.version}</version>
+            </dependency>
 
             <!-- Test -->
             <dependency>

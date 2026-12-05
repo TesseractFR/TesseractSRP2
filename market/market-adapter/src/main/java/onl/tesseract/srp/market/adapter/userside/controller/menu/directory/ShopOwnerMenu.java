@@ -1,0 +1,93 @@
+package onl.tesseract.srp.market.adapter.userside.controller.menu.directory;
+
+import onl.tesseract.srp.market.adapter.serverside.bukkit.MaterialMapper;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
+import onl.tesseract.lib.menu.Menu;
+import onl.tesseract.lib.menu.MenuSize;
+import onl.tesseract.srp.market.adapter.userside.controller.menu.MarketMenuIcons;
+import onl.tesseract.srp.market.adapter.userside.controller.menu.MenuLore;
+import onl.tesseract.srp.market.adapter.userside.controller.message.MarketMessageFormatter;
+import onl.tesseract.srp.market.domain.model.shop.PlayerShopOwner;
+import onl.tesseract.srp.market.domain.model.shop.Shop;
+import onl.tesseract.srp.market.domain.model.shop.ShopOwner;
+import org.bukkit.Material;
+import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
+
+import java.util.Comparator;
+import java.util.List;
+
+/**
+ * Shops d'un propriétaire : vingt ventes au plus à gauche, vingt rachats au plus à droite, séparés par une colonne
+ * sombre. Les limites de shops par grade et par rang de guilde restent bien en dessous.
+ */
+public class ShopOwnerMenu extends Menu {
+    private static final int OFFER_COLUMNS = 4;
+    private static final int OFFER_ROWS = 5;
+    private static final int SEPARATOR_COLUMN = 4;
+    private static final int BUYBACK_FIRST_COLUMN = 5;
+    private static final int ROW_SIZE = 9;
+    private static final int BUTTON_ROW_START = OFFER_ROWS * ROW_SIZE;
+    private static final int BACK_SLOT = BUTTON_ROW_START;
+    private static final int INFORMATION_SLOT = BUTTON_ROW_START + 2;
+    private static final int TELEPORT_SLOT = BUTTON_ROW_START + 4;
+
+    private final ShopOwner owner;
+    private final List<Shop> shops;
+    private final ShopOwnerNavigation shopOwnerNavigation;
+    private final MarketMessageFormatter marketMessageFormatter;
+
+    /** @param previous l'annuaire, rouvert par le bouton de retour */
+    public ShopOwnerMenu(ShopOwner owner, List<Shop> shops, ShopOwnerNavigation shopOwnerNavigation,
+                         MarketMessageFormatter marketMessageFormatter, Menu previous) {
+        super(MenuSize.Six, shopOwnerNavigation.formatOwnerTitle(owner), previous);
+        this.owner = owner;
+        this.shops = shops;
+        this.shopOwnerNavigation = shopOwnerNavigation;
+        this.marketMessageFormatter = marketMessageFormatter;
+    }
+
+    @Override
+    public void placeButtons(Player viewer) {
+        ItemStack separator = MarketMenuIcons.createIcon(new ItemStack(Material.BLACK_STAINED_GLASS_PANE), Component.empty(), List.of());
+        ItemStack background = MarketMenuIcons.createIcon(new ItemStack(Material.GRAY_STAINED_GLASS_PANE), Component.empty(), List.of());
+        for (int row = 0; row < OFFER_ROWS; row++) {
+            addButton(row * ROW_SIZE + SEPARATOR_COLUMN, separator);
+        }
+        for (int slot = BUTTON_ROW_START; slot < BUTTON_ROW_START + ROW_SIZE; slot++) {
+            addButton(slot, background);
+        }
+        List<Shop> sortedShops = shops.stream().sorted(Comparator.comparing(shop -> shop.getMaterial().value())).toList();
+        placeOffers(sortedShops.stream().filter(shop -> shop.getTerms().isSelling()).toList(), 0, true);
+        placeOffers(sortedShops.stream().filter(shop -> shop.getTerms().isBuying()).toList(), BUYBACK_FIRST_COLUMN, false);
+
+        addButton(BACK_SLOT, MarketMenuIcons.createBackIcon(), () -> previous.open(viewer));
+        addButton(INFORMATION_SLOT, MarketMenuIcons.createInformationIcon(List.of(
+                MenuLore.bullet("À gauche, ce que le lieu vend"),
+                MenuLore.bullet("À droite, ce qu'il rachète"),
+                MenuLore.bullet("Les prix sont à l'unité"),
+                MenuLore.bullet("Commerce sur place, au coffre du shop"))));
+        addButton(TELEPORT_SLOT, MarketMenuIcons.createIcon(new ItemStack(Material.ENDER_PEARL), MenuLore.name("Se téléporter"), List.of(
+                        MenuLore.text(owner instanceof PlayerShopOwner ? "Au spawn du campement" : "Au spawn de la guilde"),
+                        Component.empty(),
+                        MenuLore.action("Clique pour t'y rendre"))),
+                () -> shopOwnerNavigation.teleport(viewer, owner));
+    }
+
+    private void placeOffers(List<Shop> offers, int firstColumn, boolean sale) {
+        for (int index = 0; index < Math.min(offers.size(), OFFER_COLUMNS * OFFER_ROWS); index++) {
+            addButton(index / OFFER_COLUMNS * ROW_SIZE + firstColumn + index % OFFER_COLUMNS, createOfferIcon(offers.get(index), sale));
+        }
+    }
+
+    private ItemStack createOfferIcon(Shop shop, boolean sale) {
+        ItemStack base = new ItemStack(MaterialMapper.toMaterial(shop.getMaterial()));
+        Component price = MenuLore.value(sale ? "Vente" : "Rachat", marketMessageFormatter.formatPrice(shop.getTerms().unitPrice())
+                .append(Component.text(" l'unité", NamedTextColor.GRAY)));
+        return MarketMenuIcons.createIcon(base, marketMessageFormatter.formatItemName(shop.getMaterial()).color(NamedTextColor.GOLD), List.of(
+                price,
+                MenuLore.value("Coffre", shop.getLocation().x() + ", " + shop.getLocation().y() + ", " + shop.getLocation().z(),
+                        NamedTextColor.WHITE)));
+    }
+}

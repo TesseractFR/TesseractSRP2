@@ -14,7 +14,7 @@
 
     <name>SRP Market</name>
 
-    <!-- Propriétés communes aux modules du marché. -->
+    <!-- Propriétés communes au domaine et à l'adapter. -->
     <properties>
         <maven.compiler.source>25</maven.compiler.source>
         <maven.compiler.target>25</maven.compiler.target>
@@ -23,7 +23,7 @@
 
     <!--
         Le pom racine fixe source et target à 21 dans la configuration du plugin, ce qui l'emporte sur les propriétés
-        ci-dessus : comme territory-adapter, on les remet à 25 (motifs anonymes « _ »).
+        ci-dessus : comme territory-adapter, on les remet à 25 pour le domaine et l'adapter (motifs anonymes « _ »).
     -->
     <build>
         <plugins>
@@ -38,8 +38,9 @@
         </plugins>
     </build>
 
-    <!-- Regroupe les modules de la fonctionnalité. -->
+    <!-- Regroupe le domaine et l'adapter de la fonctionnalité. -->
     <modules>
         <module>market-domain</module>
+        <module>market-adapter</module>
     </modules>
 </project>

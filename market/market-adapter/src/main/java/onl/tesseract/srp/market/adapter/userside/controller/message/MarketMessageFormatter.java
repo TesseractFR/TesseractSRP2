@@ -1,0 +1,181 @@
+package onl.tesseract.srp.market.adapter.userside.controller.message;
+
+import onl.tesseract.srp.market.adapter.serverside.bukkit.MaterialMapper;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextColor;
+import net.kyori.adventure.text.format.TextDecoration;
+import onl.tesseract.srp.common.domain.model.MoneyValue;
+import onl.tesseract.srp.common.domain.model.PlayerId;
+import onl.tesseract.srp.common.domain.model.item.ItemQuantity;
+import onl.tesseract.srp.common.domain.model.item.MaterialName;
+import onl.tesseract.srp.market.domain.model.exception.*;
+import onl.tesseract.srp.market.domain.model.shop.Shop;
+import onl.tesseract.srp.market.domain.model.shop.ShopTerms;
+import onl.tesseract.srp.market.domain.model.shop.ShopTrade;
+
+import java.util.List;
+
+import static onl.tesseract.srp.market.adapter.userside.controller.message.MarketChatFormats.MARKET_CHAT_ERROR;
+import static onl.tesseract.srp.market.adapter.userside.controller.message.MarketChatFormats.MARKET_CHAT_FORMAT;
+import static onl.tesseract.srp.market.adapter.userside.controller.message.MarketChatFormats.MARKET_CHAT_SUCCESS;
+
+/** Formate les textes du marché affichés aux joueurs, dont la traduction des refus métier. */
+@org.springframework.stereotype.Component
+public class MarketMessageFormatter {
+    /**
+     * Couleurs de la pancarte d'un shop sur un bois clair : très sombres, pour garder du contraste même sur le bouleau,
+     * le bambou ou le chêne pâle ; les libellés en gris presque noir, pas en brun qui se fondrait dans le bois.
+     */
+    private static final SignPalette LIGHT_WOOD = new SignPalette(TextColor.color(0x2B2B2B), TextColor.color(0x0B5D1E),
+            TextColor.color(0x0A3D91), TextColor.color(0x7A1500), TextColor.color(0x9E0000), NamedTextColor.BLACK);
+    /** Couleurs de la pancarte d'un shop sur un bois sombre : claires, pour rester lisibles. */
+    private static final SignPalette DARK_WOOD = new SignPalette(TextColor.color(0xD9C9B0), TextColor.color(0x8BE09C),
+            TextColor.color(0x9CC8FF), TextColor.color(0xFFD27A), TextColor.color(0xFF9090), NamedTextColor.WHITE);
+    private static final String OWNER_CANNOT_AFFORD = "Le propriétaire du shop n'a plus les fonds pour racheter.";
+    /** Relie l'objet échangé à son prix : « 16 Titane pour 200 lys ». */
+    private static final Component FOR_SEPARATOR = Component.text(" pour ");
+
+    /** Le nom d'un item vanilla est traduit par le client, dans la langue du joueur. */
+    public Component formatItemName(MaterialName material) {
+        return Component.translatable(MaterialMapper.toMaterial(material));
+    }
+
+    /**
+     * @param darkWood {@code true} si la pancarte est d'un bois sombre : le texte s'écrit en clair
+     * @return les quatre lignes de la pancarte : ce que fait le joueur ici entre crochets, l'item, le prix d'un item,
+     * et le stock ou la place qui reste
+     */
+    public List<Component> formatSignLines(Shop shop, ItemQuantity available, boolean darkWood) {
+        SignPalette palette = darkWood ? DARK_WOOD : LIGHT_WOOD;
+        ShopTerms terms = shop.getTerms();
+        Component action = Component.text("[ ", palette.frame())
+                .append(terms.isSelling()
+                        ? Component.text("Acheter", palette.buy(), TextDecoration.BOLD)
+                        : Component.text("Vendre", palette.sell(), TextDecoration.BOLD))
+                .append(Component.text(" ]", palette.frame()));
+        Component price = Component.text(terms.unitPrice().value() + " lys", palette.price(), TextDecoration.BOLD)
+                .append(Component.text(" / u", palette.frame()));
+        Component availability;
+        if (available.isZero()) {
+            availability = Component.text(terms.isSelling() ? "Rupture" : "Complet", palette.empty(), TextDecoration.ITALIC);
+        } else {
+            availability = Component.text(terms.isSelling() ? "Stock : " : "Place : ", palette.frame())
+                    .append(Component.text(available.value(), palette.text()));
+        }
+        return List.of(action, formatItemName(shop.getMaterial()).color(palette.text()), price, availability);
+    }
+
+    /** Couleurs du texte d'une pancarte de shop. */
+    private record SignPalette(TextColor frame, TextColor buy, TextColor sell, TextColor price, TextColor empty, TextColor text) {
+    }
+
+    public Component formatShopCreated(Shop shop) {
+        return MARKET_CHAT_SUCCESS.append(Component.text("Shop créé : ")).append(formatItemName(shop.getMaterial()))
+                .append(Component.text(shop.getTerms().isSelling() ? ". Remplis le coffre pour vendre." : ". Garde des lys pour racheter."));
+    }
+
+    public Component formatShopUpdated(ShopTerms terms) {
+        return MARKET_CHAT_SUCCESS.append(Component.text(terms.isSelling() ? "Ton shop vend à " : "Ton shop rachète à "))
+                .append(formatPrice(terms.unitPrice())).append(Component.text(" l'unité."));
+    }
+
+    public Component formatShopDeleted() {
+        return success("Shop supprimé : le coffre et son contenu restent en place.");
+    }
+
+    public Component formatPurchase(ShopTrade trade) {
+        return MARKET_CHAT_FORMAT.append(Component.text("Achat : " + trade.itemCount().value() + " × ")).append(formatItemName(trade.material()))
+                .append(FOR_SEPARATOR).append(Component.text(formatAmount(trade.totalPrice()), NamedTextColor.GOLD));
+    }
+
+    public Component formatSale(ShopTrade trade) {
+        return MARKET_CHAT_FORMAT.append(Component.text("Vente : " + trade.itemCount().value() + " × ")).append(formatItemName(trade.material()))
+                .append(FOR_SEPARATOR).append(Component.text("+" + formatAmount(trade.totalPrice()), NamedTextColor.GREEN));
+    }
+
+    public Component formatItemNotSimple() {
+        return error("Seuls les items simples, sans enchantement, nom ni effet, se vendent en shop.");
+    }
+
+    public Component formatSignSpaceMissing() {
+        return error("Laisse un côté libre à côté du conteneur : la pancarte du shop s'y pose.");
+    }
+
+    public Component formatSignBreakDenied() {
+        return error("C'est la pancarte d'un shop : casse le coffre pour supprimer le shop.");
+    }
+
+    public Component formatInvalidNumber() {
+        return error("Saisis un nombre entier positif.");
+    }
+
+    public Component formatChestBreakDenied() {
+        return error("C'est un shop : seul son propriétaire peut le casser.");
+    }
+
+    public Component formatChestExtensionDenied() {
+        return error("Seul un gestionnaire de ce shop peut agrandir son coffre.");
+    }
+
+    public Component formatPrice(MoneyValue price) {
+        return Component.text(formatAmount(price), NamedTextColor.GOLD);
+    }
+
+    /** @return le montant suivi de l'unité, par exemple « 1200 lys » */
+    public String formatAmount(MoneyValue amount) {
+        return amount.value() + " lys";
+    }
+
+    public Component formatRefusal(MarketException refusal) {
+        return error(switch (refusal) {
+            case CustomItemNotAllowedInShopException _ -> "Les items custom se vendent à l'hôtel des ventes, pas en shop.";
+            case ShopInWildernessException _ -> "Un shop ne se crée pas dans la nature : pose-le dans ton campement ou sur le territoire de ta guilde.";
+            case ShopInForeignCampementException _ -> "Ce campement n'est pas le tien : tu ne peux pas y créer de shop.";
+            case GuildShopNotAllowedException _ -> "Tu ne gères pas les shops de cette guilde.";
+            case ShopAlreadyExistsException _ -> "Ce coffre est déjà un shop.";
+            case ShopLimitReachedException limit -> "Tu as déjà tes " + limit.getMaxShops() + " shops.";
+            case ShopNotFoundException _ -> "Ce shop n'existe plus.";
+            case ShopManagementNotAllowedException _ -> "Tu ne gères pas ce shop.";
+            case ShopOfferNotAvailableException _ -> "Ce shop ne propose plus cette opération : son propriétaire l'a changé.";
+            case OwnShopTradeException _ -> "Tu ne peux pas commercer avec un shop que tu gères.";
+            case InvalidTradeQuantityException _ -> "Choisis au moins un item.";
+            case NotEnoughShopStockException _ -> "Le shop n'a plus assez de stock.";
+            case NotEnoughShopSpaceException _ -> "Le coffre du shop est plein.";
+            case NotEnoughInventorySpaceException _ -> "Ton inventaire n'a pas assez de place.";
+            case NotEnoughItemsToSellException _ -> "Tu n'as pas les items à vendre.";
+            case NotEnoughPlayerMoneyException _ -> "Tu n'as pas assez de lys.";
+            case NotEnoughGuildMoneyException _ -> OWNER_CANNOT_AFFORD;
+            case ShopPriceChangedException changed -> "Le prix de ce shop vient de changer : il est maintenant de "
+                    + formatAmount(changed.getCurrentUnitPrice()) + " l'unité. Rouvre le shop pour accepter ce prix.";
+            case NotSellableAtAuctionException _ -> "Seuls les items custom et les parchemins de contrat se vendent à l'hôtel des ventes.";
+            case InvalidListingPriceException _ -> "Une annonce se vend au moins 1 lys.";
+            case InvalidLotQuantityException _ -> "Mets en vente au moins un item.";
+            case NotEnoughItemsToListException _ -> "Tu n'as pas cette quantité dans ton inventaire.";
+            case InvalidContractScrollException _ -> "Le contrat de ce parchemin a expiré : il ne vaut plus rien.";
+            case ScrollPriceAboveCapException cap -> "Ce parchemin se vend au plus " + formatAmount(cap.getMaxPrice()) + ".";
+            case ListingLimitReachedException limit -> "Tu as déjà tes " + limit.getMaxListings() + " annonces.";
+            case ListingNotFoundException _ -> "Cette annonce n'existe plus.";
+            case OwnListingPurchaseException _ -> "Tu ne peux pas acheter ta propre annonce.";
+            case RetrievalItemNotFoundException _ -> "Cet objet n'est plus dans ta boîte de retrait.";
+            case RetrievalItemNotOwnedException _ -> "Cet objet n'est pas dans ta boîte de retrait.";
+            case ListingNotOwnedException _ -> "Cette annonce n'est pas la tienne.";
+            case NotEnoughRetrievalSpaceException _ -> "Ton inventaire n'a pas assez de place.";
+        });
+    }
+
+    /** Au rachat, c'est le propriétaire du shop qui paie : le manque d'argent n'est pas toujours celui du client. */
+    public Component formatTradeRefusal(MarketException refusal, PlayerId client) {
+        return refusal instanceof NotEnoughPlayerMoneyException notEnoughMoney && !notEnoughMoney.getPlayer().equals(client)
+                ? error(OWNER_CANNOT_AFFORD)
+                : formatRefusal(refusal);
+    }
+
+    private static Component success(String text) {
+        return MARKET_CHAT_SUCCESS.append(Component.text(text));
+    }
+
+    private static Component error(String text) {
+        return MARKET_CHAT_ERROR.append(Component.text(text));
+    }
+}
