@@ -5,7 +5,8 @@ package onl.tesseract.srp.job.domain.model.exception;
  * qui traduisent ces exceptions en message soient forcés par le compilateur de traiter chaque cas.
  */
 public abstract sealed class JobException extends RuntimeException
-        permits TalentLockedException, TalentMaxLevelReachedException, NotEnoughTalentPointsException {
+        permits JobNotFoundException, TalentNotFoundException, TalentLockedException,
+                TalentMaxLevelReachedException, NotEnoughTalentPointsException {
 
     protected JobException(String message) {
         super(message);

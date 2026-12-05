@@ -25,4 +25,9 @@ public class JpaJobPlayerProgressionRepository implements JobPlayerProgressionRe
                 .map(JobPlayerProgressionMapper::toDomain)
                 .orElseGet(() -> PlayerJobProgression.start(player, jobName));
     }
+
+    @Override
+    public void save(PlayerJobProgression progression) {
+        jobPlayerProgressionJpaRepository.save(JobPlayerProgressionMapper.toEntity(progression));
+    }
 }

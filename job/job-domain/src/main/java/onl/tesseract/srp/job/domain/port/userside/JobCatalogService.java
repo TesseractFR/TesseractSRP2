@@ -2,6 +2,7 @@ package onl.tesseract.srp.job.domain.port.userside;
 
 import onl.tesseract.srp.job.domain.model.Job;
 import onl.tesseract.srp.job.domain.model.JobName;
+import onl.tesseract.srp.job.domain.model.exception.JobNotFoundException;
 import onl.tesseract.srp.job.domain.model.source.Source;
 import onl.tesseract.srp.job.domain.port.serverside.JobRepository;
 
@@ -57,6 +58,17 @@ public class JobCatalogService {
         return Optional.ofNullable(jobs.get(jobName));
     }
 
+    /**
+     * Donne un métier du catalogue.
+     *
+     * @param jobName le nom du métier
+     * @return le métier
+     * @throws JobNotFoundException si aucun métier chargé ne porte ce nom
+     */
+    public Job getJob(JobName jobName) {
+        return findLoadedJob(jobName).orElseThrow(() -> new JobNotFoundException(jobName));
+    }
+
     private void loadJobsIfNeeded() {
         if (!jobs.isEmpty()) {
             return;
@@ -64,7 +76,7 @@ public class JobCatalogService {
         jobRepository.findAll().forEach(job -> {
             jobs.put(job.jobName(), job);
             if (job.sources() != null && job.sources().value() != null) {
-                job.sources().value().forEach((source, outputs) -> sourceJobs.put(source, job));
+                job.sources().value().forEach((source, _) -> sourceJobs.put(source, job));
             }
         });
     }

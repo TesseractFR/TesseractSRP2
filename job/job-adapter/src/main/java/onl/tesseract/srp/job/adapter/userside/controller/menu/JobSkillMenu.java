@@ -11,6 +11,7 @@ import onl.tesseract.srp.job.domain.model.Job;
 import onl.tesseract.srp.common.domain.model.PlayerId;
 import onl.tesseract.srp.job.domain.model.talent.Talent;
 import onl.tesseract.srp.job.domain.model.talenttree.Arrow;
+import onl.tesseract.srp.job.domain.model.talenttree.ArrowType;
 import onl.tesseract.srp.job.domain.model.talenttree.CellType;
 import onl.tesseract.srp.job.domain.model.talenttree.RootCell;
 import onl.tesseract.srp.job.domain.model.talenttree.SkillCell;
@@ -19,12 +20,10 @@ import onl.tesseract.srp.job.domain.port.userside.JobPlayerProgressionService;
 import onl.tesseract.srp.job.domain.port.userside.JobTalentTreeService;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 public class JobSkillMenu extends BiMenu {
-    private static final Logger LOGGER = LoggerFactory.getLogger(JobSkillMenu.class);
-
     private final PlayerId playerId;
     private final Job job;
     private final JobTalentTreeService jobTalentTreeService;
@@ -49,7 +48,7 @@ public class JobSkillMenu extends BiMenu {
         try {
             talentTree = jobTalentTreeService.getTalentTree(job.jobName());
         } catch (Exception exception) {
-            LOGGER.error("Failed to open skill menu for job {}", job, exception);
+            log.error("Failed to open skill menu for job {}", job, exception);
             viewer.sendMessage(Component.text(
                     "Une erreur est survenue lors de l'ouverture du menu. Veuillez contacter un administrateur.",
                     NamedTextColor.RED
@@ -77,7 +76,7 @@ public class JobSkillMenu extends BiMenu {
         addBottomButton(13, new ItemBuilder(Material.PLAYER_HEAD)
                 .customHead(InventoryHeadIcons.UP_ARROW.getData(), null)
                 .name("Monter", NamedTextColor.GRAY)
-                .build(), event -> {
+                .build(), _ -> {
             if (this.scroll < talentTree.matrix().length - 1) {
                 openScroll(this.scroll + 1);
             }
@@ -96,7 +95,7 @@ public class JobSkillMenu extends BiMenu {
         addBottomButton(31, new ItemBuilder(Material.PLAYER_HEAD)
                 .customHead(InventoryHeadIcons.DOWN_ARROW.getData(), null)
                 .name("Descendre", NamedTextColor.GRAY)
-                .build(), event -> {
+                .build(), _ -> {
             if (this.scroll > 0) {
                 openScroll(this.scroll - 1);
             }
@@ -104,10 +103,10 @@ public class JobSkillMenu extends BiMenu {
     }
 
     private void placeCell(CellType cellType, int index) {
-        if (cellType instanceof Arrow arrow) {
+        if (cellType instanceof Arrow(ArrowType arrowType)) {
             addButton(index, new ItemBuilder(Material.STONE_BUTTON)
                     .name(" ")
-                    .customModelData(JobArrowModelData.of(arrow.type()))
+                    .customModelData(JobArrowModelData.of(arrowType))
                     .build());
         } else if (cellType instanceof RootCell) {
             addButton(index, new ItemBuilder(Material.DIAMOND_PICKAXE)
@@ -122,7 +121,7 @@ public class JobSkillMenu extends BiMenu {
     }
 
     private void placeMissingTalent(SkillCell skillCell, int index) {
-        LOGGER.warn("Talent {} présent dans l'arbre du métier {} mais absent de sa configuration (case {})",
+        log.warn("Talent {} présent dans l'arbre du métier {} mais absent de sa configuration (case {})",
                 skillCell.talent().value(), job.jobName().value(), index);
     }
 
@@ -136,14 +135,13 @@ public class JobSkillMenu extends BiMenu {
                 playerId, job.jobName(), talent.name()) > 0) {
             lore.append("Acquis", NamedTextColor.GREEN);
         } else {
-            NamedTextColor color = jobPlayerProgressionService.canBuyUpgrade(
+            NamedTextColor color = jobPlayerProgressionService.canPurchaseTalent(
                     playerId, job.jobName(), talent
             ) ? NamedTextColor.BLUE : NamedTextColor.RED;
-            lore.append("Coût", color)
-                    .append(" : " + jobPlayerProgressionService.getTalentCost(
-                            playerId, job.jobName(), talent
-                    ), NamedTextColor.GRAY);
-            if (!jobPlayerProgressionService.isAvailable(
+            jobPlayerProgressionService.findNextTalentPrice(playerId, job.jobName(), talent)
+                    .ifPresent(price -> lore.append("Coût", color)
+                            .append(" : " + price.value(), NamedTextColor.GRAY));
+            if (!jobPlayerProgressionService.isTalentAvailable(
                     playerId, job.jobName(), talent
             )) {
                 lore.newline().append("Bloqué", NamedTextColor.RED);
@@ -153,10 +151,6 @@ public class JobSkillMenu extends BiMenu {
         addButton(index, new ItemBuilder(Material.RABBIT_FOOT)
                 .name(talent.name().value())
                 .lore(lore.get())
-                .build(), event -> {
-            if (jobPlayerProgressionService.upgradeSkill(playerId, talent)) {
-                openScroll(this.scroll);
-            }
-        });
+                .build());
     }
 }
