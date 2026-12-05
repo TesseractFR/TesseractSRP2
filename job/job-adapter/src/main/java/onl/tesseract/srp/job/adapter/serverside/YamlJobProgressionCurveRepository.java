@@ -1,5 +1,6 @@
 package onl.tesseract.srp.job.adapter.serverside;
 
+import lombok.extern.slf4j.Slf4j;
 import onl.tesseract.srp.job.domain.model.JobExperience;
 import onl.tesseract.srp.job.domain.model.JobLevel;
 import onl.tesseract.srp.job.domain.model.JobProgressionCurve;
@@ -14,15 +15,17 @@ import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Supplier;
 
 /**
  * Lit la courbe de progression commune à tous les métiers dans {@code plugins/Tesseract/job-progression.yaml} :
  * {@code max-level}, puis sous {@code experience-to-reach} l'expérience à accumuler pour atteindre chaque niveau,
  * de 2 au niveau maximal. Le fichier est hors du dossier {@code job/}, dont chaque {@code *.yaml} est un métier.
  * <p>
- * La courbe est lue au premier besoin puis gardée en cache, sans rechargement à chaud. Une lecture qui échoue
- * sera retentée au prochain appel.
+ * La courbe est lue une seule fois, au premier besoin, sans rechargement à chaud. Si la lecture échoue, l'erreur est
+ * journalisée une fois, puis chaque appel lève la même erreur sans relire le fichier.
  */
+@Slf4j
 @Component
 public class YamlJobProgressionCurveRepository implements JobProgressionCurveRepository {
 
@@ -30,14 +33,27 @@ public class YamlJobProgressionCurveRepository implements JobProgressionCurveRep
     private static final String MAX_LEVEL_KEY = "max-level";
     private static final String EXPERIENCE_KEY = "experience-to-reach";
 
-    private JobProgressionCurve curve;
+    /** Résultat de la lecture : d'abord la lecture elle-même, puis la courbe lue ou l'erreur rencontrée. */
+    private Supplier<JobProgressionCurve> loadedCurve = this::loadOnce;
 
     @Override
     public JobProgressionCurve getCurve() {
-        if (curve == null) {
-            curve = loadCurve();
+        return loadedCurve.get();
+    }
+
+    private JobProgressionCurve loadOnce() {
+        try {
+            JobProgressionCurve curve = loadCurve();
+            loadedCurve = () -> curve;
+            return curve;
+        } catch (InvalidJobConfigurationException exception) {
+            String reason = exception.getMessage();
+            log.error("{} ; aucune expérience ne fera passer de niveau", reason);
+            loadedCurve = () -> {
+                throw new InvalidJobConfigurationException(reason);
+            };
+            throw exception;
         }
-        return curve;
     }
 
     private static JobProgressionCurve loadCurve() {

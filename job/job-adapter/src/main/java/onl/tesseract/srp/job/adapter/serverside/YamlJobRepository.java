@@ -72,7 +72,7 @@ public class YamlJobRepository implements JobRepository {
         return findAllSubsections(config, "items").stream()
                 .map(section -> new JobItem(
                         new Material(section.getName()),
-                        new JobExperience(section.getLong("xp"))))
+                        getRequiredExperience(section)))
                 .toList();
     }
 
@@ -98,11 +98,17 @@ public class YamlJobRepository implements JobRepository {
         return new Sources(sources);
     }
 
-    /** Liste les sous-sections d'une section, vide si la section est absente ; les clés qui ne sont pas des sections sont ignorées. */
+    /**
+     * Liste les sous-sections d'une section, vide si la section est absente.
+     *
+     * @throws InvalidJobConfigurationException si une entrée n'est pas une section (par exemple {@code TITANE: 5})
+     */
     private static List<ConfigurationSection> findAllSubsections(ConfigurationSection config, String key) {
         return Optional.ofNullable(config.getConfigurationSection(key))
                 .map(section -> section.getKeys(false).stream()
-                        .flatMap(childKey -> Optional.ofNullable(section.getConfigurationSection(childKey)).stream())
+                        .map(childKey -> Optional.ofNullable(section.getConfigurationSection(childKey))
+                                .orElseThrow(() -> new InvalidJobConfigurationException(
+                                        "Entrée qui n'est pas une section : " + pathOf(section, childKey))))
                         .toList())
                 .orElse(List.of());
     }
@@ -110,6 +116,14 @@ public class YamlJobRepository implements JobRepository {
     private static String getRequiredString(ConfigurationSection section, String key) {
         return Optional.ofNullable(section.getString(key))
                 .orElseThrow(() -> new InvalidJobConfigurationException("Champ manquant : " + pathOf(section, key)));
+    }
+
+    /** Lit l'expérience que rapporte un objet : le champ {@code xp}, entier et obligatoire. */
+    private static JobExperience getRequiredExperience(ConfigurationSection itemSection) {
+        if (!itemSection.isInt("xp") && !itemSection.isLong("xp")) {
+            throw new InvalidJobConfigurationException("Champ manquant ou non entier : " + pathOf(itemSection, "xp"));
+        }
+        return new JobExperience(itemSection.getLong("xp"));
     }
 
     private static String pathOf(ConfigurationSection section, String key) {
