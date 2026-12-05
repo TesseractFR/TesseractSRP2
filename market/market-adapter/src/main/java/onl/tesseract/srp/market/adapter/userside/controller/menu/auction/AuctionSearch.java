@@ -7,7 +7,7 @@ import java.text.Normalizer;
 import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
-import java.util.Optional;
+import java.util.Set;
 import java.util.function.Function;
 
 /**
@@ -55,15 +55,16 @@ final class AuctionSearch {
 
     /**
      * @param searchableTexts textes où chercher pour une annonce : noms de l'objet, nom du vendeur
-     * @param qualities       qualité d'une annonce : celle du lot, ou la qualité minimale que demande un parchemin
+     * @param qualities       qualités sous lesquelles une annonce apparaît au filtre : celle du lot, ou la qualité minimale
+     *                        que demande un parchemin
      * @return les annonces qui correspondent au texte et à la qualité, dans l'ordre du tri
      */
     List<AuctionListing> apply(Collection<AuctionListing> listings, Function<AuctionListing, String> itemNames,
                                Function<AuctionListing, List<String>> searchableTexts,
-                               Function<AuctionListing, Optional<Quality>> qualities) {
+                               Function<AuctionListing, Set<Quality>> qualities) {
         String normalizedText = normalize(text);
         return listings.stream()
-                .filter(listing -> isAllQualities() || qualities.apply(listing).filter(getQuality()::equals).isPresent())
+                .filter(listing -> isAllQualities() || qualities.apply(listing).contains(getQuality()))
                 .filter(listing -> normalizedText.isBlank()
                         || searchableTexts.apply(listing).stream().anyMatch(candidate -> normalize(candidate).contains(normalizedText)))
                 .sorted(sort.getComparator(itemNames))

@@ -90,25 +90,27 @@ public class AuctionHouseMenu {
         Map<UUID, String> sellerNames = new HashMap<>();
         Function<AuctionListing, String> sellerName = listing -> sellerNames.computeIfAbsent(listing.seller().value(),
                 seller -> Optional.ofNullable(Bukkit.getOfflinePlayer(seller).getName()).orElse("?"));
-        // Le nom et la qualité d'un parchemin se lisent dans son contrat : une fois par annonce à l'ouverture, pas à
-        // chaque lettre tapée ni à chaque comparaison du tri.
-        Map<AuctionListing, String> itemNames = new HashMap<>();
+        // Le contrat d'un parchemin se lit en base : une fois par annonce à l'ouverture, avec son icône, et pas à chaque
+        // lettre tapée ni à chaque comparaison du tri.
+        Map<AuctionListing, AuctionItemView> views = new HashMap<>();
         Map<AuctionListing, List<String>> searchableTexts = new HashMap<>();
-        Map<AuctionListing, Optional<Quality>> qualities = new HashMap<>();
+        Map<AuctionListing, Item> listingItems = new HashMap<>();
         for (AuctionListing listing : listings) {
-            itemNames.put(listing, auctionItemIcons.getItemName(listing.item()));
-            List<String> texts = new ArrayList<>(auctionItemIcons.findSearchableNames(listing.item()));
+            AuctionItemView view = auctionItemIcons.view(listing.item());
+            views.put(listing, view);
+            List<String> texts = new ArrayList<>(view.searchableNames());
             texts.add(sellerName.apply(listing));
             searchableTexts.put(listing, texts);
-            qualities.put(listing, auctionItemIcons.findQuality(listing.item()));
+            listingItems.put(listing, createListingItem(listing, view, sellerName.apply(listing), search));
         }
         PlayerId playerId = new PlayerId(player.getUniqueId());
         ListingQuota quota = auctionListingService.getQuota(playerId);
 
         PagedGui<Item> results = createPagedGui(CONTENT_ROWS, "< i . m s b . c >", createBottomButtons(player, search, listings.size(), quota), List.of());
-        Runnable refresh = () -> results.setContent(search.apply(listings, itemNames::get, searchableTexts::get, qualities::get)
+        Runnable refresh = () -> results.setContent(search.apply(listings, listing -> views.get(listing).sortName(), searchableTexts::get,
+                        listing -> views.get(listing).qualities())
                 .stream()
-                .map(listing -> createListingItem(listing, sellerName.apply(listing), search))
+                .map(listingItems::get)
                 .toList());
         refresh.run();
 
@@ -214,9 +216,9 @@ public class AuctionHouseMenu {
         return createIcon(new ItemStack(Material.AMETHYST_SHARD), MenuLore.name("Qualité"), lore);
     }
 
-    private Item createListingItem(AuctionListing listing, String sellerName, AuctionSearch search) {
+    private Item createListingItem(AuctionListing listing, AuctionItemView view, String sellerName, AuctionSearch search) {
         Instant now = marketClock.instant();
-        ItemStack icon = auctionItemIcons.createIcon(listing.item(), List.of(
+        ItemStack icon = auctionItemIcons.createIcon(view, List.of(
                 Component.empty(),
                 MenuLore.section("Annonce"),
                 MenuLore.value("Prix", marketMessageFormatter.formatPrice(listing.price())),
@@ -225,7 +227,7 @@ public class AuctionHouseMenu {
                 Component.empty(),
                 MenuLore.action("Clique pour acheter")));
         return createButton(icon, clicker -> clicker.showDialog(ConfirmationDialog.build(DialogLayout.title("Confirmer l'achat", NamedTextColor.GOLD),
-                DialogLayout.header(auctionItemIcons.createIcon(listing.item(), List.of()), auctionItemIcons.formatItem(listing.item())),
+                DialogLayout.header(auctionItemIcons.createIcon(view, List.of()), auctionItemIcons.formatItem(listing.item())),
                 List.of(DialogLayout.labeled("Vendeur", DialogLayout.value(sellerName)),
                         DialogLayout.labeled("Prix", marketMessageFormatter.formatPrice(listing.price()))),
                 "Acheter",

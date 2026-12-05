@@ -26,6 +26,7 @@ import org.bukkit.inventory.ItemStack;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * Noms et icônes des objets de l'hôtel des ventes. L'apparence d'un item custom vient du module customItem ;
@@ -54,34 +55,17 @@ public class AuctionItemIcons {
                 .orElse(material.value());
     }
 
-    /** @return le nom de l'objet, pour le tri : « Titane », ou « Contrat · Wheat » comme sur le parchemin */
-    public String getItemName(AuctionItem item) {
-        return switch (item) {
-            case CustomItemLot(MaterialName material, _, _) -> getDisplayName(material);
-            case ContractScroll(ContractId contractId) -> findContract(contractId)
-                    .map(ContractScrollDisplay::createTitle)
-                    .orElse(UNKNOWN_SCROLL_NAME);
-        };
-    }
-
     /**
-     * @return les noms où chercher le texte saisi : celui de l'objet, et pour un parchemin le nom affiché du matériau
-     * que son contrat demande, pour qu'il apparaisse avec les lots de cet item
+     * Lit une seule fois ce que les menus montrent de l'objet : pour un parchemin, son contrat est cherché en base.
+     *
+     * @return le nom, les noms de recherche, la qualité et l'icône de l'objet
      */
-    public List<String> findSearchableNames(AuctionItem item) {
+    public AuctionItemView view(AuctionItem item) {
         return switch (item) {
-            case CustomItemLot lot -> List.of(getItemName(lot));
+            case CustomItemLot lot -> viewLot(lot);
             case ContractScroll(ContractId contractId) -> findContract(contractId)
-                    .map(contract -> List.of(ContractScrollDisplay.createTitle(contract), getDisplayName(contract.material())))
-                    .orElse(List.of(UNKNOWN_SCROLL_NAME));
-        };
-    }
-
-    /** @return la qualité de l'objet pour le filtre : celle du lot, ou la qualité minimale que demande le contrat */
-    public Optional<Quality> findQuality(AuctionItem item) {
-        return switch (item) {
-            case CustomItemLot(_, Quality quality, _) -> Optional.of(quality);
-            case ContractScroll(ContractId contractId) -> findContract(contractId).map(Contract::minimalQuality);
+                    .map(this::viewScroll)
+                    .orElseGet(AuctionItemIcons::viewUnknownScroll);
         };
     }
 
@@ -102,32 +86,42 @@ public class AuctionItemIcons {
         return switch (item) {
             case CustomItemLot(MaterialName lotMaterial, Quality lotQuality, ItemQuantity lotQuantity) -> Component.text(lotQuantity.value() + " × ", NamedTextColor.WHITE)
                     .append(formatMaterial(lotMaterial, lotQuality));
-            case ContractScroll scroll -> Component.text(getItemName(scroll), NamedTextColor.WHITE);
+            case ContractScroll scroll -> Component.text(view(scroll).sortName(), NamedTextColor.WHITE);
         };
     }
 
     /** @return l'icône d'un objet de l'hôtel des ventes : ce qu'il est, puis {@code lore} */
     public ItemStack createIcon(AuctionItem item, List<Component> lore) {
-        return switch (item) {
-            case CustomItemLot(MaterialName lotMaterial, Quality lotQuality, ItemQuantity lotQuantity) -> {
-                ItemStack base = getBaseItem(lotMaterial);
-                base.setAmount(Math.min(lotQuantity.value(), base.getMaxStackSize()));
-                List<Component> lines = new ArrayList<>();
-                lines.add(MenuLore.value("Qualité", formatQuality(lotQuality)));
-                lines.add(MenuLore.value("Quantité", String.valueOf(lotQuantity.value()), NamedTextColor.WHITE));
-                lines.addAll(lore);
-                yield MarketMenuIcons.createIcon(base, MenuLore.name(getDisplayName(lotMaterial)), lines);
-            }
-            case ContractScroll(ContractId contractId) -> {
-                Optional<Contract> contract = findContract(contractId);
-                List<Component> lines = new ArrayList<>();
-                contract.ifPresent(foundContract ->
-                        ContractScrollDisplay.createLore(foundContract).get().stream().map(AuctionItemIcons::quote).forEach(lines::add));
-                lines.addAll(lore);
-                Component name = contract.map(ContractScrollDisplay::createName).orElse(MenuLore.name(UNKNOWN_SCROLL_NAME));
-                yield MarketMenuIcons.createIcon(ContractScrollItems.BASE_SCROLL, name, lines);
-            }
-        };
+        return createIcon(view(item), lore);
+    }
+
+    /** @return l'icône d'un objet déjà lu par {@link #view(AuctionItem)} : ce qu'il est, puis {@code lore} */
+    public ItemStack createIcon(AuctionItemView view, List<Component> lore) {
+        List<Component> lines = new ArrayList<>(view.description());
+        lines.addAll(lore);
+        return MarketMenuIcons.createIcon(view.baseIcon(), view.title(), lines);
+    }
+
+    private AuctionItemView viewLot(CustomItemLot lot) {
+        String name = getDisplayName(lot.material());
+        ItemStack base = getBaseItem(lot.material());
+        base.setAmount(Math.min(lot.quantity().value(), base.getMaxStackSize()));
+        return new AuctionItemView(MenuLore.name(name), name, List.of(name), Set.of(lot.quality()), base, List.of(
+                MenuLore.value("Qualité", formatQuality(lot.quality())),
+                MenuLore.value("Quantité", String.valueOf(lot.quantity().value()), NamedTextColor.WHITE)));
+    }
+
+    private AuctionItemView viewScroll(Contract contract) {
+        String title = ContractScrollDisplay.createTitle(contract);
+        return new AuctionItemView(ContractScrollDisplay.createName(contract), title,
+                List.of(title, getDisplayName(contract.material())), Set.of(contract.minimalQuality()), ContractScrollItems.BASE_SCROLL,
+                ContractScrollDisplay.createLore(contract).get().stream().map(AuctionItemIcons::quote).toList());
+    }
+
+    /** Un parchemin dont le contrat vient de disparaître, entre deux purges des annonces. */
+    private static AuctionItemView viewUnknownScroll() {
+        return new AuctionItemView(MenuLore.name(UNKNOWN_SCROLL_NAME), UNKNOWN_SCROLL_NAME, List.of(UNKNOWN_SCROLL_NAME), Set.of(),
+                ContractScrollItems.BASE_SCROLL, List.of());
     }
 
     /**
