@@ -31,6 +31,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.InOrder;
 
+import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -41,6 +43,7 @@ import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -270,5 +273,36 @@ class CommissionDeliveryServiceTest {
 
         // when / then
         assertThrows(NoItemToDeliverException.class, () -> commissionDeliveryService.deliver(MEMBER, COMMISSION_ID));
+    }
+
+    @Test
+    void computeDeliveries_countsEachMaterialOnceAndReadsTheMembershipOnce() {
+        // given : deux commissions demandent le même matériau à la même qualité
+        Commission first = commission(GUILD_BOARD_ID, CommissionBoardPart.PUBLIC, 0);
+        Commission second = new Commission(new CommissionId(101), GUILD_BOARD_ID, CommissionBoardPart.GUILD, CommissionType.HARVEST, WOOD,
+                new ItemQuantity(10), new ItemQuantity(8), Quality.NORMAL, MoneyValue.of(100));
+        givenOwnedItems(MEMBER, 5);
+
+        // when
+        Map<CommissionId, CommissionDelivery> deliveries = commissionDeliveryService.computeDeliveries(MEMBER, guildBoard, List.of(first, second));
+
+        // then
+        assertEquals(new ItemQuantity(5), deliveries.get(first.id()).itemCount());
+        assertEquals(new ItemQuantity(2), deliveries.get(second.id()).itemCount());
+        verify(playerMaterialPort, times(1)).countAtLeast(MEMBER, WOOD, Quality.NORMAL);
+        verify(commissionBoardAccessService, times(1)).isGuildMember(MEMBER, guildBoard);
+    }
+
+    @Test
+    void computeDeliveries_givesTheSameDeliveryAsComputeDelivery() {
+        // given
+        Commission commission = commission(GUILD_BOARD_ID, CommissionBoardPart.PUBLIC, 0);
+        givenOwnedItems(EXTERNAL, 4);
+
+        // when
+        Map<CommissionId, CommissionDelivery> deliveries = commissionDeliveryService.computeDeliveries(EXTERNAL, guildBoard, List.of(commission));
+
+        // then
+        assertEquals(commissionDeliveryService.computeDelivery(EXTERNAL, guildBoard, commission), deliveries.get(commission.id()));
     }
 }

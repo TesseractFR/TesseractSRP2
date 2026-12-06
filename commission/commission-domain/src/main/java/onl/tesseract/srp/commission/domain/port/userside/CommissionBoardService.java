@@ -6,14 +6,20 @@ import onl.tesseract.srp.commission.domain.model.board.GuildCommissionBoard;
 import onl.tesseract.srp.commission.domain.model.board.GuildId;
 import onl.tesseract.srp.commission.domain.model.board.SpawnCommissionBoard;
 import onl.tesseract.srp.commission.domain.model.commission.Commission;
+import onl.tesseract.srp.commission.domain.model.commission.CommissionId;
+import onl.tesseract.srp.commission.domain.model.commission.CommissionType;
 import onl.tesseract.srp.commission.domain.model.exception.CommissionBoardNotFoundException;
 import onl.tesseract.srp.commission.domain.port.serverside.CommissionBoardRepository;
 import onl.tesseract.srp.commission.domain.port.serverside.CommissionCatalogRepository;
 import onl.tesseract.srp.commission.domain.port.serverside.CommissionConfigRepository;
 import onl.tesseract.srp.commission.domain.port.serverside.CommissionRepository;
 import onl.tesseract.srp.common.domain.model.PlayerId;
+import onl.tesseract.srp.common.domain.model.item.MaterialName;
 
+import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 /** Ouvre les tableaux de commissions, donne ce qu'un joueur y voit, et les supprime avec leur guilde. */
@@ -92,11 +98,20 @@ public class CommissionBoardService {
     }
 
     /**
-     * @return tier de l'item de la commission, pour l'afficher, ou {@link Optional#empty()} si l'item
-     * a quitté le catalogue depuis la génération de la commission
+     * Lit le catalogue une seule fois par type de commission, quel que soit le nombre de commissions.
+     *
+     * @return tier de l'item de chaque commission, pour l'afficher ; une commission dont l'item a quitté le catalogue
+     * depuis sa génération n'y figure pas
      */
-    public Optional<Integer> findCommissionTier(Commission commission) {
-        return commissionCatalogRepository.findItemTier(commission.type(), commission.item().materialName());
+    public Map<CommissionId, Integer> findAllCommissionTiers(List<Commission> commissions) {
+        Map<CommissionType, Map<MaterialName, Integer>> tiersByType = new EnumMap<>(CommissionType.class);
+        Map<CommissionId, Integer> commissionTiers = new HashMap<>();
+        for (Commission commission : commissions) {
+            Map<MaterialName, Integer> itemTiers = tiersByType.computeIfAbsent(commission.type(),
+                    commissionCatalogRepository::findAllItemTiersByType);
+            Optional.ofNullable(itemTiers.get(commission.item().materialName())).ifPresent(tier -> commissionTiers.put(commission.id(), tier));
+        }
+        return Map.copyOf(commissionTiers);
     }
 
     /** Supprime le tableau de la guilde et ses commissions. Ne fait rien s'il n'existe pas. */

@@ -26,6 +26,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -35,6 +36,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -53,6 +55,7 @@ class CommissionBoardServiceTest {
     private CommissionRepository commissionRepository;
     private CommissionBoardAccessService commissionBoardAccessService;
     private CommissionBoardRefillService commissionBoardRefillService;
+    private CommissionCatalogRepository commissionCatalogRepository;
     private CommissionBoardService commissionBoardService;
 
     @BeforeEach
@@ -60,7 +63,7 @@ class CommissionBoardServiceTest {
         commissionBoardRepository = mock(CommissionBoardRepository.class);
         commissionRepository = mock(CommissionRepository.class);
         commissionBoardAccessService = mock(CommissionBoardAccessService.class);
-        CommissionCatalogRepository commissionCatalogRepository = mock(CommissionCatalogRepository.class);
+        commissionCatalogRepository = mock(CommissionCatalogRepository.class);
         CommissionConfigRepository commissionConfigRepository = mock(CommissionConfigRepository.class);
         commissionBoardRefillService = mock(CommissionBoardRefillService.class);
         commissionBoardService = new CommissionBoardService(commissionBoardRepository, commissionRepository, commissionCatalogRepository,
@@ -165,5 +168,27 @@ class CommissionBoardServiceTest {
 
         // then
         verify(commissionBoardRepository).deleteByGuild(GUILD_ID);
+    }
+
+    @Test
+    void findAllCommissionTiers_readsTheCatalogOncePerTypeAndSkipsItemsThatLeftIt() {
+        // given
+        MaterialName wood = new MaterialName("BOIS");
+        MaterialName stone = new MaterialName("PIERRE");
+        MaterialName removed = new MaterialName("RETIRE");
+        when(commissionCatalogRepository.findAllItemTiersByType(CommissionType.HARVEST)).thenReturn(Map.of(wood, 1, stone, 2));
+        List<Commission> commissions = List.of(harvestCommission(10, wood), harvestCommission(11, stone), harvestCommission(12, removed));
+
+        // when
+        Map<CommissionId, Integer> tiers = commissionBoardService.findAllCommissionTiers(commissions);
+
+        // then
+        assertEquals(Map.of(new CommissionId(10), 1, new CommissionId(11), 2), tiers);
+        verify(commissionCatalogRepository, times(1)).findAllItemTiersByType(CommissionType.HARVEST);
+    }
+
+    private static Commission harvestCommission(long id, MaterialName material) {
+        return new Commission(new CommissionId(id), GUILD_BOARD_ID, CommissionBoardPart.PUBLIC, CommissionType.HARVEST, material,
+                new ItemQuantity(10), new ItemQuantity(0), Quality.NORMAL, MoneyValue.of(100));
     }
 }
