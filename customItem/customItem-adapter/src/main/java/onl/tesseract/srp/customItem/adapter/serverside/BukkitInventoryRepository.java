@@ -119,7 +119,8 @@ public class BukkitInventoryRepository implements InventoryRepository {
                 .filter(Objects::nonNull)
                 .filter(this::isCustomItem)
                 .collect(Collectors.toMap(this::getPartialCustomItem,
-                        itemStack -> new ItemQuantity(itemStack.getAmount())));
+                        itemStack -> new ItemQuantity(itemStack.getAmount()),
+                        ItemQuantity::add));
     }
 
     private PartialCustomItem getPartialCustomItem(ItemStack itemStack) {
