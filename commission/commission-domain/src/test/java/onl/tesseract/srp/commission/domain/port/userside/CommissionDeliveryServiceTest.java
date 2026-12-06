@@ -33,6 +33,7 @@ import org.mockito.InOrder;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -56,6 +57,7 @@ class CommissionDeliveryServiceTest {
     private static final PlayerId EXTERNAL = new PlayerId(UUID.fromString("00000000-0000-0000-0000-000000000020"));
     private static final CommissionId COMMISSION_ID = new CommissionId(100);
     private static final MaterialName WOOD = new MaterialName("BOIS");
+    private static final CommissionItem WOOD_ITEM = new CommissionItem(WOOD, Quality.NORMAL);
 
     private static Commission commission(CommissionBoardId boardId, CommissionBoardPart part, int deliveredQuantity) {
         return new Commission(COMMISSION_ID, boardId, part, CommissionType.HARVEST, new CommissionItem(WOOD, Quality.NORMAL), new ItemQuantity(10),
@@ -100,6 +102,8 @@ class CommissionDeliveryServiceTest {
 
     private void givenOwnedItems(PlayerId player, int ownedQuantity) {
         when(playerMaterialPort.countAtLeast(player, WOOD, Quality.NORMAL)).thenReturn(new ItemQuantity(ownedQuantity));
+        when(playerMaterialPort.countAtLeast(player, Set.of(WOOD_ITEM)))
+                .thenReturn(Map.of(WOOD_ITEM, new ItemQuantity(ownedQuantity)));
     }
 
     @Test
@@ -279,8 +283,8 @@ class CommissionDeliveryServiceTest {
     void computeDeliveries_countsEachMaterialOnceAndReadsTheMembershipOnce() {
         // given : deux commissions demandent le même matériau à la même qualité
         Commission first = commission(GUILD_BOARD_ID, CommissionBoardPart.PUBLIC, 0);
-        Commission second = new Commission(new CommissionId(101), GUILD_BOARD_ID, CommissionBoardPart.GUILD, CommissionType.HARVEST, WOOD,
-                new ItemQuantity(10), new ItemQuantity(8), Quality.NORMAL, MoneyValue.of(100));
+        Commission second = new Commission(new CommissionId(101), GUILD_BOARD_ID, CommissionBoardPart.GUILD, CommissionType.HARVEST,
+                new CommissionItem(WOOD,Quality.NORMAL), new ItemQuantity(10), new ItemQuantity(8), MoneyValue.of(100));
         givenOwnedItems(MEMBER, 5);
 
         // when
@@ -289,7 +293,8 @@ class CommissionDeliveryServiceTest {
         // then
         assertEquals(new ItemQuantity(5), deliveries.get(first.id()).itemCount());
         assertEquals(new ItemQuantity(2), deliveries.get(second.id()).itemCount());
-        verify(playerMaterialPort, times(1)).countAtLeast(MEMBER, WOOD, Quality.NORMAL);
+        verify(playerMaterialPort, times(1)).countAtLeast(MEMBER, Set.of(WOOD_ITEM));
+        verify(playerMaterialPort, never()).countAtLeast(any(), any(), any());
         verify(commissionBoardAccessService, times(1)).isGuildMember(MEMBER, guildBoard);
     }
 

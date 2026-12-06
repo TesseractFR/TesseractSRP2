@@ -188,7 +188,8 @@ class CommissionBoardServiceTest {
     }
 
     private static Commission harvestCommission(long id, MaterialName material) {
-        return new Commission(new CommissionId(id), GUILD_BOARD_ID, CommissionBoardPart.PUBLIC, CommissionType.HARVEST, material,
-                new ItemQuantity(10), new ItemQuantity(0), Quality.NORMAL, MoneyValue.of(100));
+        return new Commission(new CommissionId(id), GUILD_BOARD_ID, CommissionBoardPart.PUBLIC, CommissionType.HARVEST,
+                new CommissionItem(material,Quality.NORMAL),new ItemQuantity(10), new ItemQuantity(0),
+                MoneyValue.of(100));
     }
 }
