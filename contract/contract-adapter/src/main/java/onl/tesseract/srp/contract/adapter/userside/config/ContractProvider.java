@@ -14,6 +14,7 @@ import onl.tesseract.srp.contract.domain.port.serverside.PaymentPort;
 import onl.tesseract.srp.contract.domain.port.serverside.PlayerMaterialPort;
 import onl.tesseract.srp.contract.domain.port.userside.ContractDeliveryService;
 import onl.tesseract.srp.contract.domain.port.userside.ContractExpirationService;
+import onl.tesseract.srp.contract.domain.port.userside.ContractScrollService;
 import onl.tesseract.srp.contract.domain.port.userside.ContractGenerator;
 import onl.tesseract.srp.contract.domain.port.userside.ContractPurchaseService;
 import onl.tesseract.srp.contract.domain.port.userside.ContractTicketService;
@@ -63,6 +64,11 @@ public class ContractProvider {
     @Bean
     public ContractExpirationService contractExpirationService(ContractRepository contractRepository) {
         return new ContractExpirationService(contractRepository, CLOCK);
+    }
+
+    @Bean
+    public ContractScrollService contractScrollService(ContractRepository contractRepository, ContractScrollPort contractScrollPort) {
+        return new ContractScrollService(contractRepository, contractScrollPort, CLOCK);
     }
 
     @Bean
