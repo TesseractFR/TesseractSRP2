@@ -72,6 +72,11 @@ public final class ShopContainers {
         };
     }
 
+    /** @return l'identifiant du shop de ce coffre ou de son double coffre, ou {@link Optional#empty()} s'il n'en est pas un */
+    public static Optional<ShopId> findShopId(Block block) {
+        return findShopContainer(block).flatMap(ShopContainers::findStoredShopId);
+    }
+
     /** @return l'identifiant du shop de cette pancarte, ou {@link Optional#empty()} si ce n'est pas une pancarte de shop */
     public static Optional<ShopId> findSignShopId(Block block) {
         return block.getState(false) instanceof Sign ? findStoredShopId(block) : Optional.empty();

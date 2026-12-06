@@ -91,6 +91,11 @@ public class ShopDisplay {
         });
     }
 
+    /** @return {@code true} si l'entité est l'item flottant d'un shop, qu'aucun joueur, mob ni entonnoir ne ramasse */
+    public static boolean isFloatingItem(Item item) {
+        return item.getPersistentDataContainer().has(ShopContainers.SHOP_ID_KEY, PersistentDataType.LONG);
+    }
+
     private void buildSign(Block signBlock, BlockFace signFace, Shop shop, SignWood wood) {
         signBlock.setType(wood.getWallSign(), false);
         WallSign data = (WallSign) signBlock.getBlockData();
