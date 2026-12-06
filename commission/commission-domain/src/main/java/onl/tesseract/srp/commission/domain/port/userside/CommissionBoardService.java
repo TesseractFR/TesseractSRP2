@@ -96,7 +96,7 @@ public class CommissionBoardService {
      * a quitté le catalogue depuis la génération de la commission
      */
     public Optional<Integer> findCommissionTier(Commission commission) {
-        return commissionCatalogRepository.findItemTier(commission.type(), commission.material());
+        return commissionCatalogRepository.findItemTier(commission.type(), commission.item().materialName());
     }
 
     /** Supprime le tableau de la guilde et ses commissions. Ne fait rien s'il n'existe pas. */

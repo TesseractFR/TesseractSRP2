@@ -22,8 +22,8 @@ class CommissionModelTest {
     private static final ItemQuantity TEN_ITEMS = new ItemQuantity(10);
 
     private static Commission commission(int quantity, int deliveredQuantity, int reward) {
-        return new Commission(COMMISSION_ID, BOARD_ID, CommissionBoardPart.PUBLIC, CommissionType.HARVEST, WOOD, new ItemQuantity(quantity),
-                new ItemQuantity(deliveredQuantity), Quality.NORMAL, MoneyValue.of(reward));
+        return new Commission(COMMISSION_ID, BOARD_ID, CommissionBoardPart.PUBLIC, CommissionType.HARVEST, new CommissionItem(WOOD, Quality.NORMAL), new ItemQuantity(quantity),
+                new ItemQuantity(deliveredQuantity), MoneyValue.of(reward));
     }
 
     @Test
@@ -92,7 +92,7 @@ class CommissionModelTest {
 
         // when / then
         assertThrows(NullPointerException.class, () -> new Commission(COMMISSION_ID, BOARD_ID, CommissionBoardPart.PUBLIC,
-                CommissionType.HARVEST, null, TEN_ITEMS, NO_ITEM, Quality.NORMAL, reward));
+                CommissionType.HARVEST, null, TEN_ITEMS, NO_ITEM, reward));
     }
 
     @Test

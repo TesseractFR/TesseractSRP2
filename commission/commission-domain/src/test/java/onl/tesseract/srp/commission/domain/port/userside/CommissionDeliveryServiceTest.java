@@ -10,6 +10,7 @@ import onl.tesseract.srp.commission.domain.model.board.GuildId;
 import onl.tesseract.srp.commission.domain.model.board.SpawnCommissionBoard;
 import onl.tesseract.srp.commission.domain.model.commission.Commission;
 import onl.tesseract.srp.commission.domain.model.commission.CommissionId;
+import onl.tesseract.srp.commission.domain.model.commission.CommissionItem;
 import onl.tesseract.srp.commission.domain.model.commission.CommissionType;
 import onl.tesseract.srp.commission.domain.model.commission.CommissionDelivery;
 import onl.tesseract.srp.commission.domain.model.exception.CommissionBoardPartAccessDeniedException;
@@ -54,8 +55,8 @@ class CommissionDeliveryServiceTest {
     private static final MaterialName WOOD = new MaterialName("BOIS");
 
     private static Commission commission(CommissionBoardId boardId, CommissionBoardPart part, int deliveredQuantity) {
-        return new Commission(COMMISSION_ID, boardId, part, CommissionType.HARVEST, WOOD, new ItemQuantity(10),
-                new ItemQuantity(deliveredQuantity), Quality.NORMAL, MoneyValue.of(100));
+        return new Commission(COMMISSION_ID, boardId, part, CommissionType.HARVEST, new CommissionItem(WOOD, Quality.NORMAL), new ItemQuantity(10),
+                new ItemQuantity(deliveredQuantity), MoneyValue.of(100));
     }
 
     private CommissionRepository commissionRepository;
@@ -149,8 +150,8 @@ class CommissionDeliveryServiceTest {
     @Test
     void deliver_paysNothingWhenTheShareRoundsToZero() {
         // given : 300 items pour 100 lys, un seul item livré rapporte moins d'un lys
-        givenCommission(new Commission(COMMISSION_ID, GUILD_BOARD_ID, CommissionBoardPart.PUBLIC, CommissionType.HARVEST, WOOD,
-                new ItemQuantity(300), new ItemQuantity(0), Quality.NORMAL, MoneyValue.of(100)));
+        givenCommission(new Commission(COMMISSION_ID, GUILD_BOARD_ID, CommissionBoardPart.PUBLIC, CommissionType.HARVEST, new CommissionItem(WOOD, Quality.NORMAL),
+                new ItemQuantity(300), new ItemQuantity(0), MoneyValue.of(100)));
         givenOwnedItems(MEMBER, 1);
 
         // when

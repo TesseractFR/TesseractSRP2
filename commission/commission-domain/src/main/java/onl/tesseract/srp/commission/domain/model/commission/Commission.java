@@ -4,19 +4,18 @@ import lombok.NonNull;
 import onl.tesseract.srp.commission.domain.model.board.CommissionBoardId;
 import onl.tesseract.srp.commission.domain.model.board.CommissionBoardPart;
 import onl.tesseract.srp.common.domain.model.MoneyValue;
-import onl.tesseract.srp.common.domain.model.enums.Quality;
 import onl.tesseract.srp.common.domain.model.item.ItemQuantity;
-import onl.tesseract.srp.common.domain.model.item.MaterialName;
 
 /**
  * Commission d'un tableau. Plusieurs joueurs y contribuent jusqu'à ce que {@code quantity} items soient livrés.
  *
+ * @param item              item demandé : son matériau et la qualité minimale acceptée
  * @param deliveredQuantity quantité déjà livrée, entre zéro et {@code quantity}
  * @param reward            récompense totale, figée à la génération
  */
 public record Commission(@NonNull CommissionId id, @NonNull CommissionBoardId boardId, @NonNull CommissionBoardPart part,
-                         @NonNull CommissionType type, @NonNull MaterialName material, @NonNull ItemQuantity quantity,
-                         @NonNull ItemQuantity deliveredQuantity, @NonNull Quality minimalQuality, @NonNull MoneyValue reward) {
+                         @NonNull CommissionType type, @NonNull CommissionItem item, @NonNull ItemQuantity quantity,
+                         @NonNull ItemQuantity deliveredQuantity, @NonNull MoneyValue reward) {
 
     /** Vérifie que la quantité demandée vaut au moins 1 et que la quantité livrée ne la dépasse pas. */
     public Commission {
