@@ -70,6 +70,15 @@ public class MarketMessageFormatter {
                 .append(Component.text(shop.getTerms().isSelling() ? ". Remplis le coffre pour vendre." : ". Garde des lys pour racheter."));
     }
 
+    public Component formatShopUpdated(ShopTerms terms) {
+        return SHOP_CHAT_SUCCESS.append(Component.text(terms.isSelling() ? "Ton shop vend à " : "Ton shop rachète à "))
+                .append(formatPrice(terms.unitPrice())).append(Component.text(" l'unité."));
+    }
+
+    public Component formatShopDeleted() {
+        return success("Shop supprimé : le coffre et son contenu restent en place.");
+    }
+
     public Component formatItemNotSimple() {
         return error("Seuls les items simples, sans enchantement, nom ni effet, se vendent en shop.");
     }
@@ -80,6 +89,10 @@ public class MarketMessageFormatter {
 
     public Component formatInvalidNumber() {
         return error("Saisis un nombre entier positif ou nul.");
+    }
+
+    public Component formatPrice(MoneyValue price) {
+        return Component.text(formatAmount(price), NamedTextColor.GOLD);
     }
 
     /** @return le montant suivi de l'unité, par exemple « 1200 lys » */
@@ -122,6 +135,10 @@ public class MarketMessageFormatter {
             case ListingNotOwnedException _ -> "Cette annonce n'est pas la tienne.";
             case NotEnoughRetrievalSpaceException _ -> "Ton inventaire n'a pas assez de place.";
         });
+    }
+
+    private static Component success(String text) {
+        return SHOP_CHAT_SUCCESS.append(Component.text(text));
     }
 
     private static Component error(String text) {

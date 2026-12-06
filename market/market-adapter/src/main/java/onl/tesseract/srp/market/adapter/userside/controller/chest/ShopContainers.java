@@ -100,6 +100,15 @@ public final class ShopContainers {
         sign.getPersistentDataContainer().set(SHOP_ID_KEY, PersistentDataType.LONG, shopId.value());
     }
 
+    /** Efface l'identifiant du shop du coffre, qui redevient un coffre ordinaire. */
+    public static void unmarkShopContainer(Block containerBlock) {
+        if (containerBlock.getState() instanceof Container container) {
+            container.getPersistentDataContainer().remove(SHOP_ID_KEY);
+            container.getPersistentDataContainer().remove(SIGN_FACE_KEY);
+            container.update();
+        }
+    }
+
     /** @return la position du coffre, au sens du domaine */
     public static ShopLocation toShopLocation(Block block) {
         return new ShopLocation(block.getWorld().getName(), block.getX(), block.getY(), block.getZ());
