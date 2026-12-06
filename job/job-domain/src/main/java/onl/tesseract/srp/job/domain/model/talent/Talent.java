@@ -1,10 +1,10 @@
 package onl.tesseract.srp.job.domain.model.talent;
 
+import lombok.NonNull;
 import onl.tesseract.srp.job.domain.model.Material;
 import onl.tesseract.srp.job.domain.model.exception.InvalidJobConfigurationException;
 
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 
@@ -21,9 +21,9 @@ import java.util.Set;
  * @param parents  talents dont au moins un doit avoir un niveau avant d'acheter celui-ci ; sans parent, le talent
  *                 est toujours achetable
  */
-public record Talent(TalentName name,
-                     Bonus bonus,
-                     Material item,
+public record Talent(@NonNull TalentName name,
+                     @NonNull Bonus bonus,
+                     @NonNull Material item,
                      int maxLevel,
                      List<TalentPoints> prices,
                      List<Double> values,
@@ -35,9 +35,6 @@ public record Talent(TalentName name,
      *                                          négative, ou si une valeur {@link Bonus#LOOT_CHANCE} est nulle
      */
     public Talent {
-        Objects.requireNonNull(name, "name");
-        Objects.requireNonNull(bonus, "bonus");
-        Objects.requireNonNull(item, "item");
         prices = List.copyOf(prices);
         values = List.copyOf(values);
         parents = Set.copyOf(parents);

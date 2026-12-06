@@ -1,5 +1,6 @@
 package onl.tesseract.srp.job.domain.model;
 
+import lombok.NonNull;
 import onl.tesseract.srp.job.domain.model.exception.InvalidJobConfigurationException;
 import onl.tesseract.srp.job.domain.model.talent.Bonus;
 import onl.tesseract.srp.job.domain.model.talent.Talent;
@@ -8,7 +9,6 @@ import onl.tesseract.srp.job.domain.model.talent.Talents;
 
 import java.util.HashSet;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 
@@ -23,11 +23,11 @@ import java.util.Set;
  * @param sources        sources exploitées et objets qu'elles peuvent donner
  */
 public record Job(
-        JobName jobName,
-        JobDisplayName jobDisplayName,
+        @NonNull JobName jobName,
+        @NonNull JobDisplayName jobDisplayName,
         List<JobItem> items,
-        Talents talents,
-        Sources sources
+        @NonNull Talents talents,
+        @NonNull Sources sources
 ) {
 
     /**
@@ -38,10 +38,6 @@ public record Job(
      *                                          devenir achetable
      */
     public Job {
-        Objects.requireNonNull(jobName, "jobName");
-        Objects.requireNonNull(jobDisplayName, "jobDisplayName");
-        Objects.requireNonNull(talents, "talents");
-        Objects.requireNonNull(sources, "sources");
         items = List.copyOf(items);
         Set<Material> declaredItems = collectDeclaredItems(jobName, items);
         checkTalentItems(jobName, talents, declaredItems);

@@ -1,6 +1,6 @@
 package onl.tesseract.srp.job.domain.model;
 
-import java.util.Objects;
+import lombok.NonNull;
 
 /**
  * Objet récoltable par un métier. Sa chance d'être obtenu et sa qualité dépendent des talents du joueur.
@@ -8,10 +8,5 @@ import java.util.Objects;
  * @param material   l'objet
  * @param experience expérience de métier gagnée en obtenant l'objet, avant bonus
  */
-public record JobItem(Material material, JobExperience experience) {
-
-    public JobItem {
-        Objects.requireNonNull(material, "material");
-        Objects.requireNonNull(experience, "experience");
-    }
+public record JobItem(@NonNull Material material, @NonNull JobExperience experience) {
 }

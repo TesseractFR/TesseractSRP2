@@ -1,6 +1,7 @@
 package onl.tesseract.srp.job.domain.model;
 
 import lombok.Getter;
+import lombok.NonNull;
 import onl.tesseract.srp.common.domain.model.PlayerId;
 import onl.tesseract.srp.job.domain.model.exception.NotEnoughTalentPointsException;
 import onl.tesseract.srp.job.domain.model.exception.TalentLockedException;
@@ -14,7 +15,6 @@ import onl.tesseract.srp.job.domain.model.talent.Talents;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 
 /**
@@ -46,17 +46,17 @@ public class PlayerJobProgression {
      * @param talentLevels          le niveau de chaque talent acheté ; un talent absent est au niveau 0
      * @throws IllegalArgumentException si un niveau de talent est négatif
      */
-    public PlayerJobProgression(PlayerId playerId,
-                                JobName jobName,
-                                JobLevel level,
-                                JobExperience experience,
-                                TalentPoints availableTalentPoints,
+    public PlayerJobProgression(@NonNull PlayerId playerId,
+                                @NonNull JobName jobName,
+                                @NonNull JobLevel level,
+                                @NonNull JobExperience experience,
+                                @NonNull TalentPoints availableTalentPoints,
                                 Map<TalentName, Integer> talentLevels) {
-        this.playerId = Objects.requireNonNull(playerId, "playerId");
-        this.jobName = Objects.requireNonNull(jobName, "jobName");
-        this.level = Objects.requireNonNull(level, "level");
-        this.experience = Objects.requireNonNull(experience, "experience");
-        this.availableTalentPoints = Objects.requireNonNull(availableTalentPoints, "availableTalentPoints");
+        this.playerId = playerId;
+        this.jobName = jobName;
+        this.level = level;
+        this.experience = experience;
+        this.availableTalentPoints = availableTalentPoints;
         talentLevels.forEach((talentName, talentLevel) -> {
             if (talentLevel < 0) {
                 throw new IllegalArgumentException(

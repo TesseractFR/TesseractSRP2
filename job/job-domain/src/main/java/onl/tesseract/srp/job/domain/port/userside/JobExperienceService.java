@@ -1,5 +1,6 @@
 package onl.tesseract.srp.job.domain.port.userside;
 
+import lombok.NonNull;
 import onl.tesseract.srp.common.domain.model.PlayerId;
 import onl.tesseract.srp.common.domain.port.serverside.EventPublisher;
 import onl.tesseract.srp.job.domain.model.JobExperience;
@@ -13,8 +14,6 @@ import onl.tesseract.srp.job.domain.model.exception.JobNotFoundException;
 import onl.tesseract.srp.job.domain.port.serverside.JobPlayerProgressionRepository;
 import onl.tesseract.srp.job.domain.port.serverside.JobProgressionCurveRepository;
 
-import java.util.Objects;
-
 /** Gain d'expérience d'un joueur dans un métier, et passage des niveaux qui en découle. */
 public class JobExperienceService {
 
@@ -23,14 +22,14 @@ public class JobExperienceService {
     private final JobPlayerProgressionRepository jobPlayerProgressionRepository;
     private final EventPublisher eventPublisher;
 
-    public JobExperienceService(JobCatalogService jobCatalogService,
-                                JobProgressionCurveRepository jobProgressionCurveRepository,
-                                JobPlayerProgressionRepository jobPlayerProgressionRepository,
-                                EventPublisher eventPublisher) {
-        this.jobCatalogService = Objects.requireNonNull(jobCatalogService);
-        this.jobProgressionCurveRepository = Objects.requireNonNull(jobProgressionCurveRepository);
-        this.jobPlayerProgressionRepository = Objects.requireNonNull(jobPlayerProgressionRepository);
-        this.eventPublisher = Objects.requireNonNull(eventPublisher);
+    public JobExperienceService(@NonNull JobCatalogService jobCatalogService,
+                                @NonNull JobProgressionCurveRepository jobProgressionCurveRepository,
+                                @NonNull JobPlayerProgressionRepository jobPlayerProgressionRepository,
+                                @NonNull EventPublisher eventPublisher) {
+        this.jobCatalogService = jobCatalogService;
+        this.jobProgressionCurveRepository = jobProgressionCurveRepository;
+        this.jobPlayerProgressionRepository = jobPlayerProgressionRepository;
+        this.eventPublisher = eventPublisher;
     }
 
     /**

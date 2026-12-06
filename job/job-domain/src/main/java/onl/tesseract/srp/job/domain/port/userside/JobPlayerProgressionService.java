@@ -1,5 +1,6 @@
 package onl.tesseract.srp.job.domain.port.userside;
 
+import lombok.NonNull;
 import onl.tesseract.srp.job.domain.model.JobName;
 import onl.tesseract.srp.common.domain.model.PlayerId;
 import onl.tesseract.srp.job.domain.model.PlayerJobProgression;
@@ -8,8 +9,6 @@ import onl.tesseract.srp.job.domain.model.talent.Talent;
 import onl.tesseract.srp.job.domain.model.talent.TalentName;
 import onl.tesseract.srp.job.domain.model.talent.TalentPoints;
 import onl.tesseract.srp.job.domain.port.serverside.JobPlayerProgressionRepository;
-
-import java.util.Objects;
 
 /**
  * Consulte la progression d'un joueur dans ses métiers : niveau, expérience, points et niveaux de talent.
@@ -22,8 +21,8 @@ import java.util.Objects;
 public class JobPlayerProgressionService {
     private final JobPlayerProgressionRepository jobPlayerProgressionRepository;
 
-    public JobPlayerProgressionService(JobPlayerProgressionRepository jobPlayerProgressionRepository) {
-        this.jobPlayerProgressionRepository = Objects.requireNonNull(jobPlayerProgressionRepository);
+    public JobPlayerProgressionService(@NonNull JobPlayerProgressionRepository jobPlayerProgressionRepository) {
+        this.jobPlayerProgressionRepository = jobPlayerProgressionRepository;
     }
 
     /**

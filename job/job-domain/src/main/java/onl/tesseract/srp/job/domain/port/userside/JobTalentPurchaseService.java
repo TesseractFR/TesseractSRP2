@@ -1,5 +1,6 @@
 package onl.tesseract.srp.job.domain.port.userside;
 
+import lombok.NonNull;
 import onl.tesseract.srp.common.domain.model.PlayerId;
 import onl.tesseract.srp.job.domain.model.JobName;
 import onl.tesseract.srp.job.domain.model.PlayerJobProgression;
@@ -12,18 +13,16 @@ import onl.tesseract.srp.job.domain.model.talent.Talent;
 import onl.tesseract.srp.job.domain.model.talent.TalentName;
 import onl.tesseract.srp.job.domain.port.serverside.JobPlayerProgressionRepository;
 
-import java.util.Objects;
-
 /** Achat d'un niveau de talent par un joueur, avec les points de talent gagnés dans un métier. */
 public class JobTalentPurchaseService {
 
     private final JobCatalogService jobCatalogService;
     private final JobPlayerProgressionRepository jobPlayerProgressionRepository;
 
-    public JobTalentPurchaseService(JobCatalogService jobCatalogService,
-                                    JobPlayerProgressionRepository jobPlayerProgressionRepository) {
-        this.jobCatalogService = Objects.requireNonNull(jobCatalogService);
-        this.jobPlayerProgressionRepository = Objects.requireNonNull(jobPlayerProgressionRepository);
+    public JobTalentPurchaseService(@NonNull JobCatalogService jobCatalogService,
+                                    @NonNull JobPlayerProgressionRepository jobPlayerProgressionRepository) {
+        this.jobCatalogService = jobCatalogService;
+        this.jobPlayerProgressionRepository = jobPlayerProgressionRepository;
     }
 
     /**

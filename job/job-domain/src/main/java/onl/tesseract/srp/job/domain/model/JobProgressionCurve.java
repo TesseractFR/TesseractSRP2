@@ -1,9 +1,9 @@
 package onl.tesseract.srp.job.domain.model;
 
+import lombok.NonNull;
 import onl.tesseract.srp.job.domain.model.exception.InvalidJobConfigurationException;
 
 import java.util.Map;
-import java.util.Objects;
 
 /**
  * Courbe de progression, commune à tous les métiers pour qu'un niveau vaille autant d'un métier à l'autre :
@@ -13,14 +13,13 @@ import java.util.Objects;
  * @param experienceToReach pour chaque niveau de 2 au niveau maximal, l'expérience à accumuler depuis le niveau
  *                          précédent pour l'atteindre
  */
-public record JobProgressionCurve(JobLevel maxLevel, Map<JobLevel, JobExperience> experienceToReach) {
+public record JobProgressionCurve(@NonNull JobLevel maxLevel, Map<JobLevel, JobExperience> experienceToReach) {
 
     /**
      * @throws InvalidJobConfigurationException si un niveau de 2 au niveau maximal n'a pas d'expérience ou en a
      *                                          une nulle, ou si un niveau hors de cet intervalle en a une
      */
     public JobProgressionCurve {
-        Objects.requireNonNull(maxLevel, "maxLevel");
         experienceToReach = Map.copyOf(experienceToReach);
         for (int level = JobLevel.FIRST.next().value(); level <= maxLevel.value(); level++) {
             JobExperience experience = experienceToReach.getOrDefault(new JobLevel(level), JobExperience.NONE);
