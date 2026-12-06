@@ -25,6 +25,7 @@ onl.tesseract.srp.contract.adapter
 └── userside/
     ├── config/                  ContractProvider
     └── controller/
+        ├── display/             ContractScrollDisplay
         ├── commands/            ContractCommand, args/ContractJobArgument, args/ContractJobCatalog
         ├── event/               ContractDailyTicketListener, ContractScrollCleanupListener
         ├── menu/                ContractMerchantMenu, ContractDeliveryMenu
@@ -70,12 +71,13 @@ Les menus, la commande et les listeners passent tous leurs textes par `ContractM
 
 `ContractProvider` est une `@Configuration` Spring. Les adapters sont des `@Component`. Spring les injecte dans les beans du domaine par type de port, avec un seul candidat par port. Le domaine n'a aucune annotation Spring : c'est ce fichier qui en fait des beans.
 
-- Une horloge partagée `Clock.systemUTC()` est passée à `ContractGenerator`, `ContractDeliveryService` et `ContractExpirationService`.
+- Une horloge partagée `Clock.systemUTC()` est passée à `ContractGenerator`, `ContractDeliveryService`, `ContractExpirationService` et `ContractScrollService`.
 - `contractGenerator` : `ContractConfigRepository`, `ContractCatalogRepository`, un `new Random()` et l'horloge.
 - `contractTicketService` : `ContractTicketRepository`, `DailyTicketQuotaPort`.
 - `contractPurchaseService` : `ContractRepository`, `ContractGenerator`, `ContractScrollPort`, `ContractTicketService`.
 - `contractDeliveryService` : `ContractRepository`, `ContractScrollPort`, `PlayerMaterialPort`, `JobMoneyBonusPort`, `PaymentPort` et l'horloge.
 - `contractExpirationService` : `ContractRepository` et l'horloge.
+- `contractScrollService` : `ContractRepository`, `ContractScrollPort` et l'horloge.
 - `contractStartup` est un `SmartInitializingSingleton` exécuté une fois tous les beans créés. Il enregistre `ContractJobCatalog` dans le `ServiceContainer`, ce dont `ContractJobArgument` a besoin parce qu'il n'est pas un bean Spring. Puis il démarre `ContractExpirationTask`.
 
 ## 3. Persistance (JPA)
@@ -197,8 +199,10 @@ Toutes les opérations exigent un joueur en ligne. Pour un joueur hors ligne, el
 - `giveScroll(player, contract)` part de l'item de base (`ContractScrollItems.BASE_SCROLL`).
   - Le nom est « Contrat · <matériau> ».
   - Le lore contient le type et le destinataire, la quantité, la qualité minimale, le gain, la date d'expiration, puis « » Apporte-le à <PNJ> ».
+  - Le nom et le lore jusqu'à l'expiration viennent de `ContractScrollDisplay`, traduits dans la langue demandée : l'hôtel des ventes le réutilise pour afficher un parchemin à l'identique, dans la langue du joueur qui regarde.
   - Il écrit dans les données persistantes l'identifiant du contrat et sa date d'expiration, et impose une taille de pile de 1.
   - Il renvoie `true` si l'item a tenu dans l'inventaire.
+- `findScrollsByPlayer` renvoie les identifiants distincts des parchemins de l'inventaire.
 - `hasScroll` et `removeScroll` parcourent l'inventaire et repèrent le premier emplacement dont le parchemin porte cet identifiant. `removeScroll` vide cet emplacement.
 
 ## 6. Le parchemin
