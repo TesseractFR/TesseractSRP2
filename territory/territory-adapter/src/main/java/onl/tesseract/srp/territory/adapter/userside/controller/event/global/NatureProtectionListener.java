@@ -49,7 +49,9 @@ public class NatureProtectionListener extends ChunkProtectionListener {
         };
     }
 
-    @Override public boolean canPlaceBlock(Player player, Block block) { return false; }
+    // TODO remplacer par le mode admin quand il existera : en attendant, seuls les OP posent dans la nature.
+    @Override public boolean canPlaceBlock(Player player, Block block) { return player.isOp(); }
+
     @Override public boolean canBreakBlock(Player player, Block block) { return false; }
     @Override public boolean canOpenContainer(Player player, Container container) { return true; }
     @Override public boolean canDamagePassiveEntity(Player player, LivingEntity entity) { return true; }
