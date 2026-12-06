@@ -1,10 +1,8 @@
 package onl.tesseract.srp.job.domain.port.userside;
 
 import onl.tesseract.srp.common.domain.model.PlayerId;
-import onl.tesseract.srp.common.domain.port.serverside.EventPublisher;
 import onl.tesseract.srp.job.domain.model.JobName;
 import onl.tesseract.srp.job.domain.model.PlayerJobProgression;
-import onl.tesseract.srp.job.domain.model.event.JobTalentPurchasedEvent;
 import onl.tesseract.srp.job.domain.model.exception.JobNotFoundException;
 import onl.tesseract.srp.job.domain.model.exception.NotEnoughTalentPointsException;
 import onl.tesseract.srp.job.domain.model.exception.TalentLockedException;
@@ -21,20 +19,16 @@ public class JobTalentPurchaseService {
 
     private final JobCatalogService jobCatalogService;
     private final JobPlayerProgressionRepository jobPlayerProgressionRepository;
-    private final EventPublisher eventPublisher;
 
     public JobTalentPurchaseService(JobCatalogService jobCatalogService,
-                                    JobPlayerProgressionRepository jobPlayerProgressionRepository,
-                                    EventPublisher eventPublisher) {
+                                    JobPlayerProgressionRepository jobPlayerProgressionRepository) {
         this.jobCatalogService = Objects.requireNonNull(jobCatalogService);
         this.jobPlayerProgressionRepository = Objects.requireNonNull(jobPlayerProgressionRepository);
-        this.eventPublisher = Objects.requireNonNull(eventPublisher);
     }
 
     /**
      * Achète le prochain niveau d'un talent : son prix est retiré des points disponibles du joueur dans le métier,
-     * la progression est enregistrée, puis {@link JobTalentPurchasedEvent} est publié. En cas de refus, rien n'est
-     * enregistré ni publié.
+     * puis la progression est enregistrée. En cas de refus, rien n'est enregistré.
      *
      * @param playerId   le joueur
      * @param jobName    le métier
@@ -53,7 +47,5 @@ public class JobTalentPurchaseService {
         PlayerJobProgression progression = jobPlayerProgressionRepository.getPlayerJobProgression(playerId, jobName);
         progression.purchaseTalent(talent);
         jobPlayerProgressionRepository.save(progression);
-        eventPublisher.publish(new JobTalentPurchasedEvent(playerId, jobName, talentName,
-                progression.getTalentLevel(talentName)));
     }
 }

@@ -1,7 +1,6 @@
 package onl.tesseract.srp.job.domain.port.userside;
 
 import onl.tesseract.srp.common.domain.model.PlayerId;
-import onl.tesseract.srp.common.domain.port.serverside.EventPublisher;
 import onl.tesseract.srp.job.domain.model.Job;
 import onl.tesseract.srp.job.domain.model.JobExperience;
 import onl.tesseract.srp.job.domain.model.JobItem;
@@ -10,7 +9,6 @@ import onl.tesseract.srp.job.domain.model.JobName;
 import onl.tesseract.srp.job.domain.model.Material;
 import onl.tesseract.srp.job.domain.model.PlayerJobProgression;
 import onl.tesseract.srp.job.domain.model.Sources;
-import onl.tesseract.srp.job.domain.model.event.JobTalentPurchasedEvent;
 import onl.tesseract.srp.job.domain.model.exception.JobNotFoundException;
 import onl.tesseract.srp.job.domain.model.exception.NotEnoughTalentPointsException;
 import onl.tesseract.srp.job.domain.model.exception.TalentLockedException;
@@ -25,7 +23,6 @@ import onl.tesseract.srp.job.domain.port.serverside.JobPlayerProgressionReposito
 import onl.tesseract.srp.job.domain.port.serverside.JobRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.InOrder;
 
 import java.util.List;
 import java.util.Map;
@@ -35,13 +32,10 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.doThrow;
-import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
-import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 class JobTalentPurchaseServiceTest {
@@ -59,7 +53,6 @@ class JobTalentPurchaseServiceTest {
             Talents.of(List.of(IRON_UNLOCK, IRON_LOOT)), new Sources(Map.of()));
 
     private JobPlayerProgressionRepository progressionRepository;
-    private EventPublisher eventPublisher;
     private JobTalentPurchaseService service;
 
     @BeforeEach
@@ -67,9 +60,7 @@ class JobTalentPurchaseServiceTest {
         JobRepository jobRepository = mock(JobRepository.class);
         when(jobRepository.findAll()).thenReturn(List.of(JOB));
         progressionRepository = mock(JobPlayerProgressionRepository.class);
-        eventPublisher = mock(EventPublisher.class);
-        service = new JobTalentPurchaseService(new JobCatalogService(jobRepository), progressionRepository,
-                eventPublisher);
+        service = new JobTalentPurchaseService(new JobCatalogService(jobRepository), progressionRepository);
     }
 
     private PlayerJobProgression storedProgression(int availablePoints, Map<TalentName, Integer> talentLevels) {
@@ -79,9 +70,8 @@ class JobTalentPurchaseServiceTest {
         return progression;
     }
 
-    private void verifyNothingSavedNorPublished() {
+    private void verifyNothingSaved() {
         verify(progressionRepository, never()).save(any());
-        verifyNoInteractions(eventPublisher);
     }
 
     @Test
@@ -99,21 +89,6 @@ class JobTalentPurchaseServiceTest {
     }
 
     @Test
-    void purchaseTalent_publishesEventWithNewTalentLevelAfterSaving() {
-        // given
-        PlayerJobProgression progression = storedProgression(5, Map.of(IRON_UNLOCK.name(), 1, IRON_LOOT.name(), 1));
-
-        // when
-        service.purchaseTalent(PLAYER, JOB_NAME, IRON_LOOT.name());
-
-        // then
-        InOrder inOrder = inOrder(progressionRepository, eventPublisher);
-        inOrder.verify(progressionRepository).save(progression);
-        inOrder.verify(eventPublisher).publish(new JobTalentPurchasedEvent(PLAYER, JOB_NAME, IRON_LOOT.name(), 2));
-        verifyNoMoreInteractions(eventPublisher);
-    }
-
-    @Test
     void purchaseTalent_throwsWhenJobIsUnknown() {
         // given
         JobName unknownJob = new JobName("boulanger");
@@ -124,7 +99,7 @@ class JobTalentPurchaseServiceTest {
 
         // then
         assertEquals(unknownJob, exception.getJobName());
-        verifyNoInteractions(progressionRepository, eventPublisher);
+        verifyNoInteractions(progressionRepository);
     }
 
     @Test
@@ -139,7 +114,7 @@ class JobTalentPurchaseServiceTest {
         // then
         assertEquals(JOB_NAME, exception.getJobName());
         assertEquals(unknownTalent, exception.getTalentName());
-        verifyNoInteractions(progressionRepository, eventPublisher);
+        verifyNoInteractions(progressionRepository);
     }
 
     @Test
@@ -150,7 +125,7 @@ class JobTalentPurchaseServiceTest {
         // when / then
         assertThrows(TalentLockedException.class, () -> service.purchaseTalent(PLAYER, JOB_NAME, IRON_LOOT.name()));
         assertEquals(new TalentPoints(5), progression.getAvailableTalentPoints());
-        verifyNothingSavedNorPublished();
+        verifyNothingSaved();
     }
 
     @Test
@@ -161,7 +136,7 @@ class JobTalentPurchaseServiceTest {
         // when / then
         assertThrows(TalentMaxLevelReachedException.class,
                 () -> service.purchaseTalent(PLAYER, JOB_NAME, IRON_UNLOCK.name()));
-        verifyNothingSavedNorPublished();
+        verifyNothingSaved();
     }
 
     @Test
@@ -172,18 +147,6 @@ class JobTalentPurchaseServiceTest {
         // when / then
         assertThrows(NotEnoughTalentPointsException.class,
                 () -> service.purchaseTalent(PLAYER, JOB_NAME, IRON_LOOT.name()));
-        verifyNothingSavedNorPublished();
-    }
-
-    @Test
-    void purchaseTalent_doesNotPublishWhenSavingFails() {
-        // given
-        PlayerJobProgression progression = storedProgression(5, Map.of());
-        doThrow(new IllegalStateException("base indisponible")).when(progressionRepository).save(progression);
-
-        // when / then
-        assertThrows(IllegalStateException.class,
-                () -> service.purchaseTalent(PLAYER, JOB_NAME, IRON_UNLOCK.name()));
-        verifyNoInteractions(eventPublisher);
+        verifyNothingSaved();
     }
 }
