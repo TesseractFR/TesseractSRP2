@@ -6,6 +6,7 @@ import onl.tesseract.srp.commission.domain.model.board.SpawnCommissionBoard;
 import onl.tesseract.srp.commission.domain.model.commission.Commission;
 import onl.tesseract.srp.commission.domain.model.commission.CommissionDelivery;
 import onl.tesseract.srp.commission.domain.model.commission.CommissionId;
+import onl.tesseract.srp.commission.domain.model.commission.CommissionItem;
 import onl.tesseract.srp.commission.domain.model.exception.CommissionBoardPartAccessDeniedException;
 import onl.tesseract.srp.commission.domain.model.exception.CommissionException;
 import onl.tesseract.srp.commission.domain.model.exception.CommissionNotAvailableException;
@@ -20,6 +21,11 @@ import onl.tesseract.srp.common.domain.model.MoneyValue;
 import onl.tesseract.srp.common.domain.model.PlayerId;
 import onl.tesseract.srp.common.domain.model.enums.Quality;
 import onl.tesseract.srp.common.domain.model.item.ItemQuantity;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 /** Fait livrer aux joueurs les items d'une commission, et les paie au fil des livraisons. */
 public class CommissionDeliveryService {
@@ -55,9 +61,32 @@ public class CommissionDeliveryService {
      */
     public CommissionDelivery computeDelivery(PlayerId player, CommissionBoard commissionBoard, Commission commission) {
         ItemQuantity ownedQuantity = playerMaterialPort.countAtLeast(player, commission.item().materialName(), commission.item().quality());
+        return computeDelivery(commissionBoard, commission, ownedQuantity, commissionBoardAccessService.isGuildMember(player, commissionBoard));
+    }
+
+    /**
+     * Calcule en une fois ce que le joueur livrerait sur chacune de ces commissions, pour afficher un tableau :
+     * l'appartenance à la guilde n'est lue qu'une fois, et l'inventaire n'est compté qu'une fois par matériau et qualité minimale.
+     *
+     * @return la livraison de chaque commission, avec zéro item pour celles où le joueur n'a rien à livrer
+     */
+    public Map<CommissionId, CommissionDelivery> computeDeliveries(PlayerId player, CommissionBoard commissionBoard,
+                                                                   List<Commission> commissions) {
+        boolean isGuildMember = commissionBoardAccessService.isGuildMember(player, commissionBoard);
+        Map<CommissionItem, ItemQuantity> ownedQuantities = playerMaterialPort.countAtLeast(player,commissions
+                .stream()
+                .map(Commission::item)
+                .collect(Collectors.toSet()));
+        Map<CommissionId, CommissionDelivery> deliveries = new HashMap<>();
+        commissions.forEach(commission -> deliveries.put(commission.id(),
+                computeDelivery(commissionBoard,commission,ownedQuantities.get(commission.item()),isGuildMember)));
+        return deliveries;
+    }
+
+    private CommissionDelivery computeDelivery(CommissionBoard commissionBoard, Commission commission, ItemQuantity ownedQuantity,
+                                               boolean isGuildMember) {
         ItemQuantity itemCount = ownedQuantity.min(commission.getRemainingQuantity());
         MoneyValue itemsValue = commission.computeRewardShareFor(itemCount);
-        boolean isGuildMember = commissionBoardAccessService.isGuildMember(player, commissionBoard);
         MoneyValue guildTax = isGuildMember ? MoneyValue.of(0) : commissionBoard.computeUsageTaxOn(itemsValue);
         MoneyValue playerEarnings = new MoneyValue(itemsValue.value().subtract(guildTax.value()));
         boolean completesCommission = !itemCount.isZero() && itemCount.equals(commission.getRemainingQuantity());
@@ -129,4 +158,5 @@ public class CommissionDeliveryService {
                 ? new ItemQualityTooLowException(player, commission.id(), commission.item().quality())
                 : new NoItemToDeliverException(player, commission.id());
     }
+
 }
