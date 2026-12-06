@@ -85,7 +85,7 @@ public class YamlJobRepository implements JobRepository {
                         section.getInt("maxLevel", 1),
                         section.getIntegerList("prices").stream().map(TalentPoints::new).toList(),
                         section.getDoubleList("values"),
-                        section.getStringList("parents").stream().map(TalentName::new).collect(Collectors.toSet())))
+                        findAllStrings(section, "parents").stream().map(TalentName::new).collect(Collectors.toSet())))
                 .toList());
     }
 
@@ -94,7 +94,7 @@ public class YamlJobRepository implements JobRepository {
         Optional.ofNullable(config.getConfigurationSection("break")).ifPresent(breakSection ->
                 breakSection.getKeys(false).forEach(key -> sources.put(
                         new Source(new Material(key), SourceType.BLOCK),
-                        breakSection.getStringList(key).stream().map(Material::new).toList())));
+                        findAllStrings(breakSection, key).stream().map(Material::new).toList())));
         return new Sources(sources);
     }
 
@@ -111,6 +111,19 @@ public class YamlJobRepository implements JobRepository {
                                         "Entrée qui n'est pas une section : " + pathOf(section, childKey))))
                         .toList())
                 .orElse(List.of());
+    }
+
+    /**
+     * Lit une liste de textes, vide si la clé est absente.
+     *
+     * @throws InvalidJobConfigurationException si la clé existe sans être une liste (par exemple {@code parents: X}
+     *                                          au lieu de {@code parents: [X]}), pour ne pas perdre la valeur
+     */
+    private static List<String> findAllStrings(ConfigurationSection section, String key) {
+        if (section.contains(key) && !section.isList(key)) {
+            throw new InvalidJobConfigurationException("Liste attendue : " + pathOf(section, key));
+        }
+        return section.getStringList(key);
     }
 
     private static String getRequiredString(ConfigurationSection section, String key) {

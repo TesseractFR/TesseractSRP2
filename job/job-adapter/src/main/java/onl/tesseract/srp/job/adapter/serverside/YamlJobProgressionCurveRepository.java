@@ -48,7 +48,7 @@ public class YamlJobProgressionCurveRepository implements JobProgressionCurveRep
             return curve;
         } catch (InvalidJobConfigurationException exception) {
             String reason = exception.getMessage();
-            log.error("{} ; aucune expérience ne fera passer de niveau", reason);
+            log.error("{} ; aucun gain d'expérience de métier ne sera compté", reason);
             loadedCurve = () -> {
                 throw new InvalidJobConfigurationException(reason);
             };
