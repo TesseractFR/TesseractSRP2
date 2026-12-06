@@ -1,7 +1,12 @@
 package onl.tesseract.srp.customItem.adapter.serverside;
 
+import onl.tesseract.lib.util.Pair;
+import onl.tesseract.srp.common.domain.model.PlayerId;
+import onl.tesseract.srp.common.domain.model.enums.Quality;
+import onl.tesseract.srp.common.domain.model.item.ItemQuantity;
 import onl.tesseract.srp.customitem.domain.model.CustomItem;
 import onl.tesseract.srp.common.domain.model.item.MaterialName;
+import onl.tesseract.srp.customitem.domain.model.PartialCustomItem;
 import onl.tesseract.srp.customitem.domain.port.serverside.InventoryRepository;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -10,8 +15,9 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 import org.springframework.stereotype.Component;
 
-import java.util.UUID;
+import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.Collectors;
 
 @Component
 public class BukkitInventoryRepository implements InventoryRepository {
@@ -105,6 +111,23 @@ public class BukkitInventoryRepository implements InventoryRepository {
         ItemStack refItem = new ItemStack(Material.valueOf(materialName.value()));
         addItemStack(inventory, refItem, amount);
     }
+
+    @Override
+    public Map<PartialCustomItem, ItemQuantity> getItemQuantities(PlayerId playerId) {
+        PlayerInventory inventory = getPlayerInventory(playerId.value());
+        return Arrays.stream(inventory.getContents())
+                .filter(Objects::nonNull)
+                .filter(this::isCustomItem)
+                .collect(Collectors.toMap(this::getPartialCustomItem,
+                        itemStack -> new ItemQuantity(itemStack.getAmount())));
+    }
+
+    private PartialCustomItem getPartialCustomItem(ItemStack itemStack) {
+        Pair<MaterialName, Quality> customItemData = itemstackMapper.getCustomItemData(itemStack);
+        return new PartialCustomItem(customItemData.getLeft(),customItemData.getRight());
+
+    }
+
 
     private void addItemStack(PlayerInventory inventory, ItemStack refItem, int amount) {
         while (amount > 0) {

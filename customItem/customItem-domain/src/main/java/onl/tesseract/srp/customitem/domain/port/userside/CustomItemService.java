@@ -1,10 +1,13 @@
 package onl.tesseract.srp.customitem.domain.port.userside;
 
 import onl.tesseract.srp.common.domain.model.MoneyValue;
+import onl.tesseract.srp.common.domain.model.PlayerId;
 import onl.tesseract.srp.common.domain.model.enums.Quality;
+import onl.tesseract.srp.common.domain.model.item.ItemQuantity;
 import onl.tesseract.srp.customitem.domain.model.CustomItem;
 import onl.tesseract.srp.customitem.domain.model.CustomMaterial;
 import onl.tesseract.srp.common.domain.model.item.MaterialName;
+import onl.tesseract.srp.customitem.domain.model.PartialCustomItem;
 import onl.tesseract.srp.customitem.domain.port.serverside.CustomItemRepository;
 import onl.tesseract.srp.customitem.domain.port.serverside.CustumMaterialRepository;
 import onl.tesseract.srp.customitem.domain.port.serverside.InventoryRepository;
@@ -13,7 +16,9 @@ import org.bukkit.inventory.ItemStack;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 public class CustomItemService {
 
@@ -55,6 +60,41 @@ public class CustomItemService {
         }
         return inventoryRepository.getVanillaQuantity(player, materialName);
     }
+
+    public Map<PartialCustomItem, ItemQuantity> getItemQuantities(PlayerId playerId) {
+         return inventoryRepository.getItemQuantities(playerId);
+    }
+
+    public ItemQuantity getItemQuantityAtLeast(PlayerId playerId, MaterialName materialName, Quality quality) {
+        return sumAtLeast(getItemQuantities(playerId), new PartialCustomItem(materialName, quality));
+    }
+
+    /**
+     * Compte, pour chaque item demandé, les unités du même matériau dont la qualité est au moins celle demandée.
+     * L'inventaire n'est lu qu'une fois, et chaque item demandé a une quantité, nulle s'il est absent.
+     */
+    public Map<PartialCustomItem, ItemQuantity> getItemQuantitiesAtLeast(PlayerId playerId, Set<PartialCustomItem> items) {
+        Map<PartialCustomItem, ItemQuantity> ownedQuantities = getItemQuantities(playerId);
+        Map<PartialCustomItem, ItemQuantity> itemQuantities = new HashMap<>();
+        for (PartialCustomItem item : items) {
+            itemQuantities.put(item, sumAtLeast(ownedQuantities, item));
+        }
+        return Map.copyOf(itemQuantities);
+    }
+
+    /** Somme des quantités possédées du matériau de l'item, à une qualité au moins égale à la sienne. */
+    private ItemQuantity sumAtLeast(Map<PartialCustomItem, ItemQuantity> ownedQuantities, PartialCustomItem minimalItem) {
+        ItemQuantity quantity = new ItemQuantity(0);
+        for (Map.Entry<PartialCustomItem, ItemQuantity> entry : ownedQuantities.entrySet()) {
+            PartialCustomItem ownedItem = entry.getKey();
+            if (ownedItem.materialName().equals(minimalItem.materialName())
+                    && ownedItem.quality().isAtLeast(minimalItem.quality())) {
+                quantity = quantity.add(entry.getValue());
+            }
+        }
+        return quantity;
+    }
+
 
     public void addItem(UUID player, MaterialName materialName, Quality quality, int amount) {
         if (isCustomMaterial(materialName)) {
