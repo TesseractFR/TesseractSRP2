@@ -1,8 +1,12 @@
 package onl.tesseract.srp.customitem.domain.port.serverside;
 
+import onl.tesseract.srp.common.domain.model.PlayerId;
+import onl.tesseract.srp.common.domain.model.item.ItemQuantity;
 import onl.tesseract.srp.customitem.domain.model.CustomItem;
 import onl.tesseract.srp.common.domain.model.item.MaterialName;
+import onl.tesseract.srp.customitem.domain.model.PartialCustomItem;
 
+import java.util.Map;
 import java.util.UUID;
 
 public interface InventoryRepository {
@@ -18,5 +22,5 @@ public interface InventoryRepository {
 
     void addVanillaItem(UUID player, MaterialName materialName, int amount);
 
-
+    Map<PartialCustomItem, ItemQuantity> getItemQuantities(PlayerId playerId);
 }

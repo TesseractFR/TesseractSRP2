@@ -27,4 +27,8 @@ public record ItemQuantity(int value) {
     public ItemQuantity min(@NonNull ItemQuantity other) {
         return isLessThan(other) ? this : other;
     }
+
+    public ItemQuantity add(ItemQuantity itemQuantity) {
+        return new ItemQuantity(this.value + itemQuantity.value);
+    }
 }
