@@ -14,15 +14,16 @@
 
     <name>SRP Commission</name>
 
-    <!-- Propriétés communes aux modules des commissions. -->
+    <!-- Propriétés communes au domaine et à l'adapter. -->
     <properties>
         <maven.compiler.source>25</maven.compiler.source>
         <maven.compiler.target>25</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
 
-    <!-- Regroupe les modules de la fonctionnalité. -->
+    <!-- Regroupe le domaine et l'adapter de la fonctionnalité. -->
     <modules>
         <module>commission-domain</module>
+        <module>commission-adapter</module>
     </modules>
 </project>

@@ -7,7 +7,7 @@ import onl.tesseract.srp.common.domain.model.enums.Quality;
 import onl.tesseract.srp.common.domain.model.item.MaterialName;
 
 import java.util.List;
-import java.util.Optional;
+import java.util.Map;
 
 /** Port d'accès au catalogue des items que les commissions peuvent demander, et à leur valeur. */
 public interface CommissionCatalogRepository {
@@ -21,8 +21,8 @@ public interface CommissionCatalogRepository {
     MoneyValue getUnitValue(MaterialName material, Quality quality);
 
     /**
-     * @return tier de l'item pour ce type, ou {@link Optional#empty()} s'il n'est pas dans le catalogue :
-     * une commission en cours garde un item retiré de la configuration ou des recettes
+     * @return tier de chaque item du catalogue pour ce type, vide si aucun ; une commission en cours peut demander un
+     * item absent, retiré de la configuration ou des recettes depuis sa génération
      */
-    Optional<Integer> findItemTier(CommissionType commissionType, MaterialName material);
+    Map<MaterialName, Integer> findAllItemTiersByType(CommissionType commissionType);
 }
