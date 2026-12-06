@@ -6,10 +6,7 @@ import onl.tesseract.srp.job.domain.model.Material;
 import onl.tesseract.srp.job.domain.model.Sources;
 import onl.tesseract.srp.job.domain.model.source.Source;
 import onl.tesseract.srp.job.domain.model.source.SourceType;
-import onl.tesseract.srp.job.domain.model.talent.Bonus;
-import onl.tesseract.srp.job.domain.model.talent.Talent;
-import onl.tesseract.srp.job.domain.model.talent.TalentName;
-import onl.tesseract.srp.job.domain.model.talent.Talents;
+import onl.tesseract.srp.job.domain.model.talent.*;
 import onl.tesseract.srp.job.domain.port.serverside.JobRepository;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -64,25 +61,36 @@ public class YamlJobRepository implements JobRepository {
             if(section == null)continue;
             Talent talent = Talent.builder()
                     .name(new TalentName(key))
-                    .maxLevel(section.getInt("maxLevel",1))
+                    .maxLevel(new TalentLevel(section.getInt("maxLevel",1)))
                     .bonus(Bonus.valueOf(section.getString("bonus")))
                     .parents(section.getStringList("parents").stream().map(TalentName::new).collect(Collectors.toSet()))
                     .pricePerLevel(loadPricePerLevel(section))
                     .item(new Material(section.getString("item")))
-                    .values(section.getDoubleList("values"))
+                    .values(loadTalentBonusPerLevel(section))
                     .build();
             talents.add(talent.name(),talent);
         }
         return talents;
     }
 
-    private Map<Integer, Integer> loadPricePerLevel(ConfigurationSection config){
-        List<Integer> prices = config.getIntegerList("prices");
-        Map<Integer, Integer> pricePerLevel = new HashMap<>();
-        for(int i = 0; i < prices.size(); i++){
-            pricePerLevel.put(i + 1, prices.get(i));
+    private Map<TalentLevel,TalentBonusValue> loadTalentBonusPerLevel(ConfigurationSection config){
+        TalentLevel tmp = TalentLevel.ZERO;
+        Map<TalentLevel,TalentBonusValue> outputMap = new HashMap<>();
+        for(Double value : config.getDoubleList("values")){
+            outputMap.put(tmp.next(),new TalentBonusValue(value));
+            tmp = tmp.next();
         }
-        return pricePerLevel;
+        return outputMap;
+    }
+
+    private Map<TalentLevel, TalentPoints> loadPricePerLevel(ConfigurationSection config){
+        TalentLevel tmp = TalentLevel.ZERO;
+        Map<TalentLevel,TalentPoints> outputMap = new HashMap<>();
+        for(Integer price : config.getIntegerList("prices")){
+            outputMap.put(tmp.next(),new TalentPoints(price));
+            tmp = tmp.next();
+        }
+        return outputMap;
     }
 
     private Sources loadSources(ConfigurationSection config){

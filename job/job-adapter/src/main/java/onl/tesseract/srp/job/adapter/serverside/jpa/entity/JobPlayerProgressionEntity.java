@@ -17,8 +17,17 @@ public class JobPlayerProgressionEntity {
     @EmbeddedId
     private JobPlayerProgressionEntityKey id;
 
+    /** Niveau de métier ; les lignes antérieures à son ajout démarrent au niveau 1. */
+    @Column(columnDefinition = "integer not null default 1")
+    private int jobLevel;
+
+    /** XP accumulée vers le niveau suivant. */
+    @Column(columnDefinition = "integer not null default 0")
+    private int experience;
+
     private int availableTalentPoint;
 
+    /** Total des points gagnés, déduit du niveau ; conservé pour la colonne existante. */
     private int totalTalentPoint;
 
     @ElementCollection(fetch = FetchType.EAGER)
