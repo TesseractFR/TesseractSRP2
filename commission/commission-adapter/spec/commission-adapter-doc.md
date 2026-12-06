@@ -160,12 +160,12 @@ Tous s'appuient sur `GuildService` de `territory-domain` :
 
 ### 5.3 `CustomItemPlayerMaterialPort` (→ `PlayerMaterialPort`)
 
-S'appuie sur `CustomItemService`, en bouclant sur les qualités :
+S'appuie sur `CustomItemService`. Le retrait boucle sur les qualités :
 
 - item custom : qualités de la qualité minimale à `EXCEPTIONAL`, la plus basse d'abord ;
 - item vanilla : il n'a pas de qualité, donc une seule lecture en `POOR`, quelle que soit la qualité minimale.
 
-La version groupée de `countAtLeast` (un ensemble de `CommissionItem`) compte chaque item une seule fois et renvoie une quantité pour chacun, zéro compris. `CustomItemService` ne lit qu'une qualité d'un matériau à la fois : le comptage reste fait item par item, et non en une seule lecture de l'inventaire.
+La version groupée de `countAtLeast` (un ensemble de `CommissionItem`) compte chaque item une seule fois et renvoie une quantité pour chacun, zéro compris. Les items custom passent par `CustomItemService.getItemQuantitiesAtLeast`, qui lit l'inventaire une seule fois ; un item vanilla, sans qualité, est compté à part par `getItemQuantity`. La version simple délègue à la version groupée avec un seul item.
 
 `removeAtLeast` ne recompte pas : le service vient de compter les items dans le même appel.
 

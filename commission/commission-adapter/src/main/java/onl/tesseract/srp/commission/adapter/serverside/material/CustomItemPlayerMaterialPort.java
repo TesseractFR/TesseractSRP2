@@ -6,6 +6,7 @@ import onl.tesseract.srp.common.domain.model.PlayerId;
 import onl.tesseract.srp.common.domain.model.enums.Quality;
 import onl.tesseract.srp.common.domain.model.item.ItemQuantity;
 import onl.tesseract.srp.common.domain.model.item.MaterialName;
+import onl.tesseract.srp.customitem.domain.model.PartialCustomItem;
 import onl.tesseract.srp.customitem.domain.port.userside.CustomItemService;
 import org.springframework.stereotype.Component;
 
@@ -32,19 +33,24 @@ public class CustomItemPlayerMaterialPort implements PlayerMaterialPort {
 
     @Override
     public ItemQuantity countAtLeast(PlayerId player, MaterialName material, Quality minimalQuality) {
-        return new ItemQuantity(findAllQualitiesToCount(material, minimalQuality).stream()
-                .mapToInt(quality -> customItemService.getItemQuantity(player.value(), material, quality))
-                .sum());
+        CommissionItem item = new CommissionItem(material, minimalQuality);
+        return countAtLeast(player, Set.of(item)).get(item);
     }
 
     /**
-     * Chaque item demandé n'est compté qu'une fois, même s'il revient dans plusieurs commissions.
-     * {@link CustomItemService} ne sait lire qu'une qualité d'un matériau à la fois : le comptage reste fait item par item.
+     * Les items custom sont comptés en une seule lecture de l'inventaire. Un item vanilla n'a pas de qualité :
+     * {@link CustomItemService#getItemQuantity} renvoie son total quelle que soit la qualité demandée.
      */
     @Override
     public Map<CommissionItem, ItemQuantity> countAtLeast(PlayerId player, Set<CommissionItem> items) {
-        return items.stream().collect(Collectors.toMap(Function.identity(),
-                item -> countAtLeast(player, item.materialName(), item.quality())));
+        Set<PartialCustomItem> customItems = items.stream()
+                .filter(this::isCustom)
+                .map(this::toPartialCustomItem)
+                .collect(Collectors.toSet());
+        Map<PartialCustomItem, ItemQuantity> customQuantities = customItemService.getItemQuantitiesAtLeast(player, customItems);
+        return items.stream().collect(Collectors.toMap(Function.identity(), item -> isCustom(item)
+                ? customQuantities.get(toPartialCustomItem(item))
+                : new ItemQuantity(customItemService.getItemQuantity(player.value(), item.materialName(), Quality.POOR))));
     }
 
     @Override
@@ -58,6 +64,14 @@ public class CustomItemPlayerMaterialPort implements PlayerMaterialPort {
                 remainingQuantity -= quantityToTake;
             }
         }
+    }
+
+    private boolean isCustom(CommissionItem item) {
+        return customItemService.isCustomMaterial(item.materialName());
+    }
+
+    private PartialCustomItem toPartialCustomItem(CommissionItem item) {
+        return new PartialCustomItem(item.materialName(), item.quality());
     }
 
     /**
