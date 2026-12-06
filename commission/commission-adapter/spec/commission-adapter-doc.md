@@ -72,10 +72,11 @@ flowchart TD
 | `board_id` | `Long` | indexée, sans relation JPA |
 | `part`, `type` | enum en texte | |
 | `material` | texte | |
-| `quantity`, `delivered_quantity`, `reward` | entier | |
+| `quantity`, `delivered_quantity` | entier | |
+| `reward` | décimal (19, 2) | `BigDecimal`, comme `MoneyValue` : les améliorations de gain pourront donner des montants non entiers |
 | `minimal_quality` | enum en texte | |
 
-`CommissionDeliveredItemCountEntity` → table `t_commission_delivered_items` : `id`, `board_id`, `type`, `minimal_quality` et `item_count`, avec une contrainte d'unicité sur (`board_id`, `type`, `minimal_quality`). Une ligne compte les items livrés sur les commissions de ce type et de cette qualité demandée.
+`CommissionDeliveredItemCountEntity` → table `t_commission_delivered_items` : une clé primaire composée `CommissionDeliveredItemCountKey` (`@EmbeddedId` : `board_id`, `type`, `minimal_quality`) et `item_count`. Une ligne compte les items livrés sur les commissions de ce type et de cette qualité demandée.
 
 Les tables sont créées automatiquement. Il n'y a pas de colonne d'état : une commission est terminée quand `delivered_quantity = quantity`.
 
@@ -88,12 +89,9 @@ Les tables sont créées automatiquement. Il n'y a pas de colonne d'état : une 
 
 `CommissionBoardJpaRepository` : `findByGuildId`, `findByGuildIdIsNull` (le spawn), et `incrementCompletedCommissionCount`.
 
-`CommissionJpaRepository` : `findByBoardIdOrderById`, et deux requêtes JPQL avec `@Modifying(flushAutomatically = true, clearAutomatically = true)` :
+`CommissionJpaRepository` : `findByBoardIdOrderById`, et `deleteByBoardId(boardId)` en JPQL avec `@Modifying(flushAutomatically = true, clearAutomatically = true)`.
 
-- `deleteByBoardId(boardId)` ;
-- `addDeliveredQuantity(id, itemCount)` : ajoute `itemCount` à `delivered_quantity`.
-
-`CommissionDeliveredItemCountJpaRepository` : `findByBoardIdAndTypeAndMinimalQuality`, et `deleteByBoardId`.
+`CommissionDeliveredItemCountJpaRepository` : clé `CommissionDeliveredItemCountKey`, `sumItemCount` et `deleteByBoardId`.
 
 ### `JpaCommissionBoardRepository` (→ `CommissionBoardRepository`)
 
@@ -105,7 +103,7 @@ Toutes les méthodes sont `@Transactional` (lecture seule pour les lectures). `g
 
 **`recordDelivery(delivery)`**, dans une seule transaction :
 
-1. relit la commission, ajoute les items livrés au compteur de son type et de sa qualité demandée (la ligne est créée au besoin), puis `addDeliveredQuantity` ;
+1. relit la commission, ajoute les items livrés au compteur de son type et de sa qualité demandée (lu par sa clé, créé au besoin), puis ajoute la livraison à `delivered_quantity` de l'entité relue et l'enregistre ;
 2. si la livraison termine la commission, incrémente le compteur du tableau.
 
 Une panne de base annule toute la transaction. Les gains du livreur et de la guilde ne passent pas par ce dépôt : le service de livraison les verse ensuite par `PlayerPaymentPort` et `GuildIncomePort`. Il n'y a pas de contrôle de concurrence : tout s'exécute sur le thread principal, et la commission est relue juste avant dans le même appel.
@@ -146,7 +144,7 @@ Le nombre de slots configurés ne doit pas dépasser 6 par type, le menu n'en af
 
 Un item sans prix (`customItemService.hasMoneyValue`) est ignoré avec un warning. Les items mis en configuration sont toujours chargés par ItemsAdder : leur chargement n'est pas vérifié. Pour les autres, le poids et la quantité viennent de la rareté : `customMaterial.rarity()`, ou `COMMON` pour un item vanilla.
 
-`getUnitValue` lit `customItemService.getMoneyValue(material, quality)`. `findItemTier` relit `harvest-tiers` ou les recettes ; il est vide pour un item retiré de la configuration ou des recettes alors qu'une commission en cours le demande encore.
+`getUnitValue` lit `customItemService.getMoneyValue(material, quality)`. `findAllItemTiersByType` relit `harvest-tiers` ou parcourt les recettes de toutes les compétences ; un item retiré de la configuration ou des recettes en est absent, même si une commission en cours le demande encore.
 
 ### 5.2 Ports de guilde
 
@@ -204,8 +202,10 @@ Composant Spring qui construit tous les messages de chat, préfixés par `Commis
 Affichage d'un slot :
 
 - au-delà du nombre de slots du type (`getSlotsFor`) : vitre grise « À débloquer » sur un tableau de guilde, rien au spawn, qui ne s'améliore pas ;
-- commission ouverte : l'icône de l'item, avec `CommissionDisplay.describeCommission` en lore. Un clic ouvre `CommissionDeliveryMenu` ;
+- commission ouverte : l'icône de l'item, avec `CommissionDisplay.describeCommission` en lore. Un clic ouvre `CommissionDeliveryMenu`, dont l'icône n'est construite qu'à ce moment, avec la livraison recalculée pour cette seule commission ;
 - slot débloqué sans commission (catalogue vide) : rien, jusqu'à la prochaine ouverture du tableau.
+
+À l'ouverture, `placeButtons` calcule une seule fois pour tout le tableau les livraisons (`computeDeliveries`) et les tiers (`findAllCommissionTiers`) : l'inventaire du joueur est compté une fois par matériau et qualité minimale, l'appartenance à la guilde est lue une fois, et les recettes sont parcourues une fois par type.
 
 Au spawn, les 12 slots de droite sont des vitres grises « Pas de commissions de guilde au spawn ». Pour un externe, ce sont des vitres grises « Réservé aux membres de la guilde ». Les étiquettes « PUBLIC » et « GUILDE » font partie de la texture.
 

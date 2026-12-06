@@ -24,13 +24,13 @@ public class CommissionMapper {
         entity.setQuantity(draft.quantity().value());
         entity.setDeliveredQuantity(0);
         entity.setMinimalQuality(draft.minimalQuality());
-        entity.setReward(draft.reward().value().intValueExact());
+        entity.setReward(draft.reward().value());
         return entity;
     }
 
     public Commission toDomain(CommissionEntity entity) {
         return new Commission(new CommissionId(entity.getId()), new CommissionBoardId(entity.getBoardId()), entity.getPart(),
                 entity.getType(), new MaterialName(entity.getMaterial()), new ItemQuantity(entity.getQuantity()), new ItemQuantity(entity.getDeliveredQuantity()),
-                entity.getMinimalQuality(), MoneyValue.of(entity.getReward()));
+                entity.getMinimalQuality(), new MoneyValue(entity.getReward()));
     }
 }

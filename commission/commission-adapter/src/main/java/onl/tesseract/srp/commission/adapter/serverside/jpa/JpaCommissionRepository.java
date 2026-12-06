@@ -1,6 +1,7 @@
 package onl.tesseract.srp.commission.adapter.serverside.jpa;
 
 import onl.tesseract.srp.commission.adapter.serverside.jpa.entity.CommissionDeliveredItemCountEntity;
+import onl.tesseract.srp.commission.adapter.serverside.jpa.entity.CommissionDeliveredItemCountKey;
 import onl.tesseract.srp.commission.adapter.serverside.jpa.entity.CommissionEntity;
 import onl.tesseract.srp.commission.adapter.serverside.jpa.repository.CommissionBoardJpaRepository;
 import onl.tesseract.srp.commission.adapter.serverside.jpa.repository.CommissionDeliveredItemCountJpaRepository;
@@ -69,7 +70,8 @@ public class JpaCommissionRepository implements CommissionRepository {
         CommissionEntity commission = commissionJpaRepository.findById(delivery.commissionId().value())
                 .orElseThrow(() -> new CommissionNotAvailableException(delivery.commissionId()));
         addDeliveredItems(commission, delivery.itemCount().value());
-        commissionJpaRepository.addDeliveredQuantity(commission.getId(), delivery.itemCount().value());
+        commission.setDeliveredQuantity(commission.getDeliveredQuantity() + delivery.itemCount().value());
+        commissionJpaRepository.save(commission);
         if (delivery.completesCommission()) {
             commissionBoardJpaRepository.incrementCompletedCommissionCount(delivery.boardId().value());
         }
@@ -85,15 +87,10 @@ public class JpaCommissionRepository implements CommissionRepository {
     }
 
     private void addDeliveredItems(CommissionEntity commission, int itemCount) {
-        CommissionDeliveredItemCountEntity deliveredItemCount = commissionDeliveredItemCountJpaRepository
-                .findByBoardIdAndTypeAndMinimalQuality(commission.getBoardId(), commission.getType(), commission.getMinimalQuality())
-                .orElseGet(() -> {
-                    CommissionDeliveredItemCountEntity newCount = new CommissionDeliveredItemCountEntity();
-                    newCount.setBoardId(commission.getBoardId());
-                    newCount.setType(commission.getType());
-                    newCount.setMinimalQuality(commission.getMinimalQuality());
-                    return newCount;
-                });
+        CommissionDeliveredItemCountKey key = new CommissionDeliveredItemCountKey(commission.getBoardId(), commission.getType(),
+                commission.getMinimalQuality());
+        CommissionDeliveredItemCountEntity deliveredItemCount = commissionDeliveredItemCountJpaRepository.findById(key)
+                .orElseGet(() -> new CommissionDeliveredItemCountEntity(key, 0));
         deliveredItemCount.setItemCount(deliveredItemCount.getItemCount() + itemCount);
         commissionDeliveredItemCountJpaRepository.save(deliveredItemCount);
     }
