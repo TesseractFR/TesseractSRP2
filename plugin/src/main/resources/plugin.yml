@@ -42,3 +42,5 @@ commands:
     description: Contrats
   scoreboard:
     description: Affiche ou masque son scoreboard
+  shops:
+    description: Ouvre l'annuaire des shops
