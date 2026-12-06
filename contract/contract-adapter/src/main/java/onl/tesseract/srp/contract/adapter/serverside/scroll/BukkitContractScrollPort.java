@@ -19,6 +19,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.persistence.PersistentDataType;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -71,6 +72,16 @@ public class BukkitContractScrollPort implements ContractScrollPort {
         Optional<Integer> slot = inventory.flatMap(playerInventory -> findScrollSlot(playerInventory, contractId));
         slot.ifPresent(scrollSlot -> inventory.ifPresent(playerInventory -> playerInventory.setItem(scrollSlot, null)));
         return slot.isPresent();
+    }
+
+    @Override
+    public List<ContractId> findScrollsByPlayer(PlayerId player) {
+        return findOnlinePlayer(player).stream()
+                .flatMap(onlinePlayer -> Arrays.stream(onlinePlayer.getInventory().getContents()))
+                .map(ContractScrollReader::readContractId)
+                .flatMap(Optional::stream)
+                .distinct()
+                .toList();
     }
 
     private static Optional<Player> findOnlinePlayer(PlayerId player) {

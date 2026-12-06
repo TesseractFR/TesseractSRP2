@@ -4,6 +4,8 @@ import onl.tesseract.srp.common.domain.model.PlayerId;
 import onl.tesseract.srp.contract.domain.model.contract.Contract;
 import onl.tesseract.srp.contract.domain.model.contract.ContractId;
 
+import java.util.List;
+
 /** Port de gestion des parchemins de contrat dans l'inventaire des joueurs. */
 public interface ContractScrollPort {
     /**
@@ -27,4 +29,10 @@ public interface ContractScrollPort {
      * @return {@code true} si un parchemin a été trouvé et retiré
      */
     boolean removeScroll(PlayerId player, ContractId contractId);
+
+    /**
+     * @return les identifiants des contrats dont le joueur porte le parchemin, liste vide s'il n'en a aucun ou s'il est
+     * hors ligne
+     */
+    List<ContractId> findScrollsByPlayer(PlayerId player);
 }
