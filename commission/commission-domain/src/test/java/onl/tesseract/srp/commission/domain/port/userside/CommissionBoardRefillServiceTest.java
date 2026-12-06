@@ -15,6 +15,7 @@ import onl.tesseract.srp.commission.domain.model.commission.CommissionCatalogIte
 import onl.tesseract.srp.commission.domain.model.commission.Commission;
 import onl.tesseract.srp.commission.domain.model.commission.CommissionDraft;
 import onl.tesseract.srp.commission.domain.model.commission.CommissionId;
+import onl.tesseract.srp.commission.domain.model.commission.CommissionItem;
 import onl.tesseract.srp.commission.domain.model.commission.CommissionType;
 import onl.tesseract.srp.commission.domain.port.serverside.CommissionCatalogRepository;
 import onl.tesseract.srp.commission.domain.port.serverside.CommissionConfigRepository;
@@ -59,8 +60,8 @@ class CommissionBoardRefillServiceTest {
     }
 
     private static Commission commission(CommissionBoardId boardId, int deliveredQuantity) {
-        return new Commission(COMMISSION_ID, boardId, CommissionBoardPart.PUBLIC, CommissionType.HARVEST, WOOD, new ItemQuantity(10),
-                new ItemQuantity(deliveredQuantity), Quality.NORMAL, MoneyValue.of(100));
+        return new Commission(COMMISSION_ID, boardId, CommissionBoardPart.PUBLIC, CommissionType.HARVEST, new CommissionItem(WOOD, Quality.NORMAL), new ItemQuantity(10),
+                new ItemQuantity(deliveredQuantity), MoneyValue.of(100));
     }
 
     private CommissionRepository commissionRepository;
@@ -238,7 +239,7 @@ class CommissionBoardRefillServiceTest {
         // given : un slot par type, chaque liste a déjà sa commission en cours
         Commission harvestCommission = commission(SPAWN_BOARD_ID, 3);
         Commission craftCommission = new Commission(new CommissionId(101), SPAWN_BOARD_ID, CommissionBoardPart.PUBLIC, CommissionType.CRAFT,
-                STONE, new ItemQuantity(10), new ItemQuantity(0), Quality.NORMAL, MoneyValue.of(100));
+                new CommissionItem(STONE, Quality.NORMAL), new ItemQuantity(10), new ItemQuantity(0), MoneyValue.of(100));
         when(commissionRepository.findCommissionsByBoard(SPAWN_BOARD_ID)).thenReturn(List.of(harvestCommission, craftCommission));
 
         // when

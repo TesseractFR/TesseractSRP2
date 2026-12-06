@@ -10,6 +10,9 @@ public interface PlayerMaterialPort {
     /** @return nombre d'unités du matériau dont la qualité est au moins celle demandée */
     ItemQuantity countAtLeast(PlayerId player, MaterialName material, Quality minimalQuality);
 
+
+
+
     /**
      * Retire la quantité demandée parmi les unités dont la qualité est au moins celle demandée,
      * en commençant par les qualités les plus basses. L'appelant vérifie au préalable

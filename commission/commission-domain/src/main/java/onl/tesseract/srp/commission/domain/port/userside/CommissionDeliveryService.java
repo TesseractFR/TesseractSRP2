@@ -54,7 +54,7 @@ public class CommissionDeliveryService {
      * @return la livraison, vide si le joueur n'a aucun item à la qualité demandée
      */
     public CommissionDelivery computeDelivery(PlayerId player, CommissionBoard commissionBoard, Commission commission) {
-        ItemQuantity ownedQuantity = playerMaterialPort.countAtLeast(player, commission.material(), commission.minimalQuality());
+        ItemQuantity ownedQuantity = playerMaterialPort.countAtLeast(player, commission.item().materialName(), commission.item().quality());
         ItemQuantity itemCount = ownedQuantity.min(commission.getRemainingQuantity());
         MoneyValue itemsValue = commission.computeRewardShareFor(itemCount);
         boolean isGuildMember = commissionBoardAccessService.isGuildMember(player, commissionBoard);
@@ -93,7 +93,7 @@ public class CommissionDeliveryService {
         }
 
         commissionRepository.recordDelivery(delivery);
-        playerMaterialPort.removeAtLeast(player, commission.material(), commission.minimalQuality(), delivery.itemCount());
+        playerMaterialPort.removeAtLeast(player, commission.item().materialName(), commission.item().quality(), delivery.itemCount());
         if (delivery.hasPlayerEarnings()) {
             playerPaymentPort.pay(player, delivery.playerEarnings());
         }
@@ -124,9 +124,9 @@ public class CommissionDeliveryService {
     }
 
     private CommissionException buildNothingToDeliverException(PlayerId player, Commission commission) {
-        boolean ownsLowerQuality = !playerMaterialPort.countAtLeast(player, commission.material(), Quality.POOR).isZero();
+        boolean ownsLowerQuality = !playerMaterialPort.countAtLeast(player, commission.item().materialName(), Quality.POOR).isZero();
         return ownsLowerQuality
-                ? new ItemQualityTooLowException(player, commission.id(), commission.minimalQuality())
+                ? new ItemQualityTooLowException(player, commission.id(), commission.item().quality())
                 : new NoItemToDeliverException(player, commission.id());
     }
 }

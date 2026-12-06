@@ -10,6 +10,7 @@ import onl.tesseract.srp.commission.domain.model.board.GuildId;
 import onl.tesseract.srp.commission.domain.model.board.SpawnCommissionBoard;
 import onl.tesseract.srp.commission.domain.model.commission.Commission;
 import onl.tesseract.srp.commission.domain.model.commission.CommissionId;
+import onl.tesseract.srp.commission.domain.model.commission.CommissionItem;
 import onl.tesseract.srp.commission.domain.model.commission.CommissionType;
 import onl.tesseract.srp.commission.domain.model.exception.CommissionBoardNotFoundException;
 import onl.tesseract.srp.commission.domain.port.serverside.CommissionBoardRepository;
@@ -153,8 +154,8 @@ class CommissionBoardServiceTest {
     }
 
     private static Commission commission(CommissionId commissionId, CommissionBoardPart part) {
-        return new Commission(commissionId, GUILD_BOARD_ID, part, CommissionType.HARVEST, new MaterialName("BOIS"), new ItemQuantity(10),
-                new ItemQuantity(0), Quality.NORMAL, MoneyValue.of(100));
+        return new Commission(commissionId, GUILD_BOARD_ID, part, CommissionType.HARVEST, new CommissionItem(new MaterialName("BOIS"), Quality.NORMAL), new ItemQuantity(10),
+                new ItemQuantity(0), MoneyValue.of(100));
     }
 
     @Test
