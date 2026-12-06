@@ -7,7 +7,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.Optional;
 
-/** Retrouve le shop d'un bloc du monde : son conteneur ou une moitié de son double coffre. */
+/** Retrouve le shop d'un bloc du monde : son conteneur, une moitié de son double coffre ou sa pancarte. */
 @Component
 public class ShopFinder {
     private final ShopDirectoryService shopDirectoryService;
@@ -19,6 +19,16 @@ public class ShopFinder {
     /** @return le shop de ce conteneur, ou de l'autre moitié du double coffre, ou {@link Optional#empty()} s'il n'en a pas */
     public Optional<Shop> findShopOfContainer(Block container) {
         return ShopContainers.findShopContainer(container).flatMap(this::findShopByLocation);
+    }
+
+    /** @return le shop de cette pancarte, celui du conteneur voisin qu'elle désigne, ou {@link Optional#empty()} */
+    public Optional<Shop> findShopOfSign(Block sign) {
+        return ShopContainers.findSignShopId(sign).flatMap(shopId -> ShopContainers.SIDES.stream()
+                .map(sign::getRelative)
+                .map(this::findShopOfContainer)
+                .flatMap(Optional::stream)
+                .filter(shop -> shop.getId().equals(shopId))
+                .findFirst());
     }
 
     private Optional<Shop> findShopByLocation(Block shopContainer) {

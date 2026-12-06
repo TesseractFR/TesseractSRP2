@@ -40,6 +40,16 @@ public final class DialogLayout {
                 .build();
     }
 
+    /** @return l'en-tête : l'icône de l'item, avec son nom et une seconde ligne à côté */
+    public static DialogBody header(ItemStack icon, Component name, Component subtitle) {
+        return header(icon, name.appendNewline().append(subtitle));
+    }
+
+    /** @return « libellé : valeur », le libellé en gris clair */
+    public static Component labeled(String label, Component value) {
+        return Component.text(label + " : ", NamedTextColor.GRAY).append(value);
+    }
+
     /** @return un champ de saisie sur toute la largeur, son libellé en blanc */
     public static TextDialogInput.Builder field(String key, String label) {
         return DialogInput.text(key, Component.text(label, NamedTextColor.WHITE)).width(WIDTH);

@@ -7,6 +7,7 @@ import onl.tesseract.srp.market.adapter.userside.controller.chest.ShopContainers
 import onl.tesseract.srp.market.adapter.userside.controller.message.MarketMessageFormatter;
 import onl.tesseract.srp.market.domain.model.shop.Shop;
 import onl.tesseract.srp.market.domain.model.shop.ShopId;
+import onl.tesseract.srp.market.domain.model.shop.ShopLocation;
 import onl.tesseract.srp.market.domain.port.userside.shop.ShopTradeService;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -22,6 +23,7 @@ import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.util.Vector;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Montre un shop sans rien faire flotter de lisible au-dessus : une pancarte cirée contre le conteneur (ce que fait le
@@ -53,6 +55,23 @@ public class ShopDisplay {
         }
     }
 
+    /** Change le bois de la pancarte du shop, en gardant sa place et son texte. */
+    public void changeSignWood(Shop shop, SignWood wood) {
+        ShopContainers.findBlock(shop.getLocation()).flatMap(ShopContainers::findSign).ifPresent(signBlock -> {
+            if (signBlock.getType() != wood.getWallSign() && signBlock.getBlockData() instanceof WallSign data) {
+                BlockFace facing = data.getFacing();
+                signBlock.setType(Material.AIR, false);
+                buildSign(signBlock, facing, shop, wood);
+            }
+        });
+        refresh(shop);
+    }
+
+    /** @return le bois de la pancarte du shop, ou {@link Optional#empty()} si elle a disparu */
+    public Optional<SignWood> findSignWood(Shop shop) {
+        return ShopContainers.findBlock(shop.getLocation()).flatMap(ShopContainers::findSign).flatMap(sign -> SignWood.findByWallSign(sign.getType()));
+    }
+
     /** Met à jour la pancarte et l'item flottant, après la création, une transaction ou un changement de conditions. */
     public void refresh(Shop shop) {
         ShopContainers.findBlock(shop.getLocation()).ifPresent(shopContainer -> {
@@ -61,6 +80,14 @@ public class ShopDisplay {
             double height = shopContainer.getType() == Material.BARREL ? BARREL_ITEM_HEIGHT : CHEST_ITEM_HEIGHT;
             Location center = findCenter(shopContainer).add(0, height, 0);
             center.getWorld().dropItem(center, new ItemStack(MaterialMapper.toMaterial(shop.getMaterial())), item -> prepareFloatingItem(item, shop));
+        });
+    }
+
+    /** Retire la pancarte et l'item flottant, quand le shop est supprimé. */
+    public void remove(ShopId shopId, ShopLocation location) {
+        ShopContainers.findBlock(location).ifPresent(shopContainer -> {
+            ShopContainers.findSign(shopContainer).ifPresent(sign -> sign.setType(Material.AIR, false));
+            removeFloatingItems(shopContainer, shopId);
         });
     }
 
