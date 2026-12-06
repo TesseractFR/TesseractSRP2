@@ -66,7 +66,6 @@ public class JobSkillMenu extends ItemAdderBiMenu {
     private final JobPlayerProgressionService jobPlayerProgressionService;
     private final CustomItemService customItemService;
 
-    private Player viewer;
     private TalentTree talentTree;
     private int rowOffset;
     private int columnOffset;
@@ -86,7 +85,6 @@ public class JobSkillMenu extends ItemAdderBiMenu {
 
     @Override
     public void placeButtons(Player viewer) {
-        this.viewer = viewer;
         try {
             talentTree = jobTalentTreeService.getTalentTree(job.jobName());
         } catch (Exception exception) {
