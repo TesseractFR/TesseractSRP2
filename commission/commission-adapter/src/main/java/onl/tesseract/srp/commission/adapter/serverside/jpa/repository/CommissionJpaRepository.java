@@ -16,8 +16,4 @@ public interface CommissionJpaRepository extends JpaRepository<CommissionEntity,
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("delete from CommissionEntity c where c.boardId = :boardId")
     void deleteByBoardId(@Param("boardId") Long boardId);
-
-    @Modifying(flushAutomatically = true, clearAutomatically = true)
-    @Query("update CommissionEntity c set c.deliveredQuantity = c.deliveredQuantity + :itemCount where c.id = :id")
-    void addDeliveredQuantity(@Param("id") Long id, @Param("itemCount") int itemCount);
 }

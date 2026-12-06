@@ -13,6 +13,7 @@ import onl.tesseract.srp.commission.domain.model.board.SpawnCommissionBoard;
 import onl.tesseract.srp.commission.domain.model.commission.Commission;
 import onl.tesseract.srp.commission.domain.model.commission.CommissionType;
 import onl.tesseract.srp.commission.domain.model.commission.CommissionDelivery;
+import onl.tesseract.srp.commission.domain.model.commission.CommissionId;
 import onl.tesseract.srp.commission.domain.port.userside.CommissionBoardAccessService;
 import onl.tesseract.srp.commission.domain.port.userside.CommissionBoardTaxService;
 import onl.tesseract.srp.commission.domain.port.userside.CommissionBoardUpgradeService;
@@ -28,6 +29,7 @@ import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 /** Menu d'un tableau : ses commissions par partie et par type, et l'accès à la gestion pour les adjoints et le chef. */
@@ -73,12 +75,19 @@ public class CommissionBoardMenu extends ItemAdderMenu {
         this.commissionMessageFormatter = commissionMessageFormatter;
     }
 
+    /**
+     * Livraisons et tiers sont calculés une seule fois pour tout le tableau : l'inventaire du joueur n'est parcouru
+     * qu'une fois par matériau, et le catalogue une fois par type.
+     */
     @Override
     public void placeButtons(Player viewer) {
         PlayerId player = new PlayerId(viewer.getUniqueId());
         List<Commission> visibleCommissions = commissionBoardService.findVisibleCommissionsByPlayer(player, commissionBoard);
-        placeBoardPart(viewer, CommissionBoardPart.PUBLIC, visibleCommissions);
-        placeGuildPart(viewer, visibleCommissions);
+        BoardContent boardContent = new BoardContent(visibleCommissions,
+                commissionDeliveryService.computeDeliveries(player, commissionBoard, visibleCommissions),
+                commissionBoardService.findAllCommissionTiers(visibleCommissions));
+        placeBoardPart(viewer, CommissionBoardPart.PUBLIC, boardContent);
+        placeGuildPart(viewer, boardContent);
         addInformationButton();
         if (commissionBoard instanceof GuildCommissionBoard guildBoard && commissionBoardAccessService.canManageBoard(player, guildBoard)) {
             addManagementButton(viewer, guildBoard);
@@ -105,9 +114,9 @@ public class CommissionBoardMenu extends ItemAdderMenu {
                         .open(viewer));
     }
 
-    private void placeGuildPart(Player viewer, List<Commission> visibleCommissions) {
+    private void placeGuildPart(Player viewer, BoardContent boardContent) {
         if (commissionBoardAccessService.canAccessPart(new PlayerId(viewer.getUniqueId()), commissionBoard, CommissionBoardPart.GUILD)) {
-            placeBoardPart(viewer, CommissionBoardPart.GUILD, visibleCommissions);
+            placeBoardPart(viewer, CommissionBoardPart.GUILD, boardContent);
             return;
         }
         String unavailableReason = commissionBoard instanceof SpawnCommissionBoard
@@ -123,14 +132,14 @@ public class CommissionBoardMenu extends ItemAdderMenu {
         }
     }
 
-    private void placeBoardPart(Player viewer, CommissionBoardPart boardPart, List<Commission> visibleCommissions) {
+    private void placeBoardPart(Player viewer, CommissionBoardPart boardPart, BoardContent boardContent) {
         boolean isPublic = boardPart == CommissionBoardPart.PUBLIC;
         addTypeIcon(isPublic ? PUBLIC_HARVEST_ICON_SLOT : GUILD_HARVEST_ICON_SLOT, CommissionType.HARVEST, Material.IRON_PICKAXE);
         addTypeIcon(isPublic ? PUBLIC_CRAFT_ICON_SLOT : GUILD_CRAFT_ICON_SLOT, CommissionType.CRAFT, Material.ANVIL);
         int[] harvestSlots = isPublic ? PUBLIC_HARVEST_SLOTS : GUILD_HARVEST_SLOTS;
         int[] craftSlots = isPublic ? PUBLIC_CRAFT_SLOTS : GUILD_CRAFT_SLOTS;
-        placeCommissionSlots(viewer, boardPart, CommissionType.HARVEST, harvestSlots, visibleCommissions);
-        placeCommissionSlots(viewer, boardPart, CommissionType.CRAFT, craftSlots, visibleCommissions);
+        placeCommissionSlots(viewer, boardPart, CommissionType.HARVEST, harvestSlots, boardContent);
+        placeCommissionSlots(viewer, boardPart, CommissionType.CRAFT, craftSlots, boardContent);
     }
 
     private void addTypeIcon(int iconSlot, CommissionType commissionType, Material iconMaterial) {
@@ -142,14 +151,14 @@ public class CommissionBoardMenu extends ItemAdderMenu {
     }
 
     private void placeCommissionSlots(Player viewer, CommissionBoardPart boardPart, CommissionType commissionType, int[] menuSlots,
-                                      List<Commission> visibleCommissions) {
-        List<Commission> listCommissions = visibleCommissions.stream()
+                                      BoardContent boardContent) {
+        List<Commission> listCommissions = boardContent.visibleCommissions().stream()
                 .filter(commission -> commission.belongsTo(boardPart, commissionType))
                 .toList();
         for (int listPosition = 0; listPosition < menuSlots.length; listPosition++) {
             boolean isUnlocked = listPosition < commissionBoard.getLevels().getSlotsFor(commissionType);
             if (isUnlocked && listPosition < listCommissions.size()) {
-                addCommissionButton(viewer, menuSlots[listPosition], listCommissions.get(listPosition));
+                addCommissionButton(viewer, menuSlots[listPosition], listCommissions.get(listPosition), boardContent);
             } else if (!isUnlocked && commissionBoard instanceof GuildCommissionBoard) {
                 // Le tableau du spawn ne s'améliore pas : ses slots au-delà de la configuration restent vides.
                 addLockedSlot(menuSlots[listPosition]);
@@ -162,24 +171,27 @@ public class CommissionBoardMenu extends ItemAdderMenu {
                 .lore(List.of(CommissionDisplay.coloredText("S'obtient en améliorant le tableau", NamedTextColor.DARK_GRAY))).build());
     }
 
-    private void addCommissionButton(Player viewer, int menuSlot, Commission commission) {
-        addButton(menuSlot, buildCommissionIcon(viewer, commission, true), () -> new CommissionDeliveryMenu(commissionBoard, commission,
-                this, commissionDeliveryService, commissionBoardAccessService, commissionMessageFormatter,
-                buildCommissionIcon(viewer, commission, false)).open(viewer));
+    /** L'icône du menu de livraison n'est construite qu'au clic, avec la livraison recalculée pour cette seule commission. */
+    private void addCommissionButton(Player viewer, int menuSlot, Commission commission, BoardContent boardContent) {
+        Component header = boardContent.findTier(commission)
+                .map(tier -> CommissionDisplay.describeCommissionHeader(commission.type(), tier))
+                .orElseGet(() -> CommissionDisplay.describeCommissionHeader(commission.type()));
+        addButton(menuSlot, buildCommissionIcon(commission, boardContent.getDelivery(commission), header, true), () -> {
+            CommissionDelivery delivery = commissionDeliveryService.computeDelivery(new PlayerId(viewer.getUniqueId()), commissionBoard, commission);
+            new CommissionDeliveryMenu(commissionBoard, commission, this, commissionDeliveryService, commissionBoardAccessService,
+                    commissionMessageFormatter, buildCommissionIcon(commission, delivery, header, false)).open(viewer);
+        });
     }
 
-    private ItemStack buildCommissionIcon(Player viewer, Commission commission, boolean showsDeliveryHint) {
-        PlayerId player = new PlayerId(viewer.getUniqueId());
-        CommissionDelivery delivery = commissionDeliveryService.computeDelivery(player, commissionBoard, commission);
+    private ItemStack buildCommissionIcon(Commission commission, CommissionDelivery delivery, Component header,
+                                          boolean showsDeliveryHint) {
         ItemStack commissionIcon = Optional.ofNullable(customItemService.getItemStack(commission.material()))
                 .orElseGet(() -> new ItemStack(Material.BARRIER));
         commissionIcon.editMeta(meta -> {
             meta.displayName(CommissionDisplay.coloredText(commissionMessageFormatter.formatMaterialName(commission.material()),
                     NamedTextColor.GOLD));
             List<Component> loreLines = new ArrayList<>();
-            loreLines.add(commissionBoardService.findCommissionTier(commission)
-                    .map(tier -> CommissionDisplay.describeCommissionHeader(commission.type(), tier))
-                    .orElseGet(() -> CommissionDisplay.describeCommissionHeader(commission.type())));
+            loreLines.add(header);
             loreLines.addAll(CommissionDisplay.describeCommission(commission,
                     commissionDeliveryService.computeTotalGuildXp(commissionBoard, commission), delivery, showsDeliveryHint));
             meta.lore(loreLines);
@@ -194,5 +206,18 @@ public class CommissionBoardMenu extends ItemAdderMenu {
             meta.lore(CommissionDisplay.describeBoard(commissionBoard, commissionBoardService.getSpawnRewardRate()));
         });
         addButton(INFORMATION_SLOT, informationIcon);
+    }
+
+    /** Ce que le tableau affiche, calculé une fois à l'ouverture du menu. */
+    private record BoardContent(List<Commission> visibleCommissions, Map<CommissionId, CommissionDelivery> deliveries,
+                                Map<CommissionId, Integer> tiers) {
+
+        CommissionDelivery getDelivery(Commission commission) {
+            return deliveries.get(commission.id());
+        }
+
+        Optional<Integer> findTier(Commission commission) {
+            return Optional.ofNullable(tiers.get(commission.id()));
+        }
     }
 }

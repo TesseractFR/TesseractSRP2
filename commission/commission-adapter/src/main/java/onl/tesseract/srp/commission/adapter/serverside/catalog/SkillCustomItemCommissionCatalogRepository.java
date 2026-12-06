@@ -48,7 +48,7 @@ public class SkillCustomItemCommissionCatalogRepository implements CommissionCat
     @Override
     public List<CommissionCatalogItem> findCatalogItemsByType(CommissionType commissionType) {
         List<CommissionCatalogItem> catalogItems = new ArrayList<>();
-        findAllItemTiers(commissionType).forEach((material, tier) -> {
+        findAllItemTiersByType(commissionType).forEach((material, tier) -> {
             if (customItemService.hasMoneyValue(material)) {
                 catalogItems.add(toCatalogItem(material, tier));
             } else {
@@ -61,11 +61,6 @@ public class SkillCustomItemCommissionCatalogRepository implements CommissionCat
     @Override
     public MoneyValue getUnitValue(MaterialName material, Quality quality) {
         return customItemService.getMoneyValue(material, quality);
-    }
-
-    @Override
-    public Optional<Integer> findItemTier(CommissionType commissionType, MaterialName material) {
-        return Optional.ofNullable(findAllItemTiers(commissionType).get(material));
     }
 
     private CommissionCatalogItem toCatalogItem(MaterialName material, int tier) {
@@ -82,7 +77,8 @@ public class SkillCustomItemCommissionCatalogRepository implements CommissionCat
                 .orElse(Rarity.COMMON);
     }
 
-    private Map<MaterialName, Integer> findAllItemTiers(CommissionType commissionType) {
+    @Override
+    public Map<MaterialName, Integer> findAllItemTiersByType(CommissionType commissionType) {
         return commissionType == CommissionType.HARVEST ? commissionCatalogConfig.findAllHarvestTiers() : findAllCraftTiers();
     }
 

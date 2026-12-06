@@ -15,6 +15,8 @@ import onl.tesseract.srp.commission.domain.model.board.CommissionBoardPart;
 import onl.tesseract.srp.commission.domain.model.commission.CommissionType;
 import onl.tesseract.srp.common.domain.model.enums.Quality;
 
+import java.math.BigDecimal;
+
 /** Entité JPA représentant une commission persistée dans la table {@code t_commissions}. */
 @Entity
 @Data
@@ -49,6 +51,7 @@ public class CommissionEntity {
     @Column(name = "minimal_quality", nullable = false)
     private Quality minimalQuality;
 
-    @Column(nullable = false)
-    private int reward;
+    /** Décimal : les améliorations de gain pourront donner des récompenses non entières. */
+    @Column(nullable = false, precision = 19, scale = 2)
+    private BigDecimal reward;
 }
