@@ -101,7 +101,7 @@ public class CommissionMessageFormatter {
     }
 
     private Component formatDeliveredItems(Commission commission, CommissionDelivery delivery) {
-        return Component.text(delivery.itemCount().value() + " × " + formatMaterialName(commission.material()),
+        return Component.text(delivery.itemCount().value() + " × " + formatMaterialName(commission.item().materialName()),
                 NamedTextColor.WHITE);
     }
 

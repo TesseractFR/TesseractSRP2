@@ -5,6 +5,7 @@ import onl.tesseract.srp.commission.domain.model.board.CommissionBoardId;
 import onl.tesseract.srp.commission.domain.model.commission.Commission;
 import onl.tesseract.srp.commission.domain.model.commission.CommissionDraft;
 import onl.tesseract.srp.commission.domain.model.commission.CommissionId;
+import onl.tesseract.srp.commission.domain.model.commission.CommissionItem;
 import onl.tesseract.srp.common.domain.model.MoneyValue;
 import onl.tesseract.srp.common.domain.model.item.ItemQuantity;
 import onl.tesseract.srp.common.domain.model.item.MaterialName;
@@ -30,7 +31,7 @@ public class CommissionMapper {
 
     public Commission toDomain(CommissionEntity entity) {
         return new Commission(new CommissionId(entity.getId()), new CommissionBoardId(entity.getBoardId()), entity.getPart(),
-                entity.getType(), new MaterialName(entity.getMaterial()), new ItemQuantity(entity.getQuantity()), new ItemQuantity(entity.getDeliveredQuantity()),
-                entity.getMinimalQuality(), new MoneyValue(entity.getReward()));
+                entity.getType(), new CommissionItem(new MaterialName(entity.getMaterial()), entity.getMinimalQuality()),
+                new ItemQuantity(entity.getQuantity()), new ItemQuantity(entity.getDeliveredQuantity()), new MoneyValue(entity.getReward()));
     }
 }

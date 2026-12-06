@@ -185,10 +185,10 @@ public class CommissionBoardMenu extends ItemAdderMenu {
 
     private ItemStack buildCommissionIcon(Commission commission, CommissionDelivery delivery, Component header,
                                           boolean showsDeliveryHint) {
-        ItemStack commissionIcon = Optional.ofNullable(customItemService.getItemStack(commission.material()))
+        ItemStack commissionIcon = Optional.ofNullable(customItemService.getItemStack(commission.item().materialName()))
                 .orElseGet(() -> new ItemStack(Material.BARRIER));
         commissionIcon.editMeta(meta -> {
-            meta.displayName(CommissionDisplay.coloredText(commissionMessageFormatter.formatMaterialName(commission.material()),
+            meta.displayName(CommissionDisplay.coloredText(commissionMessageFormatter.formatMaterialName(commission.item().materialName()),
                     NamedTextColor.GOLD));
             List<Component> loreLines = new ArrayList<>();
             loreLines.add(header);

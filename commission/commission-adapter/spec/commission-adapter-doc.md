@@ -165,6 +165,8 @@ S'appuie sur `CustomItemService`, en bouclant sur les qualités :
 - item custom : qualités de la qualité minimale à `EXCEPTIONAL`, la plus basse d'abord ;
 - item vanilla : il n'a pas de qualité, donc une seule lecture en `POOR`, quelle que soit la qualité minimale.
 
+La version groupée de `countAtLeast` (un ensemble de `CommissionItem`) compte chaque item une seule fois et renvoie une quantité pour chacun, zéro compris. `CustomItemService` ne lit qu'une qualité d'un matériau à la fois : le comptage reste fait item par item, et non en une seule lecture de l'inventaire.
+
 `removeAtLeast` ne recompte pas : le service vient de compter les items dans le même appel.
 
 ## 6. Messages : `CommissionMessageFormatter`
@@ -205,7 +207,7 @@ Affichage d'un slot :
 - commission ouverte : l'icône de l'item, avec `CommissionDisplay.describeCommission` en lore. Un clic ouvre `CommissionDeliveryMenu`, dont l'icône n'est construite qu'à ce moment, avec la livraison recalculée pour cette seule commission ;
 - slot débloqué sans commission (catalogue vide) : rien, jusqu'à la prochaine ouverture du tableau.
 
-À l'ouverture, `placeButtons` calcule une seule fois pour tout le tableau les livraisons (`computeDeliveries`) et les tiers (`findAllCommissionTiers`) : l'inventaire du joueur est compté une fois par matériau et qualité minimale, l'appartenance à la guilde est lue une fois, et les recettes sont parcourues une fois par type.
+À l'ouverture, `placeButtons` calcule une seule fois pour tout le tableau les livraisons (`computeDeliveries`) et les tiers (`findAllCommissionTiers`) : l'inventaire du joueur est compté une fois par `CommissionItem` (matériau et qualité minimale), l'appartenance à la guilde est lue une fois, et les recettes sont parcourues une fois par type.
 
 Au spawn, les 12 slots de droite sont des vitres grises « Pas de commissions de guilde au spawn ». Pour un externe, ce sont des vitres grises « Réservé aux membres de la guilde ». Les étiquettes « PUBLIC » et « GUILDE » font partie de la texture.
 

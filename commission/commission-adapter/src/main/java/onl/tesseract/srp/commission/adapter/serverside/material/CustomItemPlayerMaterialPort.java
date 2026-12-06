@@ -1,5 +1,6 @@
 package onl.tesseract.srp.commission.adapter.serverside.material;
 
+import onl.tesseract.srp.commission.domain.model.commission.CommissionItem;
 import onl.tesseract.srp.commission.domain.port.serverside.PlayerMaterialPort;
 import onl.tesseract.srp.common.domain.model.PlayerId;
 import onl.tesseract.srp.common.domain.model.enums.Quality;
@@ -10,7 +11,11 @@ import org.springframework.stereotype.Component;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 /**
  * Compte et retire les matériaux des joueurs au moyen de {@link CustomItemService}. Le nom du bean est
@@ -30,6 +35,16 @@ public class CustomItemPlayerMaterialPort implements PlayerMaterialPort {
         return new ItemQuantity(findAllQualitiesToCount(material, minimalQuality).stream()
                 .mapToInt(quality -> customItemService.getItemQuantity(player.value(), material, quality))
                 .sum());
+    }
+
+    /**
+     * Chaque item demandé n'est compté qu'une fois, même s'il revient dans plusieurs commissions.
+     * {@link CustomItemService} ne sait lire qu'une qualité d'un matériau à la fois : le comptage reste fait item par item.
+     */
+    @Override
+    public Map<CommissionItem, ItemQuantity> countAtLeast(PlayerId player, Set<CommissionItem> items) {
+        return items.stream().collect(Collectors.toMap(Function.identity(),
+                item -> countAtLeast(player, item.materialName(), item.quality())));
     }
 
     @Override

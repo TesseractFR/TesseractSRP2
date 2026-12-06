@@ -41,7 +41,7 @@ public final class CommissionDisplay {
      */
     public static List<Component> describeCommission(Commission commission, int totalGuildXp, CommissionDelivery delivery,
                                                      boolean showsDeliveryHint) {
-        QualityDisplay minimalQuality = QualityDisplay.from(commission.minimalQuality());
+        QualityDisplay minimalQuality = QualityDisplay.from(commission.item().quality());
         List<Component> loreLines = new ArrayList<>();
         loreLines.add(Component.empty());
         loreLines.add(buildProgressBar(commission));
