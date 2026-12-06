@@ -110,6 +110,22 @@ public class MarketMessageFormatter {
         return error("Saisis un nombre entier positif ou nul.");
     }
 
+    public Component formatShopBroken() {
+        return success("Shop supprimé avec son coffre.");
+    }
+
+    public Component formatSignBreakDenied() {
+        return error("C'est la pancarte d'un shop : casse le coffre pour supprimer le shop.");
+    }
+
+    public Component formatChestBreakDenied() {
+        return error("C'est un shop : seul un gestionnaire de ce shop peut casser son coffre.");
+    }
+
+    public Component formatChestExtensionDenied() {
+        return error("Seul un gestionnaire de ce shop peut agrandir son coffre.");
+    }
+
     public Component formatPrice(MoneyValue price) {
         return Component.text(formatAmount(price), NamedTextColor.GOLD);
     }
