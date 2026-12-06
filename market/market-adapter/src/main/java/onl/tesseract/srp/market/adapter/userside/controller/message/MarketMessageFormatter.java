@@ -5,16 +5,19 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import onl.tesseract.srp.common.domain.model.MoneyValue;
+import onl.tesseract.srp.common.domain.model.PlayerId;
 import onl.tesseract.srp.common.domain.model.item.ItemQuantity;
 import onl.tesseract.srp.common.domain.model.item.MaterialName;
 import onl.tesseract.srp.market.adapter.mapper.MaterialMapper;
 import onl.tesseract.srp.market.domain.model.exception.*;
 import onl.tesseract.srp.market.domain.model.shop.Shop;
 import onl.tesseract.srp.market.domain.model.shop.ShopTerms;
+import onl.tesseract.srp.market.domain.model.shop.ShopTrade;
 
 import java.util.List;
 
 import static onl.tesseract.srp.market.adapter.userside.controller.message.MarketChatFormats.SHOP_CHAT_ERROR;
+import static onl.tesseract.srp.market.adapter.userside.controller.message.MarketChatFormats.SHOP_CHAT_FORMAT;
 import static onl.tesseract.srp.market.adapter.userside.controller.message.MarketChatFormats.SHOP_CHAT_SUCCESS;
 
 /** Formate les textes du marché affichés aux joueurs, dont la traduction des refus métier. */
@@ -30,6 +33,8 @@ public class MarketMessageFormatter {
     private static final SignPalette DARK_WOOD = new SignPalette(TextColor.color(0xD9C9B0), TextColor.color(0x8BE09C),
             TextColor.color(0x9CC8FF), TextColor.color(0xFFD27A), TextColor.color(0xFF9090), NamedTextColor.WHITE);
     private static final String OWNER_CANNOT_AFFORD = "Le propriétaire du shop n'a plus les fonds pour racheter.";
+    /** Relie l'objet échangé à son prix : « 16 Titane pour 200 lys ». */
+    private static final Component FOR_SEPARATOR = Component.text(" pour ");
 
     /** Le nom d'un item vanilla est traduit par le client, dans la langue du joueur. */
     public Component formatItemName(MaterialName material) {
@@ -77,6 +82,20 @@ public class MarketMessageFormatter {
 
     public Component formatShopDeleted() {
         return success("Shop supprimé : le coffre et son contenu restent en place.");
+    }
+
+    public Component formatPurchase(ShopTrade trade) {
+        return formatTrade("Achat", trade, Component.text(formatAmount(trade.totalPrice()), NamedTextColor.GOLD));
+    }
+
+    public Component formatSale(ShopTrade trade) {
+        return formatTrade("Vente", trade, Component.text("+" + formatAmount(trade.totalPrice()), NamedTextColor.GREEN));
+    }
+
+    /** @return « Achat : 16 × Titane pour 200 lys », le total dans la couleur de l'opération */
+    private Component formatTrade(String operation, ShopTrade trade, Component totalPrice) {
+        return SHOP_CHAT_FORMAT.append(Component.text(operation + " : " + trade.itemCount().value() + " × "))
+                .append(formatItemName(trade.material())).append(FOR_SEPARATOR).append(totalPrice);
     }
 
     public Component formatItemNotSimple() {
@@ -135,6 +154,13 @@ public class MarketMessageFormatter {
             case ListingNotOwnedException _ -> "Cette annonce n'est pas la tienne.";
             case NotEnoughRetrievalSpaceException _ -> "Ton inventaire n'a pas assez de place.";
         });
+    }
+
+    /** Au rachat, c'est le propriétaire du shop qui paie : le manque d'argent n'est pas toujours celui du client. */
+    public Component formatTradeRefusal(MarketException refusal, PlayerId client) {
+        return refusal instanceof NotEnoughPlayerMoneyException notEnoughMoney && !notEnoughMoney.getPlayer().equals(client)
+                ? error(OWNER_CANNOT_AFFORD)
+                : formatRefusal(refusal);
     }
 
     private static Component success(String text) {

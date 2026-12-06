@@ -3,6 +3,7 @@ package onl.tesseract.srp.market.adapter.userside.controller.chest;
 import onl.tesseract.srp.market.domain.model.shop.Shop;
 import onl.tesseract.srp.market.domain.port.userside.shop.ShopDirectoryService;
 import org.bukkit.block.Block;
+import org.bukkit.inventory.InventoryHolder;
 import org.springframework.stereotype.Component;
 
 import java.util.Optional;
@@ -19,6 +20,11 @@ public class ShopFinder {
     /** @return le shop de ce conteneur, ou de l'autre moitié du double coffre, ou {@link Optional#empty()} s'il n'en a pas */
     public Optional<Shop> findShopOfContainer(Block container) {
         return ShopContainers.findShopContainer(container).flatMap(this::findShopByLocation);
+    }
+
+    /** @return le shop de cet inventaire, ou {@link Optional#empty()} s'il n'est pas celui d'un conteneur de shop */
+    public Optional<Shop> findShopOfContainer(InventoryHolder holder) {
+        return ShopContainers.findShopContainer(holder).flatMap(this::findShopByLocation);
     }
 
     /** @return le shop de cette pancarte, celui du conteneur voisin qu'elle désigne, ou {@link Optional#empty()} */

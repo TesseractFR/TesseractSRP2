@@ -50,6 +50,16 @@ public final class DialogLayout {
         return Component.text(label + " : ", NamedTextColor.GRAY).append(value);
     }
 
+    /** @return un nombre en blanc */
+    public static Component value(int value) {
+        return Component.text(value, NamedTextColor.WHITE);
+    }
+
+    /** @return une ligne du corps du formulaire, sur toute la largeur */
+    public static DialogBody line(Component content) {
+        return DialogBody.plainMessage(content, WIDTH);
+    }
+
     /** @return un champ de saisie sur toute la largeur, son libellé en blanc */
     public static TextDialogInput.Builder field(String key, String label) {
         return DialogInput.text(key, Component.text(label, NamedTextColor.WHITE)).width(WIDTH);

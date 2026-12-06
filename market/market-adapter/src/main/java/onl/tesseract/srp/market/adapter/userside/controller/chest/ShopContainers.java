@@ -12,6 +12,7 @@ import org.bukkit.block.Container;
 import org.bukkit.block.DoubleChest;
 import org.bukkit.block.Sign;
 import org.bukkit.block.TileState;
+import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.persistence.PersistentDataType;
 
 import java.util.List;
@@ -56,6 +57,19 @@ public final class ShopContainers {
             return Optional.of(block);
         }
         return findOtherHalf(block).filter(otherHalf -> findStoredShopId(otherHalf).isPresent());
+    }
+
+    /** @return le coffre d'origine du shop dont l'inventaire est celui-ci, coffre simple ou double */
+    public static Optional<Block> findShopContainer(InventoryHolder holder) {
+        return switch (holder) {
+            case DoubleChest doubleChest -> Stream.of(doubleChest.getLeftSide(), doubleChest.getRightSide())
+                    .filter(Chest.class::isInstance)
+                    .map(side -> findShopContainer(((Chest) side).getBlock()))
+                    .flatMap(Optional::stream)
+                    .findFirst();
+            case Container container -> findShopContainer(container.getBlock());
+            case null, default -> Optional.empty();
+        };
     }
 
     /** @return l'identifiant du shop de cette pancarte, ou {@link Optional#empty()} si ce n'est pas une pancarte de shop */
