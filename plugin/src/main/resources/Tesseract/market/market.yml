@@ -1,0 +1,25 @@
+# Configuration du marché : shops de campement et de guilde.
+# Lue une fois au démarrage : une modification demande un redémarrage. Une valeur invalide empêche le démarrage.
+
+shops:
+  # Nombre de shops de campement par grade. Un grade absent n'a droit à aucun shop.
+  max-by-grade:
+    Survivant: 0
+    Explorateur: 1
+    Aventurier: 1
+    Noble: 2
+    Baron: 2
+    Seigneur: 2
+    Vicomte: 3
+    Comte: 3
+    Duc: 3
+    Roi: 3
+    Empereur: 3
+  # Nombre de shops de guilde par rang de guilde. Un rang absent n'a droit à aucun shop.
+  max-by-guild-rank:
+    HAMEAU: 2
+    COMMUNE: 4
+    VILLAGE: 6
+    VILLE: 8
+    CITE: 10
+    CAPITALE: 12
