@@ -69,7 +69,8 @@ public class ShopCreationService {
         }
         ShopOwner owner = getOwnerAt(player, location);
         ShopLimit shopLimit = getShopLimit(owner);
-        if (shopLimit.isReachedBy(shopRepository.countByOwner(owner))) {
+        ShopLimit ownedShops = new ShopLimit(shopRepository.countByOwner(owner));
+        if (!shopLimit.isAboveThan(ownedShops)) {
             throw new ShopLimitReachedException(owner, shopLimit.value());
         }
         return shopRepository.create(new ShopDraft(owner, location, material, terms));

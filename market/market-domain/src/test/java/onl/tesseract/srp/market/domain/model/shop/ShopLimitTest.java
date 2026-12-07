@@ -15,18 +15,18 @@ class ShopLimitTest {
     }
 
     @Test
-    void isReachedBy_isTrueOnceTheOwnerHasAsManyShopsAsTheLimit() {
+    void isAboveThan_isTrueOnlyForAStrictlyGreaterLimit() {
         // given
         ShopLimit limit = new ShopLimit(2);
 
         // when / then
-        assertFalse(limit.isReachedBy(1));
-        assertTrue(limit.isReachedBy(2));
+        assertTrue(limit.isAboveThan(new ShopLimit(1)));
+        assertFalse(limit.isAboveThan(new ShopLimit(2)));
     }
 
     @Test
-    void isReachedBy_isAlwaysTrueWithoutAnyShopAllowed() {
+    void isAboveThan_isNeverTrueWithoutAnyShopAllowed() {
         // when / then
-        assertTrue(ShopLimit.NONE.isReachedBy(0));
+        assertFalse(ShopLimit.NONE.isAboveThan(ShopLimit.NONE));
     }
 }
