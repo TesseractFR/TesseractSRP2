@@ -2,7 +2,6 @@ package onl.tesseract.srp.contract.adapter.userside.controller.menu;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
-import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import onl.tesseract.lib.itembuilder.ItemBuilder;
 import onl.tesseract.lib.itembuilder.ItemLoreBuilder;
 import onl.tesseract.lib.menu.MenuSize;
@@ -68,8 +67,9 @@ public class ContractDeliveryMenu extends ItemAdderMenu {
     private void addInformationButton(Locale locale) {
         ItemStack scrollItem = new ItemBuilder(BASE_SCROLL)
                 .lore(buildLore(locale))
-                .name(Component.text(text(SCROLL_KEY + "name",
-                        Map.of("material", StringUtils.capitalize(contract.material().value())), locale), NamedTextColor.GOLD))
+                .name(LanguageManager.get(SCROLL_KEY + "name",
+                        Map.of("material", StringUtils.capitalize(contract.material().value())), locale))
+                .color(NamedTextColor.GOLD)
                 .maxStackSize(1)
                 .build();
         addButton(INFORMATION_SLOT, scrollItem);
@@ -77,11 +77,14 @@ public class ContractDeliveryMenu extends ItemAdderMenu {
 
     private void addConfirmButton(Player viewer, Locale locale) {
         addButton(CONFIRM_SLOT, new ItemBuilder(Material.LIME_CONCRETE)
-                .name(text(MENU_KEY + "confirm.name", locale), NamedTextColor.GREEN)
+                .name(LanguageManager.get(MENU_KEY + "confirm.name", locale))
+                .color(NamedTextColor.GREEN)
                 .lore(new ItemLoreBuilder()
-                        .append(text(MENU_KEY + "confirm.items_removed", locale), NamedTextColor.GRAY)
+                        .append(LanguageManager.get(MENU_KEY + "confirm.items_removed", locale)
+                                .color(NamedTextColor.GRAY))
                         .newline()
-                        .append(text(MENU_KEY + "confirm.reward_paid", locale), NamedTextColor.GRAY)
+                        .append(LanguageManager.get(MENU_KEY + "confirm.reward_paid", locale)
+                                .color(NamedTextColor.GRAY))
                         .get())
                 .build(), event -> {
             close();
@@ -100,8 +103,10 @@ public class ContractDeliveryMenu extends ItemAdderMenu {
 
     private void addCancelButton(Locale locale) {
         addButton(CANCEL_SLOT, new ItemBuilder(Material.RED_CONCRETE)
-                .name(text(MENU_KEY + "cancel.name", locale), NamedTextColor.RED)
-                .lore(new ItemLoreBuilder().append(text(MENU_KEY + "cancel.keep_scroll", locale), NamedTextColor.GRAY).get())
+                .name(LanguageManager.get(MENU_KEY + "cancel.name", locale))
+                .color(NamedTextColor.RED)
+                .lore(new ItemLoreBuilder().append(LanguageManager.get(MENU_KEY + "cancel.keep_scroll", locale)
+                        .color(NamedTextColor.GRAY)).get())
                 .build(), event -> close());
     }
 
@@ -113,43 +118,40 @@ public class ContractDeliveryMenu extends ItemAdderMenu {
                 .map(bonus -> bonus.value().toPlainString())
                 .orElse("0");
         return new ItemLoreBuilder()
-                .append(text(SCROLL_KEY + "type." + contract.type().name(), locale)
-                        + " · " + StringUtils.capitalize(contract.client().name()), NamedTextColor.DARK_GRAY)
+                .append(LanguageManager.get(SCROLL_KEY + "type." + contract.type().name(), locale)
+                        .color(NamedTextColor.DARK_GRAY))
+                .append(" · " + StringUtils.capitalize(contract.client().name()), NamedTextColor.DARK_GRAY)
                 .newline(2)
-                .append(text(SCROLL_KEY + "to_deliver", locale), NamedTextColor.GOLD)
+                .append(LanguageManager.get(SCROLL_KEY + "to_deliver", locale).color(NamedTextColor.GOLD))
                 .newline()
-                .append(BULLET + text(SCROLL_KEY + "quantity", Map.of("quantity", contract.quantity()), locale),
-                        NamedTextColor.WHITE)
+                .append(BULLET, NamedTextColor.WHITE)
+                .append(LanguageManager.get(SCROLL_KEY + "quantity", Map.of("quantity", contract.quantity()), locale)
+                        .color(NamedTextColor.WHITE))
                 .newline()
-                .append(BULLET + text(SCROLL_KEY + "minimal_quality", locale) + " ", NamedTextColor.WHITE)
-                .append(plainText(LanguageManager.get("quality." + contract.minimalQuality().name(), locale)),
-                        minimalQuality.color())
+                .append(BULLET, NamedTextColor.WHITE)
+                .append(LanguageManager.get(SCROLL_KEY + "minimal_quality", locale).color(NamedTextColor.WHITE))
+                .append(" ", NamedTextColor.WHITE)
+                .append(LanguageManager.get("quality." + contract.minimalQuality().name(), locale)
+                        .color(minimalQuality.color()))
                 .newline()
-                .append(BULLET + text(MENU_KEY + "owned", Map.of("owned", ownedQuantity, "quantity", contract.quantity()),
-                        locale), hasEnoughItems ? NamedTextColor.GREEN : NamedTextColor.RED)
+                .append(BULLET, hasEnoughItems ? NamedTextColor.GREEN : NamedTextColor.RED)
+                .append(LanguageManager.get(MENU_KEY + "owned",
+                                Map.of("owned", ownedQuantity, "quantity", contract.quantity()), locale)
+                        .color(hasEnoughItems ? NamedTextColor.GREEN : NamedTextColor.RED))
                 .newline(2)
-                .append(text(SCROLL_KEY + "reward", locale), NamedTextColor.GOLD)
+                .append(LanguageManager.get(SCROLL_KEY + "reward", locale).color(NamedTextColor.GOLD))
                 .newline()
-                .append(BULLET + text(SCROLL_KEY + "gain", Map.of("reward", contract.reward().value()), locale),
-                        NamedTextColor.GREEN)
+                .append(BULLET, NamedTextColor.GREEN)
+                .append(LanguageManager.get(SCROLL_KEY + "gain", Map.of("reward", contract.reward().value()), locale)
+                        .color(NamedTextColor.GREEN))
                 .newline()
-                .append(BULLET + text(MENU_KEY + "money_bonus", Map.of("bonus", moneyBonus), locale), NamedTextColor.GREEN)
+                .append(BULLET, NamedTextColor.GREEN)
+                .append(LanguageManager.get(MENU_KEY + "money_bonus", Map.of("bonus", moneyBonus), locale)
+                        .color(NamedTextColor.GREEN))
                 .newline(2)
-                .append(text(SCROLL_KEY + "expires_at",
-                        Map.of("date", EXPIRATION_DATE_FORMAT.format(contract.expiresAt())), locale), NamedTextColor.RED)
+                .append(LanguageManager.get(SCROLL_KEY + "expires_at",
+                                Map.of("date", EXPIRATION_DATE_FORMAT.format(contract.expiresAt())), locale)
+                        .color(NamedTextColor.RED))
                 .get();
-    }
-
-    private static String text(String key, Locale locale) {
-        return plainText(LanguageManager.get(key, locale));
-    }
-
-    private static String text(String key, Map<String, ?> params, Locale locale) {
-        return plainText(LanguageManager.get(key, params, locale));
-    }
-
-    /** Texte traduit sans mise en forme : les couleurs du lore restent dans le code et l'ItemLoreBuilder coupe les lignes longues. */
-    private static String plainText(Component translated) {
-        return PlainTextComponentSerializer.plainText().serialize(translated);
     }
 }
