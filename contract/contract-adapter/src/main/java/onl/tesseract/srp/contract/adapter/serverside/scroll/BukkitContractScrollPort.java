@@ -2,15 +2,16 @@ package onl.tesseract.srp.contract.adapter.serverside.scroll;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import onl.tesseract.lib.itembuilder.ItemBuilder;
 import onl.tesseract.lib.itembuilder.ItemLoreBuilder;
+import onl.tesseract.lib.translation.LanguageManager;
 import onl.tesseract.srp.common.adapter.userside.display.QualityDisplay;
 import onl.tesseract.srp.common.domain.model.PlayerId;
 import onl.tesseract.srp.contract.adapter.scroll.ContractScrollReader;
 import onl.tesseract.srp.contract.adapter.serverside.yaml.ContractNpcNameConfig;
 import onl.tesseract.srp.contract.domain.model.contract.Contract;
 import onl.tesseract.srp.contract.domain.model.contract.ContractId;
-import onl.tesseract.srp.contract.domain.model.contract.ContractType;
 import onl.tesseract.srp.contract.domain.port.serverside.ContractScrollPort;
 import org.apache.commons.lang3.StringUtils;
 import org.bukkit.Bukkit;
@@ -20,6 +21,8 @@ import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.persistence.PersistentDataType;
 
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 import java.util.stream.IntStream;
 
@@ -35,6 +38,7 @@ import static onl.tesseract.srp.contract.adapter.scroll.ContractScrollItems.EXPI
  */
 @org.springframework.stereotype.Component
 public class BukkitContractScrollPort implements ContractScrollPort {
+    private static final String SCROLL_KEY = "srp.contract.scroll.";
     private final ContractNpcNameConfig contractNpcNameConfig;
 
     public BukkitContractScrollPort(ContractNpcNameConfig contractNpcNameConfig) {
@@ -51,7 +55,7 @@ public class BukkitContractScrollPort implements ContractScrollPort {
     @Override
     public boolean giveScroll(PlayerId player, Contract contract) {
         return findOnlinePlayer(player)
-                .map(onlinePlayer -> onlinePlayer.getInventory().addItem(buildScroll(contract)).isEmpty())
+                .map(onlinePlayer -> onlinePlayer.getInventory().addItem(buildScroll(player, contract)).isEmpty())
                 .orElse(false);
     }
 
@@ -82,39 +86,60 @@ public class BukkitContractScrollPort implements ContractScrollPort {
                 .findFirst();
     }
 
-    private ItemStack buildScroll(Contract contract) {
+    /**
+     * Le texte du parchemin est écrit dans la langue de l'acheteur au moment de l'achat : il ne suit pas
+     * un changement de langue ultérieur, ce qui reste acceptable vu la courte durée de vie d'un contrat.
+     */
+    private ItemStack buildScroll(PlayerId owner, Contract contract) {
+        Locale locale = LanguageManager.getPlayerLocale(owner.value());
         return new ItemBuilder(BASE_SCROLL)
-                .lore(buildLore(contract))
-                .name(Component.text("Contrat · " + StringUtils.capitalize(contract.material().value()), NamedTextColor.GOLD))
+                .lore(buildLore(contract, locale))
+                .name(Component.text(text("name", Map.of("material", StringUtils.capitalize(contract.material().value())),
+                        locale), NamedTextColor.GOLD))
                 .persistData(CONTRACT_ID_KEY, PersistentDataType.LONG, contract.id().value())
                 .persistData(EXPIRES_AT_KEY, PersistentDataType.LONG, contract.expiresAt().toEpochMilli())
                 .maxStackSize(1)
                 .build();
     }
 
-    private List<Component> buildLore(Contract contract) {
-        boolean isCraft = contract.type() == ContractType.CRAFT;
+    private List<Component> buildLore(Contract contract, Locale locale) {
         QualityDisplay minimalQuality = QualityDisplay.from(contract.minimalQuality());
         return new ItemLoreBuilder()
-                .append((isCraft ? "Artisanat" : "Récolte") + " · " + StringUtils.capitalize(contract.client().name()), NamedTextColor.DARK_GRAY)
+                .append(text("type." + contract.type().name(), locale)
+                        + " · " + StringUtils.capitalize(contract.client().name()), NamedTextColor.DARK_GRAY)
                 .newline(2)
-                .append("À livrer", NamedTextColor.GOLD)
+                .append(text("to_deliver", locale), NamedTextColor.GOLD)
                 .newline()
-                .append(BULLET + "Quantité : " + contract.quantity(), NamedTextColor.WHITE)
+                .append(BULLET + text("quantity", Map.of("quantity", contract.quantity()), locale), NamedTextColor.WHITE)
                 .newline()
-                .append(BULLET + "Qualité minimale : ", NamedTextColor.WHITE)
-                .append(minimalQuality.label(), minimalQuality.color())
+                .append(BULLET + text("minimal_quality", locale) + " ", NamedTextColor.WHITE)
+                .append(plainText(LanguageManager.get("quality." + contract.minimalQuality().name(), locale)),
+                        minimalQuality.color())
                 .newline(2)
-                .append("Récompense", NamedTextColor.GOLD)
+                .append(text("reward", locale), NamedTextColor.GOLD)
                 .newline()
-                .append(BULLET + "Gain : " + contract.reward().value() + " lys", NamedTextColor.GREEN)
+                .append(BULLET + text("gain", Map.of("reward", contract.reward().value()), locale), NamedTextColor.GREEN)
                 .newline(2)
-                .append("Expire le : " + EXPIRATION_DATE_FORMAT.format(contract.expiresAt()), NamedTextColor.RED)
+                .append(text("expires_at", Map.of("date", EXPIRATION_DATE_FORMAT.format(contract.expiresAt())), locale),
+                        NamedTextColor.RED)
                 .newline()
                 .newline()
                 .append(contractNpcNameConfig.findNpcName(contract.client())
-                        .map(npcName -> "» Apporte-le à " + npcName)
-                        .orElse(isCraft ? "PNJ de la compétence" : "PNJ du métier"), NamedTextColor.YELLOW)
+                        .map(npcName -> text("bring_to", Map.of("npc", npcName), locale))
+                        .orElseGet(() -> text("bring_to_default." + contract.type().name(), locale)), NamedTextColor.YELLOW)
                 .get();
+    }
+
+    private static String text(String key, Locale locale) {
+        return plainText(LanguageManager.get(SCROLL_KEY + key, locale));
+    }
+
+    private static String text(String key, Map<String, ?> params, Locale locale) {
+        return plainText(LanguageManager.get(SCROLL_KEY + key, params, locale));
+    }
+
+    /** Texte traduit sans mise en forme : les couleurs du lore restent dans le code et l'ItemLoreBuilder coupe les lignes longues. */
+    private static String plainText(Component translated) {
+        return PlainTextComponentSerializer.plainText().serialize(translated);
     }
 }

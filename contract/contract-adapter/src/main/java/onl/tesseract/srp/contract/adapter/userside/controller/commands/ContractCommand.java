@@ -53,7 +53,7 @@ public class ContractCommand extends CommandContext {
         ContractScrollReader.readContractId(sender.getInventory().getItemInMainHand())
                 .ifPresentOrElse(
                         contractId -> openDeliveryMenu(sender, player, npc, contractId),
-                        () -> sender.sendMessage(contractMessageFormatter.formatNpcNoScrollInHand(npc)));
+                        () -> sender.sendMessage(contractMessageFormatter.formatNpcNoScrollInHand(player, npc)));
     }
 
     /** N'ouvre le menu que si le PNJ est bien le destinataire du contrat ; sinon, le PNJ refuse. */
@@ -63,14 +63,14 @@ public class ContractCommand extends CommandContext {
             new ContractDeliveryMenu(player, npc, contract, contractDeliveryService, contractMessageFormatter)
                     .open(sender);
         } catch (ContractException refusal) {
-            sender.sendMessage(contractMessageFormatter.formatNpcRefusal(npc, refusal));
+            sender.sendMessage(contractMessageFormatter.formatNpcRefusal(player, npc, refusal));
         }
     }
 
     @Command(name = "tickets", description = "Voir ses tickets de contrat.")
     public void showTickets(Player sender) {
         PlayerId player = new PlayerId(sender.getUniqueId());
-        sender.sendMessage(contractMessageFormatter.formatTickets(contractTicketService.getTickets(player),
+        sender.sendMessage(contractMessageFormatter.formatTickets(player, contractTicketService.getTickets(player),
                 contractTicketService.getDailyQuota(player)));
     }
 }
