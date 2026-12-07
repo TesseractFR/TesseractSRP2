@@ -53,7 +53,7 @@ public class ContractMessageFormatter {
 
     public Component formatPurchaseSucceeded(PlayerId recipient, Contract contract, int ticketsLeft) {
         Locale locale = LanguageManager.getPlayerLocale(recipient.value());
-        return contractChatSuccess(locale).append(text("purchase.succeeded", Map.of(
+        return contractChatSuccess(locale).append(LanguageManager.get(KEY + "purchase.succeeded", Map.of(
                 "quantity", contract.quantity(),
                 "material", contract.material().value(),
                 "client", contract.client().name(),
@@ -64,14 +64,14 @@ public class ContractMessageFormatter {
 
     public Component formatTickets(PlayerId recipient, int tickets, int dailyQuota) {
         Locale locale = LanguageManager.getPlayerLocale(recipient.value());
-        return contractChatFormat(locale).append(text("tickets.show",
+        return contractChatFormat(locale).append(LanguageManager.get(KEY + "tickets.show",
                 Map.of("tickets", tickets, "quota", dailyQuota), locale));
     }
 
     public Component formatScrollsExpired(PlayerId recipient, int count) {
         Locale locale = LanguageManager.getPlayerLocale(recipient.value());
         String key = count == 1 ? "scroll.expired.one" : "scroll.expired.many";
-        return contractChatError(locale).append(text(key, Map.of("count", count), locale));
+        return contractChatError(locale).append(LanguageManager.get(KEY + key, Map.of("count", count), locale));
     }
 
     /** Traduit un refus métier en message de chat. Le switch est exhaustif grâce à la hiérarchie scellée. */
@@ -83,15 +83,17 @@ public class ContractMessageFormatter {
             case NoContractAvailableException ignored -> refusal("no_contract_available", locale);
             case ContractNotFoundException ignored -> refusal("contract_not_found", locale);
             case ContractExpiredException ignored -> refusal("contract_expired", locale);
-            case WrongContractClientException refusal -> contractChatError(locale).append(text("refusal.wrong_client",
+            case WrongContractClientException refusal ->
+                    contractChatError(locale).append(LanguageManager.get(KEY + "refusal.wrong_client",
                     Map.of("client", refusal.getExpectedClient().name()), locale));
             case ContractScrollNotOwnedException ignored -> refusal("scroll_not_owned", locale);
-            case MissingContractItemsException refusal -> contractChatError(locale).append(text("refusal.missing_items",
+            case MissingContractItemsException refusal ->
+                    contractChatError(locale).append(LanguageManager.get(KEY + "refusal.missing_items",
                     Map.of("missing", refusal.getMissingQuantity()), locale));
             case NotEnoughMaterialException ignored -> refusal("not_enough_material", locale);
             case PaymentFailedException ignored -> refusal("payment_failed", locale);
             case InvalidTicketAmountException ignored ->
-                    STAFF_CHAT_ERROR.append(text("refusal.invalid_ticket_amount", locale));
+                    STAFF_CHAT_ERROR.append(LanguageManager.get(KEY + "refusal.invalid_ticket_amount", locale));
         };
     }
 
@@ -128,13 +130,13 @@ public class ContractMessageFormatter {
 
     public Component formatStaffTicketsGiven(PlayerId recipient, String targetName, int amount) {
         Locale locale = LanguageManager.getPlayerLocale(recipient.value());
-        return STAFF_CHAT_SUCCESS.append(text("staff.tickets_given",
+        return STAFF_CHAT_SUCCESS.append(LanguageManager.get(KEY + "staff.tickets_given",
                 Map.of("amount", amount, "target", targetName), locale));
     }
 
     public Component formatStaffTickets(PlayerId recipient, String targetName, int tickets, int dailyQuota) {
         Locale locale = LanguageManager.getPlayerLocale(recipient.value());
-        return STAFF_CHAT_FORMAT.append(text("staff.tickets_show",
+        return STAFF_CHAT_FORMAT.append(LanguageManager.get(KEY + "staff.tickets_show",
                 Map.of("target", targetName, "tickets", tickets, "quota", dailyQuota), locale));
     }
 
@@ -149,7 +151,7 @@ public class ContractMessageFormatter {
     }
 
     private static Component refusal(String reason, Locale locale) {
-        return contractChatError(locale).append(text("refusal." + reason, locale));
+        return contractChatError(locale).append(LanguageManager.get(KEY + "refusal." + reason, locale));
     }
 
     /**
@@ -178,13 +180,5 @@ public class ContractMessageFormatter {
 
     private static Component npcLine(String situation, Locale locale) {
         return npcLine(situation, Map.of(), locale);
-    }
-
-    private static Component text(String key, Map<String, ?> params, Locale locale) {
-        return LanguageManager.get(KEY + key, params, locale);
-    }
-
-    private static Component text(String key, Locale locale) {
-        return LanguageManager.get(KEY + key, locale);
     }
 }

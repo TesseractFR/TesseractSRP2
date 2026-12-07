@@ -2,7 +2,6 @@ package onl.tesseract.srp.contract.adapter.serverside.scroll;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
-import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import onl.tesseract.lib.itembuilder.ItemBuilder;
 import onl.tesseract.lib.itembuilder.ItemLoreBuilder;
 import onl.tesseract.lib.translation.LanguageManager;
@@ -94,8 +93,9 @@ public class BukkitContractScrollPort implements ContractScrollPort {
         Locale locale = LanguageManager.getPlayerLocale(owner.value());
         return new ItemBuilder(BASE_SCROLL)
                 .lore(buildLore(contract, locale))
-                .name(Component.text(text("name", Map.of("material", StringUtils.capitalize(contract.material().value())),
-                        locale), NamedTextColor.GOLD))
+                .name(LanguageManager.get(SCROLL_KEY + "name",
+                        Map.of("material", StringUtils.capitalize(contract.material().value())), locale))
+                .color(NamedTextColor.GOLD)
                 .persistData(CONTRACT_ID_KEY, PersistentDataType.LONG, contract.id().value())
                 .persistData(EXPIRES_AT_KEY, PersistentDataType.LONG, contract.expiresAt().toEpochMilli())
                 .maxStackSize(1)
@@ -105,41 +105,38 @@ public class BukkitContractScrollPort implements ContractScrollPort {
     private List<Component> buildLore(Contract contract, Locale locale) {
         QualityDisplay minimalQuality = QualityDisplay.from(contract.minimalQuality());
         return new ItemLoreBuilder()
-                .append(text("type." + contract.type().name(), locale)
-                        + " · " + StringUtils.capitalize(contract.client().name()), NamedTextColor.DARK_GRAY)
+                .append(LanguageManager.get(SCROLL_KEY + "type." + contract.type().name(), locale)
+                        .color(NamedTextColor.DARK_GRAY))
+                .append(" · " + StringUtils.capitalize(contract.client().name()), NamedTextColor.DARK_GRAY)
                 .newline(2)
-                .append(text("to_deliver", locale), NamedTextColor.GOLD)
+                .append(LanguageManager.get(SCROLL_KEY + "to_deliver", locale).color(NamedTextColor.GOLD))
                 .newline()
-                .append(BULLET + text("quantity", Map.of("quantity", contract.quantity()), locale), NamedTextColor.WHITE)
+                .append(BULLET, NamedTextColor.WHITE)
+                .append(LanguageManager.get(SCROLL_KEY + "quantity", Map.of("quantity", contract.quantity()), locale)
+                        .color(NamedTextColor.WHITE))
                 .newline()
-                .append(BULLET + text("minimal_quality", locale) + " ", NamedTextColor.WHITE)
-                .append(plainText(LanguageManager.get("quality." + contract.minimalQuality().name(), locale)),
-                        minimalQuality.color())
+                .append(BULLET, NamedTextColor.WHITE)
+                .append(LanguageManager.get(SCROLL_KEY + "minimal_quality", locale).color(NamedTextColor.WHITE))
+                .append(" ", NamedTextColor.WHITE)
+                .append(LanguageManager.get("quality." + contract.minimalQuality().name(), locale)
+                        .color(minimalQuality.color()))
                 .newline(2)
-                .append(text("reward", locale), NamedTextColor.GOLD)
+                .append(LanguageManager.get(SCROLL_KEY + "reward", locale).color(NamedTextColor.GOLD))
                 .newline()
-                .append(BULLET + text("gain", Map.of("reward", contract.reward().value()), locale), NamedTextColor.GREEN)
+                .append(BULLET, NamedTextColor.GREEN)
+                .append(LanguageManager.get(SCROLL_KEY + "gain", Map.of("reward", contract.reward().value()), locale)
+                        .color(NamedTextColor.GREEN))
                 .newline(2)
-                .append(text("expires_at", Map.of("date", EXPIRATION_DATE_FORMAT.format(contract.expiresAt())), locale),
-                        NamedTextColor.RED)
+                .append(LanguageManager.get(SCROLL_KEY + "expires_at",
+                                Map.of("date", EXPIRATION_DATE_FORMAT.format(contract.expiresAt())), locale)
+                        .color(NamedTextColor.RED))
                 .newline()
                 .newline()
                 .append(contractNpcNameConfig.findNpcName(contract.client())
-                        .map(npcName -> text("bring_to", Map.of("npc", npcName), locale))
-                        .orElseGet(() -> text("bring_to_default." + contract.type().name(), locale)), NamedTextColor.YELLOW)
+                        .map(npcName -> LanguageManager.get(SCROLL_KEY + "bring_to", Map.of("npc", npcName), locale))
+                        .orElseGet(() -> LanguageManager.get(
+                                SCROLL_KEY + "bring_to_default." + contract.type().name(), locale))
+                        .color(NamedTextColor.YELLOW))
                 .get();
-    }
-
-    private static String text(String key, Locale locale) {
-        return plainText(LanguageManager.get(SCROLL_KEY + key, locale));
-    }
-
-    private static String text(String key, Map<String, ?> params, Locale locale) {
-        return plainText(LanguageManager.get(SCROLL_KEY + key, params, locale));
-    }
-
-    /** Texte traduit sans mise en forme : les couleurs du lore restent dans le code et l'ItemLoreBuilder coupe les lignes longues. */
-    private static String plainText(Component translated) {
-        return PlainTextComponentSerializer.plainText().serialize(translated);
     }
 }

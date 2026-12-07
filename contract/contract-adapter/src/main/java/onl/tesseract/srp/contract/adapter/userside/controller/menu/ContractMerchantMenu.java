@@ -1,8 +1,6 @@
 package onl.tesseract.srp.contract.adapter.userside.controller.menu;
 
-import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
-import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import onl.tesseract.lib.itembuilder.ItemBuilder;
 import onl.tesseract.lib.itembuilder.ItemLoreBuilder;
 import onl.tesseract.lib.menu.MenuSize;
@@ -62,13 +60,15 @@ public class ContractMerchantMenu extends ItemAdderMenu {
 
     private void addTicketsButton(int tickets, Locale locale) {
         ItemStack icon = new ItemBuilder(Material.NAME_TAG)
-                .name(text("tickets.name", locale), NamedTextColor.GOLD)
+                .name(LanguageManager.get(KEY + "tickets.name", locale))
+                .color(NamedTextColor.GOLD)
                 .lore(new ItemLoreBuilder()
-                        .append(text("tickets.remaining", Map.of("tickets", tickets), locale),
-                                tickets > 0 ? NamedTextColor.GREEN : NamedTextColor.RED)
+                        .append(LanguageManager.get(KEY + "tickets.remaining", Map.of("tickets", tickets), locale)
+                                .color(tickets > 0 ? NamedTextColor.GREEN : NamedTextColor.RED))
                         .newline()
-                        .append(text("tickets.daily_quota", Map.of("quota", contractTicketService.getDailyQuota(playerId)),
-                                locale), NamedTextColor.WHITE)
+                        .append(LanguageManager.get(KEY + "tickets.daily_quota",
+                                Map.of("quota", contractTicketService.getDailyQuota(playerId)), locale)
+                                .color(NamedTextColor.WHITE))
                         .get())
                 .amount(Math.clamp(tickets, 1, MAX_STACK_SIZE))
                 .build();
@@ -78,14 +78,16 @@ public class ContractMerchantMenu extends ItemAdderMenu {
     private void addBuyButton(Player viewer, int tickets, Locale locale) {
         boolean hasTicket = tickets > 0;
         ItemStack icon = new ItemBuilder(BASE_SCROLL)
-                .name(text("buy.name", locale), NamedTextColor.GOLD)
+                .name(LanguageManager.get(KEY + "buy.name", locale))
+                .color(NamedTextColor.GOLD)
                 .lore(new ItemLoreBuilder()
-                        .append(text("buy.description", locale), NamedTextColor.GRAY)
+                        .append(LanguageManager.get(KEY + "buy.description", locale).color(NamedTextColor.GRAY))
                         .newline(2)
-                        .append(text("buy.cost", locale), hasTicket ? NamedTextColor.GREEN : NamedTextColor.RED)
+                        .append(LanguageManager.get(KEY + "buy.cost", locale)
+                                .color(hasTicket ? NamedTextColor.GREEN : NamedTextColor.RED))
                         .newline(2)
-                        .append(text(hasTicket ? "buy.click" : "buy.no_ticket_left", locale),
-                                hasTicket ? NamedTextColor.YELLOW : NamedTextColor.RED)
+                        .append(LanguageManager.get(KEY + (hasTicket ? "buy.click" : "buy.no_ticket_left"), locale)
+                                .color(hasTicket ? NamedTextColor.YELLOW : NamedTextColor.RED))
                         .get())
                 .build();
         addButton(BUY_SLOT, icon, event -> {
@@ -107,30 +109,24 @@ public class ContractMerchantMenu extends ItemAdderMenu {
 
     private void addInformationButton(Locale locale) {
         ItemStack icon = new ItemBuilder(getCustomButtonItemStack(CustomMenuButton.MENU_INFORMATION_BUTTON))
-                .name(text("information.name", locale), NamedTextColor.GOLD)
+                .name(LanguageManager.get(KEY + "information.name", locale))
+                .color(NamedTextColor.GOLD)
                 .lore(new ItemLoreBuilder()
-                        .append(BULLET + text("information.daily_quota", locale), NamedTextColor.GRAY)
+                        .append(BULLET, NamedTextColor.GRAY)
+                        .append(LanguageManager.get(KEY + "information.daily_quota", locale).color(NamedTextColor.GRAY))
                         .newline()
-                        .append(BULLET + text("information.bring_to_npc", locale), NamedTextColor.GRAY)
+                        .append(BULLET, NamedTextColor.GRAY)
+                        .append(LanguageManager.get(KEY + "information.bring_to_npc", locale)
+                                .color(NamedTextColor.GRAY))
                         .newline()
-                        .append(BULLET + text("information.single_delivery", locale), NamedTextColor.GRAY)
+                        .append(BULLET, NamedTextColor.GRAY)
+                        .append(LanguageManager.get(KEY + "information.single_delivery", locale)
+                                .color(NamedTextColor.GRAY))
                         .newline()
-                        .append(BULLET + text("information.expiration", locale), NamedTextColor.GRAY)
+                        .append(BULLET, NamedTextColor.GRAY)
+                        .append(LanguageManager.get(KEY + "information.expiration", locale).color(NamedTextColor.GRAY))
                         .get())
                 .build();
         addButton(INFORMATION_SLOT, icon);
-    }
-
-    private static String text(String key, Locale locale) {
-        return plainText(LanguageManager.get(KEY + key, locale));
-    }
-
-    private static String text(String key, Map<String, ?> params, Locale locale) {
-        return plainText(LanguageManager.get(KEY + key, params, locale));
-    }
-
-    /** Texte traduit sans mise en forme : les couleurs du lore restent dans le code et l'ItemLoreBuilder coupe les lignes longues. */
-    private static String plainText(Component translated) {
-        return PlainTextComponentSerializer.plainText().serialize(translated);
     }
 }
