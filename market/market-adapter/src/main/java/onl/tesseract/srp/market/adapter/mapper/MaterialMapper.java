@@ -1,9 +1,12 @@
-package onl.tesseract.srp.market.adapter.serverside.bukkit;
+package onl.tesseract.srp.market.adapter.mapper;
 
 import onl.tesseract.srp.common.domain.model.item.MaterialName;
 import org.bukkit.Material;
 
-/** Convertit le matériau d'un item vanilla, au sens du domaine, en matériau Bukkit. */
+/**
+ * Convertit le matériau d'un item vanilla, au sens du domaine, en matériau Bukkit. Hors du serverside : les ports Bukkit
+ * s'en servent comme l'affichage des shops côté joueur.
+ */
 public final class MaterialMapper {
 
     private MaterialMapper() {
