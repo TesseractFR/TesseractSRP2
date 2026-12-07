@@ -3,6 +3,7 @@ package onl.tesseract.srp.market.adapter.serverside.bukkit;
 import onl.tesseract.srp.common.adapter.inventory.VanillaInventory;
 import onl.tesseract.srp.common.domain.model.item.ItemQuantity;
 import onl.tesseract.srp.common.domain.model.item.MaterialName;
+import onl.tesseract.srp.market.adapter.mapper.MaterialMapper;
 import onl.tesseract.srp.market.domain.model.shop.ShopLocation;
 import onl.tesseract.srp.market.domain.port.serverside.shop.ShopStockPort;
 import org.bukkit.Bukkit;
