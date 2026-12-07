@@ -2,9 +2,11 @@ package onl.tesseract.srp.contract.adapter.userside.controller.menu;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import onl.tesseract.lib.itembuilder.ItemBuilder;
 import onl.tesseract.lib.itembuilder.ItemLoreBuilder;
 import onl.tesseract.lib.menu.MenuSize;
+import onl.tesseract.lib.translation.LanguageManager;
 import onl.tesseract.srp.common.adapter.userside.menu.ItemAdderMenu;
 import onl.tesseract.srp.common.adapter.userside.display.QualityDisplay;
 import onl.tesseract.srp.common.domain.model.MoneyValue;
@@ -12,7 +14,6 @@ import onl.tesseract.srp.common.domain.model.PlayerId;
 import onl.tesseract.srp.contract.adapter.userside.controller.message.ContractMessageFormatter;
 import onl.tesseract.srp.contract.domain.model.contract.Contract;
 import onl.tesseract.srp.contract.domain.model.contract.ContractClient;
-import onl.tesseract.srp.contract.domain.model.contract.ContractType;
 import onl.tesseract.srp.contract.domain.model.exception.ContractException;
 import onl.tesseract.srp.contract.domain.port.userside.ContractDeliveryService;
 import org.apache.commons.lang3.StringUtils;
@@ -21,6 +22,8 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 
 import static onl.tesseract.srp.contract.adapter.scroll.ContractScrollItems.BASE_SCROLL;
 import static onl.tesseract.srp.contract.adapter.scroll.ContractScrollItems.BULLET;
@@ -34,6 +37,8 @@ public class ContractDeliveryMenu extends ItemAdderMenu {
     private static final int CONFIRM_SLOT = 11;
     private static final int INFORMATION_SLOT = 13;
     private static final int CANCEL_SLOT = 15;
+    private static final String MENU_KEY = "srp.contract.menu.delivery.";
+    private static final String SCROLL_KEY = "srp.contract.scroll.";
 
     private final PlayerId playerId;
     private final ContractClient npc;
@@ -54,27 +59,29 @@ public class ContractDeliveryMenu extends ItemAdderMenu {
 
     @Override
     public void placeButtons(Player viewer) {
-        addConfirmButton(viewer);
-        addInformationButton();
-        addCancelButton();
+        Locale locale = LanguageManager.getPlayerLocale(playerId.value());
+        addConfirmButton(viewer, locale);
+        addInformationButton(locale);
+        addCancelButton(locale);
     }
 
-    private void addInformationButton() {
+    private void addInformationButton(Locale locale) {
         ItemStack scrollItem = new ItemBuilder(BASE_SCROLL)
-                .lore(buildLore())
-                .name(Component.text("Contrat · " + StringUtils.capitalize(contract.material().value()), NamedTextColor.GOLD))
+                .lore(buildLore(locale))
+                .name(Component.text(text(SCROLL_KEY + "name",
+                        Map.of("material", StringUtils.capitalize(contract.material().value())), locale), NamedTextColor.GOLD))
                 .maxStackSize(1)
                 .build();
         addButton(INFORMATION_SLOT, scrollItem);
     }
 
-    private void addConfirmButton(Player viewer) {
+    private void addConfirmButton(Player viewer, Locale locale) {
         addButton(CONFIRM_SLOT, new ItemBuilder(Material.LIME_CONCRETE)
-                .name("Confirmer la livraison", NamedTextColor.GREEN)
+                .name(text(MENU_KEY + "confirm.name", locale), NamedTextColor.GREEN)
                 .lore(new ItemLoreBuilder()
-                        .append("Les items sont retirés de ton inventaire", NamedTextColor.GRAY)
+                        .append(text(MENU_KEY + "confirm.items_removed", locale), NamedTextColor.GRAY)
                         .newline()
-                        .append("La récompense est versée aussitôt", NamedTextColor.GRAY)
+                        .append(text(MENU_KEY + "confirm.reward_paid", locale), NamedTextColor.GRAY)
                         .get())
                 .build(), event -> {
             close();
@@ -85,21 +92,20 @@ public class ContractDeliveryMenu extends ItemAdderMenu {
     private void deliver(Player viewer) {
         try {
             MoneyValue payment = contractDeliveryService.deliver(playerId, contract.id(), npc);
-            viewer.sendMessage(contractMessageFormatter.formatNpcDeliverySucceeded(npc, payment));
+            viewer.sendMessage(contractMessageFormatter.formatNpcDeliverySucceeded(playerId, npc, payment));
         } catch (ContractException refusal) {
-            viewer.sendMessage(contractMessageFormatter.formatNpcRefusal(npc, refusal));
+            viewer.sendMessage(contractMessageFormatter.formatNpcRefusal(playerId, npc, refusal));
         }
     }
 
-    private void addCancelButton() {
+    private void addCancelButton(Locale locale) {
         addButton(CANCEL_SLOT, new ItemBuilder(Material.RED_CONCRETE)
-                .name("Annuler", NamedTextColor.RED)
-                .lore(new ItemLoreBuilder().append("Tu gardes ton parchemin", NamedTextColor.GRAY).get())
+                .name(text(MENU_KEY + "cancel.name", locale), NamedTextColor.RED)
+                .lore(new ItemLoreBuilder().append(text(MENU_KEY + "cancel.keep_scroll", locale), NamedTextColor.GRAY).get())
                 .build(), event -> close());
     }
 
-    private List<Component> buildLore() {
-        boolean isCraft = contract.type() == ContractType.CRAFT;
+    private List<Component> buildLore(Locale locale) {
         QualityDisplay minimalQuality = QualityDisplay.from(contract.minimalQuality());
         int ownedQuantity = contractDeliveryService.countOwnedItems(playerId, contract);
         boolean hasEnoughItems = contractDeliveryService.hasEnoughItems(playerId, contract);
@@ -107,25 +113,43 @@ public class ContractDeliveryMenu extends ItemAdderMenu {
                 .map(bonus -> bonus.value().toPlainString())
                 .orElse("0");
         return new ItemLoreBuilder()
-                .append((isCraft ? "Artisanat" : "Récolte") + " · " + StringUtils.capitalize(contract.client().name()), NamedTextColor.DARK_GRAY)
+                .append(text(SCROLL_KEY + "type." + contract.type().name(), locale)
+                        + " · " + StringUtils.capitalize(contract.client().name()), NamedTextColor.DARK_GRAY)
                 .newline(2)
-                .append("À livrer", NamedTextColor.GOLD)
+                .append(text(SCROLL_KEY + "to_deliver", locale), NamedTextColor.GOLD)
                 .newline()
-                .append(BULLET + "Quantité : " + contract.quantity(), NamedTextColor.WHITE)
+                .append(BULLET + text(SCROLL_KEY + "quantity", Map.of("quantity", contract.quantity()), locale),
+                        NamedTextColor.WHITE)
                 .newline()
-                .append(BULLET + "Qualité minimale : ",NamedTextColor.WHITE)
-                .append(minimalQuality.label(), minimalQuality.color())
+                .append(BULLET + text(SCROLL_KEY + "minimal_quality", locale) + " ", NamedTextColor.WHITE)
+                .append(plainText(LanguageManager.get("quality." + contract.minimalQuality().name(), locale)),
+                        minimalQuality.color())
                 .newline()
-                .append(BULLET + "Dans ton inventaire : " + ownedQuantity + " / " + contract.quantity(),
-                        hasEnoughItems ? NamedTextColor.GREEN : NamedTextColor.RED)
+                .append(BULLET + text(MENU_KEY + "owned", Map.of("owned", ownedQuantity, "quantity", contract.quantity()),
+                        locale), hasEnoughItems ? NamedTextColor.GREEN : NamedTextColor.RED)
                 .newline(2)
-                .append("Récompense", NamedTextColor.GOLD)
+                .append(text(SCROLL_KEY + "reward", locale), NamedTextColor.GOLD)
                 .newline()
-                .append(BULLET + "Gain : " + contract.reward().value() + " lys", NamedTextColor.GREEN)
+                .append(BULLET + text(SCROLL_KEY + "gain", Map.of("reward", contract.reward().value()), locale),
+                        NamedTextColor.GREEN)
                 .newline()
-                .append(BULLET + "Bonus métier : +" + moneyBonus + " lys", NamedTextColor.GREEN)
+                .append(BULLET + text(MENU_KEY + "money_bonus", Map.of("bonus", moneyBonus), locale), NamedTextColor.GREEN)
                 .newline(2)
-                .append("Expire le : " + EXPIRATION_DATE_FORMAT.format(contract.expiresAt()), NamedTextColor.RED)
+                .append(text(SCROLL_KEY + "expires_at",
+                        Map.of("date", EXPIRATION_DATE_FORMAT.format(contract.expiresAt())), locale), NamedTextColor.RED)
                 .get();
+    }
+
+    private static String text(String key, Locale locale) {
+        return plainText(LanguageManager.get(key, locale));
+    }
+
+    private static String text(String key, Map<String, ?> params, Locale locale) {
+        return plainText(LanguageManager.get(key, params, locale));
+    }
+
+    /** Texte traduit sans mise en forme : les couleurs du lore restent dans le code et l'ItemLoreBuilder coupe les lignes longues. */
+    private static String plainText(Component translated) {
+        return PlainTextComponentSerializer.plainText().serialize(translated);
     }
 }

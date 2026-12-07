@@ -1,5 +1,6 @@
 package onl.tesseract.srp.contract.adapter.userside.controller.event;
 
+import onl.tesseract.srp.common.domain.model.PlayerId;
 import onl.tesseract.srp.contract.adapter.scroll.ContractScrollItems;
 import onl.tesseract.srp.contract.adapter.scroll.ContractScrollReader;
 import onl.tesseract.srp.contract.adapter.userside.controller.message.ContractMessageFormatter;
@@ -68,7 +69,7 @@ public class ContractScrollCleanupListener implements Listener {
 
     private void notifyExpiredScrolls(Player player, int count) {
         contractExpirationService.purgeExpired();
-        player.sendMessage(contractMessageFormatter.formatScrollsExpired(count));
+        player.sendMessage(contractMessageFormatter.formatScrollsExpired(new PlayerId(player.getUniqueId()), count));
     }
 
     private int removeInvalidScrolls(Inventory inventory) {

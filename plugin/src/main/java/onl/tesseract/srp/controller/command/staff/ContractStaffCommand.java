@@ -34,9 +34,10 @@ public class ContractStaffCommand {
             int amount = amountArg.get();
             try {
                 contractTicketService.giveTickets(new PlayerId(target.getUniqueId()), amount);
-                sender.sendMessage(contractMessageFormatter.formatStaffTicketsGiven(target.getName(), amount));
+                sender.sendMessage(contractMessageFormatter.formatStaffTicketsGiven(new PlayerId(sender.getUniqueId()),
+                        target.getName(), amount));
             } catch (ContractException refusal) {
-                sender.sendMessage(contractMessageFormatter.formatRefusal(refusal));
+                sender.sendMessage(contractMessageFormatter.formatRefusal(new PlayerId(sender.getUniqueId()), refusal));
             }
         }
 
@@ -44,7 +45,7 @@ public class ContractStaffCommand {
         public void get(@Argument("joueur") PlayerArg playerArg, Player sender) {
             Player target = playerArg.get();
             PlayerId targetId = new PlayerId(target.getUniqueId());
-            sender.sendMessage(contractMessageFormatter.formatStaffTickets(target.getName(),
+            sender.sendMessage(contractMessageFormatter.formatStaffTickets(new PlayerId(sender.getUniqueId()), target.getName(),
                     contractTicketService.getTickets(targetId), contractTicketService.getDailyQuota(targetId)));
         }
     }
