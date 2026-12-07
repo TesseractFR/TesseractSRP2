@@ -1,0 +1,8 @@
+# Texts shared by the SRP modules.
+# quality.<QUALITY> is also used to translate a Quality enum passed as a message parameter.
+quality:
+  POOR: "Poor"
+  NORMAL: "Normal"
+  GOOD: "Good"
+  VERY_GOOD: "Very good"
+  EXCEPTIONAL: "Exceptional"

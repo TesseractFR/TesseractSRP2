@@ -1,0 +1,8 @@
+# Textes partagés par les modules du SRP.
+# quality.<QUALITE> sert aussi à la traduction automatique d'un enum Quality passé en paramètre.
+quality:
+  POOR: "Médiocre"
+  NORMAL: "Normale"
+  GOOD: "Bonne"
+  VERY_GOOD: "Très bonne"
+  EXCEPTIONAL: "Exceptionnelle"

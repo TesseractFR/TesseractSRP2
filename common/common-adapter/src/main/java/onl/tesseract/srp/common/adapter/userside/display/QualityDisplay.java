@@ -1,9 +1,11 @@
 package onl.tesseract.srp.common.adapter.userside.display;
 
 import net.kyori.adventure.text.format.NamedTextColor;
+import onl.tesseract.srp.common.adapter.userside.translation.TranslatedText;
 import onl.tesseract.srp.common.domain.model.enums.Quality;
 
 import java.util.Arrays;
+import java.util.Locale;
 
 /** Libellé et couleur affichés pour chaque {@link Quality} d'objet. */
 public enum QualityDisplay {
@@ -39,6 +41,17 @@ public enum QualityDisplay {
 
     public String label() {
         return label;
+    }
+
+    /**
+     * Libellé traduit, lu sous la clé {@code quality.<QUALITE>} (même clé que la traduction automatique
+     * d'un enum {@link Quality} passé en paramètre d'un message).
+     *
+     * @param locale langue voulue
+     * @return le libellé dans cette langue
+     */
+    public String label(Locale locale) {
+        return TranslatedText.plain("quality." + quality.name(), locale);
     }
 
     public NamedTextColor color() {

@@ -37,6 +37,13 @@
             <artifactId>paper-api</artifactId>
             <scope>provided</scope>
         </dependency>
+        <dependency>
+            <groupId>onl.tesseract.lib</groupId>
+            <artifactId>tesseract-translation</artifactId>
+            <version>5.0.0-SNAPSHOT</version>
+            <!-- provided : LanguageManager est fourni et initialisé par Core, ne jamais l'embarquer -->
+            <scope>provided</scope>
+        </dependency>
         <!-- Citizens -->
         <dependency>
             <groupId>net.citizensnpcs</groupId>
