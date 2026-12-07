@@ -16,7 +16,7 @@ talents:
     prices: [1,2,3,4,5]
     item: TITANE
   MINEUR_TITANE_MONEY_1:
-    maxLevel: 3
+    maxLevel: 5
     bonus: MONEY
     parents : [MINEUR_TITANE_UNLOCK]
     values: [0.01, 0.02, 0.03, 0.04, 0.05]

@@ -4,6 +4,7 @@ import onl.tesseract.srp.common.domain.model.PlayerId;
 import onl.tesseract.srp.job.domain.model.JobName;
 import onl.tesseract.srp.job.domain.model.Material;
 import onl.tesseract.srp.job.domain.model.talent.Bonus;
+import onl.tesseract.srp.job.domain.model.talent.TalentBonusValue;
 
 /** Calcule les bonus qu'un joueur tire des talents de ses métiers. */
 public class JobTalentBonusService {
@@ -27,12 +28,12 @@ public class JobTalentBonusService {
      * @param bonus    le type de bonus
      * @return la somme des valeurs, 0.0 si le métier est inconnu
      */
-    public double getBonusValue(JobName jobName, PlayerId playerId, Material item, Bonus bonus) {
+    public TalentBonusValue getBonusValue(JobName jobName, PlayerId playerId, Material item, Bonus bonus) {
         return jobCatalogService.findLoadedJob(jobName)
                 .map(job -> job.talents().findAllByItemAndBonus(item, bonus).stream()
-                        .mapToDouble(talent -> talent.getValue(
+                        .map(talent -> talent.getValue(
                                 jobPlayerProgressionService.getTalentLevel(playerId, jobName, talent.name())))
-                        .sum())
-                .orElse(0.0);
+                        .reduce(TalentBonusValue.ZERO,TalentBonusValue::add))
+                .orElse(TalentBonusValue.ZERO);
     }
 }

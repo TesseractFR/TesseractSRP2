@@ -5,6 +5,7 @@ import onl.tesseract.srp.common.domain.model.enums.Quality;
 import onl.tesseract.srp.job.domain.model.Job;
 import onl.tesseract.srp.job.domain.model.source.Source;
 import onl.tesseract.srp.job.domain.model.talent.Bonus;
+import onl.tesseract.srp.job.domain.model.talent.TalentBonusValue;
 import onl.tesseract.srp.job.domain.port.serverside.JobRewardPort;
 
 import java.util.Random;
@@ -47,9 +48,9 @@ public class JobHarvestService {
      * @param bonusValue la probabilité de réussite de chaque tirage
      * @return la qualité obtenue
      */
-    public Quality getQuality(double bonusValue) {
+    public Quality getQuality(TalentBonusValue bonusValue) {
         Quality quality = Quality.POOR;
-        while (quality.ordinal() < Quality.EXCEPTIONAL.ordinal() && random.nextDouble() < bonusValue) {
+        while (quality.ordinal() < Quality.EXCEPTIONAL.ordinal() && random.nextDouble() < bonusValue.value()) {
             quality = quality.next();
         }
         return quality;
@@ -57,9 +58,9 @@ public class JobHarvestService {
 
     private void harvest(PlayerId playerId, Source source, Job job) {
         job.sources().getOutputItems(source).forEach(output -> {
-            double lootChance = jobTalentBonusService.getBonusValue(job.jobName(), playerId, output, Bonus.LOOT_CHANCE);
-            if (random.nextDouble() < lootChance) {
-                double qualityBonus = jobTalentBonusService.getBonusValue(job.jobName(), playerId, output, Bonus.QUALITY);
+            TalentBonusValue lootChance = jobTalentBonusService.getBonusValue(job.jobName(), playerId, output, Bonus.LOOT_CHANCE);
+            if (random.nextDouble() < lootChance.value()) {
+                TalentBonusValue qualityBonus = jobTalentBonusService.getBonusValue(job.jobName(), playerId, output, Bonus.QUALITY);
                 jobRewardPort.giveItem(playerId, output, 1, getQuality(qualityBonus));
             }
         });

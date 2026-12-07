@@ -12,7 +12,12 @@ import onl.tesseract.srp.common.domain.model.PlayerId;
 import onl.tesseract.srp.common.domain.model.item.MaterialName;
 import onl.tesseract.srp.customitem.domain.port.userside.CustomItemService;
 import onl.tesseract.srp.job.domain.model.Job;
+import onl.tesseract.srp.job.domain.model.exception.JobException;
+import onl.tesseract.srp.job.domain.model.exception.NotEnoughTalentPointsException;
+import onl.tesseract.srp.job.domain.model.exception.TalentMaxLevelReachedException;
+import onl.tesseract.srp.job.domain.model.exception.TalentNotAccessibleException;
 import onl.tesseract.srp.job.domain.model.talent.Talent;
+import onl.tesseract.srp.job.domain.model.talent.TalentLevel;
 import onl.tesseract.srp.job.domain.model.talenttree.Arrow;
 import onl.tesseract.srp.job.domain.model.talenttree.CellType;
 import onl.tesseract.srp.job.domain.model.talenttree.RootCell;
@@ -187,7 +192,7 @@ public class JobSkillMenu extends ItemAdderBiMenu {
         ItemLoreBuilder lore = new ItemLoreBuilder()
                 .newline()
                 .addField("Points de talent", String.valueOf(
-                        jobPlayerProgressionService.getAvailableTalentPoints(playerId, job.jobName())
+                        jobPlayerProgressionService.getAvailableTalentPoints(playerId, job.jobName()).value()
                 ), NamedTextColor.AQUA)
                 .newline()
                 .addField("Rangées", visibleRange(rowOffset, VISIBLE_ROWS, treeHeight()), NamedTextColor.WHITE)
@@ -235,7 +240,7 @@ public class JobSkillMenu extends ItemAdderBiMenu {
     }
 
     private void placeTalent(Talent talent, int index) {
-        int level = jobPlayerProgressionService.getTalentLevel(playerId, job.jobName(), talent.name());
+        TalentLevel level = jobPlayerProgressionService.getTalentLevel(playerId, job.jobName(), talent.name());
         TalentDisplayState state = displayState(talent, level);
 
         ItemLoreBuilder lore = new ItemLoreBuilder()
@@ -246,32 +251,55 @@ public class JobSkillMenu extends ItemAdderBiMenu {
                 .addField("Niveau", level + " / " + talent.maxLevel(), NamedTextColor.WHITE);
         if (state != TalentDisplayState.MAXED) {
             lore.newline().addField("Coût", jobPlayerProgressionService.getTalentCost(
-                    playerId, job.jobName(), talent
-            ) + " point(s)", state == TalentDisplayState.UPGRADABLE ? NamedTextColor.GREEN : NamedTextColor.RED);
+                    playerId, job.jobName(), talent).value()
+                    + " point(s)", state == TalentDisplayState.UPGRADABLE ? NamedTextColor.GREEN : NamedTextColor.RED);
         }
         lore.newline().newline().append(state.label(), state.color());
 
         addButton(index, new ItemBuilder(talentIcon(talent))
                 .name(talent.name().value(), state.color())
                 .lore(lore.get())
-                .enchanted(level > 0)
+                .enchanted(level.isGreaterThan(TalentLevel.ZERO))
                 .flags(ItemFlag.HIDE_ATTRIBUTES)
                 .build(), event -> {
-            if (state == TalentDisplayState.UPGRADABLE
-                    && jobPlayerProgressionService.upgradeSkill(playerId, talent)) {
-                showWindow(rowOffset, columnOffset);
+            if (state == TalentDisplayState.UPGRADABLE) {
+                buyTalentLevel(talent);
             }
         });
     }
 
-    private TalentDisplayState displayState(Talent talent, int level) {
-        if (level >= talent.maxLevel()) {
+    /**
+     * Achète le niveau suivant du talent, prévient le joueur du résultat et redessine la fenêtre.
+     */
+    private void buyTalentLevel(Talent talent) {
+        try {
+            jobPlayerProgressionService.buyTalentLevel(playerId, job.jobName(), talent);
+            viewer.sendMessage(Component.text("Talent " + talent.name().value() + " amélioré au niveau "
+                    + jobPlayerProgressionService.getTalentLevel(playerId, job.jobName(), talent.name()).value() + ".",
+                    NamedTextColor.GREEN));
+        } catch (JobException refusal) {
+            viewer.sendMessage(Component.text(refusalMessage(refusal), NamedTextColor.RED));
+        }
+        showWindow(rowOffset, columnOffset);
+    }
+
+    private static String refusalMessage(JobException refusal) {
+        return switch (refusal) {
+            case TalentMaxLevelReachedException ignored -> "Ce talent est déjà au niveau maximal.";
+            case TalentNotAccessibleException ignored -> "Débloque d'abord l'un des talents parents.";
+            case NotEnoughTalentPointsException notEnough -> "Il te faut " + notEnough.getPrice().value()
+                    + " point(s) de talent, tu en as " + notEnough.getAvailablePoints().value() + ".";
+        };
+    }
+
+    private TalentDisplayState displayState(Talent talent, TalentLevel level) {
+        if (level.isGreaterOrEgalThan(talent.maxLevel())) {
             return TalentDisplayState.MAXED;
         }
-        if (!jobPlayerProgressionService.isAvailable(playerId, job.jobName(), talent)) {
+        if (!jobPlayerProgressionService.isTalentAccessible(playerId, job.jobName(), talent)) {
             return TalentDisplayState.LOCKED;
         }
-        return jobPlayerProgressionService.canBuyUpgrade(playerId, job.jobName(), talent)
+        return jobPlayerProgressionService.canBuyTalentLevel(playerId, job.jobName(), talent)
                 ? TalentDisplayState.UPGRADABLE
                 : TalentDisplayState.TOO_EXPENSIVE;
     }

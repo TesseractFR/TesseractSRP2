@@ -23,6 +23,6 @@ public class JobServiceMoneyBonusPort implements JobMoneyBonusPort {
     @Override
     public double getMoneyBonusRate(PlayerId player, ContractClient job, MaterialName material) {
         return jobTalentBonusService.getBonusValue(new JobName(job.name()), player,
-                new Material(material.value()), Bonus.MONEY);
+                new Material(material.value()), Bonus.MONEY).value();
     }
 }
