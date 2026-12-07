@@ -15,8 +15,6 @@ import onl.tesseract.srp.market.domain.model.shop.ShopOwner;
 import onl.tesseract.srp.market.domain.model.shop.ShopTerms;
 import org.springframework.stereotype.Component;
 
-import java.util.UUID;
-
 /** Convertit les shops du domaine en entités JPA et inversement. */
 @Component
 public class ShopMapper {
@@ -25,8 +23,8 @@ public class ShopMapper {
     public ShopEntity toEntity(ShopDraft draft) {
         ShopEntity entity = new ShopEntity();
         switch (draft.owner()) {
-            case PlayerShopOwner(PlayerId player) -> entity.setOwnerPlayerUuid(player.value().toString());
-            case GuildShopOwner(GuildId guildId) -> entity.setOwnerGuildUuid(guildId.value().toString());
+            case PlayerShopOwner(PlayerId player) -> entity.setOwnerPlayerUuid(player.value());
+            case GuildShopOwner(GuildId guildId) -> entity.setOwnerGuildUuid(guildId.value());
         }
         entity.setWorld(draft.location().world());
         entity.setX(draft.location().x());
@@ -45,8 +43,8 @@ public class ShopMapper {
 
     public Shop toDomain(ShopEntity entity) {
         ShopOwner owner = entity.getOwnerPlayerUuid() != null
-                ? new PlayerShopOwner(new PlayerId(UUID.fromString(entity.getOwnerPlayerUuid())))
-                : new GuildShopOwner(new GuildId(UUID.fromString(entity.getOwnerGuildUuid())));
+                ? new PlayerShopOwner(new PlayerId(entity.getOwnerPlayerUuid()))
+                : new GuildShopOwner(new GuildId(entity.getOwnerGuildUuid()));
         return new Shop(new ShopId(entity.getId()), owner, new ShopLocation(entity.getWorld(), entity.getX(), entity.getY(), entity.getZ()),
                 new MaterialName(entity.getMaterial()), new ShopTerms(entity.getMode(), MoneyValue.of(entity.getUnitPrice())));
     }

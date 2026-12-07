@@ -5,7 +5,8 @@ import onl.tesseract.srp.market.domain.port.serverside.PlayerInventoryPort;
 import onl.tesseract.srp.market.domain.port.serverside.PlayerMoneyPort;
 import onl.tesseract.srp.market.domain.port.serverside.shop.GuildBankPort;
 import onl.tesseract.srp.market.domain.port.serverside.shop.GuildShopPermissionPort;
-import onl.tesseract.srp.market.domain.port.serverside.shop.ShopLimitPort;
+import onl.tesseract.srp.market.domain.port.serverside.shop.ShopLimitConfigPort;
+import onl.tesseract.srp.market.domain.port.serverside.shop.ShopOwnerRankPort;
 import onl.tesseract.srp.market.domain.port.serverside.shop.ShopRepository;
 import onl.tesseract.srp.market.domain.port.serverside.shop.ShopStockPort;
 import onl.tesseract.srp.market.domain.port.serverside.shop.TerritoryPort;
@@ -33,9 +34,11 @@ public class MarketProvider {
 
     @Bean
     public ShopCreationService shopCreationService(ShopRepository shopRepository, TerritoryPort territoryPort,
-                                                   GuildShopPermissionPort guildShopPermissionPort, ShopLimitPort shopLimitPort,
+                                                   GuildShopPermissionPort guildShopPermissionPort,
+                                                   ShopOwnerRankPort shopOwnerRankPort, ShopLimitConfigPort shopLimitConfigPort,
                                                    CustomItemPort customItemPort) {
-        return new ShopCreationService(shopRepository, territoryPort, guildShopPermissionPort, shopLimitPort, customItemPort);
+        return new ShopCreationService(shopRepository, territoryPort, guildShopPermissionPort, shopOwnerRankPort,
+                shopLimitConfigPort, customItemPort);
     }
 
     @Bean
