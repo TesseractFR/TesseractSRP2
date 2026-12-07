@@ -12,8 +12,8 @@ public record ShopLimit(int value) {
         }
     }
 
-    /** @return {@code true} si un propriétaire qui a déjà {@code shopCount} shops ne peut plus en créer */
-    public boolean isReachedBy(int shopCount) {
-        return shopCount >= value;
+    /** @return {@code true} si cette limite est strictement supérieure à l'autre */
+    public boolean isAboveThan(ShopLimit other) {
+        return value > other.value;
     }
 }
