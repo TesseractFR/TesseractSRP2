@@ -9,35 +9,42 @@ import onl.tesseract.srp.market.domain.model.exception.ShopAlreadyExistsExceptio
 import onl.tesseract.srp.market.domain.model.exception.ShopInForeignCampementException;
 import onl.tesseract.srp.market.domain.model.exception.ShopInWildernessException;
 import onl.tesseract.srp.market.domain.model.exception.ShopLimitReachedException;
+import onl.tesseract.srp.market.domain.model.shop.GuildId;
 import onl.tesseract.srp.market.domain.model.shop.GuildShopOwner;
 import onl.tesseract.srp.market.domain.model.shop.PlayerShopOwner;
 import onl.tesseract.srp.market.domain.model.shop.Shop;
 import onl.tesseract.srp.market.domain.model.shop.ShopDraft;
+import onl.tesseract.srp.market.domain.model.shop.ShopLimit;
 import onl.tesseract.srp.market.domain.model.shop.ShopLocation;
 import onl.tesseract.srp.market.domain.model.shop.ShopOwner;
 import onl.tesseract.srp.market.domain.model.shop.ShopTerms;
 import onl.tesseract.srp.market.domain.model.shop.TerritoryType;
 import onl.tesseract.srp.market.domain.port.serverside.CustomItemPort;
 import onl.tesseract.srp.market.domain.port.serverside.shop.GuildShopPermissionPort;
-import onl.tesseract.srp.market.domain.port.serverside.shop.ShopLimitPort;
+import onl.tesseract.srp.market.domain.port.serverside.shop.ShopLimitConfigPort;
+import onl.tesseract.srp.market.domain.port.serverside.shop.ShopOwnerRankPort;
 import onl.tesseract.srp.market.domain.port.serverside.shop.ShopRepository;
 import onl.tesseract.srp.market.domain.port.serverside.shop.TerritoryPort;
+
+import java.util.Optional;
 
 /** Fait d'un coffre un shop de campement ou de guilde, selon l'endroit où il est posé et les limites du propriétaire. */
 public class ShopCreationService {
     private final ShopRepository shopRepository;
     private final TerritoryPort territoryPort;
     private final GuildShopPermissionPort guildShopPermissionPort;
-    private final ShopLimitPort shopLimitPort;
+    private final ShopOwnerRankPort shopOwnerRankPort;
+    private final ShopLimitConfigPort shopLimitConfigPort;
     private final CustomItemPort customItemPort;
 
     public ShopCreationService(ShopRepository shopRepository, TerritoryPort territoryPort,
-                               GuildShopPermissionPort guildShopPermissionPort, ShopLimitPort shopLimitPort,
-                               CustomItemPort customItemPort) {
+                               GuildShopPermissionPort guildShopPermissionPort, ShopOwnerRankPort shopOwnerRankPort,
+                               ShopLimitConfigPort shopLimitConfigPort, CustomItemPort customItemPort) {
         this.shopRepository = shopRepository;
         this.territoryPort = territoryPort;
         this.guildShopPermissionPort = guildShopPermissionPort;
-        this.shopLimitPort = shopLimitPort;
+        this.shopOwnerRankPort = shopOwnerRankPort;
+        this.shopLimitConfigPort = shopLimitConfigPort;
         this.customItemPort = customItemPort;
     }
 
@@ -61,11 +68,24 @@ public class ShopCreationService {
             throw new ShopAlreadyExistsException(location);
         }
         ShopOwner owner = getOwnerAt(player, location);
-        int shopLimit = shopLimitPort.getShopLimit(owner);
-        if (shopRepository.countByOwner(owner) >= shopLimit) {
-            throw new ShopLimitReachedException(owner, shopLimit);
+        ShopLimit shopLimit = getShopLimit(owner);
+        if (shopLimit.isReachedBy(shopRepository.countByOwner(owner))) {
+            throw new ShopLimitReachedException(owner, shopLimit.value());
         }
         return shopRepository.create(new ShopDraft(owner, location, material, terms));
+    }
+
+    /**
+     * Un joueur a droit aux shops de son grade, une guilde à ceux de son rang. Un grade ou un rang absent de la
+     * configuration n'a droit à aucun shop.
+     */
+    private ShopLimit getShopLimit(ShopOwner owner) {
+        Optional<ShopLimit> shopLimit = switch (owner) {
+            case PlayerShopOwner(PlayerId ownerPlayer) ->
+                    shopLimitConfigPort.findPlayerShopLimit(shopOwnerRankPort.getPlayerGrade(ownerPlayer));
+            case GuildShopOwner(GuildId guildId) -> shopLimitConfigPort.findGuildShopLimit(shopOwnerRankPort.getGuildRank(guildId));
+        };
+        return shopLimit.orElse(ShopLimit.NONE);
     }
 
     private ShopOwner getOwnerAt(PlayerId player, ShopLocation location) {
