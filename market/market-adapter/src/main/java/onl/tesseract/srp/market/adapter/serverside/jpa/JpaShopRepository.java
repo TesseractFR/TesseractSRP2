@@ -71,8 +71,8 @@ public class JpaShopRepository implements ShopRepository {
     @Transactional(readOnly = true)
     public int countByOwner(ShopOwner owner) {
         return switch (owner) {
-            case PlayerShopOwner(PlayerId player) -> shopJpaRepository.countByOwnerPlayerUuid(player.value().toString());
-            case GuildShopOwner(GuildId guildId) -> shopJpaRepository.countByOwnerGuildUuid(guildId.value().toString());
+            case PlayerShopOwner(PlayerId player) -> shopJpaRepository.countByOwnerPlayerUuid(player.value());
+            case GuildShopOwner(GuildId guildId) -> shopJpaRepository.countByOwnerGuildUuid(guildId.value());
         };
     }
 

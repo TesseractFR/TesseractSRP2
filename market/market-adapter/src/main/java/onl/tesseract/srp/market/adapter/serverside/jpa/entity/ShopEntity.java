@@ -12,6 +12,10 @@ import jakarta.persistence.UniqueConstraint;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import onl.tesseract.srp.market.domain.model.shop.ShopMode;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
+
+import java.util.UUID;
 
 /**
  * Shop persisté dans la table {@code t_market_shops}. Un seul des deux propriétaires est renseigné :
@@ -26,11 +30,13 @@ public class ShopEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @JdbcTypeCode(SqlTypes.VARCHAR)
     @Column(name = "owner_player_uuid", length = 36)
-    private String ownerPlayerUuid;
+    private UUID ownerPlayerUuid;
 
+    @JdbcTypeCode(SqlTypes.VARCHAR)
     @Column(name = "owner_guild_uuid", length = 36)
-    private String ownerGuildUuid;
+    private UUID ownerGuildUuid;
 
     @Column(nullable = false)
     private String world;

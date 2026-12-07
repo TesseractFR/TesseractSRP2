@@ -1,41 +1,65 @@
 package onl.tesseract.srp.market.adapter.serverside.yaml;
 
+import onl.tesseract.srp.market.domain.model.shop.ShopLimit;
+import onl.tesseract.srp.market.domain.model.shop.ShopOwnerRank;
+import onl.tesseract.srp.market.domain.port.serverside.shop.ShopLimitConfigPort;
 import onl.tesseract.srp.player.domain.model.PlayerRank;
 import onl.tesseract.srp.territory.domain.model.guild.enums.GuildRank;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.springframework.stereotype.Component;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.Reader;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 
 /**
  * Charge une fois, à la création du bean, la configuration du marché depuis {@code market.yml} dans un
- * {@link MarketConfig}. Le plugin copie ce fichier au démarrage avant de créer les beans : il est toujours
- * présent. Une section absente, un grade ou un rang inconnu, ou une valeur invalide empêche le démarrage ; une
- * modification demande un redémarrage.
+ * {@link MarketConfig}. Au premier démarrage, le plugin n'a pas encore copié ce fichier : la configuration livrée
+ * avec le plugin est lue à sa place. Une section absente, un grade ou un rang inconnu, ou une valeur invalide empêche
+ * le démarrage ; une modification demande un redémarrage.
  */
 @Component
-public class YamlMarketConfigRepository implements MarketLimitConfig {
+public class YamlMarketConfigRepository implements ShopLimitConfigPort {
 
     private static final Path CONFIG_FILE_PATH = Path.of("plugins/Tesseract/market/market.yml");
+    private static final String DEFAULT_CONFIG_RESOURCE = "/Tesseract/market/market.yml";
 
     private final MarketConfig marketConfig;
 
     public YamlMarketConfigRepository() {
-        this.marketConfig = load(YamlConfiguration.loadConfiguration(CONFIG_FILE_PATH.toFile()));
+        this.marketConfig = load(readYaml());
     }
 
     @Override
-    public int getMaxShops(PlayerRank grade) {
-        return marketConfig.maxShopsByGrade().getOrDefault(grade, 0);
+    public Optional<ShopLimit> findPlayerShopLimit(ShopOwnerRank grade) {
+        return Optional.ofNullable(marketConfig.shopLimitsByGrade().get(grade));
     }
 
     @Override
-    public int getMaxShops(GuildRank guildRank) {
-        return marketConfig.maxShopsByGuildRank().getOrDefault(guildRank, 0);
+    public Optional<ShopLimit> findGuildShopLimit(ShopOwnerRank guildRank) {
+        return Optional.ofNullable(marketConfig.shopLimitsByGuildRank().get(guildRank));
+    }
+
+    private static YamlConfiguration readYaml() {
+        if (Files.exists(CONFIG_FILE_PATH)) {
+            return YamlConfiguration.loadConfiguration(CONFIG_FILE_PATH.toFile());
+        }
+        InputStream defaultConfig = Optional.ofNullable(YamlMarketConfigRepository.class.getResourceAsStream(DEFAULT_CONFIG_RESOURCE))
+                .orElseThrow(() -> new IllegalStateException("La configuration " + DEFAULT_CONFIG_RESOURCE + " manque dans le plugin"));
+        try (Reader reader = new InputStreamReader(defaultConfig, StandardCharsets.UTF_8)) {
+            return YamlConfiguration.loadConfiguration(reader);
+        } catch (IOException readError) {
+            throw new UncheckedIOException(readError);
+        }
     }
 
     private static MarketConfig load(ConfigurationSection yaml) {
@@ -45,15 +69,15 @@ public class YamlMarketConfigRepository implements MarketLimitConfig {
     }
 
     /**
-     * @return les limites de la section, indexées par grade ou par rang ; un nom inconnu empêche le démarrage, au lieu
-     * de donner une limite de zéro sans prévenir
+     * @return les limites de la section, indexées par grade ou par rang ; un nom inconnu ou une limite négative empêche
+     * le démarrage, au lieu de donner une limite de zéro sans prévenir
      */
-    private static <K extends Enum<K>> Map<K, Integer> readLimits(ConfigurationSection yaml, String sectionName, Class<K> keyType) {
+    private static <K extends Enum<K>> Map<ShopOwnerRank, ShopLimit> readLimits(ConfigurationSection yaml, String sectionName, Class<K> keyType) {
         ConfigurationSection section = Optional.ofNullable(yaml.getConfigurationSection(sectionName))
                 .orElseThrow(() -> new IllegalArgumentException("La section " + sectionName + " manque dans market.yml"));
-        Map<K, Integer> limits = new EnumMap<>(keyType);
+        Map<ShopOwnerRank, ShopLimit> limits = new HashMap<>();
         for (String name : section.getKeys(false)) {
-            limits.put(readEnum(keyType, name, sectionName), section.getInt(name));
+            limits.put(new ShopOwnerRank(readEnum(keyType, name, sectionName).name()), new ShopLimit(section.getInt(name)));
         }
         return limits;
     }
