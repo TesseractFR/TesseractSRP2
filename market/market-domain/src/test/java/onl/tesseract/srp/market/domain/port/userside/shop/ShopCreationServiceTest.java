@@ -15,13 +15,16 @@ import onl.tesseract.srp.market.domain.model.shop.PlayerShopOwner;
 import onl.tesseract.srp.market.domain.model.shop.Shop;
 import onl.tesseract.srp.market.domain.model.shop.ShopDraft;
 import onl.tesseract.srp.market.domain.model.shop.ShopId;
+import onl.tesseract.srp.market.domain.model.shop.ShopLimit;
 import onl.tesseract.srp.market.domain.model.shop.ShopLocation;
 import onl.tesseract.srp.market.domain.model.shop.ShopMode;
+import onl.tesseract.srp.market.domain.model.shop.ShopOwnerRank;
 import onl.tesseract.srp.market.domain.model.shop.ShopTerms;
 import onl.tesseract.srp.market.domain.model.shop.TerritoryType;
 import onl.tesseract.srp.market.domain.port.serverside.CustomItemPort;
 import onl.tesseract.srp.market.domain.port.serverside.shop.GuildShopPermissionPort;
-import onl.tesseract.srp.market.domain.port.serverside.shop.ShopLimitPort;
+import onl.tesseract.srp.market.domain.port.serverside.shop.ShopLimitConfigPort;
+import onl.tesseract.srp.market.domain.port.serverside.shop.ShopOwnerRankPort;
 import onl.tesseract.srp.market.domain.port.serverside.shop.ShopRepository;
 import onl.tesseract.srp.market.domain.port.serverside.shop.TerritoryPort;
 import org.junit.jupiter.api.BeforeEach;
@@ -47,11 +50,14 @@ class ShopCreationServiceTest {
     private static final MaterialName STONE = new MaterialName("STONE");
     private static final ShopId SHOP_ID = new ShopId(1);
     private static final ShopTerms TERMS = new ShopTerms(ShopMode.SELLING, MoneyValue.of(10));
+    private static final ShopOwnerRank NOBLE = new ShopOwnerRank("Noble");
+    private static final ShopOwnerRank VILLAGE = new ShopOwnerRank("VILLAGE");
 
     private ShopRepository shopRepository;
     private TerritoryPort territoryPort;
     private GuildShopPermissionPort guildShopPermissionPort;
-    private ShopLimitPort shopLimitPort;
+    private ShopOwnerRankPort shopOwnerRankPort;
+    private ShopLimitConfigPort shopLimitConfigPort;
     private CustomItemPort customItemPort;
     private ShopCreationService shopCreationService;
 
@@ -60,14 +66,18 @@ class ShopCreationServiceTest {
         shopRepository = mock(ShopRepository.class);
         territoryPort = mock(TerritoryPort.class);
         guildShopPermissionPort = mock(GuildShopPermissionPort.class);
-        shopLimitPort = mock(ShopLimitPort.class);
+        shopOwnerRankPort = mock(ShopOwnerRankPort.class);
+        shopLimitConfigPort = mock(ShopLimitConfigPort.class);
         customItemPort = mock(CustomItemPort.class);
-        shopCreationService = new ShopCreationService(shopRepository, territoryPort, guildShopPermissionPort, shopLimitPort, customItemPort);
+        shopCreationService = new ShopCreationService(shopRepository, territoryPort, guildShopPermissionPort, shopOwnerRankPort,
+                shopLimitConfigPort, customItemPort);
 
         when(shopRepository.findByLocation(LOCATION)).thenReturn(Optional.empty());
         when(territoryPort.findTerritoryType(any())).thenReturn(Optional.empty());
-        when(shopLimitPort.getShopLimit(new PlayerShopOwner(PLAYER))).thenReturn(2);
-        when(shopLimitPort.getShopLimit(new GuildShopOwner(GUILD))).thenReturn(5);
+        when(shopOwnerRankPort.getPlayerGrade(PLAYER)).thenReturn(NOBLE);
+        when(shopOwnerRankPort.getGuildRank(GUILD)).thenReturn(VILLAGE);
+        when(shopLimitConfigPort.findPlayerShopLimit(NOBLE)).thenReturn(Optional.of(new ShopLimit(2)));
+        when(shopLimitConfigPort.findGuildShopLimit(VILLAGE)).thenReturn(Optional.of(new ShopLimit(5)));
     }
 
     private void givenCampementOf(PlayerId owner) {
@@ -174,6 +184,19 @@ class ShopCreationServiceTest {
         ShopLimitReachedException exception = assertThrows(ShopLimitReachedException.class,
                 () -> shopCreationService.createShop(PLAYER, LOCATION, STONE, TERMS));
         assertEquals(5, exception.getMaxShops());
+        verify(shopRepository, never()).create(any());
+    }
+
+    @Test
+    void createShop_throwsWhenTheGradeHasNoConfiguredLimit() {
+        // given
+        givenCampementOf(PLAYER);
+        when(shopLimitConfigPort.findPlayerShopLimit(NOBLE)).thenReturn(Optional.empty());
+
+        // when / then
+        ShopLimitReachedException exception = assertThrows(ShopLimitReachedException.class,
+                () -> shopCreationService.createShop(PLAYER, LOCATION, STONE, TERMS));
+        assertEquals(0, exception.getMaxShops());
         verify(shopRepository, never()).create(any());
     }
 }
