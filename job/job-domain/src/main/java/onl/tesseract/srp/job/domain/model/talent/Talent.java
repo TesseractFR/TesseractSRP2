@@ -17,6 +17,22 @@ public record Talent(TalentName name,
                      Map<TalentLevel,TalentBonusValue> values
                      ) {
 
+    /**
+     * Vérifie qu'un prix et une valeur sont définis pour chaque niveau du talent, du niveau 1 au niveau maximal.
+     *
+     * @throws IllegalArgumentException si le nombre de prix ou de valeurs ne correspond pas au niveau maximal
+     */
+    public Talent {
+        if (pricePerLevel.size() != maxLevel.value()) {
+            throw new IllegalArgumentException("Le talent " + name.value() + " définit " + pricePerLevel.size()
+                    + " prix pour un niveau maximal de " + maxLevel.value());
+        }
+        if (values.size() != maxLevel.value()) {
+            throw new IllegalArgumentException("Le talent " + name.value() + " définit " + values.size()
+                    + " valeurs pour un niveau maximal de " + maxLevel.value());
+        }
+    }
+
     public TalentBonusValue getValue(TalentLevel level) {
         if(!level.isUnlocked())return TalentBonusValue.ZERO;
         return values.get(level);

@@ -251,8 +251,8 @@ public class JobSkillMenu extends ItemAdderBiMenu {
                 .addField("Niveau", level + " / " + talent.maxLevel(), NamedTextColor.WHITE);
         if (state != TalentDisplayState.MAXED) {
             lore.newline().addField("Coût", jobPlayerProgressionService.getTalentCost(
-                    playerId, job.jobName(), talent
-            ) + " point(s)", state == TalentDisplayState.UPGRADABLE ? NamedTextColor.GREEN : NamedTextColor.RED);
+                    playerId, job.jobName(), talent).value()
+                    + " point(s)", state == TalentDisplayState.UPGRADABLE ? NamedTextColor.GREEN : NamedTextColor.RED);
         }
         lore.newline().newline().append(state.label(), state.color());
 
@@ -275,7 +275,7 @@ public class JobSkillMenu extends ItemAdderBiMenu {
         try {
             jobPlayerProgressionService.buyTalentLevel(playerId, job.jobName(), talent);
             viewer.sendMessage(Component.text("Talent " + talent.name().value() + " amélioré au niveau "
-                    + jobPlayerProgressionService.getTalentLevel(playerId, job.jobName(), talent.name()) + ".",
+                    + jobPlayerProgressionService.getTalentLevel(playerId, job.jobName(), talent.name()).value() + ".",
                     NamedTextColor.GREEN));
         } catch (JobException refusal) {
             viewer.sendMessage(Component.text(refusalMessage(refusal), NamedTextColor.RED));
@@ -287,13 +287,13 @@ public class JobSkillMenu extends ItemAdderBiMenu {
         return switch (refusal) {
             case TalentMaxLevelReachedException ignored -> "Ce talent est déjà au niveau maximal.";
             case TalentNotAccessibleException ignored -> "Débloque d'abord l'un des talents parents.";
-            case NotEnoughTalentPointsException notEnough -> "Il te faut " + notEnough.getPrice()
+            case NotEnoughTalentPointsException notEnough -> "Il te faut " + notEnough.getPrice().value()
                     + " point(s) de talent, tu en as " + notEnough.getAvailablePoints().value() + ".";
         };
     }
 
     private TalentDisplayState displayState(Talent talent, TalentLevel level) {
-        if (level.isGreaterThan(talent.maxLevel())) {
+        if (level.isGreaterOrEgalThan(talent.maxLevel())) {
             return TalentDisplayState.MAXED;
         }
         if (!jobPlayerProgressionService.isTalentAccessible(playerId, job.jobName(), talent)) {

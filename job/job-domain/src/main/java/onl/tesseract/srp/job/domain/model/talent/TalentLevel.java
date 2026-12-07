@@ -42,4 +42,14 @@ public record TalentLevel(int value) {
     public boolean isGreaterThan(TalentLevel other) {
         return value > other.value;
     }
+
+    /**
+     * Indique si ce niveau dépasse un autre niveau ou est égal, par exemple le niveau maximal du talent.
+     *
+     * @param other le niveau comparé
+     * @return {@code true} si ce niveau est supérieur ou égal
+     */
+    public boolean isGreaterOrEgalThan(TalentLevel other) {
+        return value >= other.value;
+    }
 }
