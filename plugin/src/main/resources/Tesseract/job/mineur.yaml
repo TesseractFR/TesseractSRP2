@@ -29,5 +29,8 @@ talents:
     values: [0.025]
     prices: [1]
     item: TITANE
-break:
-  IRON_ORE: [TITANE]
+items:
+  TITANE:
+    xp: 5
+    sources:
+      BLOCK: [IRON_ORE]

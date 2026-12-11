@@ -3,8 +3,11 @@ package onl.tesseract.srp.job.adapter.serverside;
 import onl.tesseract.srp.job.domain.model.Job;
 import onl.tesseract.srp.job.domain.model.JobName;
 import onl.tesseract.srp.job.domain.model.Material;
+import onl.tesseract.srp.job.domain.model.Products;
 import onl.tesseract.srp.job.domain.model.Sources;
+import onl.tesseract.srp.job.domain.model.progression.XPAmount;
 import onl.tesseract.srp.job.domain.model.source.Source;
+import onl.tesseract.srp.job.domain.model.source.SourceName;
 import onl.tesseract.srp.job.domain.model.source.SourceType;
 import onl.tesseract.srp.job.domain.model.talent.*;
 import onl.tesseract.srp.job.domain.port.serverside.JobRepository;
@@ -19,6 +22,19 @@ import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+/**
+ * Lit la définition des métiers dans les fichiers {@code plugins/Tesseract/job/*.yaml}.
+ * <p>
+ * Chaque item récolté est déclaré dans la section {@code items}, avec son XP et ses sources rangées par type :
+ * <pre>
+ * items:
+ *   TITANE:
+ *     xp: 5
+ *     sources:
+ *       BLOCK: [IRON_ORE, DEEPSLATE_IRON_ORE]
+ * </pre>
+ * Les talents désignent leur item par son nom, qui doit être déclaré dans {@code items}.
+ */
 @Component
 public class YamlJobRepository implements JobRepository {
 
@@ -44,17 +60,30 @@ public class YamlJobRepository implements JobRepository {
 
     private void loadJob(Path path){
         YamlConfiguration config =  YamlConfiguration.loadConfiguration(path.toFile());
+        ConfigurationSection itemsConfig = config.getConfigurationSection("items");
+        Products products = loadProducts(itemsConfig);
         Job job = Job.builder()
                 .jobName(new JobName(config.getString("name")))
                 .jobDisplayName(new Job.JobDisplayName(config.getString("display-name")))
-                .talents(loadTalents(config.getConfigurationSection("talents")))
-                .sources(loadSources(config))
+                .talents(loadTalents(config.getConfigurationSection("talents"), products))
+                .sources(loadSources(itemsConfig, products))
+                .products(products)
                 .build()
                 ;
         jobs.put(job.jobName(),job);
     }
 
-    private Talents loadTalents(ConfigurationSection config){
+    private Products loadProducts(ConfigurationSection itemsConfig){
+        Set<Material> materials = new HashSet<>();
+        if(itemsConfig != null){
+            for(String itemName : itemsConfig.getKeys(false)){
+                materials.add(new Material(itemName, new XPAmount(itemsConfig.getInt(itemName + ".xp", 0))));
+            }
+        }
+        return new Products(materials);
+    }
+
+    private Talents loadTalents(ConfigurationSection config, Products products){
         Talents talents = new Talents();
         for(String key : config.getKeys(false)){
             ConfigurationSection section = config.getConfigurationSection(key);
@@ -65,12 +94,18 @@ public class YamlJobRepository implements JobRepository {
                     .bonus(Bonus.valueOf(section.getString("bonus")))
                     .parents(section.getStringList("parents").stream().map(TalentName::new).collect(Collectors.toSet()))
                     .pricePerLevel(loadPricePerLevel(section))
-                    .item(new Material(section.getString("item")))
+                    .item(findItem(products, section.getString("item"), key))
                     .values(loadTalentBonusPerLevel(section))
                     .build();
             talents.add(talent.name(),talent);
         }
         return talents;
+    }
+
+    private Material findItem(Products products, String itemName, String talentName){
+        return products.findByName(itemName)
+                .orElseThrow(() -> new IllegalArgumentException("Le talent " + talentName
+                        + " désigne l'item " + itemName + ", absent de la section items"));
     }
 
     private Map<TalentLevel,TalentBonusValue> loadTalentBonusPerLevel(ConfigurationSection config){
@@ -93,18 +128,25 @@ public class YamlJobRepository implements JobRepository {
         return outputMap;
     }
 
-    private Sources loadSources(ConfigurationSection config){
-        if(config == null) {
-            return new Sources(new HashMap<>());
-        }
+    /**
+     * Construit l'index source → items à partir des sources déclarées par chaque item.
+     */
+    private Sources loadSources(ConfigurationSection itemsConfig, Products products){
         Map<Source, List<Material>> sources = new HashMap<>();
-        ConfigurationSection breakConf = config.getConfigurationSection("break");
-        if(breakConf != null){
-            for(String key : breakConf.getKeys(false)){
-                sources.put(new Source(new Material(key), SourceType.BLOCK), breakConf.getStringList(key).stream().map(Material::new).collect(Collectors.toList()));
+        if(itemsConfig == null) {
+            return new Sources(sources);
+        }
+        for(Material material : products.materials()){
+            ConfigurationSection sourcesConfig = itemsConfig.getConfigurationSection(material.value() + ".sources");
+            if(sourcesConfig == null) continue;
+            for(String sourceType : sourcesConfig.getKeys(false)){
+                SourceType type = SourceType.valueOf(sourceType);
+                for(String sourceName : sourcesConfig.getStringList(sourceType)){
+                    sources.computeIfAbsent(new Source(new SourceName(sourceName), type), source -> new ArrayList<>())
+                            .add(material);
+                }
             }
         }
-
         return new Sources(sources);
     }
 
