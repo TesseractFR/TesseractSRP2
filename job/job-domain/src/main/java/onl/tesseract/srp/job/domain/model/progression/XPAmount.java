@@ -41,4 +41,26 @@ public record XPAmount(int value) {
     public XPAmount subtract(XPAmount cost) {
         return new XPAmount(value - cost.value);
     }
+
+    /**
+     * Applique un multiplicateur d'XP, par exemple celui des bonus de talent, arrondi à l'entier le plus proche.
+     *
+     * @param multiplier le multiplicateur, au moins 0
+     * @return le montant multiplié
+     */
+    public XPAmount multiply(double multiplier) {
+        if (multiplier < 0) {
+            throw new IllegalArgumentException("Le multiplicateur d'XP ne peut pas être négatif : " + multiplier);
+        }
+        return new XPAmount((int) Math.round(value * multiplier));
+    }
+
+    /**
+     * Indique si ce montant est nul.
+     *
+     * @return {@code true} si le montant vaut 0 XP
+     */
+    public boolean isZero() {
+        return value == 0;
+    }
 }

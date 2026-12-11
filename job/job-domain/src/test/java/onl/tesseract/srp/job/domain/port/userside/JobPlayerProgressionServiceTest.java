@@ -3,6 +3,7 @@ package onl.tesseract.srp.job.domain.port.userside;
 import onl.tesseract.srp.common.domain.model.PlayerId;
 import onl.tesseract.srp.job.domain.model.JobName;
 import onl.tesseract.srp.job.domain.model.Material;
+import onl.tesseract.srp.job.domain.model.progression.XPAmount;
 import onl.tesseract.srp.job.domain.model.exception.TalentNotAccessibleException;
 import onl.tesseract.srp.job.domain.model.progression.PlayerJobProgression;
 import onl.tesseract.srp.job.domain.model.talent.TalentPoints;
@@ -52,7 +53,7 @@ class JobPlayerProgressionServiceTest {
                 .bonus(Bonus.LOOT_CHANCE)
                 .parents(parents)
                 .pricePerLevel(Map.of(new TalentLevel(1), new TalentPoints(1)))
-                .item(new Material("TITANE"))
+                .item(new Material("TITANE", new XPAmount(5)))
                 .values(Map.of(new TalentLevel(1), new TalentBonusValue(0.025)))
                 .build();
     }

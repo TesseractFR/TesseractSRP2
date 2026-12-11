@@ -1,0 +1,4 @@
+# Courbe d'XP commune à tous les métiers.
+# Chaque entrée est l'XP à accumuler pour passer au niveau suivant, à partir du niveau 1.
+# Le niveau maximal vaut le nombre d'entrées plus un.
+levels: [100, 250, 500, 800, 1200, 1700, 2300, 3000, 3800]

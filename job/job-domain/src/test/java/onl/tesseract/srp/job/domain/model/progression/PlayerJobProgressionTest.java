@@ -2,6 +2,7 @@ package onl.tesseract.srp.job.domain.model.progression;
 
 import onl.tesseract.srp.job.domain.model.JobName;
 import onl.tesseract.srp.job.domain.model.Material;
+import onl.tesseract.srp.job.domain.model.progression.XPAmount;
 import onl.tesseract.srp.job.domain.model.exception.NotEnoughTalentPointsException;
 import onl.tesseract.srp.job.domain.model.exception.TalentMaxLevelReachedException;
 import onl.tesseract.srp.job.domain.model.exception.TalentNotAccessibleException;
@@ -55,7 +56,7 @@ class PlayerJobProgressionTest {
                 .bonus(Bonus.LOOT_CHANCE)
                 .parents(parents)
                 .pricePerLevel(prices)
-                .item(new Material("TITANE"))
+                .item(new Material("TITANE", new XPAmount(5)))
                 .values(values)
                 .build();
     }

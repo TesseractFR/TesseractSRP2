@@ -1,6 +1,6 @@
 package onl.tesseract.srp.job.adapter.userside.controller.listener;
 
-import onl.tesseract.srp.job.domain.model.Material;
+import onl.tesseract.srp.job.domain.model.source.SourceName;
 import onl.tesseract.srp.common.domain.model.PlayerId;
 import onl.tesseract.srp.job.domain.model.source.Source;
 import onl.tesseract.srp.job.domain.model.source.SourceType;
@@ -22,7 +22,7 @@ public class JobBlockBreakListener implements Listener {
     @EventHandler
     public void onBreak(BlockBreakEvent event) {
         jobHarvestService.process(new PlayerId(event.getPlayer().getUniqueId()),
-                new Source(new Material(event.getBlock().getType().name()), SourceType.BLOCK));
+                new Source(new SourceName(event.getBlock().getType().name()), SourceType.BLOCK));
     }
 
 }
