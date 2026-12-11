@@ -14,14 +14,16 @@ onl.tesseract.srp.market.domain
 │   │                 ShopOwnerRank, ShopLimit
 │   ├── auction/      AuctionListing, AuctionListingDraft, ListingId, ListingQuota, AuctionPurchase,
 │   │                 AuctionTax, AuctionTaxBracket, TaxedSale, RetrievalItem, RetrievalItemId,
-│   │                 AuctionItem (scellée) : CustomItemLot, ContractScroll ; ContractId
+│   │                 AuctionItem (scellée) : CustomItemLot, ContractScroll ; ContractId,
+│   │                 SellerGrade, ListingLimit
 │   └── exception/    MarketException (scellée) et ses 31 sous-classes
 └── port/
     ├── serverside/   PlayerMoneyPort, PlayerInventoryPort, CustomItemPort
     │   ├── shop/     ShopRepository, ShopStockPort, TerritoryPort, GuildBankPort,
     │   │             GuildShopPermissionPort, ShopOwnerRankPort, ShopLimitConfigPort
     │   └── auction/  AuctionListingRepository, RetrievalBoxRepository, AuctionInventoryPort,
-    │                 ContractScrollPort, ListingLimitPort, AuctionConfigRepository
+    │                 ContractScrollPort, SellerGradePort, ListingLimitConfigPort,
+    │                 AuctionConfigRepository
     └── userside/
         ├── shop/     ShopCreationService, ShopManagementService, ShopTradeService,
         │             ShopDirectoryService, ShopAccessService
@@ -46,6 +48,8 @@ flowchart LR
     LIS[AuctionListingService] --> AREPO[AuctionListingRepository]
     LIS --> INV[AuctionInventoryPort]
     LIS --> SCR[ContractScrollPort]
+    LIS --> GRADE[SellerGradePort]
+    LIS --> LLIM[ListingLimitConfigPort]
     PUR[AuctionPurchaseService] --> AREPO
     PUR --> MONEY
     PUR --> BOX[RetrievalBoxRepository]
@@ -87,6 +91,8 @@ Les value objects sont des `record` validés dans leur constructeur. Un champ `@
 | `AuctionPurchase` | annonce, `TaxedSale`, livraison dans la boîte de retrait | la vente est au prix de l'annonce |
 | `RetrievalItem` | identifiant, propriétaire, objet | non nuls |
 | `ListingQuota` | annonces en cours et limite du grade ; `isReached` | aucun nombre négatif |
+| `SellerGrade` | nom du grade d'un vendeur | nom non blanc |
+| `ListingLimit` | nombre d'annonces autorisées ; `NONE` pour un grade absent de la configuration | pas négatif |
 | `ShopOwnerRank` | nom d'un grade de joueur ou d'un rang de guilde | nom non blanc |
 | `ShopLimit` | nombre de shops autorisés ; `NONE` pour un grade ou un rang absent de la configuration ; `isAboveThan` | pas négatif |
 
@@ -128,4 +134,4 @@ Chaque port porte sa Javadoc : valeur renvoyée quand rien n'est trouvé, et eff
 
 ## 6. Tests
 
-Chaque règle a un test JUnit 5 + Mockito : un fichier par service, `AuctionModelTest` et `ShopModelTest` pour les validations des value objects, et un fichier par modèle porteur de calculs (`AuctionTaxTest`, `ShopModeTest`, `ShopTermsTest`, `ShopTest`, `ShopTradeCapacityTest`, `ListingQuotaTest`, `ShopLimitTest`, `ShopOwnerRankTest`).
+Chaque règle a un test JUnit 5 + Mockito : un fichier par service, `AuctionModelTest` et `ShopModelTest` pour les validations des value objects, et un fichier par modèle porteur de calculs (`AuctionTaxTest`, `ShopModeTest`, `ShopTermsTest`, `ShopTest`, `ShopTradeCapacityTest`, `ListingQuotaTest`, `ShopLimitTest`, `ShopOwnerRankTest`, `ListingLimitTest`, `SellerGradeTest`).

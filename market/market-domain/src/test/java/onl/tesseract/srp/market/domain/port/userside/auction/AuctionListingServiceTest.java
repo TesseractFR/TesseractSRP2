@@ -9,7 +9,9 @@ import onl.tesseract.srp.market.domain.model.auction.AuctionListingDraft;
 import onl.tesseract.srp.market.domain.model.auction.ContractId;
 import onl.tesseract.srp.market.domain.model.auction.ContractScroll;
 import onl.tesseract.srp.market.domain.model.auction.CustomItemLot;
+import onl.tesseract.srp.market.domain.model.auction.ListingLimit;
 import onl.tesseract.srp.market.domain.model.auction.ListingQuota;
+import onl.tesseract.srp.market.domain.model.auction.SellerGrade;
 import onl.tesseract.srp.market.domain.model.exception.InvalidContractScrollException;
 import onl.tesseract.srp.market.domain.model.exception.InvalidListingPriceException;
 import onl.tesseract.srp.market.domain.model.exception.ListingLimitReachedException;
@@ -21,7 +23,8 @@ import onl.tesseract.srp.market.domain.port.serverside.auction.AuctionConfigRepo
 import onl.tesseract.srp.market.domain.port.serverside.auction.AuctionInventoryPort;
 import onl.tesseract.srp.market.domain.port.serverside.auction.AuctionListingRepository;
 import onl.tesseract.srp.market.domain.port.serverside.auction.ContractScrollPort;
-import onl.tesseract.srp.market.domain.port.serverside.auction.ListingLimitPort;
+import onl.tesseract.srp.market.domain.port.serverside.auction.ListingLimitConfigPort;
+import onl.tesseract.srp.market.domain.port.serverside.auction.SellerGradePort;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -45,6 +48,7 @@ class AuctionListingServiceTest {
 
     private static final Instant NOW = Instant.parse("2026-11-26T12:00:00Z");
     private static final PlayerId SELLER = new PlayerId(UUID.fromString("00000000-0000-0000-0000-000000000001"));
+    private static final SellerGrade SELLER_GRADE = new SellerGrade("Explorateur");
     private static final MaterialName TITANIUM = new MaterialName("TITANE");
     private static final CustomItemLot TITANIUM_LOT = new CustomItemLot(TITANIUM, Quality.GOOD, new ItemQuantity(16));
     private static final ContractScroll SCROLL = new ContractScroll(new ContractId(42));
@@ -53,7 +57,7 @@ class AuctionListingServiceTest {
     private AuctionInventoryPort auctionInventoryPort;
     private CustomItemPort customItemPort;
     private ContractScrollPort contractScrollPort;
-    private ListingLimitPort listingLimitPort;
+    private ListingLimitConfigPort listingLimitConfigPort;
     private AuctionListingService auctionListingService;
 
     @BeforeEach
@@ -62,14 +66,16 @@ class AuctionListingServiceTest {
         auctionInventoryPort = mock(AuctionInventoryPort.class);
         customItemPort = mock(CustomItemPort.class);
         contractScrollPort = mock(ContractScrollPort.class);
-        listingLimitPort = mock(ListingLimitPort.class);
+        SellerGradePort sellerGradePort = mock(SellerGradePort.class);
+        listingLimitConfigPort = mock(ListingLimitConfigPort.class);
         AuctionConfigRepository auctionConfigRepository = mock(AuctionConfigRepository.class);
         auctionListingService = new AuctionListingService(auctionListingRepository, auctionInventoryPort,
-                customItemPort, contractScrollPort, listingLimitPort, auctionConfigRepository, Clock.fixed(NOW, ZoneOffset.UTC));
+                customItemPort, contractScrollPort, sellerGradePort, listingLimitConfigPort, auctionConfigRepository, Clock.fixed(NOW, ZoneOffset.UTC));
 
         when(customItemPort.isCustomMaterial(TITANIUM)).thenReturn(true);
         when(contractScrollPort.findReward(new ContractId(42))).thenReturn(Optional.of(MoneyValue.of(1000)));
-        when(listingLimitPort.getListingLimit(SELLER)).thenReturn(3);
+        when(sellerGradePort.getSellerGrade(SELLER)).thenReturn(SELLER_GRADE);
+        when(listingLimitConfigPort.findListingLimit(SELLER_GRADE)).thenReturn(Optional.of(new ListingLimit(3)));
         when(auctionConfigRepository.getListingDuration()).thenReturn(Duration.ofDays(3));
         when(auctionConfigRepository.getScrollMaxPricePercent()).thenReturn(70);
         when(auctionInventoryPort.hasItem(any(), any())).thenReturn(true);
@@ -145,6 +151,26 @@ class AuctionListingServiceTest {
 
         // when / then
         assertEquals(new ListingQuota(2, 3), auctionListingService.getQuota(SELLER));
+    }
+
+    @Test
+    void getQuota_allowsNoListingWhenTheGradeIsNotConfigured() {
+        // given
+        when(listingLimitConfigPort.findListingLimit(SELLER_GRADE)).thenReturn(Optional.empty());
+
+        // when / then
+        assertEquals(new ListingQuota(0, 0), auctionListingService.getQuota(SELLER));
+    }
+
+    @Test
+    void createListing_throwsWhenTheGradeIsNotConfigured() {
+        // given
+        when(listingLimitConfigPort.findListingLimit(SELLER_GRADE)).thenReturn(Optional.empty());
+        MoneyValue amount = MoneyValue.of(100);
+
+        // when / then
+        assertThrows(ListingLimitReachedException.class, () -> auctionListingService.createListing(SELLER, TITANIUM_LOT, amount));
+        verify(auctionInventoryPort, never()).remove(any(), any());
     }
 
     @Test
