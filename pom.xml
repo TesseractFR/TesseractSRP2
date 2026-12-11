@@ -219,6 +219,11 @@
             </dependency>
             <dependency>
                 <groupId>onl.tesseract.srp</groupId>
+                <artifactId>commission-adapter</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>onl.tesseract.srp</groupId>
                 <artifactId>territory-adapter</artifactId>
                 <version>${project.version}</version>
             </dependency>
