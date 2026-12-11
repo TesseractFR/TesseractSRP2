@@ -23,7 +23,8 @@ public interface JobPlayerProgressionRepository {
      *
      * @param player      le joueur
      * @param progression la progression à enregistrer
+     * @return la progression enregistrée
      */
-    void save(PlayerId player, PlayerJobProgression progression);
+    PlayerJobProgression save(PlayerId player, PlayerJobProgression progression);
 
 }

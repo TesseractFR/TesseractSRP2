@@ -23,6 +23,7 @@ public final class JobBonusDescription {
             case QUALITY -> "Augmente la chance de qualité";
             case LOOT_CHANCE -> "Augmente la chance de butin";
             case MONEY -> "Augmente la quantité d'argent gagnée";
+            case XP -> "Augmente l'XP gagnée";
         };
     }
 }
