@@ -1,0 +1,127 @@
+package onl.tesseract.srp.job.domain.port.userside;
+
+import onl.tesseract.srp.common.domain.model.PlayerId;
+import onl.tesseract.srp.common.domain.model.enums.Quality;
+import onl.tesseract.srp.job.domain.model.Job;
+import onl.tesseract.srp.job.domain.model.JobName;
+import onl.tesseract.srp.job.domain.model.Material;
+import onl.tesseract.srp.job.domain.model.Products;
+import onl.tesseract.srp.job.domain.model.Sources;
+import onl.tesseract.srp.job.domain.model.progression.XPAmount;
+import onl.tesseract.srp.job.domain.model.source.Source;
+import onl.tesseract.srp.job.domain.model.source.SourceName;
+import onl.tesseract.srp.job.domain.model.source.SourceType;
+import onl.tesseract.srp.job.domain.model.talent.Bonus;
+import onl.tesseract.srp.job.domain.model.talent.TalentBonusValue;
+import onl.tesseract.srp.job.domain.model.talent.Talents;
+import onl.tesseract.srp.job.domain.port.serverside.JobRewardPort;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+class JobHarvestServiceTest {
+
+    private static final PlayerId PLAYER = new PlayerId(UUID.randomUUID());
+    private static final JobName MINER = new JobName("mineur");
+    private static final Material TITANIUM = new Material("TITANE", new XPAmount(10));
+    private static final Material IRON_DUST = new Material("POUSSIERE_DE_FER", new XPAmount(4));
+    private static final Source IRON_ORE = new Source(new SourceName("IRON_ORE"), SourceType.BLOCK);
+
+    private JobTalentBonusService jobTalentBonusService;
+    private JobRewardPort jobRewardPort;
+    private JobExperienceService jobExperienceService;
+    private JobHarvestService service;
+
+    @BeforeEach
+    void setUp() {
+        Job job = Job.builder()
+                .jobName(MINER)
+                .jobDisplayName(new Job.JobDisplayName("Mineur"))
+                .talents(new Talents())
+                .sources(new Sources(Map.of(IRON_ORE, List.of(TITANIUM, IRON_DUST))))
+                .products(new Products(Set.of(TITANIUM, IRON_DUST)))
+                .build();
+        JobCatalogService jobCatalogService = mock(JobCatalogService.class);
+        when(jobCatalogService.findJobBySource(IRON_ORE)).thenReturn(Optional.of(job));
+        jobTalentBonusService = mock(JobTalentBonusService.class);
+        when(jobTalentBonusService.getBonusValue(eq(MINER), eq(PLAYER), any(), any())).thenReturn(TalentBonusValue.ZERO);
+        jobRewardPort = mock(JobRewardPort.class);
+        jobExperienceService = mock(JobExperienceService.class);
+        service = new JobHarvestService(jobCatalogService, jobTalentBonusService, jobRewardPort, jobExperienceService);
+    }
+
+    private void givenBonus(Material item, Bonus bonus, double value) {
+        when(jobTalentBonusService.getBonusValue(MINER, PLAYER, item, bonus)).thenReturn(new TalentBonusValue(value));
+    }
+
+    @Test
+    void process_givesNothingAndNoExperienceWhenItemIsLocked() {
+        // when
+        service.process(PLAYER, IRON_ORE);
+
+        // then
+        verify(jobRewardPort, never()).giveItem(any(), any(), any(Integer.class), any());
+        verify(jobExperienceService, never()).gainExperience(any(), any(), any());
+    }
+
+    @Test
+    void process_givesItemAndItsFixedExperience() {
+        // given
+        givenBonus(TITANIUM, Bonus.LOOT_CHANCE, 1.0);
+
+        // when
+        service.process(PLAYER, IRON_ORE);
+
+        // then
+        verify(jobRewardPort).giveItem(PLAYER, TITANIUM, 1, Quality.POOR);
+        verify(jobExperienceService).gainExperience(PLAYER, MINER, new XPAmount(10));
+    }
+
+    @Test
+    void process_appliesExperienceBonusAsMultiplier() {
+        // given
+        givenBonus(TITANIUM, Bonus.LOOT_CHANCE, 1.0);
+        givenBonus(TITANIUM, Bonus.XP, 0.15);
+
+        // when
+        service.process(PLAYER, IRON_ORE);
+
+        // then
+        verify(jobExperienceService).gainExperience(PLAYER, MINER, new XPAmount(12));
+    }
+
+    @Test
+    void process_addsExperienceOfEachDroppedItemInOneGain() {
+        // given
+        givenBonus(TITANIUM, Bonus.LOOT_CHANCE, 1.0);
+        givenBonus(IRON_DUST, Bonus.LOOT_CHANCE, 1.0);
+
+        // when
+        service.process(PLAYER, IRON_ORE);
+
+        // then
+        verify(jobExperienceService).gainExperience(PLAYER, MINER, new XPAmount(14));
+    }
+
+    @Test
+    void process_ignoresUnknownSource() {
+        // when
+        service.process(PLAYER, new Source(new SourceName("STONE"), SourceType.BLOCK));
+
+        // then
+        verify(jobRewardPort, never()).giveItem(any(), any(), any(Integer.class), any());
+        verify(jobExperienceService, never()).gainExperience(any(), any(), any());
+    }
+}

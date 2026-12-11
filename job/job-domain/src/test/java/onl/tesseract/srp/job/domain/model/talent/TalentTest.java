@@ -1,6 +1,7 @@
 package onl.tesseract.srp.job.domain.model.talent;
 
 import onl.tesseract.srp.job.domain.model.Material;
+import onl.tesseract.srp.job.domain.model.progression.XPAmount;
 import org.junit.jupiter.api.Test;
 
 import java.util.Map;
@@ -20,7 +21,7 @@ class TalentTest {
                 .maxLevel(new TalentLevel(maxLevel))
                 .bonus(Bonus.QUALITY)
                 .parents(Set.of())
-                .item(new Material("TITANE"));
+                .item(new Material("TITANE", new XPAmount(5)));
     }
 
     @Test

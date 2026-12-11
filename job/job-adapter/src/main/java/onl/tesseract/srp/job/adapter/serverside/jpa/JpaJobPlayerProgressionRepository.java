@@ -7,6 +7,7 @@ import onl.tesseract.srp.job.domain.model.JobName;
 import onl.tesseract.srp.job.domain.model.progression.PlayerJobProgression;
 import onl.tesseract.srp.job.domain.port.serverside.JobPlayerProgressionRepository;
 import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.CachePut;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Component;
 
@@ -32,7 +33,7 @@ public class JpaJobPlayerProgressionRepository implements JobPlayerProgressionRe
      * dont la clé par défaut est le couple (joueur, métier).
      */
     @Override
-    @CacheEvict(cacheNames = "playerJobProgression",
+    @CachePut(cacheNames = "playerJobProgression",
             key = "new org.springframework.cache.interceptor.SimpleKey(#p0, #p1.jobName)")
     public void save(PlayerId player, PlayerJobProgression progression) {
         jobPlayerProgressionJpaRepository.save(JobPlayerProgressionMapper.toEntity(player, progression));

@@ -1,11 +1,13 @@
 package onl.tesseract.srp.job.adapter.userside.config;
 
+import onl.tesseract.srp.job.domain.port.serverside.ExperienceCurveRepository;
 import onl.tesseract.srp.job.domain.port.serverside.JobRewardPort;
 import onl.tesseract.srp.job.domain.port.serverside.JobPlayerProgressionRepository;
 import onl.tesseract.srp.job.domain.port.serverside.JobRepository;
 import onl.tesseract.srp.job.domain.port.serverside.JobTalentTreeRepository;
 import onl.tesseract.srp.job.domain.port.userside.JobPlayerProgressionService;
 import onl.tesseract.srp.job.domain.port.userside.JobCatalogService;
+import onl.tesseract.srp.job.domain.port.userside.JobExperienceService;
 import onl.tesseract.srp.job.domain.port.userside.JobHarvestService;
 import onl.tesseract.srp.job.domain.port.userside.JobTalentBonusService;
 import onl.tesseract.srp.job.domain.port.userside.JobTalentTreeService;
@@ -37,10 +39,17 @@ public class JobProvider {
     }
 
     @Bean
+    public JobExperienceService jobExperienceService(JobPlayerProgressionRepository jobPlayerProgressionRepository,
+                                                     ExperienceCurveRepository experienceCurveRepository) {
+        return new JobExperienceService(jobPlayerProgressionRepository, experienceCurveRepository);
+    }
+
+    @Bean
     public JobHarvestService jobHarvestService(JobCatalogService jobCatalogService,
                                                JobTalentBonusService jobTalentBonusService,
-                                               JobRewardPort jobRewardPort) {
-        return new JobHarvestService(jobCatalogService, jobTalentBonusService, jobRewardPort);
+                                               JobRewardPort jobRewardPort,
+                                               JobExperienceService jobExperienceService) {
+        return new JobHarvestService(jobCatalogService, jobTalentBonusService, jobRewardPort, jobExperienceService);
     }
 
 }
