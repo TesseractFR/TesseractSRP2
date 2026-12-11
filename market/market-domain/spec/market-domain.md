@@ -70,7 +70,7 @@ Le marché des producteurs : les joueurs y vendent les items custom et les parch
 ### Règles
 
 - **Mise en vente** (`AuctionListingService.createListing`) : l'objet quitte l'inventaire du vendeur et reste attaché à l'annonce. Refusée si l'objet n'est ni un item custom ni un parchemin, si un lot compte moins d'un item, si le prix est nul, si le vendeur a atteint son nombre d'annonces (fixé par grade dans la configuration), ou s'il n'a pas l'objet dans son inventaire dans la quantité annoncée. La durée d'une annonce vient de la configuration (par exemple 3 jours).
-- **Quota d'annonces** (`AuctionListingService.getQuota`) : les annonces en cours du vendeur et le nombre que son grade autorise (`ListingQuota`). Le quota est atteint quand les annonces en cours égalent ou dépassent la limite ; les menus l'affichent.
+- **Quota d'annonces** (`AuctionListingService.getQuota`) : les annonces en cours du vendeur et le nombre que son grade autorise (`ListingQuota`). Comme pour les shops, le marché désigne le grade par son nom (`SellerGrade`) et la configuration donne la limite de chacun (`ListingLimit`) ; un grade absent de la configuration n'a droit à aucune annonce. Le quota est atteint quand les annonces en cours égalent ou dépassent la limite ; les menus l'affichent.
 - **Parchemins** : le prix est plafonné à une part de la récompense du contrat (configuration, 70 % proposé). Un parchemin dont le contrat a expiré ou n'existe plus ne peut pas être mis en vente. Le plafond est affiché au vendeur avant qu'il saisisse son prix (`AuctionListingService.getScrollMaxPrice`). Un parchemin est un simple item qui porte l'identifiant de son contrat : il n'appartient à personne et change de main librement.
 - **Achat** (`AuctionPurchaseService.buy`) : refusé si l'annonce n'existe plus, si l'acheteur est le vendeur, s'il n'a pas l'argent, ou si le parchemin n'est plus valide (l'annonce est alors retirée). L'acheteur paie le prix ; le vendeur touche le prix moins la taxe, même hors ligne ; la taxe est retirée du jeu. L'objet va dans l'inventaire de l'acheteur, ou dans sa boîte de retrait s'il manque de place.
 - **Taxe progressive par tranches** : comme un impôt, chaque tranche de prix a son taux, appliqué à la part du prix qui tombe dans cette tranche. Une vente un peu plus chère ne paie donc jamais beaucoup plus d'un coup. Les tranches et les taux viennent de la configuration. La taxe est la même pour tous les grades ; un grade plus élevé donne plus d'annonces, pas moins de taxe.
@@ -109,7 +109,8 @@ Ports côté serveur :
 | `GuildShopPermissionPort` | Dire si un joueur peut gérer les shops de sa guilde |
 | `ShopOwnerRankPort` | Grade d'un joueur et rang d'une guilde, par leur nom |
 | `ShopLimitConfigPort` | Nombre de shops autorisés pour un grade ou un rang, lu dans la configuration |
-| `ListingLimitPort` | Nombre d'annonces autorisées, selon le grade du joueur |
+| `SellerGradePort` | Grade d'un vendeur, par son nom |
+| `ListingLimitConfigPort` | Nombre d'annonces autorisées pour un grade, lu dans la configuration |
 | `CustomItemPort` | Dire si un matériau est un item custom |
 | `ContractScrollPort` | Dire si un parchemin est valide, et donner la récompense de son contrat |
 | `AuctionConfigRepository` | Durée des annonces, tranches de taxe, plafond des parchemins |
