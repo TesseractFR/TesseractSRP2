@@ -7,6 +7,7 @@ import onl.tesseract.srp.market.domain.model.auction.AuctionListing;
 import onl.tesseract.srp.market.domain.model.auction.AuctionListingDraft;
 import onl.tesseract.srp.market.domain.model.auction.ContractScroll;
 import onl.tesseract.srp.market.domain.model.auction.CustomItemLot;
+import onl.tesseract.srp.market.domain.model.auction.ListingLimit;
 import onl.tesseract.srp.market.domain.model.auction.ListingQuota;
 import onl.tesseract.srp.market.domain.model.exception.InvalidContractScrollException;
 import onl.tesseract.srp.market.domain.model.exception.InvalidListingPriceException;
@@ -19,7 +20,8 @@ import onl.tesseract.srp.market.domain.port.serverside.auction.AuctionConfigRepo
 import onl.tesseract.srp.market.domain.port.serverside.auction.AuctionInventoryPort;
 import onl.tesseract.srp.market.domain.port.serverside.auction.AuctionListingRepository;
 import onl.tesseract.srp.market.domain.port.serverside.auction.ContractScrollPort;
-import onl.tesseract.srp.market.domain.port.serverside.auction.ListingLimitPort;
+import onl.tesseract.srp.market.domain.port.serverside.auction.ListingLimitConfigPort;
+import onl.tesseract.srp.market.domain.port.serverside.auction.SellerGradePort;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -33,19 +35,22 @@ public class AuctionListingService {
     private final AuctionInventoryPort auctionInventoryPort;
     private final CustomItemPort customItemPort;
     private final ContractScrollPort contractScrollPort;
-    private final ListingLimitPort listingLimitPort;
+    private final SellerGradePort sellerGradePort;
+    private final ListingLimitConfigPort listingLimitConfigPort;
     private final AuctionConfigRepository auctionConfigRepository;
     private final Clock clock;
 
     public AuctionListingService(AuctionListingRepository auctionListingRepository,
                                  AuctionInventoryPort auctionInventoryPort, CustomItemPort customItemPort,
-                                 ContractScrollPort contractScrollPort, ListingLimitPort listingLimitPort,
-                                 AuctionConfigRepository auctionConfigRepository, Clock clock) {
+                                 ContractScrollPort contractScrollPort, SellerGradePort sellerGradePort,
+                                 ListingLimitConfigPort listingLimitConfigPort, AuctionConfigRepository auctionConfigRepository,
+                                 Clock clock) {
         this.auctionListingRepository = auctionListingRepository;
         this.auctionInventoryPort = auctionInventoryPort;
         this.customItemPort = customItemPort;
         this.contractScrollPort = contractScrollPort;
-        this.listingLimitPort = listingLimitPort;
+        this.sellerGradePort = sellerGradePort;
+        this.listingLimitConfigPort = listingLimitConfigPort;
         this.auctionConfigRepository = auctionConfigRepository;
         this.clock = clock;
     }
@@ -81,9 +86,11 @@ public class AuctionListingService {
         return auctionListingRepository.create(draft);
     }
 
-    /** @return les annonces en cours du vendeur et le nombre que son grade autorise */
+    /** @return les annonces en cours du vendeur et le nombre que son grade autorise, aucune si son grade n'est pas configuré */
     public ListingQuota getQuota(PlayerId seller) {
-        return new ListingQuota(auctionListingRepository.countBySeller(seller), listingLimitPort.getListingLimit(seller));
+        ListingLimit listingLimit = listingLimitConfigPort.findListingLimit(sellerGradePort.getSellerGrade(seller))
+                .orElse(ListingLimit.NONE);
+        return new ListingQuota(auctionListingRepository.countBySeller(seller), listingLimit.value());
     }
 
     /** @return les lots d'items custom que le vendeur peut mettre en vente, un par matériau et qualité, liste vide s'il n'en a aucun */
