@@ -29,7 +29,7 @@ onl.tesseract.srp.commission.adapter
     └── controller
         ├── event/CommissionBoardClickListener    clic sur le tableau
         │   event/GuildDeletionListener             suppression du tableau avec la guilde
-        ├── menu/CommissionBoardMenu, CommissionDeliveryMenu
+        ├── menu/CommissionBoardMenu, CommissionDeliveryMenu, CommissionManagementMenu
         │   menu/CommissionDisplay                    lignes de lore des menus
         │   message/CommissionLabels                  libellés communs aux menus et au chat
         └── message/CommissionMessageFormatter, CommissionChatFormats
@@ -42,13 +42,14 @@ flowchart TD
     JOUEUR[Joueur] --> FL[CommissionBoardClickListener]
     FL --> BM[CommissionBoardMenu]
     BM --> DM[CommissionDeliveryMenu]
-    BM & DM --> SVC[Services du domaine]
+    BM --> MM[CommissionManagementMenu]
+    BM & DM & MM --> SVC[Services du domaine]
     SVC --> PORTS[Implémentations des ports]
 ```
 
 ## Assemblage : `CommissionProvider`
 
-`@Configuration` Spring. Le domaine n'a aucune annotation Spring ; ce fichier déclare comme beans les services utilisés par le tableau et la livraison, et Spring y injecte les implémentations des ports **par type d'interface**. `CommissionBoardRefillService` reçoit comme source d'aléa le bean `Random` partagé, déclaré dans `common-adapter`.
+`@Configuration` Spring. Le domaine n'a aucune annotation Spring ; ce fichier déclare ses six services comme beans, et Spring y injecte les implémentations des ports **par type d'interface**. `CommissionBoardRefillService` reçoit comme source d'aléa le bean `Random` partagé, déclaré dans `common-adapter`.
 
 ## Persistance (JPA)
 
@@ -177,7 +178,8 @@ Composant Spring qui construit tous les messages de chat, préfixés par `Commis
 - `formatDeliverySucceeded(commission, delivery)` : une seule ligne pour le livreur, ses items et ses lys (taxe déjà déduite, détaillée dans le menu avant la livraison), l'XP de sa guilde s'il en est membre, et « Commission terminée ! » au bout si c'est la dernière livraison.
 - `formatGuildDeliveryNotice(livreur, commission, delivery)` : aux autres membres connectés de la guilde propriétaire (le livreur a déjà sa ligne), le nom du livreur, ses items et ce que gagne la guilde (taxe d'un externe, XP). Rien n'est envoyé au spawn ni si la guilde ne gagne rien.
 - `formatMaterialName(material)` : le nom affiché d'un item, lu dans la configuration des items custom (`display_name`) ; un item vanilla garde un nom tiré de son identifiant (`IRON_ORE` → « Iron ore »). Les menus et les messages l'utilisent.
-- Les messages d'information utilisent `COMMISSION_CHAT_FORMAT` : texte gris, valeurs en couleur (items en blanc, lys en vert, XP en bleu).
+- Les messages d'information utilisent `COMMISSION_CHAT_FORMAT` : texte gris, valeurs en couleur (items en blanc, lys en vert, XP en bleu). `COMMISSION_CHAT_SUCCESS` reste pour les confirmations de gestion.
+- Un message de confirmation pour une amélioration et pour un changement de taxe.
 
 ## Entrées : clic sur le tableau, menus, événements
 
@@ -198,6 +200,7 @@ Composant Spring qui construit tous les messages de chat, préfixés par `Commis
 | 27, 35 | Icône d'artisanat |
 | 28, 29, 30, 37, 38, 39 / 34, 33, 32, 43, 42, 41 | Slots d'artisanat, public puis guilde |
 | 45 | Informations : partage, paiement, public et guilde, taxe du tableau, remplacement des commissions |
+| 53 | Gestion, pour les Adjoints et le chef |
 
 Affichage d'un slot :
 
@@ -215,9 +218,18 @@ Au spawn, les 12 slots de droite sont des vitres grises « Pas de commissions de
 
 Étend `ItemAdderMenu`, en 3 lignes, avec le fond `tesseract:commission_board_delivery_menu` : « Confirmer » (11), la commission sans indication de clic (13), « Annuler » (15). « Confirmer » appelle `deliver`, affiche le résultat ou le refus dans le chat, prévient les autres membres connectés de la guilde de ce que la livraison lui rapporte (`findGuildMembersByBoard`), puis rouvre le tableau.
 
+### `CommissionManagementMenu`
+
+Étend `ItemAdderMenu`, en 5 lignes, avec le fond `tesseract:commission_board_upgrade_menu`. Il reçoit un `GuildCommissionBoard` : le tableau du menu principal n'ouvre la gestion que sur un tableau de guilde que le joueur peut gérer. Emplacements : en haut, le tier de récolte (9), les slots de récolte (11), le bonus d'argent (13), les slots d'artisanat (15) et le tier d'artisanat (17) ; sous la séparation, le tier du tableau (30) et la taxe (32) ; le bouton de retour commun `MENU_BACK_ARROW_BUTTON` (36) et les informations (44).
+
+- Une amélioration affiche sa description, son niveau actuel, le suivant, son prix, le tier de tableau requis et, pour le tier du tableau, les livraisons faites sur le nombre demandé (« Items de récolte livrés : 37 / 100 », puis « sur des commissions de qualité Bonne ou plus », la qualité dans sa couleur), chaque condition en vert si elle est remplie et en rouge sinon. Au maximum, elle affiche « Niveau maximal atteint ».
+- La taxe change de +5 % au clic gauche et de -5 % avec les autres clics. Hors limites, le service refuse et le refus s'affiche.
+- Le bouton d'information affiche la banque de la guilde et le tier du tableau, explique le fonctionnement (le tier fixe jusqu'où vont les autres améliorations et monte avec les livraisons), puis le niveau maximal de chaque amélioration au tier actuel (`getMaxLevelAtBoardTier`).
+- Après chaque action, le menu est reconstruit avec le tableau relu.
+
 ### `CommissionDisplay`
 
-Lignes de lore et libellés : `describeCommissionHeader` (type et tier, ou type seul si l'item a quitté le catalogue), `describeCommission` (progression, qualité minimale, récompense, XP de guilde totale pour un membre, puis items, taxe, gain et XP pour un membre), `describeBoard(board, spawnRewardRate)` (au spawn, la part payée affichée vient de `spawn-reward-rate`). Les libellés communs aux menus et au chat (type de commission, nom d'amélioration, pourcentages, taxe) sont dans `CommissionLabels`, du package `message` : les menus dépendent des messages, jamais l'inverse. Les libellés et couleurs de qualité viennent de `QualityDisplay` (`common-adapter`). Les descriptions sont construites avec `ItemLoreBuilder` de TesseractLib (`bullet`, `action`, `addField`), qui coupe les lignes à la largeur du lore.
+Lignes de lore et libellés : `describeCommissionHeader` (type et tier, ou type seul si l'item a quitté le catalogue), `describeCommission` (progression, qualité minimale, récompense, XP de guilde totale pour un membre, puis items, taxe, gain et XP pour un membre), `describeBoard(board, spawnRewardRate)` (au spawn, la part payée affichée vient de `spawn-reward-rate`), `describeUpgrade`, `formatUpgradeLevel(type, niveau, taux)`. Les libellés communs aux menus et au chat (type de commission, nom d'amélioration, pourcentages, taxe) sont dans `CommissionLabels`, du package `message` : les menus dépendent des messages, jamais l'inverse. Les libellés et couleurs de qualité viennent de `QualityDisplay` (`common-adapter`). Les descriptions sont construites avec `ItemLoreBuilder` de TesseractLib (`bullet`, `action`, `addField`), qui coupe les lignes à la largeur du lore.
 
 ## Liens avec les autres modules
 
