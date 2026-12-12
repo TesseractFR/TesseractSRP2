@@ -5,6 +5,7 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import onl.tesseract.lib.itembuilder.ItemLoreBuilder;
 import onl.tesseract.srp.commission.adapter.userside.controller.message.CommissionLabels;
 import onl.tesseract.srp.commission.domain.model.board.CommissionBoard;
+import onl.tesseract.srp.commission.domain.model.board.CommissionBoardUpgradeType;
 import onl.tesseract.srp.commission.domain.model.board.GuildCommissionBoard;
 import onl.tesseract.srp.commission.domain.model.board.SpawnCommissionBoard;
 import onl.tesseract.srp.commission.domain.model.commission.Commission;
@@ -104,6 +105,27 @@ public final class CommissionDisplay {
                 .bullet().append(text("Une commission terminée est remplacée aussitôt", NamedTextColor.GRAY)).newline()
                 .bullet().append(text("Sinon, elle reste jusqu'à ce qu'elle soit terminée", NamedTextColor.GRAY)).newline()
                 .get();
+    }
+
+    /** @return ce qu'apporte l'amélioration, en une phrase */
+    public static String describeUpgrade(CommissionBoardUpgradeType upgradeType) {
+        return switch (upgradeType) {
+            case BOARD_TIER -> "Débloque les paliers suivants des autres améliorations";
+            case MAX_HARVEST_TIER -> "Débloque des matériaux de récolte plus avancés pour plus de gains";
+            case MAX_CRAFT_TIER -> "Débloque des recettes plus avancées pour plus de gains";
+            case HARVEST_SLOTS -> "Ajoute une commission de récolte en public et en guilde";
+            case CRAFT_SLOTS -> "Ajoute une commission d'artisanat en public et en guilde";
+            case MONEY_BONUS -> "Augmente les gains des commissions";
+        };
+    }
+
+    /** @param moneyBonusRate taux du bonus d'argent à ce niveau, utilisé seulement pour le bonus d'argent */
+    public static String formatUpgradeLevel(CommissionBoardUpgradeType upgradeType, int upgradeLevel, double moneyBonusRate) {
+        return switch (upgradeType) {
+            case BOARD_TIER, MAX_HARVEST_TIER, MAX_CRAFT_TIER -> "Tier " + upgradeLevel;
+            case HARVEST_SLOTS, CRAFT_SLOTS -> upgradeLevel + " en public et en guilde";
+            case MONEY_BONUS -> "+" + CommissionLabels.formatPercent(moneyBonusRate);
+        };
     }
 
     private static Component buildProgressBar(Commission commission) {
