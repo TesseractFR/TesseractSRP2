@@ -43,7 +43,7 @@ Un seul système de shop. Seul le propriétaire change : un joueur au campement,
   - un **prix unitaire**, positif ou nul : à 0 lys, l'item s'échange gratuitement (shop de dons).
 - **Le stock est le contenu du coffre.** Une vente retire les items du coffre, un rachat les y dépose. Le domaine lit et modifie ce stock par un port ; il ne le garde pas en base. Un coffre agrandi en double coffre compte en entier.
 - Un shop de campement est posé dans le campement de son propriétaire. Un shop de ville est posé dans la ville de la guilde, par un joueur qui peut gérer les shops de la guilde (aujourd'hui le chef et les adjoints, via un port, en attendant la refonte des permissions de guilde).
-- Le nombre de shops est limité : par le grade du joueur au campement, par le rang de la guilde en ville. Le marché ne connaît pas les grades et les rangs des autres modules : il les désigne par leur nom (`ShopOwnerRank`), et la configuration donne la limite de chacun (`ShopLimit`). Un grade ou un rang absent de la configuration n'a droit à aucun shop.
+- Le nombre de shops est limité : par le grade du joueur au campement, par le rang de la guilde en ville. Le marché ne connaît pas les grades et les rangs des autres modules : il les désigne par leur nom (`PlayerGrade` pour le joueur, `GuildRank` pour la guilde), et la configuration donne la limite de chacun (`ShopLimit`). Un grade ou un rang absent de la configuration n'a droit à aucun shop.
 - Une transaction porte sur un nombre d'items au moins égal à 1 ; son prix est le prix unitaire multiplié par la quantité, en `MoneyValue`, qui ne déborde pas. Une quantité au-delà du stock ou de la place est refusée avant tout mouvement.
 
 ### Règles
@@ -70,7 +70,7 @@ Le marché des producteurs : les joueurs y vendent les items custom et les parch
 ### Règles
 
 - **Mise en vente** (`AuctionListingService.createListing`) : l'objet quitte l'inventaire du vendeur et reste attaché à l'annonce. Refusée si l'objet n'est ni un item custom ni un parchemin, si un lot compte moins d'un item, si le prix est nul, si le vendeur a atteint son nombre d'annonces (fixé par grade dans la configuration), ou s'il n'a pas l'objet dans son inventaire dans la quantité annoncée. La durée d'une annonce vient de la configuration (par exemple 3 jours).
-- **Quota d'annonces** (`AuctionListingService.getQuota`) : les annonces en cours du vendeur et le nombre que son grade autorise (`ListingQuota`). Comme pour les shops, le marché désigne le grade par son nom (`SellerGrade`) et la configuration donne la limite de chacun (`ListingLimit`) ; un grade absent de la configuration n'a droit à aucune annonce. Le quota est atteint quand les annonces en cours égalent ou dépassent la limite ; les menus l'affichent.
+- **Quota d'annonces** (`AuctionListingService.getQuota`) : les annonces en cours du vendeur et le nombre que son grade autorise (`ListingQuota`). Comme pour les shops, le marché désigne le grade par son nom (`PlayerGrade`, le même que pour les shops) et la configuration donne la limite de chacun (`ListingLimit`) ; un grade absent de la configuration n'a droit à aucune annonce. Le quota est atteint quand les annonces en cours égalent ou dépassent la limite ; les menus l'affichent.
 - **Parchemins** : le prix est plafonné à une part de la récompense du contrat (configuration, 70 % proposé). Un parchemin dont le contrat a expiré ou n'existe plus ne peut pas être mis en vente. Le plafond est affiché au vendeur avant qu'il saisisse son prix (`AuctionListingService.getScrollMaxPrice`). Un parchemin est un simple item qui porte l'identifiant de son contrat : il n'appartient à personne et change de main librement.
 - **Achat** (`AuctionPurchaseService.buy`) : refusé si l'annonce n'existe plus, si l'acheteur est le vendeur, s'il n'a pas l'argent, ou si le parchemin n'est plus valide (l'annonce est alors retirée). L'acheteur paie le prix ; le vendeur touche le prix moins la taxe, même hors ligne ; la taxe est retirée du jeu. L'objet va dans l'inventaire de l'acheteur, ou dans sa boîte de retrait s'il manque de place.
 - **Taxe progressive par tranches** : comme un impôt, chaque tranche de prix a son taux, appliqué à la part du prix qui tombe dans cette tranche. Une vente un peu plus chère ne paie donc jamais beaucoup plus d'un coup. Les tranches et les taux viennent de la configuration. La taxe est la même pour tous les grades ; un grade plus élevé donne plus d'annonces, pas moins de taxe.
@@ -107,9 +107,9 @@ Ports côté serveur :
 | `GuildBankPort` | Débiter et créditer la banque d'une guilde |
 | `TerritoryPort` | Dire si une position est dans le campement d'un joueur ou dans la ville d'une guilde |
 | `GuildShopPermissionPort` | Dire si un joueur peut gérer les shops de sa guilde |
-| `ShopOwnerRankPort` | Grade d'un joueur et rang d'une guilde, par leur nom |
+| `PlayerRankPort` | Grade d'un joueur, par son nom (shops de campement et hôtel des ventes) |
+| `GuildRankPort` | Rang d'une guilde, par son nom |
 | `ShopLimitConfigPort` | Nombre de shops autorisés pour un grade ou un rang, lu dans la configuration |
-| `SellerGradePort` | Grade d'un vendeur, par son nom |
 | `ListingLimitConfigPort` | Nombre d'annonces autorisées pour un grade, lu dans la configuration |
 | `CustomItemPort` | Dire si un matériau est un item custom |
 | `ContractScrollPort` | Dire si un parchemin est valide, et donner la récompense de son contrat |

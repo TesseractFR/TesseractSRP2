@@ -1,14 +1,14 @@
-package onl.tesseract.srp.market.domain.model.auction;
+package onl.tesseract.srp.market.domain.model.shop;
 
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-class SellerGradeTest {
+class GuildRankTest {
 
     @Test
     void constructor_rejectsABlankName() {
         // when / then
-        assertThrows(IllegalArgumentException.class, () -> new SellerGrade(" "));
+        assertThrows(IllegalArgumentException.class, () -> new GuildRank(" "));
     }
 }

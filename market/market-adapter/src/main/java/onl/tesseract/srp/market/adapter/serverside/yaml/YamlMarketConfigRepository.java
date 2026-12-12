@@ -1,10 +1,10 @@
 package onl.tesseract.srp.market.adapter.serverside.yaml;
 
+import onl.tesseract.srp.market.domain.model.PlayerGrade;
+import onl.tesseract.srp.market.domain.model.shop.GuildRank;
 import onl.tesseract.srp.market.domain.model.shop.ShopLimit;
-import onl.tesseract.srp.market.domain.model.shop.ShopOwnerRank;
 import onl.tesseract.srp.market.domain.port.serverside.shop.ShopLimitConfigPort;
 import onl.tesseract.srp.player.domain.model.PlayerRank;
-import onl.tesseract.srp.territory.domain.model.guild.enums.GuildRank;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.springframework.stereotype.Component;
@@ -20,6 +20,7 @@ import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Function;
 
 /**
  * Charge une fois, à la création du bean, la configuration du marché depuis {@code market.yml} dans un
@@ -40,12 +41,12 @@ public class YamlMarketConfigRepository implements ShopLimitConfigPort {
     }
 
     @Override
-    public Optional<ShopLimit> findPlayerShopLimit(ShopOwnerRank grade) {
+    public Optional<ShopLimit> findPlayerShopLimit(PlayerGrade grade) {
         return Optional.ofNullable(marketConfig.shopLimitsByGrade().get(grade));
     }
 
     @Override
-    public Optional<ShopLimit> findGuildShopLimit(ShopOwnerRank guildRank) {
+    public Optional<ShopLimit> findGuildShopLimit(GuildRank guildRank) {
         return Optional.ofNullable(marketConfig.shopLimitsByGuildRank().get(guildRank));
     }
 
@@ -64,20 +65,23 @@ public class YamlMarketConfigRepository implements ShopLimitConfigPort {
 
     private static MarketConfig load(ConfigurationSection yaml) {
         return new MarketConfig(
-                readLimits(yaml, "shops.max-by-grade", PlayerRank.class),
-                readLimits(yaml, "shops.max-by-guild-rank", GuildRank.class));
+                readLimits(yaml, "shops.max-by-grade", PlayerRank.class, PlayerGrade::new),
+                readLimits(yaml, "shops.max-by-guild-rank",
+                        onl.tesseract.srp.territory.domain.model.guild.enums.GuildRank.class, GuildRank::new));
     }
 
     /**
+     * @param toKey construit la clé du marché à partir du nom du grade ou du rang
      * @return les limites de la section, indexées par grade ou par rang ; un nom inconnu ou une limite négative empêche
      * le démarrage, au lieu de donner une limite de zéro sans prévenir
      */
-    private static <K extends Enum<K>> Map<ShopOwnerRank, ShopLimit> readLimits(ConfigurationSection yaml, String sectionName, Class<K> keyType) {
+    private static <K extends Enum<K>, R> Map<R, ShopLimit> readLimits(ConfigurationSection yaml, String sectionName,
+                                                                      Class<K> keyType, Function<String, R> toKey) {
         ConfigurationSection section = Optional.ofNullable(yaml.getConfigurationSection(sectionName))
                 .orElseThrow(() -> new IllegalArgumentException("La section " + sectionName + " manque dans market.yml"));
-        Map<ShopOwnerRank, ShopLimit> limits = new HashMap<>();
+        Map<R, ShopLimit> limits = new HashMap<>();
         for (String name : section.getKeys(false)) {
-            limits.put(new ShopOwnerRank(readEnum(keyType, name, sectionName).name()), new ShopLimit(section.getInt(name)));
+            limits.put(toKey.apply(readEnum(keyType, name, sectionName).name()), new ShopLimit(section.getInt(name)));
         }
         return limits;
     }
