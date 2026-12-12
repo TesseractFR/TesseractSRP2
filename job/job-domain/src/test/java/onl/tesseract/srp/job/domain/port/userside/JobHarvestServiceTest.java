@@ -20,9 +20,11 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
@@ -45,6 +47,7 @@ class JobHarvestServiceTest {
     private JobTalentBonusService jobTalentBonusService;
     private JobRewardPort jobRewardPort;
     private JobExperienceService jobExperienceService;
+    private Random random;
     private JobHarvestService service;
 
     @BeforeEach
@@ -62,7 +65,11 @@ class JobHarvestServiceTest {
         when(jobTalentBonusService.getBonusValue(eq(MINER), eq(PLAYER), any(), any())).thenReturn(TalentBonusValue.ZERO);
         jobRewardPort = mock(JobRewardPort.class);
         jobExperienceService = mock(JobExperienceService.class);
-        service = new JobHarvestService(jobCatalogService, jobTalentBonusService, jobRewardPort, jobExperienceService);
+        random = mock(Random.class);
+        // par défaut, un tirage à 0,5 : le butin certain tombe, la qualité reste médiocre
+        when(random.nextDouble()).thenReturn(0.5);
+        service = new JobHarvestService(jobCatalogService, jobTalentBonusService, jobRewardPort, jobExperienceService,
+                random);
     }
 
     private void givenBonus(Material item, Bonus bonus, double value) {
@@ -152,5 +159,41 @@ class JobHarvestServiceTest {
         // then
         verify(jobRewardPort, never()).giveItem(any(), any(), any(Integer.class), any());
         verify(jobExperienceService, never()).gainExperience(any(), any(), any());
+    }
+
+    @Test
+    void getQuality_staysPoorWhenFirstDrawMissesBaseChance() {
+        // given
+        when(random.nextDouble()).thenReturn(0.05);
+
+        // when / then
+        assertEquals(Quality.POOR, service.getQuality(TalentBonusValue.ZERO));
+    }
+
+    @Test
+    void getQuality_risesWithBaseChanceWithoutTalent() {
+        // given : le premier tirage passe sous les 5 % de base, le second échoue
+        when(random.nextDouble()).thenReturn(0.04, 0.5);
+
+        // when / then
+        assertEquals(Quality.NORMAL, service.getQuality(TalentBonusValue.ZERO));
+    }
+
+    @Test
+    void getQuality_addsQualityBonusToBaseChance() {
+        // given : 0,12 échoue avec 5 % seuls, réussit avec 5 % + 10 %
+        when(random.nextDouble()).thenReturn(0.12, 0.12, 0.5);
+
+        // when / then
+        assertEquals(Quality.GOOD, service.getQuality(new TalentBonusValue(0.10)));
+    }
+
+    @Test
+    void getQuality_stopsAtExceptional() {
+        // given
+        when(random.nextDouble()).thenReturn(0.0);
+
+        // when / then
+        assertEquals(Quality.EXCEPTIONAL, service.getQuality(TalentBonusValue.ZERO));
     }
 }

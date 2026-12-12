@@ -14,6 +14,8 @@ import onl.tesseract.srp.job.domain.port.userside.JobTalentTreeService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import java.util.Random;
+
 @Configuration
 public class JobProvider {
 
@@ -48,8 +50,10 @@ public class JobProvider {
     public JobHarvestService jobHarvestService(JobCatalogService jobCatalogService,
                                                JobTalentBonusService jobTalentBonusService,
                                                JobRewardPort jobRewardPort,
-                                               JobExperienceService jobExperienceService) {
-        return new JobHarvestService(jobCatalogService, jobTalentBonusService, jobRewardPort, jobExperienceService);
+                                               JobExperienceService jobExperienceService,
+                                               Random random) {
+        return new JobHarvestService(jobCatalogService, jobTalentBonusService, jobRewardPort, jobExperienceService,
+                random);
     }
 
 }
