@@ -45,7 +45,7 @@ public class JobHarvestService {
         if (source == null) {
             return;
         }
-        jobCatalogService.findAllJobsBySource(source).forEach(job -> harvest(playerId, source, job));
+        jobCatalogService.findJobsBySource(source).forEach(job -> harvest(playerId, source, job));
     }
 
     /**

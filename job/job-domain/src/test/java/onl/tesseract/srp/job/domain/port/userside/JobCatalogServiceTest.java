@@ -53,12 +53,12 @@ class JobCatalogServiceTest {
     }
 
     @Test
-    void findAllJobsBySource_givesEveryJobSharingTheSource() {
-        assertEquals(Set.of(miner, smith), Set.copyOf(service.findAllJobsBySource(IRON_ORE)));
+    void findJobsBySource_givesEveryJobSharingTheSource() {
+        assertEquals(Set.of(miner, smith), Set.copyOf(service.findJobsBySource(IRON_ORE)));
     }
 
     @Test
-    void findAllJobsBySource_givesEmptyListForUnknownSource() {
-        assertTrue(service.findAllJobsBySource(new Source(new SourceName("STONE"), SourceType.BLOCK)).isEmpty());
+    void findJobsBySource_givesEmptyListForUnknownSource() {
+        assertTrue(service.findJobsBySource(new Source(new SourceName("STONE"), SourceType.BLOCK)).isEmpty());
     }
 }

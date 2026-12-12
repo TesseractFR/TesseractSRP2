@@ -42,7 +42,7 @@ public class JobCatalogService {
      * @param source la source frappée
      * @return les métiers associés, liste vide si aucun métier n'exploite cette source
      */
-    public List<Job> findAllJobsBySource(Source source) {
+    public List<Job> findJobsBySource(Source source) {
         loadJobsIfNeeded();
         return List.copyOf(sourceJobs.getOrDefault(source, List.of()));
     }
