@@ -23,6 +23,8 @@ import onl.tesseract.srp.job.domain.model.talenttree.CellType;
 import onl.tesseract.srp.job.domain.model.talenttree.RootCell;
 import onl.tesseract.srp.job.domain.model.talenttree.SkillCell;
 import onl.tesseract.srp.job.domain.model.talenttree.TalentTree;
+import onl.tesseract.srp.job.domain.model.progression.JobExperienceProgress;
+import onl.tesseract.srp.job.domain.port.userside.JobExperienceService;
 import onl.tesseract.srp.job.domain.port.userside.JobPlayerProgressionService;
 import onl.tesseract.srp.job.domain.port.userside.JobTalentTreeService;
 import org.bukkit.Material;
@@ -64,6 +66,7 @@ public class JobSkillMenu extends ItemAdderBiMenu {
     private final Job job;
     private final JobTalentTreeService jobTalentTreeService;
     private final JobPlayerProgressionService jobPlayerProgressionService;
+    private final JobExperienceService jobExperienceService;
     private final CustomItemService customItemService;
 
     private TalentTree talentTree;
@@ -74,12 +77,14 @@ public class JobSkillMenu extends ItemAdderBiMenu {
                         Job job,
                         JobTalentTreeService jobTalentTreeService,
                         JobPlayerProgressionService jobPlayerProgressionService,
+                        JobExperienceService jobExperienceService,
                         CustomItemService customItemService) {
         super(MenuSize.Six, BACKGROUND_ID, job.jobDisplayName().value(), null, TITLE_OFFSET);
         this.playerId = playerId;
         this.job = job;
         this.jobTalentTreeService = jobTalentTreeService;
         this.jobPlayerProgressionService = jobPlayerProgressionService;
+        this.jobExperienceService = jobExperienceService;
         this.customItemService = customItemService;
     }
 
@@ -189,7 +194,12 @@ public class JobSkillMenu extends ItemAdderBiMenu {
     }
 
     private ItemStack informationItem() {
+        JobExperienceProgress experienceProgress = jobExperienceService.getExperienceProgress(playerId, job.jobName());
         ItemLoreBuilder lore = new ItemLoreBuilder()
+                .newline()
+                .addField("Niveau", String.valueOf(experienceProgress.level().value()), NamedTextColor.GOLD)
+                .newline()
+                .addField("XP", experienceText(experienceProgress), NamedTextColor.GREEN)
                 .newline()
                 .addField("Points de talent", String.valueOf(
                         jobPlayerProgressionService.getAvailableTalentPoints(playerId, job.jobName()).value()
@@ -208,6 +218,16 @@ public class JobSkillMenu extends ItemAdderBiMenu {
                 .name(job.jobDisplayName().value(), NamedTextColor.GOLD, TextDecoration.BOLD)
                 .lore(lore.get())
                 .build();
+    }
+
+    /**
+     * Donne l'XP affichée : l'XP accumulée sur l'XP requise pour le niveau suivant, ou la mention du niveau maximal.
+     */
+    private static String experienceText(JobExperienceProgress experienceProgress) {
+        if (experienceProgress.maxLevel()) {
+            return "Niveau maximal";
+        }
+        return experienceProgress.experience().value() + " / " + experienceProgress.requiredExperience().value();
     }
 
     private static String visibleRange(int offset, int visible, int total) {

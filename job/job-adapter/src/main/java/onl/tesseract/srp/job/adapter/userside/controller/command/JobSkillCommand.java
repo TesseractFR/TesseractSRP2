@@ -7,6 +7,7 @@ import onl.tesseract.srp.common.domain.model.PlayerId;
 import onl.tesseract.srp.customitem.domain.port.userside.CustomItemService;
 import onl.tesseract.srp.job.adapter.userside.controller.menu.JobSelectionMenu;
 import onl.tesseract.srp.job.adapter.userside.controller.menu.JobSkillMenu;
+import onl.tesseract.srp.job.domain.port.userside.JobExperienceService;
 import onl.tesseract.srp.job.domain.port.userside.JobPlayerProgressionService;
 import onl.tesseract.srp.job.domain.port.userside.JobCatalogService;
 import onl.tesseract.srp.job.domain.port.userside.JobTalentTreeService;
@@ -18,14 +19,16 @@ import org.springframework.stereotype.Component;
 public class JobSkillCommand extends CommandContext {
     private final JobCatalogService jobCatalogService;
     private final JobPlayerProgressionService jobPlayerProgressionService;
+    private final JobExperienceService jobExperienceService;
     private final JobTalentTreeService jobTalentTreeService;
     private final CustomItemService customItemService;
 
 
-    public JobSkillCommand(SrpCommandInstanceProvider provider, JobCatalogService jobCatalogService, JobPlayerProgressionService jobPlayerProgressionService, JobTalentTreeService jobTalentTreeService, CustomItemService customItemService) {
+    public JobSkillCommand(SrpCommandInstanceProvider provider, JobCatalogService jobCatalogService, JobPlayerProgressionService jobPlayerProgressionService, JobExperienceService jobExperienceService, JobTalentTreeService jobTalentTreeService, CustomItemService customItemService) {
         super(provider);
         this.jobCatalogService = jobCatalogService;
         this.jobPlayerProgressionService = jobPlayerProgressionService;
+        this.jobExperienceService = jobExperienceService;
         this.jobTalentTreeService = jobTalentTreeService;
         this.customItemService = customItemService;
     }
@@ -40,6 +43,7 @@ public class JobSkillCommand extends CommandContext {
                         job,
                         jobTalentTreeService,
                         jobPlayerProgressionService,
+                        jobExperienceService,
                         customItemService
                 ).open(viewer)
         ).open(sender);

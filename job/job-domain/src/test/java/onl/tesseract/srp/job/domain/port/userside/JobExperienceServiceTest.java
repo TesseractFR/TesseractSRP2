@@ -3,6 +3,7 @@ package onl.tesseract.srp.job.domain.port.userside;
 import onl.tesseract.srp.common.domain.model.PlayerId;
 import onl.tesseract.srp.job.domain.model.JobName;
 import onl.tesseract.srp.job.domain.model.progression.ExperienceCurve;
+import onl.tesseract.srp.job.domain.model.progression.JobExperienceProgress;
 import onl.tesseract.srp.job.domain.model.progression.JobLevel;
 import onl.tesseract.srp.job.domain.model.progression.PlayerJobProgression;
 import onl.tesseract.srp.job.domain.model.progression.XPAmount;
@@ -65,5 +66,16 @@ class JobExperienceServiceTest {
         assertEquals(new JobLevel(2), saved.getValue().getLevel());
         assertEquals(new XPAmount(50), saved.getValue().getExperience());
         assertEquals(new TalentPoints(2), saved.getValue().getAvailableTalentPoints());
+    }
+
+    @Test
+    void getExperienceProgress_givesLevelExperienceAndRequiredExperience() {
+        // when
+        JobExperienceProgress progress = service.getExperienceProgress(PLAYER, MINER);
+
+        // then
+        assertEquals(JobLevel.START, progress.level());
+        assertEquals(XPAmount.ZERO, progress.experience());
+        assertEquals(new XPAmount(100), progress.requiredExperience());
     }
 }
