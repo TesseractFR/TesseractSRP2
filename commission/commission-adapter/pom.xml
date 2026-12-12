@@ -89,5 +89,10 @@
             <artifactId>jakarta.persistence-api</artifactId>
             <scope>provided</scope>
         </dependency>
+        <dependency>
+            <groupId>onl.tesseract</groupId>
+            <artifactId>core</artifactId>
+            <scope>provided</scope>
+        </dependency>
     </dependencies>
 </project>
