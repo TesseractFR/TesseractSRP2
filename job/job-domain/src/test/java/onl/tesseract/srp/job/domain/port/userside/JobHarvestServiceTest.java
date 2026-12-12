@@ -57,7 +57,7 @@ class JobHarvestServiceTest {
                 .products(new Products(Set.of(TITANIUM, IRON_DUST)))
                 .build();
         jobCatalogService = mock(JobCatalogService.class);
-        when(jobCatalogService.findAllJobsBySource(IRON_ORE)).thenReturn(List.of(miner));
+        when(jobCatalogService.findJobsBySource(IRON_ORE)).thenReturn(List.of(miner));
         jobTalentBonusService = mock(JobTalentBonusService.class);
         when(jobTalentBonusService.getBonusValue(eq(MINER), eq(PLAYER), any(), any())).thenReturn(TalentBonusValue.ZERO);
         jobRewardPort = mock(JobRewardPort.class);
@@ -128,7 +128,7 @@ class JobHarvestServiceTest {
                 .sources(new Sources(Map.of(IRON_ORE, List.of(IRON_SCRAP))))
                 .products(new Products(Set.of(IRON_SCRAP)))
                 .build();
-        when(jobCatalogService.findAllJobsBySource(IRON_ORE)).thenReturn(List.of(miner, smith));
+        when(jobCatalogService.findJobsBySource(IRON_ORE)).thenReturn(List.of(miner, smith));
         givenBonus(TITANIUM, Bonus.LOOT_CHANCE, 1.0);
         when(jobTalentBonusService.getBonusValue(eq(SMITH), eq(PLAYER), any(), any())).thenReturn(TalentBonusValue.ZERO);
         when(jobTalentBonusService.getBonusValue(SMITH, PLAYER, IRON_SCRAP, Bonus.LOOT_CHANCE))
