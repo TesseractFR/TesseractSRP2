@@ -2,12 +2,12 @@ package onl.tesseract.srp.market.adapter.userside.controller.menu.directory;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
+import onl.tesseract.lib.itembuilder.ItemLoreBuilder;
 import onl.tesseract.lib.menu.Menu;
 import onl.tesseract.lib.menu.MenuSize;
 import onl.tesseract.srp.market.adapter.userside.controller.menu.MarketMenuEntry;
 import onl.tesseract.srp.market.adapter.userside.controller.menu.MarketMenuIcons;
 import onl.tesseract.srp.market.adapter.userside.controller.menu.MarketMenuPages;
-import onl.tesseract.srp.market.adapter.userside.controller.menu.MenuLore;
 import onl.tesseract.srp.market.adapter.userside.controller.message.MarketMessageFormatter;
 import onl.tesseract.srp.market.domain.model.shop.PlayerShopOwner;
 import onl.tesseract.srp.market.domain.model.shop.Shop;
@@ -57,23 +57,26 @@ public class ShopDirectoryMenu extends Menu {
             page = shownPage;
             refresh(viewer);
         });
-        addButton(MarketMenuPages.buttonSlot(INFORMATION_COLUMN), MarketMenuIcons.createInformationIcon(List.of(
-                MenuLore.bullet("Les campements et les guildes qui ont des shops"),
-                MenuLore.bullet("Ouvre un lieu pour voir ses ventes et ses rachats"),
-                MenuLore.bullet("puis rends-toi sur place pour commercer"),
-                Component.empty(),
-                MenuLore.value("Lieux", String.valueOf(entries.size()), NamedTextColor.WHITE))));
+        addButton(MarketMenuPages.buttonSlot(INFORMATION_COLUMN), MarketMenuIcons.createInformationIcon(new ItemLoreBuilder()
+                .bullet("Les campements et les guildes qui ont des shops")
+                .bullet("Ouvre un lieu pour voir ses ventes et ses rachats")
+                .bullet("puis rends-toi sur place pour commercer")
+                .newline()
+                .addField("Lieux", String.valueOf(entries.size()), NamedTextColor.WHITE)
+                .get()));
     }
 
     private MarketMenuEntry createOwnerEntry(Player viewer, ShopOwner owner, String ownerName, List<Shop> shops) {
         long saleCount = shops.stream().filter(shop -> shop.getTerms().isSelling()).count();
         long buybackCount = shops.stream().filter(shop -> shop.getTerms().isBuying()).count();
         ItemStack icon = MarketMenuIcons.createIcon(ShopOwnerDisplay.createOwnerBaseIcon(owner), ShopOwnerDisplay.formatOwnerTitle(owner, ownerName),
-                List.of(MenuLore.value("En vente", String.valueOf(saleCount), NamedTextColor.GREEN),
-                        MenuLore.value("En rachat", String.valueOf(buybackCount), NamedTextColor.AQUA),
-                        Component.empty(),
-                        MenuLore.action("Clic gauche pour voir les shops"),
-                        MenuLore.action("Clic droit pour s'y téléporter")));
+                new ItemLoreBuilder()
+                        .addField("En vente", String.valueOf(saleCount), NamedTextColor.GREEN)
+                        .addField("En rachat", String.valueOf(buybackCount), NamedTextColor.AQUA)
+                        .newline()
+                        .action("Clic gauche pour voir les shops")
+                        .action("Clic droit pour s'y téléporter")
+                        .get());
         return new MarketMenuEntry(icon, click -> {
             if (click.isRightClick()) {
                 shopOwnerTeleporter.teleport(viewer, owner);
