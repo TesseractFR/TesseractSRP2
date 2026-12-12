@@ -2,12 +2,12 @@ package onl.tesseract.srp.market.adapter.userside.controller.menu.directory;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
+import onl.tesseract.lib.itembuilder.ItemLoreBuilder;
 import onl.tesseract.lib.menu.Menu;
 import onl.tesseract.lib.menu.MenuSize;
 import onl.tesseract.srp.market.adapter.mapper.MaterialMapper;
 import onl.tesseract.srp.market.adapter.userside.controller.menu.MarketMenuIcons;
 import onl.tesseract.srp.market.adapter.userside.controller.menu.MarketMenuPages;
-import onl.tesseract.srp.market.adapter.userside.controller.menu.MenuLore;
 import onl.tesseract.srp.market.adapter.userside.controller.message.MarketMessageFormatter;
 import onl.tesseract.srp.market.domain.model.shop.PlayerShopOwner;
 import onl.tesseract.srp.market.domain.model.shop.Shop;
@@ -61,20 +61,27 @@ public class ShopOwnerMenu extends Menu {
         for (int column = 0; column < ROW_SIZE; column++) {
             addButton(MarketMenuPages.buttonSlot(column), background);
         }
-        List<Shop> sortedShops = shops.stream().sorted(Comparator.comparing(shop -> shop.getMaterial().value())).toList();
+        List<Shop> sortedShops = shops.stream()
+                .filter(shop -> MaterialMapper.findMaterial(shop.getMaterial()).isPresent())
+                .sorted(Comparator.comparing(shop -> shop.getMaterial().value()))
+                .toList();
         placeOffers(sortedShops.stream().filter(shop -> shop.getTerms().isSelling()).toList(), 0, true);
         placeOffers(sortedShops.stream().filter(shop -> shop.getTerms().isBuying()).toList(), BUYBACK_FIRST_COLUMN, false);
 
         addButton(BACK_SLOT, MarketMenuIcons.createBackIcon(), () -> previous.open(viewer));
-        addButton(INFORMATION_SLOT, MarketMenuIcons.createInformationIcon(List.of(
-                MenuLore.bullet("À gauche, ce que le lieu vend"),
-                MenuLore.bullet("À droite, ce qu'il rachète"),
-                MenuLore.bullet("Les prix sont à l'unité"),
-                MenuLore.bullet("Commerce sur place, au coffre du shop"))));
-        addButton(TELEPORT_SLOT, MarketMenuIcons.createIcon(new ItemStack(Material.ENDER_PEARL), MenuLore.name("Se téléporter"), List.of(
-                        MenuLore.text(owner instanceof PlayerShopOwner ? "Au spawn du campement" : "Au spawn de la guilde"),
-                        Component.empty(),
-                        MenuLore.action("Clique pour t'y rendre"))),
+        addButton(INFORMATION_SLOT, MarketMenuIcons.createInformationIcon(new ItemLoreBuilder()
+                .bullet("À gauche, ce que le lieu vend")
+                .bullet("À droite, ce qu'il rachète")
+                .bullet("Les prix sont à l'unité")
+                .bullet("Commerce sur place, au coffre du shop")
+                .get()));
+        addButton(TELEPORT_SLOT, MarketMenuIcons.createIcon(new ItemStack(Material.ENDER_PEARL), Component.text("Se téléporter", NamedTextColor.GOLD),
+                        new ItemLoreBuilder()
+                                .append(owner instanceof PlayerShopOwner ? "Au spawn du campement" : "Au spawn de la guilde",
+                                        NamedTextColor.GRAY)
+                                .newline(2)
+                                .action("Clique pour t'y rendre")
+                                .get()),
                 () -> shopOwnerTeleporter.teleport(viewer, owner));
     }
 
@@ -86,11 +93,13 @@ public class ShopOwnerMenu extends Menu {
 
     private ItemStack createOfferIcon(Shop shop, boolean sale) {
         ItemStack base = new ItemStack(MaterialMapper.toMaterial(shop.getMaterial()));
-        Component price = MenuLore.value(sale ? "Vente" : "Rachat", marketMessageFormatter.formatPrice(shop.getTerms().unitPrice())
-                .append(Component.text(" l'unité", NamedTextColor.GRAY)));
-        return MarketMenuIcons.createIcon(base, marketMessageFormatter.formatItemName(shop.getMaterial()).color(NamedTextColor.GOLD), List.of(
-                price,
-                MenuLore.value("Coffre", shop.getLocation().x() + ", " + shop.getLocation().y() + ", " + shop.getLocation().z(),
-                        NamedTextColor.WHITE)));
+        Component price = marketMessageFormatter.formatPrice(shop.getTerms().unitPrice())
+                .append(Component.text(" l'unité", NamedTextColor.GRAY));
+        return MarketMenuIcons.createIcon(base, marketMessageFormatter.formatItemName(shop.getMaterial()).color(NamedTextColor.GOLD),
+                new ItemLoreBuilder()
+                        .addField(sale ? "Vente" : "Rachat", price)
+                        .addField("Coffre", shop.getLocation().x() + ", " + shop.getLocation().y() + ", " + shop.getLocation().z(),
+                                NamedTextColor.WHITE)
+                        .get());
     }
 }

@@ -3,6 +3,7 @@ package onl.tesseract.srp.market.adapter.userside.controller.menu;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
+import onl.tesseract.lib.itembuilder.ItemLoreBuilder;
 import onl.tesseract.srp.common.adapter.userside.menu.CustomMenuButton;
 import onl.tesseract.srp.common.adapter.userside.menu.CustomMenuButtonItems;
 import org.bukkit.inventory.ItemStack;
@@ -35,13 +36,13 @@ public final class MarketMenuIcons {
 
     /** @return l'icône du retour au menu précédent */
     public static ItemStack createBackIcon() {
-        return createCustomButtonIcon(CustomMenuButton.MENU_RETURN_BUTTON, MenuLore.name("Retour"),
-                List.of(MenuLore.action("Clique pour revenir")));
+        return createCustomButtonIcon(CustomMenuButton.MENU_RETURN_BUTTON, Component.text("Retour", NamedTextColor.GOLD),
+                new ItemLoreBuilder().action("Clique pour revenir").get());
     }
 
     /** @return le « i » bleu des menus du projet, avec la description du menu */
     public static ItemStack createInformationIcon(List<Component> lore) {
-        return createCustomButtonIcon(CustomMenuButton.MENU_INFORMATION_BUTTON, MenuLore.name("Informations"), lore);
+        return createCustomButtonIcon(CustomMenuButton.MENU_INFORMATION_BUTTON, Component.text("Informations", NamedTextColor.GOLD), lore);
     }
 
     /**
@@ -51,9 +52,11 @@ public final class MarketMenuIcons {
      */
     public static ItemStack createPageIcon(boolean next, int page, int pageCount) {
         CustomMenuButton button = next ? CustomMenuButton.MENU_RIGHT_ARROW_BUTTON : CustomMenuButton.MENU_LEFT_ARROW_BUTTON;
-        return createCustomButtonIcon(button, MenuLore.name(next ? "Page suivante" : "Page précédente"), List.of(
-                MenuLore.value("Page", (page + 1) + " / " + pageCount, NamedTextColor.WHITE),
-                Component.empty(),
-                MenuLore.action("Clique pour changer de page")));
+        return createCustomButtonIcon(button, Component.text(next ? "Page suivante" : "Page précédente", NamedTextColor.GOLD),
+                new ItemLoreBuilder()
+                        .addField("Page", (page + 1) + " / " + pageCount, NamedTextColor.WHITE)
+                        .newline()
+                        .action("Clique pour changer de page")
+                        .get());
     }
 }
