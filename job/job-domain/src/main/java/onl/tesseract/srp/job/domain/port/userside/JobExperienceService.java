@@ -2,13 +2,15 @@ package onl.tesseract.srp.job.domain.port.userside;
 
 import onl.tesseract.srp.common.domain.model.PlayerId;
 import onl.tesseract.srp.job.domain.model.JobName;
+import onl.tesseract.srp.job.domain.model.progression.JobExperienceProgress;
 import onl.tesseract.srp.job.domain.model.progression.PlayerJobProgression;
 import onl.tesseract.srp.job.domain.model.progression.XPAmount;
 import onl.tesseract.srp.job.domain.port.serverside.ExperienceCurveRepository;
 import onl.tesseract.srp.job.domain.port.serverside.JobPlayerProgressionRepository;
 
 /**
- * Fait gagner de l'XP de métier à un joueur, avec passage de niveau automatique.
+ * Fait gagner de l'XP de métier à un joueur, avec passage de niveau automatique,
+ * et donne où il en est dans la courbe d'XP.
  */
 public class JobExperienceService {
 
@@ -36,5 +38,17 @@ public class JobExperienceService {
         int levelsGained = progression.gainExperience(amount, experienceCurveRepository.getExperienceCurve());
         jobPlayerProgressionRepository.save(playerId, progression);
         return levelsGained;
+    }
+
+    /**
+     * Donne le niveau du joueur dans un métier, son XP et l'XP requise pour le niveau suivant.
+     *
+     * @param playerId le joueur
+     * @param jobName  le métier
+     * @return la progression à afficher
+     */
+    public JobExperienceProgress getExperienceProgress(PlayerId playerId, JobName jobName) {
+        return JobExperienceProgress.of(jobPlayerProgressionRepository.getPlayerJobProgression(playerId, jobName),
+                experienceCurveRepository.getExperienceCurve());
     }
 }
