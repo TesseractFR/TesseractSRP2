@@ -12,13 +12,13 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * Donne accès au catalogue des métiers et à l'index source → métier,
+ * Donne accès au catalogue des métiers et à l'index source → métiers,
  * chargés depuis le dépôt au premier besoin.
  */
 public class JobCatalogService {
 
     private final Map<JobName, Job> jobs = new HashMap<>();
-    private final Map<Source, Job> sourceJobs = new HashMap<>();
+    private final Map<Source, List<Job>> sourceJobs = new HashMap<>();
     private final JobRepository jobRepository;
 
     public JobCatalogService(JobRepository jobRepository) {
@@ -36,14 +36,15 @@ public class JobCatalogService {
     }
 
     /**
-     * Cherche le métier qui exploite une source donnée.
+     * Liste les métiers qui exploitent une source donnée. Une même source peut être partagée
+     * par plusieurs métiers.
      *
      * @param source la source frappée
-     * @return le métier associé, ou vide si aucun métier n'exploite cette source
+     * @return les métiers associés, liste vide si aucun métier n'exploite cette source
      */
-    public Optional<Job> findJobBySource(Source source) {
+    public List<Job> findAllJobsBySource(Source source) {
         loadJobsIfNeeded();
-        return Optional.ofNullable(sourceJobs.get(source));
+        return List.copyOf(sourceJobs.getOrDefault(source, List.of()));
     }
 
     /**
@@ -64,7 +65,8 @@ public class JobCatalogService {
         jobRepository.findAll().forEach(job -> {
             jobs.put(job.jobName(), job);
             if (job.sources() != null && job.sources().value() != null) {
-                job.sources().value().forEach((source, outputs) -> sourceJobs.put(source, job));
+                job.sources().value().forEach((source, outputs) ->
+                        sourceJobs.computeIfAbsent(source, key -> new ArrayList<>()).add(job));
             }
         });
     }

@@ -32,7 +32,8 @@ public class JobHarvestService {
     }
 
     /**
-     * Traite l'exploitation d'une source : chaque sortie du métier fait l'objet d'un tirage
+     * Traite l'exploitation d'une source pour chacun des métiers qui l'exploitent : chacun tire son propre butin
+     * et rapporte son XP dans son métier. Pour un métier, chaque sortie fait l'objet d'un tirage
      * de chance de butin, puis l'objet obtenu reçoit une qualité tirée selon le bonus de qualité.
      * Chaque objet obtenu rapporte son XP fixe, multipliée par le bonus d'XP du joueur sur cet objet.
      * Une source nulle, inconnue ou sans sortie est ignorée.
@@ -44,7 +45,7 @@ public class JobHarvestService {
         if (source == null) {
             return;
         }
-        jobCatalogService.findJobBySource(source).ifPresent(job -> harvest(playerId, source, job));
+        jobCatalogService.findAllJobsBySource(source).forEach(job -> harvest(playerId, source, job));
     }
 
     /**

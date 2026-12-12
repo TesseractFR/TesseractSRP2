@@ -20,7 +20,6 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
@@ -35,10 +34,14 @@ class JobHarvestServiceTest {
 
     private static final PlayerId PLAYER = new PlayerId(UUID.randomUUID());
     private static final JobName MINER = new JobName("mineur");
+    private static final JobName SMITH = new JobName("forgeron");
     private static final Material TITANIUM = new Material("TITANE", new XPAmount(10));
     private static final Material IRON_DUST = new Material("POUSSIERE_DE_FER", new XPAmount(4));
+    private static final Material IRON_SCRAP = new Material("FERRAILLE", new XPAmount(7));
     private static final Source IRON_ORE = new Source(new SourceName("IRON_ORE"), SourceType.BLOCK);
 
+    private Job miner;
+    private JobCatalogService jobCatalogService;
     private JobTalentBonusService jobTalentBonusService;
     private JobRewardPort jobRewardPort;
     private JobExperienceService jobExperienceService;
@@ -46,15 +49,15 @@ class JobHarvestServiceTest {
 
     @BeforeEach
     void setUp() {
-        Job job = Job.builder()
+        miner = Job.builder()
                 .jobName(MINER)
                 .jobDisplayName(new Job.JobDisplayName("Mineur"))
                 .talents(new Talents())
                 .sources(new Sources(Map.of(IRON_ORE, List.of(TITANIUM, IRON_DUST))))
                 .products(new Products(Set.of(TITANIUM, IRON_DUST)))
                 .build();
-        JobCatalogService jobCatalogService = mock(JobCatalogService.class);
-        when(jobCatalogService.findJobBySource(IRON_ORE)).thenReturn(Optional.of(job));
+        jobCatalogService = mock(JobCatalogService.class);
+        when(jobCatalogService.findAllJobsBySource(IRON_ORE)).thenReturn(List.of(miner));
         jobTalentBonusService = mock(JobTalentBonusService.class);
         when(jobTalentBonusService.getBonusValue(eq(MINER), eq(PLAYER), any(), any())).thenReturn(TalentBonusValue.ZERO);
         jobRewardPort = mock(JobRewardPort.class);
@@ -113,6 +116,32 @@ class JobHarvestServiceTest {
 
         // then
         verify(jobExperienceService).gainExperience(PLAYER, MINER, new XPAmount(14));
+    }
+
+    @Test
+    void process_drawsLootOfEachJobSharingTheSource() {
+        // given : le forgeron exploite aussi le minerai de fer
+        Job smith = Job.builder()
+                .jobName(SMITH)
+                .jobDisplayName(new Job.JobDisplayName("Forgeron"))
+                .talents(new Talents())
+                .sources(new Sources(Map.of(IRON_ORE, List.of(IRON_SCRAP))))
+                .products(new Products(Set.of(IRON_SCRAP)))
+                .build();
+        when(jobCatalogService.findAllJobsBySource(IRON_ORE)).thenReturn(List.of(miner, smith));
+        givenBonus(TITANIUM, Bonus.LOOT_CHANCE, 1.0);
+        when(jobTalentBonusService.getBonusValue(eq(SMITH), eq(PLAYER), any(), any())).thenReturn(TalentBonusValue.ZERO);
+        when(jobTalentBonusService.getBonusValue(SMITH, PLAYER, IRON_SCRAP, Bonus.LOOT_CHANCE))
+                .thenReturn(new TalentBonusValue(1.0));
+
+        // when
+        service.process(PLAYER, IRON_ORE);
+
+        // then : chaque métier donne son butin et gagne sa propre XP
+        verify(jobRewardPort).giveItem(PLAYER, TITANIUM, 1, Quality.POOR);
+        verify(jobRewardPort).giveItem(PLAYER, IRON_SCRAP, 1, Quality.POOR);
+        verify(jobExperienceService).gainExperience(PLAYER, MINER, new XPAmount(10));
+        verify(jobExperienceService).gainExperience(PLAYER, SMITH, new XPAmount(7));
     }
 
     @Test
