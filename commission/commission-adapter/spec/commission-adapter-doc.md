@@ -27,9 +27,9 @@ onl.tesseract.srp.commission.adapter
 | Colonne | Type | Remarque |
 |---|---|---|
 | `id` | `Long`, clé auto | |
-| `guild_id` | UUID en texte (36), unique | `null` pour le spawn |
+| `guild_id` | `UUID`, stocké en texte (36), unique | `null` pour le spawn |
 | `board_tier`, `max_harvest_tier`, `max_craft_tier`, `harvest_slots`, `craft_slots`, `money_bonus_level` | entier | |
-| `usage_tax_rate` | décimal | |
+| `usage_tax_percent` | entier | pourcentage, comme `UsageTaxRate` : 25 pour 25 % |
 | `completed_commission_count` | entier | incrémenté par une requête dans la transaction de la livraison |
 
 `CommissionEntity` → table `t_commissions` :
@@ -51,7 +51,7 @@ Les tables sont créées automatiquement. Il n'y a pas de colonne d'état : une 
 ### Mappers
 
 - `CommissionMapper` : `toEntity(draft)` crée une entité sans id ni livraison ; `toDomain(entity)`.
-- `CommissionBoardMapper` : `toNewSpawnBoardEntity(slotsPerType)` et `toNewGuildBoardEntity(guildId, usageTaxRate)` créent les entités de départ, celle d'une guilde avec `CommissionBoardLevels.GUILD_BOARD_START` ; `copyChanges(board, entity)` recopie les niveaux, et la taxe d'un tableau de guilde ; `toSpawnBoard(entity)` et `toGuildBoard(entity)` reconstruisent un tableau typé, et `toDomain(entity)` choisit entre les deux selon que `guild_id` est nul ou non. La colonne `usage_tax_rate` garde un taux décimal (0,25), comme dans les bases existantes : le mapper le convertit en pourcentage entier, ce qui évite une migration.
+- `CommissionBoardMapper` : `toSpawnBoardEntity(slotsPerType)` et `toGuildBoardEntity(guildId, usageTaxRate)` créent les entités de départ, celle d'une guilde avec `CommissionBoardLevels.GUILD_BOARD_START` ; `copyChanges(board, entity)` recopie les niveaux, et la taxe d'un tableau de guilde ; `toSpawnBoard(entity)` et `toGuildBoard(entity)` reconstruisent un tableau typé, et `toDomain(entity)` choisit entre les deux selon que `guild_id` est nul ou non.
 
 ### Requêtes
 

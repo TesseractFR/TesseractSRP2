@@ -8,10 +8,11 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
+import java.util.UUID;
 
 @Repository
 public interface CommissionBoardJpaRepository extends JpaRepository<CommissionBoardEntity, Long> {
-    Optional<CommissionBoardEntity> findByGuildId(String guildId);
+    Optional<CommissionBoardEntity> findByGuildId(UUID guildId);
 
     Optional<CommissionBoardEntity> findByGuildIdIsNull();
 
