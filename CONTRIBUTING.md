@@ -122,7 +122,8 @@ Une méthode commence par un verbe. Le verbe indique le contrat :
 
 | Préfixe | Retour | Contrat |
 | --- | --- | --- |
-| `find…` | `Optional<T>` | Peut ne rien trouver |
+| `find…` + nom au singulier | `Optional<T>` | Peut ne rien trouver |
+| `find…` + nom au pluriel | `List<T>` | Peut renvoyer une liste vide, jamais `null` |
 | `findAll…` | `List<T>` / `Set<T>` | Peut renvoyer une collection vide, jamais `null` |
 | `get…` | `T` | Ne renvoie jamais vide. Lève une exception métier si l'objet manque |
 | `exists…` | `boolean` | Test d'existence |
@@ -134,6 +135,7 @@ Une méthode commence par un verbe. Le verbe indique le contrat :
 Optional<Guild> findByMember(PlayerId memberId);
 Guild getById(GuildId id);                 // lève GuildNotFoundException
 List<Guild> findAllByLevel(int level);
+List<Guild> findGuildsByMember(PlayerId memberId);
 boolean existsByName(String name);
 boolean canInvite(PlayerId inviterId);
 ```
@@ -244,6 +246,6 @@ Lombok est autorisé sans restriction. Les règles des sections précédentes re
 - [ ] Les noms de classes et de méthodes disent ce qu'elles font, sans abréviation.
 - [ ] Les implémentations de ports suivent `<Techno><Port>`, sans `Impl`.
 - [ ] Aucune méthode ne renvoie `null` : `Optional` pour un objet, une collection vide pour une liste.
-- [ ] `find…` renvoie `Optional`, `get…` ne renvoie jamais vide.
+- [ ] `find…` renvoie `Optional` (une `List` si le nom est au pluriel), `get…` ne renvoie jamais vide.
 - [ ] Les nouveaux identifiants et grandeurs métier sont des `record`.
 - [ ] Les nouvelles règles métier sont testées.
