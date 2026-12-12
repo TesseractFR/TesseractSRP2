@@ -8,21 +8,21 @@ Le domaine dépend uniquement de `common-domain`, pour `PlayerId`, `MaterialName
 
 ```
 onl.tesseract.srp.market.domain
-├── model/
+├── model/            PlayerGrade
 │   ├── shop/         Shop, ShopDraft, ShopId, ShopLocation, ShopMode, ShopTerms, ShopTrade, ShopTradeCapacity,
 │   │                 ShopOwner (scellée) : PlayerShopOwner, GuildShopOwner ; GuildId, TerritoryType,
-│   │                 ShopOwnerRank, ShopLimit
+│   │                 GuildRank, ShopLimit
 │   ├── auction/      AuctionListing, AuctionListingDraft, ListingId, ListingQuota, AuctionPurchase,
 │   │                 AuctionTax, AuctionTaxBracket, TaxedSale, RetrievalItem, RetrievalItemId,
 │   │                 AuctionItem (scellée) : CustomItemLot, ContractScroll ; ContractId,
-│   │                 SellerGrade, ListingLimit
+│   │                 ListingLimit
 │   └── exception/    MarketException (scellée) et ses 31 sous-classes
 └── port/
-    ├── serverside/   PlayerMoneyPort, PlayerInventoryPort, CustomItemPort
+    ├── serverside/   PlayerMoneyPort, PlayerInventoryPort, CustomItemPort, PlayerRankPort
     │   ├── shop/     ShopRepository, ShopStockPort, TerritoryPort, GuildBankPort,
-    │   │             GuildShopPermissionPort, ShopOwnerRankPort, ShopLimitConfigPort
+    │   │             GuildShopPermissionPort, GuildRankPort, ShopLimitConfigPort
     │   └── auction/  AuctionListingRepository, RetrievalBoxRepository, AuctionInventoryPort,
-    │                 ContractScrollPort, SellerGradePort, ListingLimitConfigPort,
+    │                 ContractScrollPort, ListingLimitConfigPort,
     │                 AuctionConfigRepository
     └── userside/
         ├── shop/     ShopCreationService, ShopManagementService, ShopTradeService,
@@ -36,7 +36,8 @@ onl.tesseract.srp.market.domain
 flowchart LR
     CRE[ShopCreationService] --> SREPO[ShopRepository]
     CRE --> TER[TerritoryPort]
-    CRE --> RANK[ShopOwnerRankPort]
+    CRE --> PRANK[PlayerRankPort]
+    CRE --> GRANK[GuildRankPort]
     CRE --> LIM[ShopLimitConfigPort]
     MAN[ShopManagementService] --> DIR[ShopDirectoryService]
     MAN --> ACC[ShopAccessService]
@@ -48,7 +49,7 @@ flowchart LR
     LIS[AuctionListingService] --> AREPO[AuctionListingRepository]
     LIS --> INV[AuctionInventoryPort]
     LIS --> SCR[ContractScrollPort]
-    LIS --> GRADE[SellerGradePort]
+    LIS --> PRANK
     LIS --> LLIM[ListingLimitConfigPort]
     PUR[AuctionPurchaseService] --> AREPO
     PUR --> MONEY
@@ -91,9 +92,9 @@ Les value objects sont des `record` validés dans leur constructeur. Un champ `@
 | `AuctionPurchase` | annonce, `TaxedSale`, livraison dans la boîte de retrait | la vente est au prix de l'annonce |
 | `RetrievalItem` | identifiant, propriétaire, objet | non nuls |
 | `ListingQuota` | annonces en cours et limite du grade ; `isReached` | aucun nombre négatif |
-| `SellerGrade` | nom du grade d'un vendeur | nom non blanc |
 | `ListingLimit` | nombre d'annonces autorisées ; `NONE` pour un grade absent de la configuration | pas négatif |
-| `ShopOwnerRank` | nom d'un grade de joueur ou d'un rang de guilde | nom non blanc |
+| `PlayerGrade` | nom du grade d'un joueur, pour ses shops et ses annonces | nom non blanc |
+| `GuildRank` | nom du rang d'une guilde, pour ses shops | nom non blanc |
 | `ShopLimit` | nombre de shops autorisés ; `NONE` pour un grade ou un rang absent de la configuration ; `isAboveThan` | pas négatif |
 
 ### `Shop`
@@ -134,4 +135,4 @@ Chaque port porte sa Javadoc : valeur renvoyée quand rien n'est trouvé, et eff
 
 ## 6. Tests
 
-Chaque règle a un test JUnit 5 + Mockito : un fichier par service, `AuctionModelTest` et `ShopModelTest` pour les validations des value objects, et un fichier par modèle porteur de calculs (`AuctionTaxTest`, `ShopModeTest`, `ShopTermsTest`, `ShopTest`, `ShopTradeCapacityTest`, `ListingQuotaTest`, `ShopLimitTest`, `ShopOwnerRankTest`, `ListingLimitTest`, `SellerGradeTest`).
+Chaque règle a un test JUnit 5 + Mockito : un fichier par service, `AuctionModelTest` et `ShopModelTest` pour les validations des value objects, et un fichier par modèle porteur de calculs (`AuctionTaxTest`, `ShopModeTest`, `ShopTermsTest`, `ShopTest`, `ShopTradeCapacityTest`, `ListingQuotaTest`, `ShopLimitTest`, `PlayerGradeTest`, `GuildRankTest`, `ListingLimitTest`).

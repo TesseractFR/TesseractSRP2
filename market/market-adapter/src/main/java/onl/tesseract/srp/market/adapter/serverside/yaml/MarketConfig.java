@@ -1,8 +1,9 @@
 package onl.tesseract.srp.market.adapter.serverside.yaml;
 
 import lombok.NonNull;
+import onl.tesseract.srp.market.domain.model.PlayerGrade;
+import onl.tesseract.srp.market.domain.model.shop.GuildRank;
 import onl.tesseract.srp.market.domain.model.shop.ShopLimit;
-import onl.tesseract.srp.market.domain.model.shop.ShopOwnerRank;
 
 import java.util.Map;
 
@@ -13,8 +14,8 @@ import java.util.Map;
  * @param shopLimitsByGrade     shops de campement par grade
  * @param shopLimitsByGuildRank shops de guilde par rang de guilde
  */
-public record MarketConfig(@NonNull Map<ShopOwnerRank, ShopLimit> shopLimitsByGrade,
-                           @NonNull Map<ShopOwnerRank, ShopLimit> shopLimitsByGuildRank) {
+public record MarketConfig(@NonNull Map<PlayerGrade, ShopLimit> shopLimitsByGrade,
+                           @NonNull Map<GuildRank, ShopLimit> shopLimitsByGuildRank) {
 
     /** Fige les tables. */
     public MarketConfig {

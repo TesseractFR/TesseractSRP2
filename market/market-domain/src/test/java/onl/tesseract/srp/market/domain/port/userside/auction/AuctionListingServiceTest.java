@@ -5,13 +5,13 @@ import onl.tesseract.srp.common.domain.model.PlayerId;
 import onl.tesseract.srp.common.domain.model.enums.Quality;
 import onl.tesseract.srp.common.domain.model.item.ItemQuantity;
 import onl.tesseract.srp.common.domain.model.item.MaterialName;
+import onl.tesseract.srp.market.domain.model.PlayerGrade;
 import onl.tesseract.srp.market.domain.model.auction.AuctionListingDraft;
 import onl.tesseract.srp.market.domain.model.auction.ContractId;
 import onl.tesseract.srp.market.domain.model.auction.ContractScroll;
 import onl.tesseract.srp.market.domain.model.auction.CustomItemLot;
 import onl.tesseract.srp.market.domain.model.auction.ListingLimit;
 import onl.tesseract.srp.market.domain.model.auction.ListingQuota;
-import onl.tesseract.srp.market.domain.model.auction.SellerGrade;
 import onl.tesseract.srp.market.domain.model.exception.InvalidContractScrollException;
 import onl.tesseract.srp.market.domain.model.exception.InvalidListingPriceException;
 import onl.tesseract.srp.market.domain.model.exception.ListingLimitReachedException;
@@ -19,12 +19,12 @@ import onl.tesseract.srp.market.domain.model.exception.NotEnoughItemsToListExcep
 import onl.tesseract.srp.market.domain.model.exception.NotSellableAtAuctionException;
 import onl.tesseract.srp.market.domain.model.exception.ScrollPriceAboveCapException;
 import onl.tesseract.srp.market.domain.port.serverside.CustomItemPort;
+import onl.tesseract.srp.market.domain.port.serverside.PlayerRankPort;
 import onl.tesseract.srp.market.domain.port.serverside.auction.AuctionConfigRepository;
 import onl.tesseract.srp.market.domain.port.serverside.auction.AuctionInventoryPort;
 import onl.tesseract.srp.market.domain.port.serverside.auction.AuctionListingRepository;
 import onl.tesseract.srp.market.domain.port.serverside.auction.ContractScrollPort;
 import onl.tesseract.srp.market.domain.port.serverside.auction.ListingLimitConfigPort;
-import onl.tesseract.srp.market.domain.port.serverside.auction.SellerGradePort;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -48,7 +48,7 @@ class AuctionListingServiceTest {
 
     private static final Instant NOW = Instant.parse("2026-11-26T12:00:00Z");
     private static final PlayerId SELLER = new PlayerId(UUID.fromString("00000000-0000-0000-0000-000000000001"));
-    private static final SellerGrade SELLER_GRADE = new SellerGrade("Explorateur");
+    private static final PlayerGrade SELLER_GRADE = new PlayerGrade("Explorateur");
     private static final MaterialName TITANIUM = new MaterialName("TITANE");
     private static final CustomItemLot TITANIUM_LOT = new CustomItemLot(TITANIUM, Quality.GOOD, new ItemQuantity(16));
     private static final ContractScroll SCROLL = new ContractScroll(new ContractId(42));
@@ -66,15 +66,15 @@ class AuctionListingServiceTest {
         auctionInventoryPort = mock(AuctionInventoryPort.class);
         customItemPort = mock(CustomItemPort.class);
         contractScrollPort = mock(ContractScrollPort.class);
-        SellerGradePort sellerGradePort = mock(SellerGradePort.class);
+        PlayerRankPort playerRankPort = mock(PlayerRankPort.class);
         listingLimitConfigPort = mock(ListingLimitConfigPort.class);
         AuctionConfigRepository auctionConfigRepository = mock(AuctionConfigRepository.class);
         auctionListingService = new AuctionListingService(auctionListingRepository, auctionInventoryPort,
-                customItemPort, contractScrollPort, sellerGradePort, listingLimitConfigPort, auctionConfigRepository, Clock.fixed(NOW, ZoneOffset.UTC));
+                customItemPort, contractScrollPort, playerRankPort, listingLimitConfigPort, auctionConfigRepository, Clock.fixed(NOW, ZoneOffset.UTC));
 
         when(customItemPort.isCustomMaterial(TITANIUM)).thenReturn(true);
         when(contractScrollPort.findReward(new ContractId(42))).thenReturn(Optional.of(MoneyValue.of(1000)));
-        when(sellerGradePort.getSellerGrade(SELLER)).thenReturn(SELLER_GRADE);
+        when(playerRankPort.getPlayerGrade(SELLER)).thenReturn(SELLER_GRADE);
         when(listingLimitConfigPort.findListingLimit(SELLER_GRADE)).thenReturn(Optional.of(new ListingLimit(3)));
         when(auctionConfigRepository.getListingDuration()).thenReturn(Duration.ofDays(3));
         when(auctionConfigRepository.getScrollMaxPricePercent()).thenReturn(70);

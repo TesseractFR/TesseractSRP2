@@ -3,8 +3,8 @@ package onl.tesseract.srp.market.domain.port.userside.shop;
 import onl.tesseract.srp.common.domain.model.ChunkCoord;
 import onl.tesseract.srp.common.domain.model.PlayerId;
 import onl.tesseract.srp.common.domain.model.item.MaterialName;
-import onl.tesseract.srp.market.domain.model.exception.GuildShopNotAllowedException;
 import onl.tesseract.srp.market.domain.model.exception.CustomItemNotAllowedInShopException;
+import onl.tesseract.srp.market.domain.model.exception.GuildShopNotAllowedException;
 import onl.tesseract.srp.market.domain.model.exception.ShopAlreadyExistsException;
 import onl.tesseract.srp.market.domain.model.exception.ShopInForeignCampementException;
 import onl.tesseract.srp.market.domain.model.exception.ShopInWildernessException;
@@ -20,9 +20,10 @@ import onl.tesseract.srp.market.domain.model.shop.ShopOwner;
 import onl.tesseract.srp.market.domain.model.shop.ShopTerms;
 import onl.tesseract.srp.market.domain.model.shop.TerritoryType;
 import onl.tesseract.srp.market.domain.port.serverside.CustomItemPort;
+import onl.tesseract.srp.market.domain.port.serverside.PlayerRankPort;
+import onl.tesseract.srp.market.domain.port.serverside.shop.GuildRankPort;
 import onl.tesseract.srp.market.domain.port.serverside.shop.GuildShopPermissionPort;
 import onl.tesseract.srp.market.domain.port.serverside.shop.ShopLimitConfigPort;
-import onl.tesseract.srp.market.domain.port.serverside.shop.ShopOwnerRankPort;
 import onl.tesseract.srp.market.domain.port.serverside.shop.ShopRepository;
 import onl.tesseract.srp.market.domain.port.serverside.shop.TerritoryPort;
 
@@ -33,17 +34,19 @@ public class ShopCreationService {
     private final ShopRepository shopRepository;
     private final TerritoryPort territoryPort;
     private final GuildShopPermissionPort guildShopPermissionPort;
-    private final ShopOwnerRankPort shopOwnerRankPort;
+    private final PlayerRankPort playerRankPort;
+    private final GuildRankPort guildRankPort;
     private final ShopLimitConfigPort shopLimitConfigPort;
     private final CustomItemPort customItemPort;
 
     public ShopCreationService(ShopRepository shopRepository, TerritoryPort territoryPort,
-                               GuildShopPermissionPort guildShopPermissionPort, ShopOwnerRankPort shopOwnerRankPort,
-                               ShopLimitConfigPort shopLimitConfigPort, CustomItemPort customItemPort) {
+                               GuildShopPermissionPort guildShopPermissionPort, PlayerRankPort playerRankPort,
+                               GuildRankPort guildRankPort, ShopLimitConfigPort shopLimitConfigPort, CustomItemPort customItemPort) {
         this.shopRepository = shopRepository;
         this.territoryPort = territoryPort;
         this.guildShopPermissionPort = guildShopPermissionPort;
-        this.shopOwnerRankPort = shopOwnerRankPort;
+        this.playerRankPort = playerRankPort;
+        this.guildRankPort = guildRankPort;
         this.shopLimitConfigPort = shopLimitConfigPort;
         this.customItemPort = customItemPort;
     }
@@ -83,8 +86,8 @@ public class ShopCreationService {
     private ShopLimit getShopLimit(ShopOwner owner) {
         Optional<ShopLimit> shopLimit = switch (owner) {
             case PlayerShopOwner(PlayerId ownerPlayer) ->
-                    shopLimitConfigPort.findPlayerShopLimit(shopOwnerRankPort.getPlayerGrade(ownerPlayer));
-            case GuildShopOwner(GuildId guildId) -> shopLimitConfigPort.findGuildShopLimit(shopOwnerRankPort.getGuildRank(guildId));
+                    shopLimitConfigPort.findPlayerShopLimit(playerRankPort.getPlayerGrade(ownerPlayer));
+            case GuildShopOwner(GuildId guildId) -> shopLimitConfigPort.findGuildShopLimit(guildRankPort.getGuildRank(guildId));
         };
         return shopLimit.orElse(ShopLimit.NONE);
     }
