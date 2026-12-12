@@ -1,36 +1,160 @@
 name: mineur
 display-name: "Mineur"
 talents:
-  MINEUR_TITANE_LOOT_CHANCE_1:
-    maxLevel: 5
-    bonus: LOOT_CHANCE
-    parents : [MINEUR_TITANE_UNLOCK]
-    values: [0.01, 0.02, 0.03, 0.04, 0.05]
-    item: TITANE
-    prices: [1,2,3,4,5]
-  MINEUR_TITANE_QUALITY_1:
-    maxLevel: 5
-    bonus: QUALITY
-    parents : [MINEUR_TITANE_UNLOCK]
-    values: [0.01, 0.02, 0.03, 0.04, 0.05]
-    prices: [1,2,3,4,5]
-    item: TITANE
-  MINEUR_TITANE_MONEY_1:
-    maxLevel: 5
-    bonus: MONEY
-    parents : [MINEUR_TITANE_UNLOCK]
-    values: [0.01, 0.02, 0.03, 0.04, 0.05]
-    prices: [1,2,3,4,5]
-    item: TITANE
-  MINEUR_TITANE_UNLOCK:
+  MINEUR_LINGOT_ETAIN_BRUT_UNLOCK:
     maxLevel: 1
     bonus: LOOT_CHANCE
-    parents : []
+    parents: []
     values: [0.025]
     prices: [1]
-    item: TITANE
+    item: LINGOT_ETAIN_BRUT
+  MINEUR_LINGOT_ETAIN_BRUT_LOOT_CHANCE_1:
+    maxLevel: 5
+    bonus: LOOT_CHANCE
+    parents: [MINEUR_LINGOT_ETAIN_BRUT_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: LINGOT_ETAIN_BRUT
+  MINEUR_LINGOT_ETAIN_BRUT_QUALITY_1:
+    maxLevel: 5
+    bonus: QUALITY
+    parents: [MINEUR_LINGOT_ETAIN_BRUT_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: LINGOT_ETAIN_BRUT
+  MINEUR_LINGOT_ETAIN_BRUT_XP_1:
+    maxLevel: 5
+    bonus: XP
+    parents: [MINEUR_LINGOT_ETAIN_BRUT_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: LINGOT_ETAIN_BRUT
+  MINEUR_LINGOT_ETAIN_BRUT_MONEY_1:
+    maxLevel: 5
+    bonus: MONEY
+    parents: [MINEUR_LINGOT_ETAIN_BRUT_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: LINGOT_ETAIN_BRUT
+  MINEUR_NODULE_SILICEUX_UNLOCK:
+    maxLevel: 1
+    bonus: LOOT_CHANCE
+    parents: []
+    values: [0.025]
+    prices: [1]
+    item: NODULE_SILICEUX
+  MINEUR_NODULE_SILICEUX_LOOT_CHANCE_1:
+    maxLevel: 5
+    bonus: LOOT_CHANCE
+    parents: [MINEUR_NODULE_SILICEUX_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: NODULE_SILICEUX
+  MINEUR_NODULE_SILICEUX_QUALITY_1:
+    maxLevel: 5
+    bonus: QUALITY
+    parents: [MINEUR_NODULE_SILICEUX_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: NODULE_SILICEUX
+  MINEUR_NODULE_SILICEUX_XP_1:
+    maxLevel: 5
+    bonus: XP
+    parents: [MINEUR_NODULE_SILICEUX_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: NODULE_SILICEUX
+  MINEUR_NODULE_SILICEUX_MONEY_1:
+    maxLevel: 5
+    bonus: MONEY
+    parents: [MINEUR_NODULE_SILICEUX_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: NODULE_SILICEUX
+  MINEUR_PAILLETTE_OR_BRUTE_UNLOCK:
+    maxLevel: 1
+    bonus: LOOT_CHANCE
+    parents: []
+    values: [0.025]
+    prices: [1]
+    item: PAILLETTE_OR_BRUTE
+  MINEUR_PAILLETTE_OR_BRUTE_LOOT_CHANCE_1:
+    maxLevel: 5
+    bonus: LOOT_CHANCE
+    parents: [MINEUR_PAILLETTE_OR_BRUTE_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: PAILLETTE_OR_BRUTE
+  MINEUR_PAILLETTE_OR_BRUTE_QUALITY_1:
+    maxLevel: 5
+    bonus: QUALITY
+    parents: [MINEUR_PAILLETTE_OR_BRUTE_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: PAILLETTE_OR_BRUTE
+  MINEUR_PAILLETTE_OR_BRUTE_XP_1:
+    maxLevel: 5
+    bonus: XP
+    parents: [MINEUR_PAILLETTE_OR_BRUTE_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: PAILLETTE_OR_BRUTE
+  MINEUR_PAILLETTE_OR_BRUTE_MONEY_1:
+    maxLevel: 5
+    bonus: MONEY
+    parents: [MINEUR_PAILLETTE_OR_BRUTE_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: PAILLETTE_OR_BRUTE
+  MINEUR_POUSSIERE_DE_FER_UNLOCK:
+    maxLevel: 1
+    bonus: LOOT_CHANCE
+    parents: []
+    values: [0.025]
+    prices: [1]
+    item: POUSSIERE_DE_FER
+  MINEUR_POUSSIERE_DE_FER_LOOT_CHANCE_1:
+    maxLevel: 5
+    bonus: LOOT_CHANCE
+    parents: [MINEUR_POUSSIERE_DE_FER_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: POUSSIERE_DE_FER
+  MINEUR_POUSSIERE_DE_FER_QUALITY_1:
+    maxLevel: 5
+    bonus: QUALITY
+    parents: [MINEUR_POUSSIERE_DE_FER_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: POUSSIERE_DE_FER
+  MINEUR_POUSSIERE_DE_FER_XP_1:
+    maxLevel: 5
+    bonus: XP
+    parents: [MINEUR_POUSSIERE_DE_FER_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: POUSSIERE_DE_FER
+  MINEUR_POUSSIERE_DE_FER_MONEY_1:
+    maxLevel: 5
+    bonus: MONEY
+    parents: [MINEUR_POUSSIERE_DE_FER_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: POUSSIERE_DE_FER
 items:
-  TITANE:
+  LINGOT_ETAIN_BRUT:
     xp: 5
     sources:
-      BLOCK: [IRON_ORE]
+      BLOCK: [COPPER_ORE, DEEPSLATE_COPPER_ORE]
+  NODULE_SILICEUX:
+    xp: 5
+    sources:
+      BLOCK: [COAL_ORE, DEEPSLATE_COAL_ORE]
+  PAILLETTE_OR_BRUTE:
+    xp: 5
+    sources:
+      BLOCK: [GOLD_ORE, DEEPSLATE_GOLD_ORE]
+  POUSSIERE_DE_FER:
+    xp: 5
+    sources:
+      BLOCK: [IRON_ORE, DEEPSLATE_IRON_ORE]

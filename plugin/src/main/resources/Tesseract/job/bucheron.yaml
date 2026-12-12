@@ -1,0 +1,160 @@
+name: bucheron
+display-name: "Bûcheron"
+talents:
+  BUCHERON_COPEAUX_RESISTANTS_UNLOCK:
+    maxLevel: 1
+    bonus: LOOT_CHANCE
+    parents: []
+    values: [0.025]
+    prices: [1]
+    item: COPEAUX_RESISTANTS
+  BUCHERON_COPEAUX_RESISTANTS_LOOT_CHANCE_1:
+    maxLevel: 5
+    bonus: LOOT_CHANCE
+    parents: [BUCHERON_COPEAUX_RESISTANTS_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: COPEAUX_RESISTANTS
+  BUCHERON_COPEAUX_RESISTANTS_QUALITY_1:
+    maxLevel: 5
+    bonus: QUALITY
+    parents: [BUCHERON_COPEAUX_RESISTANTS_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: COPEAUX_RESISTANTS
+  BUCHERON_COPEAUX_RESISTANTS_XP_1:
+    maxLevel: 5
+    bonus: XP
+    parents: [BUCHERON_COPEAUX_RESISTANTS_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: COPEAUX_RESISTANTS
+  BUCHERON_COPEAUX_RESISTANTS_MONEY_1:
+    maxLevel: 5
+    bonus: MONEY
+    parents: [BUCHERON_COPEAUX_RESISTANTS_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: COPEAUX_RESISTANTS
+  BUCHERON_MOUSSE_ECORCE_UNLOCK:
+    maxLevel: 1
+    bonus: LOOT_CHANCE
+    parents: []
+    values: [0.025]
+    prices: [1]
+    item: MOUSSE_ECORCE
+  BUCHERON_MOUSSE_ECORCE_LOOT_CHANCE_1:
+    maxLevel: 5
+    bonus: LOOT_CHANCE
+    parents: [BUCHERON_MOUSSE_ECORCE_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: MOUSSE_ECORCE
+  BUCHERON_MOUSSE_ECORCE_QUALITY_1:
+    maxLevel: 5
+    bonus: QUALITY
+    parents: [BUCHERON_MOUSSE_ECORCE_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: MOUSSE_ECORCE
+  BUCHERON_MOUSSE_ECORCE_XP_1:
+    maxLevel: 5
+    bonus: XP
+    parents: [BUCHERON_MOUSSE_ECORCE_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: MOUSSE_ECORCE
+  BUCHERON_MOUSSE_ECORCE_MONEY_1:
+    maxLevel: 5
+    bonus: MONEY
+    parents: [BUCHERON_MOUSSE_ECORCE_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: MOUSSE_ECORCE
+  BUCHERON_RONDIN_SOLIDE_UNLOCK:
+    maxLevel: 1
+    bonus: LOOT_CHANCE
+    parents: []
+    values: [0.025]
+    prices: [1]
+    item: RONDIN_SOLIDE
+  BUCHERON_RONDIN_SOLIDE_LOOT_CHANCE_1:
+    maxLevel: 5
+    bonus: LOOT_CHANCE
+    parents: [BUCHERON_RONDIN_SOLIDE_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: RONDIN_SOLIDE
+  BUCHERON_RONDIN_SOLIDE_QUALITY_1:
+    maxLevel: 5
+    bonus: QUALITY
+    parents: [BUCHERON_RONDIN_SOLIDE_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: RONDIN_SOLIDE
+  BUCHERON_RONDIN_SOLIDE_XP_1:
+    maxLevel: 5
+    bonus: XP
+    parents: [BUCHERON_RONDIN_SOLIDE_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: RONDIN_SOLIDE
+  BUCHERON_RONDIN_SOLIDE_MONEY_1:
+    maxLevel: 5
+    bonus: MONEY
+    parents: [BUCHERON_RONDIN_SOLIDE_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: RONDIN_SOLIDE
+  BUCHERON_SEVE_COMMUNE_UNLOCK:
+    maxLevel: 1
+    bonus: LOOT_CHANCE
+    parents: []
+    values: [0.025]
+    prices: [1]
+    item: SEVE_COMMUNE
+  BUCHERON_SEVE_COMMUNE_LOOT_CHANCE_1:
+    maxLevel: 5
+    bonus: LOOT_CHANCE
+    parents: [BUCHERON_SEVE_COMMUNE_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: SEVE_COMMUNE
+  BUCHERON_SEVE_COMMUNE_QUALITY_1:
+    maxLevel: 5
+    bonus: QUALITY
+    parents: [BUCHERON_SEVE_COMMUNE_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: SEVE_COMMUNE
+  BUCHERON_SEVE_COMMUNE_XP_1:
+    maxLevel: 5
+    bonus: XP
+    parents: [BUCHERON_SEVE_COMMUNE_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: SEVE_COMMUNE
+  BUCHERON_SEVE_COMMUNE_MONEY_1:
+    maxLevel: 5
+    bonus: MONEY
+    parents: [BUCHERON_SEVE_COMMUNE_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: SEVE_COMMUNE
+items:
+  COPEAUX_RESISTANTS:
+    xp: 5
+    sources:
+      BLOCK: [BIRCH_LOG, JUNGLE_LOG, ACACIA_LOG]
+  MOUSSE_ECORCE:
+    xp: 5
+    sources:
+      BLOCK: [DARK_OAK_LOG, MANGROVE_LOG, CHERRY_LOG]
+  RONDIN_SOLIDE:
+    xp: 5
+    sources:
+      BLOCK: [OAK_LOG, SPRUCE_LOG]
+  SEVE_COMMUNE:
+    xp: 5
+    sources:
+      BLOCK: [SPRUCE_LOG, JUNGLE_LOG, BIRCH_LOG]

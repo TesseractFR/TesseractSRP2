@@ -1,0 +1,160 @@
+name: herboriste
+display-name: "Herboriste"
+talents:
+  HERBORISTE_FEUILLAGE_DENSE_UNLOCK:
+    maxLevel: 1
+    bonus: LOOT_CHANCE
+    parents: []
+    values: [0.025]
+    prices: [1]
+    item: FEUILLAGE_DENSE
+  HERBORISTE_FEUILLAGE_DENSE_LOOT_CHANCE_1:
+    maxLevel: 5
+    bonus: LOOT_CHANCE
+    parents: [HERBORISTE_FEUILLAGE_DENSE_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: FEUILLAGE_DENSE
+  HERBORISTE_FEUILLAGE_DENSE_QUALITY_1:
+    maxLevel: 5
+    bonus: QUALITY
+    parents: [HERBORISTE_FEUILLAGE_DENSE_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: FEUILLAGE_DENSE
+  HERBORISTE_FEUILLAGE_DENSE_XP_1:
+    maxLevel: 5
+    bonus: XP
+    parents: [HERBORISTE_FEUILLAGE_DENSE_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: FEUILLAGE_DENSE
+  HERBORISTE_FEUILLAGE_DENSE_MONEY_1:
+    maxLevel: 5
+    bonus: MONEY
+    parents: [HERBORISTE_FEUILLAGE_DENSE_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: FEUILLAGE_DENSE
+  HERBORISTE_FLEUR_RARE_UNLOCK:
+    maxLevel: 1
+    bonus: LOOT_CHANCE
+    parents: []
+    values: [0.025]
+    prices: [1]
+    item: FLEUR_RARE
+  HERBORISTE_FLEUR_RARE_LOOT_CHANCE_1:
+    maxLevel: 5
+    bonus: LOOT_CHANCE
+    parents: [HERBORISTE_FLEUR_RARE_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: FLEUR_RARE
+  HERBORISTE_FLEUR_RARE_QUALITY_1:
+    maxLevel: 5
+    bonus: QUALITY
+    parents: [HERBORISTE_FLEUR_RARE_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: FLEUR_RARE
+  HERBORISTE_FLEUR_RARE_XP_1:
+    maxLevel: 5
+    bonus: XP
+    parents: [HERBORISTE_FLEUR_RARE_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: FLEUR_RARE
+  HERBORISTE_FLEUR_RARE_MONEY_1:
+    maxLevel: 5
+    bonus: MONEY
+    parents: [HERBORISTE_FLEUR_RARE_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: FLEUR_RARE
+  HERBORISTE_HERBE_MEDICINALE_UNLOCK:
+    maxLevel: 1
+    bonus: LOOT_CHANCE
+    parents: []
+    values: [0.025]
+    prices: [1]
+    item: HERBE_MEDICINALE
+  HERBORISTE_HERBE_MEDICINALE_LOOT_CHANCE_1:
+    maxLevel: 5
+    bonus: LOOT_CHANCE
+    parents: [HERBORISTE_HERBE_MEDICINALE_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: HERBE_MEDICINALE
+  HERBORISTE_HERBE_MEDICINALE_QUALITY_1:
+    maxLevel: 5
+    bonus: QUALITY
+    parents: [HERBORISTE_HERBE_MEDICINALE_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: HERBE_MEDICINALE
+  HERBORISTE_HERBE_MEDICINALE_XP_1:
+    maxLevel: 5
+    bonus: XP
+    parents: [HERBORISTE_HERBE_MEDICINALE_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: HERBE_MEDICINALE
+  HERBORISTE_HERBE_MEDICINALE_MONEY_1:
+    maxLevel: 5
+    bonus: MONEY
+    parents: [HERBORISTE_HERBE_MEDICINALE_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: HERBE_MEDICINALE
+  HERBORISTE_POUSSIERE_FONGIQUE_UNLOCK:
+    maxLevel: 1
+    bonus: LOOT_CHANCE
+    parents: []
+    values: [0.025]
+    prices: [1]
+    item: POUSSIERE_FONGIQUE
+  HERBORISTE_POUSSIERE_FONGIQUE_LOOT_CHANCE_1:
+    maxLevel: 5
+    bonus: LOOT_CHANCE
+    parents: [HERBORISTE_POUSSIERE_FONGIQUE_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: POUSSIERE_FONGIQUE
+  HERBORISTE_POUSSIERE_FONGIQUE_QUALITY_1:
+    maxLevel: 5
+    bonus: QUALITY
+    parents: [HERBORISTE_POUSSIERE_FONGIQUE_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: POUSSIERE_FONGIQUE
+  HERBORISTE_POUSSIERE_FONGIQUE_XP_1:
+    maxLevel: 5
+    bonus: XP
+    parents: [HERBORISTE_POUSSIERE_FONGIQUE_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: POUSSIERE_FONGIQUE
+  HERBORISTE_POUSSIERE_FONGIQUE_MONEY_1:
+    maxLevel: 5
+    bonus: MONEY
+    parents: [HERBORISTE_POUSSIERE_FONGIQUE_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: POUSSIERE_FONGIQUE
+items:
+  FEUILLAGE_DENSE:
+    xp: 5
+    sources:
+      BLOCK: [OAK_LEAVES, BIRCH_LEAVES, SPRUCE_LEAVES, JUNGLE_LEAVES]
+  FLEUR_RARE:
+    xp: 5
+    sources:
+      BLOCK: [POPPY, DANDELION, CORNFLOWER, OXEYE_DAISY, AZURE_BLUET]
+  HERBE_MEDICINALE:
+    xp: 5
+    sources:
+      BLOCK: [SHORT_GRASS, TALL_GRASS, FERN]
+  POUSSIERE_FONGIQUE:
+    xp: 5
+    sources:
+      BLOCK: [RED_MUSHROOM, BROWN_MUSHROOM]

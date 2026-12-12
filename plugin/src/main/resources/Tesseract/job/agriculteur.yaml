@@ -1,0 +1,160 @@
+name: agriculteur
+display-name: "Agriculteur"
+talents:
+  AGRICULTEUR_BLE_DORE_UNLOCK:
+    maxLevel: 1
+    bonus: LOOT_CHANCE
+    parents: []
+    values: [0.025]
+    prices: [1]
+    item: BLE_DORE
+  AGRICULTEUR_BLE_DORE_LOOT_CHANCE_1:
+    maxLevel: 5
+    bonus: LOOT_CHANCE
+    parents: [AGRICULTEUR_BLE_DORE_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: BLE_DORE
+  AGRICULTEUR_BLE_DORE_QUALITY_1:
+    maxLevel: 5
+    bonus: QUALITY
+    parents: [AGRICULTEUR_BLE_DORE_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: BLE_DORE
+  AGRICULTEUR_BLE_DORE_XP_1:
+    maxLevel: 5
+    bonus: XP
+    parents: [AGRICULTEUR_BLE_DORE_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: BLE_DORE
+  AGRICULTEUR_BLE_DORE_MONEY_1:
+    maxLevel: 5
+    bonus: MONEY
+    parents: [AGRICULTEUR_BLE_DORE_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: BLE_DORE
+  AGRICULTEUR_FANES_COMMUNES_UNLOCK:
+    maxLevel: 1
+    bonus: LOOT_CHANCE
+    parents: []
+    values: [0.025]
+    prices: [1]
+    item: FANES_COMMUNES
+  AGRICULTEUR_FANES_COMMUNES_LOOT_CHANCE_1:
+    maxLevel: 5
+    bonus: LOOT_CHANCE
+    parents: [AGRICULTEUR_FANES_COMMUNES_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: FANES_COMMUNES
+  AGRICULTEUR_FANES_COMMUNES_QUALITY_1:
+    maxLevel: 5
+    bonus: QUALITY
+    parents: [AGRICULTEUR_FANES_COMMUNES_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: FANES_COMMUNES
+  AGRICULTEUR_FANES_COMMUNES_XP_1:
+    maxLevel: 5
+    bonus: XP
+    parents: [AGRICULTEUR_FANES_COMMUNES_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: FANES_COMMUNES
+  AGRICULTEUR_FANES_COMMUNES_MONEY_1:
+    maxLevel: 5
+    bonus: MONEY
+    parents: [AGRICULTEUR_FANES_COMMUNES_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: FANES_COMMUNES
+  AGRICULTEUR_LAINE_FINE_UNLOCK:
+    maxLevel: 1
+    bonus: LOOT_CHANCE
+    parents: []
+    values: [0.025]
+    prices: [1]
+    item: LAINE_FINE
+  AGRICULTEUR_LAINE_FINE_LOOT_CHANCE_1:
+    maxLevel: 5
+    bonus: LOOT_CHANCE
+    parents: [AGRICULTEUR_LAINE_FINE_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: LAINE_FINE
+  AGRICULTEUR_LAINE_FINE_QUALITY_1:
+    maxLevel: 5
+    bonus: QUALITY
+    parents: [AGRICULTEUR_LAINE_FINE_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: LAINE_FINE
+  AGRICULTEUR_LAINE_FINE_XP_1:
+    maxLevel: 5
+    bonus: XP
+    parents: [AGRICULTEUR_LAINE_FINE_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: LAINE_FINE
+  AGRICULTEUR_LAINE_FINE_MONEY_1:
+    maxLevel: 5
+    bonus: MONEY
+    parents: [AGRICULTEUR_LAINE_FINE_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: LAINE_FINE
+  AGRICULTEUR_LAIT_ENRICHI_UNLOCK:
+    maxLevel: 1
+    bonus: LOOT_CHANCE
+    parents: []
+    values: [0.025]
+    prices: [1]
+    item: LAIT_ENRICHI
+  AGRICULTEUR_LAIT_ENRICHI_LOOT_CHANCE_1:
+    maxLevel: 5
+    bonus: LOOT_CHANCE
+    parents: [AGRICULTEUR_LAIT_ENRICHI_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: LAIT_ENRICHI
+  AGRICULTEUR_LAIT_ENRICHI_QUALITY_1:
+    maxLevel: 5
+    bonus: QUALITY
+    parents: [AGRICULTEUR_LAIT_ENRICHI_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: LAIT_ENRICHI
+  AGRICULTEUR_LAIT_ENRICHI_XP_1:
+    maxLevel: 5
+    bonus: XP
+    parents: [AGRICULTEUR_LAIT_ENRICHI_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: LAIT_ENRICHI
+  AGRICULTEUR_LAIT_ENRICHI_MONEY_1:
+    maxLevel: 5
+    bonus: MONEY
+    parents: [AGRICULTEUR_LAIT_ENRICHI_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: LAIT_ENRICHI
+items:
+  BLE_DORE:
+    xp: 5
+    sources:
+      BLOCK: [WHEAT]
+  FANES_COMMUNES:
+    xp: 5
+    sources:
+      BLOCK: [CARROTS, POTATOES, BEETROOTS]
+  LAINE_FINE:
+    xp: 5
+    sources:
+      ENTITY: [SHEEP]
+  LAIT_ENRICHI:
+    xp: 5
+    sources:
+      ENTITY: [COW]

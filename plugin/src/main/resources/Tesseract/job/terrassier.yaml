@@ -1,0 +1,160 @@
+name: terrassier
+display-name: "Terrassier"
+talents:
+  TERRASSIER_CROUTE_DE_SABLE_UNLOCK:
+    maxLevel: 1
+    bonus: LOOT_CHANCE
+    parents: []
+    values: [0.025]
+    prices: [1]
+    item: CROUTE_DE_SABLE
+  TERRASSIER_CROUTE_DE_SABLE_LOOT_CHANCE_1:
+    maxLevel: 5
+    bonus: LOOT_CHANCE
+    parents: [TERRASSIER_CROUTE_DE_SABLE_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: CROUTE_DE_SABLE
+  TERRASSIER_CROUTE_DE_SABLE_QUALITY_1:
+    maxLevel: 5
+    bonus: QUALITY
+    parents: [TERRASSIER_CROUTE_DE_SABLE_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: CROUTE_DE_SABLE
+  TERRASSIER_CROUTE_DE_SABLE_XP_1:
+    maxLevel: 5
+    bonus: XP
+    parents: [TERRASSIER_CROUTE_DE_SABLE_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: CROUTE_DE_SABLE
+  TERRASSIER_CROUTE_DE_SABLE_MONEY_1:
+    maxLevel: 5
+    bonus: MONEY
+    parents: [TERRASSIER_CROUTE_DE_SABLE_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: CROUTE_DE_SABLE
+  TERRASSIER_GRAVIER_BRUT_UNLOCK:
+    maxLevel: 1
+    bonus: LOOT_CHANCE
+    parents: []
+    values: [0.025]
+    prices: [1]
+    item: GRAVIER_BRUT
+  TERRASSIER_GRAVIER_BRUT_LOOT_CHANCE_1:
+    maxLevel: 5
+    bonus: LOOT_CHANCE
+    parents: [TERRASSIER_GRAVIER_BRUT_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: GRAVIER_BRUT
+  TERRASSIER_GRAVIER_BRUT_QUALITY_1:
+    maxLevel: 5
+    bonus: QUALITY
+    parents: [TERRASSIER_GRAVIER_BRUT_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: GRAVIER_BRUT
+  TERRASSIER_GRAVIER_BRUT_XP_1:
+    maxLevel: 5
+    bonus: XP
+    parents: [TERRASSIER_GRAVIER_BRUT_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: GRAVIER_BRUT
+  TERRASSIER_GRAVIER_BRUT_MONEY_1:
+    maxLevel: 5
+    bonus: MONEY
+    parents: [TERRASSIER_GRAVIER_BRUT_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: GRAVIER_BRUT
+  TERRASSIER_PIERRE_MARBREE_UNLOCK:
+    maxLevel: 1
+    bonus: LOOT_CHANCE
+    parents: []
+    values: [0.025]
+    prices: [1]
+    item: PIERRE_MARBREE
+  TERRASSIER_PIERRE_MARBREE_LOOT_CHANCE_1:
+    maxLevel: 5
+    bonus: LOOT_CHANCE
+    parents: [TERRASSIER_PIERRE_MARBREE_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: PIERRE_MARBREE
+  TERRASSIER_PIERRE_MARBREE_QUALITY_1:
+    maxLevel: 5
+    bonus: QUALITY
+    parents: [TERRASSIER_PIERRE_MARBREE_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: PIERRE_MARBREE
+  TERRASSIER_PIERRE_MARBREE_XP_1:
+    maxLevel: 5
+    bonus: XP
+    parents: [TERRASSIER_PIERRE_MARBREE_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: PIERRE_MARBREE
+  TERRASSIER_PIERRE_MARBREE_MONEY_1:
+    maxLevel: 5
+    bonus: MONEY
+    parents: [TERRASSIER_PIERRE_MARBREE_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: PIERRE_MARBREE
+  TERRASSIER_TERRE_FERTILE_UNLOCK:
+    maxLevel: 1
+    bonus: LOOT_CHANCE
+    parents: []
+    values: [0.025]
+    prices: [1]
+    item: TERRE_FERTILE
+  TERRASSIER_TERRE_FERTILE_LOOT_CHANCE_1:
+    maxLevel: 5
+    bonus: LOOT_CHANCE
+    parents: [TERRASSIER_TERRE_FERTILE_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: TERRE_FERTILE
+  TERRASSIER_TERRE_FERTILE_QUALITY_1:
+    maxLevel: 5
+    bonus: QUALITY
+    parents: [TERRASSIER_TERRE_FERTILE_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: TERRE_FERTILE
+  TERRASSIER_TERRE_FERTILE_XP_1:
+    maxLevel: 5
+    bonus: XP
+    parents: [TERRASSIER_TERRE_FERTILE_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: TERRE_FERTILE
+  TERRASSIER_TERRE_FERTILE_MONEY_1:
+    maxLevel: 5
+    bonus: MONEY
+    parents: [TERRASSIER_TERRE_FERTILE_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: TERRE_FERTILE
+items:
+  CROUTE_DE_SABLE:
+    xp: 5
+    sources:
+      BLOCK: [SAND, RED_SAND]
+  GRAVIER_BRUT:
+    xp: 5
+    sources:
+      BLOCK: [GRAVEL]
+  PIERRE_MARBREE:
+    xp: 5
+    sources:
+      BLOCK: [DIORITE, GRANITE, ANDESITE]
+  TERRE_FERTILE:
+    xp: 5
+    sources:
+      BLOCK: [DIRT, GRASS_BLOCK, COARSE_DIRT]

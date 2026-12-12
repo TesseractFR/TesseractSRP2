@@ -1,0 +1,160 @@
+name: pecheur
+display-name: "Pêcheur"
+talents:
+  PECHEUR_ALGUE_PURIFIANTE_UNLOCK:
+    maxLevel: 1
+    bonus: LOOT_CHANCE
+    parents: []
+    values: [0.025]
+    prices: [1]
+    item: ALGUE_PURIFIANTE
+  PECHEUR_ALGUE_PURIFIANTE_LOOT_CHANCE_1:
+    maxLevel: 5
+    bonus: LOOT_CHANCE
+    parents: [PECHEUR_ALGUE_PURIFIANTE_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: ALGUE_PURIFIANTE
+  PECHEUR_ALGUE_PURIFIANTE_QUALITY_1:
+    maxLevel: 5
+    bonus: QUALITY
+    parents: [PECHEUR_ALGUE_PURIFIANTE_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: ALGUE_PURIFIANTE
+  PECHEUR_ALGUE_PURIFIANTE_XP_1:
+    maxLevel: 5
+    bonus: XP
+    parents: [PECHEUR_ALGUE_PURIFIANTE_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: ALGUE_PURIFIANTE
+  PECHEUR_ALGUE_PURIFIANTE_MONEY_1:
+    maxLevel: 5
+    bonus: MONEY
+    parents: [PECHEUR_ALGUE_PURIFIANTE_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: ALGUE_PURIFIANTE
+  PECHEUR_ECAILLE_TERNIE_UNLOCK:
+    maxLevel: 1
+    bonus: LOOT_CHANCE
+    parents: []
+    values: [0.025]
+    prices: [1]
+    item: ECAILLE_TERNIE
+  PECHEUR_ECAILLE_TERNIE_LOOT_CHANCE_1:
+    maxLevel: 5
+    bonus: LOOT_CHANCE
+    parents: [PECHEUR_ECAILLE_TERNIE_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: ECAILLE_TERNIE
+  PECHEUR_ECAILLE_TERNIE_QUALITY_1:
+    maxLevel: 5
+    bonus: QUALITY
+    parents: [PECHEUR_ECAILLE_TERNIE_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: ECAILLE_TERNIE
+  PECHEUR_ECAILLE_TERNIE_XP_1:
+    maxLevel: 5
+    bonus: XP
+    parents: [PECHEUR_ECAILLE_TERNIE_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: ECAILLE_TERNIE
+  PECHEUR_ECAILLE_TERNIE_MONEY_1:
+    maxLevel: 5
+    bonus: MONEY
+    parents: [PECHEUR_ECAILLE_TERNIE_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: ECAILLE_TERNIE
+  PECHEUR_POISSON_ARGENTE_UNLOCK:
+    maxLevel: 1
+    bonus: LOOT_CHANCE
+    parents: []
+    values: [0.025]
+    prices: [1]
+    item: POISSON_ARGENTE
+  PECHEUR_POISSON_ARGENTE_LOOT_CHANCE_1:
+    maxLevel: 5
+    bonus: LOOT_CHANCE
+    parents: [PECHEUR_POISSON_ARGENTE_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: POISSON_ARGENTE
+  PECHEUR_POISSON_ARGENTE_QUALITY_1:
+    maxLevel: 5
+    bonus: QUALITY
+    parents: [PECHEUR_POISSON_ARGENTE_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: POISSON_ARGENTE
+  PECHEUR_POISSON_ARGENTE_XP_1:
+    maxLevel: 5
+    bonus: XP
+    parents: [PECHEUR_POISSON_ARGENTE_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: POISSON_ARGENTE
+  PECHEUR_POISSON_ARGENTE_MONEY_1:
+    maxLevel: 5
+    bonus: MONEY
+    parents: [PECHEUR_POISSON_ARGENTE_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: POISSON_ARGENTE
+  PECHEUR_TENTACULE_SECHE_UNLOCK:
+    maxLevel: 1
+    bonus: LOOT_CHANCE
+    parents: []
+    values: [0.025]
+    prices: [1]
+    item: TENTACULE_SECHE
+  PECHEUR_TENTACULE_SECHE_LOOT_CHANCE_1:
+    maxLevel: 5
+    bonus: LOOT_CHANCE
+    parents: [PECHEUR_TENTACULE_SECHE_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: TENTACULE_SECHE
+  PECHEUR_TENTACULE_SECHE_QUALITY_1:
+    maxLevel: 5
+    bonus: QUALITY
+    parents: [PECHEUR_TENTACULE_SECHE_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: TENTACULE_SECHE
+  PECHEUR_TENTACULE_SECHE_XP_1:
+    maxLevel: 5
+    bonus: XP
+    parents: [PECHEUR_TENTACULE_SECHE_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: TENTACULE_SECHE
+  PECHEUR_TENTACULE_SECHE_MONEY_1:
+    maxLevel: 5
+    bonus: MONEY
+    parents: [PECHEUR_TENTACULE_SECHE_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: TENTACULE_SECHE
+items:
+  ALGUE_PURIFIANTE:
+    xp: 5
+    sources:
+      BLOCK: [SEAGRASS, TALL_SEAGRASS, KELP_PLANT]
+  ECAILLE_TERNIE:
+    xp: 5
+    sources:
+      ENTITY: [COD, SALMON]
+  POISSON_ARGENTE:
+    xp: 5
+    sources:
+      ENTITY: [TROPICAL_FISH, PUFFERFISH]
+  TENTACULE_SECHE:
+    xp: 5
+    sources:
+      ENTITY: [SQUID, GLOW_SQUID]

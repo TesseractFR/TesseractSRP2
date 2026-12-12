@@ -1,0 +1,160 @@
+name: chasseur
+display-name: "Chasseur"
+talents:
+  CHASSEUR_CORNE_DE_VACHE_UNLOCK:
+    maxLevel: 1
+    bonus: LOOT_CHANCE
+    parents: []
+    values: [0.025]
+    prices: [1]
+    item: CORNE_DE_VACHE
+  CHASSEUR_CORNE_DE_VACHE_LOOT_CHANCE_1:
+    maxLevel: 5
+    bonus: LOOT_CHANCE
+    parents: [CHASSEUR_CORNE_DE_VACHE_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: CORNE_DE_VACHE
+  CHASSEUR_CORNE_DE_VACHE_QUALITY_1:
+    maxLevel: 5
+    bonus: QUALITY
+    parents: [CHASSEUR_CORNE_DE_VACHE_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: CORNE_DE_VACHE
+  CHASSEUR_CORNE_DE_VACHE_XP_1:
+    maxLevel: 5
+    bonus: XP
+    parents: [CHASSEUR_CORNE_DE_VACHE_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: CORNE_DE_VACHE
+  CHASSEUR_CORNE_DE_VACHE_MONEY_1:
+    maxLevel: 5
+    bonus: MONEY
+    parents: [CHASSEUR_CORNE_DE_VACHE_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: CORNE_DE_VACHE
+  CHASSEUR_COUENNE_UNLOCK:
+    maxLevel: 1
+    bonus: LOOT_CHANCE
+    parents: []
+    values: [0.025]
+    prices: [1]
+    item: COUENNE
+  CHASSEUR_COUENNE_LOOT_CHANCE_1:
+    maxLevel: 5
+    bonus: LOOT_CHANCE
+    parents: [CHASSEUR_COUENNE_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: COUENNE
+  CHASSEUR_COUENNE_QUALITY_1:
+    maxLevel: 5
+    bonus: QUALITY
+    parents: [CHASSEUR_COUENNE_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: COUENNE
+  CHASSEUR_COUENNE_XP_1:
+    maxLevel: 5
+    bonus: XP
+    parents: [CHASSEUR_COUENNE_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: COUENNE
+  CHASSEUR_COUENNE_MONEY_1:
+    maxLevel: 5
+    bonus: MONEY
+    parents: [CHASSEUR_COUENNE_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: COUENNE
+  CHASSEUR_OREILLE_DE_LAPIN_UNLOCK:
+    maxLevel: 1
+    bonus: LOOT_CHANCE
+    parents: []
+    values: [0.025]
+    prices: [1]
+    item: OREILLE_DE_LAPIN
+  CHASSEUR_OREILLE_DE_LAPIN_LOOT_CHANCE_1:
+    maxLevel: 5
+    bonus: LOOT_CHANCE
+    parents: [CHASSEUR_OREILLE_DE_LAPIN_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: OREILLE_DE_LAPIN
+  CHASSEUR_OREILLE_DE_LAPIN_QUALITY_1:
+    maxLevel: 5
+    bonus: QUALITY
+    parents: [CHASSEUR_OREILLE_DE_LAPIN_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: OREILLE_DE_LAPIN
+  CHASSEUR_OREILLE_DE_LAPIN_XP_1:
+    maxLevel: 5
+    bonus: XP
+    parents: [CHASSEUR_OREILLE_DE_LAPIN_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: OREILLE_DE_LAPIN
+  CHASSEUR_OREILLE_DE_LAPIN_MONEY_1:
+    maxLevel: 5
+    bonus: MONEY
+    parents: [CHASSEUR_OREILLE_DE_LAPIN_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: OREILLE_DE_LAPIN
+  CHASSEUR_PLUME_ARGENTEE_UNLOCK:
+    maxLevel: 1
+    bonus: LOOT_CHANCE
+    parents: []
+    values: [0.025]
+    prices: [1]
+    item: PLUME_ARGENTEE
+  CHASSEUR_PLUME_ARGENTEE_LOOT_CHANCE_1:
+    maxLevel: 5
+    bonus: LOOT_CHANCE
+    parents: [CHASSEUR_PLUME_ARGENTEE_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: PLUME_ARGENTEE
+  CHASSEUR_PLUME_ARGENTEE_QUALITY_1:
+    maxLevel: 5
+    bonus: QUALITY
+    parents: [CHASSEUR_PLUME_ARGENTEE_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: PLUME_ARGENTEE
+  CHASSEUR_PLUME_ARGENTEE_XP_1:
+    maxLevel: 5
+    bonus: XP
+    parents: [CHASSEUR_PLUME_ARGENTEE_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: PLUME_ARGENTEE
+  CHASSEUR_PLUME_ARGENTEE_MONEY_1:
+    maxLevel: 5
+    bonus: MONEY
+    parents: [CHASSEUR_PLUME_ARGENTEE_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: PLUME_ARGENTEE
+items:
+  CORNE_DE_VACHE:
+    xp: 5
+    sources:
+      ENTITY: [COW]
+  COUENNE:
+    xp: 5
+    sources:
+      ENTITY: [PIG]
+  OREILLE_DE_LAPIN:
+    xp: 5
+    sources:
+      ENTITY: [RABBIT]
+  PLUME_ARGENTEE:
+    xp: 5
+    sources:
+      ENTITY: [CHICKEN]

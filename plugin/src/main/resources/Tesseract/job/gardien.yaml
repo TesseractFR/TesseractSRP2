@@ -1,0 +1,160 @@
+name: gardien
+display-name: "Gardien"
+talents:
+  GARDIEN_FRAGMENT_DE_CERVEAU_UNLOCK:
+    maxLevel: 1
+    bonus: LOOT_CHANCE
+    parents: []
+    values: [0.025]
+    prices: [1]
+    item: FRAGMENT_DE_CERVEAU
+  GARDIEN_FRAGMENT_DE_CERVEAU_LOOT_CHANCE_1:
+    maxLevel: 5
+    bonus: LOOT_CHANCE
+    parents: [GARDIEN_FRAGMENT_DE_CERVEAU_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: FRAGMENT_DE_CERVEAU
+  GARDIEN_FRAGMENT_DE_CERVEAU_QUALITY_1:
+    maxLevel: 5
+    bonus: QUALITY
+    parents: [GARDIEN_FRAGMENT_DE_CERVEAU_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: FRAGMENT_DE_CERVEAU
+  GARDIEN_FRAGMENT_DE_CERVEAU_XP_1:
+    maxLevel: 5
+    bonus: XP
+    parents: [GARDIEN_FRAGMENT_DE_CERVEAU_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: FRAGMENT_DE_CERVEAU
+  GARDIEN_FRAGMENT_DE_CERVEAU_MONEY_1:
+    maxLevel: 5
+    bonus: MONEY
+    parents: [GARDIEN_FRAGMENT_DE_CERVEAU_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: FRAGMENT_DE_CERVEAU
+  GARDIEN_OS_RENFORCE_UNLOCK:
+    maxLevel: 1
+    bonus: LOOT_CHANCE
+    parents: []
+    values: [0.025]
+    prices: [1]
+    item: OS_RENFORCE
+  GARDIEN_OS_RENFORCE_LOOT_CHANCE_1:
+    maxLevel: 5
+    bonus: LOOT_CHANCE
+    parents: [GARDIEN_OS_RENFORCE_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: OS_RENFORCE
+  GARDIEN_OS_RENFORCE_QUALITY_1:
+    maxLevel: 5
+    bonus: QUALITY
+    parents: [GARDIEN_OS_RENFORCE_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: OS_RENFORCE
+  GARDIEN_OS_RENFORCE_XP_1:
+    maxLevel: 5
+    bonus: XP
+    parents: [GARDIEN_OS_RENFORCE_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: OS_RENFORCE
+  GARDIEN_OS_RENFORCE_MONEY_1:
+    maxLevel: 5
+    bonus: MONEY
+    parents: [GARDIEN_OS_RENFORCE_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: OS_RENFORCE
+  GARDIEN_RESIDU_SULFUREUX_UNLOCK:
+    maxLevel: 1
+    bonus: LOOT_CHANCE
+    parents: []
+    values: [0.025]
+    prices: [1]
+    item: RESIDU_SULFUREUX
+  GARDIEN_RESIDU_SULFUREUX_LOOT_CHANCE_1:
+    maxLevel: 5
+    bonus: LOOT_CHANCE
+    parents: [GARDIEN_RESIDU_SULFUREUX_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: RESIDU_SULFUREUX
+  GARDIEN_RESIDU_SULFUREUX_QUALITY_1:
+    maxLevel: 5
+    bonus: QUALITY
+    parents: [GARDIEN_RESIDU_SULFUREUX_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: RESIDU_SULFUREUX
+  GARDIEN_RESIDU_SULFUREUX_XP_1:
+    maxLevel: 5
+    bonus: XP
+    parents: [GARDIEN_RESIDU_SULFUREUX_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: RESIDU_SULFUREUX
+  GARDIEN_RESIDU_SULFUREUX_MONEY_1:
+    maxLevel: 5
+    bonus: MONEY
+    parents: [GARDIEN_RESIDU_SULFUREUX_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: RESIDU_SULFUREUX
+  GARDIEN_SOIE_ARAIGNEE_UNLOCK:
+    maxLevel: 1
+    bonus: LOOT_CHANCE
+    parents: []
+    values: [0.025]
+    prices: [1]
+    item: SOIE_ARAIGNEE
+  GARDIEN_SOIE_ARAIGNEE_LOOT_CHANCE_1:
+    maxLevel: 5
+    bonus: LOOT_CHANCE
+    parents: [GARDIEN_SOIE_ARAIGNEE_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: SOIE_ARAIGNEE
+  GARDIEN_SOIE_ARAIGNEE_QUALITY_1:
+    maxLevel: 5
+    bonus: QUALITY
+    parents: [GARDIEN_SOIE_ARAIGNEE_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: SOIE_ARAIGNEE
+  GARDIEN_SOIE_ARAIGNEE_XP_1:
+    maxLevel: 5
+    bonus: XP
+    parents: [GARDIEN_SOIE_ARAIGNEE_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: SOIE_ARAIGNEE
+  GARDIEN_SOIE_ARAIGNEE_MONEY_1:
+    maxLevel: 5
+    bonus: MONEY
+    parents: [GARDIEN_SOIE_ARAIGNEE_UNLOCK]
+    values: [0.01, 0.02, 0.03, 0.04, 0.05]
+    prices: [1, 2, 3, 4, 5]
+    item: SOIE_ARAIGNEE
+items:
+  FRAGMENT_DE_CERVEAU:
+    xp: 5
+    sources:
+      ENTITY: [ZOMBIE, HUSK, DROWNED]
+  OS_RENFORCE:
+    xp: 5
+    sources:
+      ENTITY: [SKELETON, STRAY]
+  RESIDU_SULFUREUX:
+    xp: 5
+    sources:
+      ENTITY: [CREEPER]
+  SOIE_ARAIGNEE:
+    xp: 5
+    sources:
+      ENTITY: [SPIDER, CAVE_SPIDER]
