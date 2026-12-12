@@ -15,7 +15,8 @@ import java.util.Random;
 /** Attribue au joueur les objets obtenus en exploitant une source de métier, et l'XP qu'ils rapportent. */
 public class JobHarvestService {
 
-    private final Random random = new Random();
+    public static final double BASE_QUALITY_CHANCE = 0.05;
+    private final Random random;
     private final JobCatalogService jobCatalogService;
     private final JobTalentBonusService jobTalentBonusService;
     private final JobRewardPort jobRewardPort;
@@ -24,11 +25,13 @@ public class JobHarvestService {
     public JobHarvestService(JobCatalogService jobCatalogService,
                              JobTalentBonusService jobTalentBonusService,
                              JobRewardPort jobRewardPort,
-                             JobExperienceService jobExperienceService) {
+                             JobExperienceService jobExperienceService,
+                             Random random) {
         this.jobCatalogService = jobCatalogService;
         this.jobTalentBonusService = jobTalentBonusService;
         this.jobRewardPort = jobRewardPort;
         this.jobExperienceService = jobExperienceService;
+        this.random = random;
     }
 
     /**
@@ -50,14 +53,16 @@ public class JobHarvestService {
 
     /**
      * Tire une qualité : elle part de {@link Quality#POOR} et monte d'un rang à chaque tirage réussi,
-     * jusqu'à {@link Quality#EXCEPTIONAL}.
+     * jusqu'à {@link Quality#EXCEPTIONAL}. Chaque tirage réussit avec une chance de {@link #BASE_QUALITY_CHANCE}
+     * (5 %, la même pour tous les items) plus le bonus de qualité.
      *
-     * @param bonusValue la probabilité de réussite de chaque tirage
+     * @param bonusValue la somme des bonus de qualité du joueur sur l'item
      * @return la qualité obtenue
      */
     public Quality getQuality(TalentBonusValue bonusValue) {
         Quality quality = Quality.POOR;
-        while (quality.ordinal() < Quality.EXCEPTIONAL.ordinal() && random.nextDouble() < bonusValue.value()) {
+        while (quality.isAtMost(Quality.VERY_GOOD)
+                && random.nextDouble() < (bonusValue.value()+ BASE_QUALITY_CHANCE)) {
             quality = quality.next();
         }
         return quality;
