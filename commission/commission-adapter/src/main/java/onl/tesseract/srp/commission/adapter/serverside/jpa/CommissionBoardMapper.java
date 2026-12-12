@@ -10,24 +10,19 @@ import onl.tesseract.srp.commission.domain.model.board.SpawnCommissionBoard;
 import onl.tesseract.srp.commission.domain.model.board.UsageTaxRate;
 import org.springframework.stereotype.Component;
 
-import java.util.UUID;
-
-/**
- * Convertit les tableaux du domaine en entités JPA et inversement. La colonne de la taxe garde un taux
- * décimal (0,25 pour 25 %), comme dans les bases existantes ; le domaine manipule un pourcentage entier.
- */
+/** Convertit les tableaux du domaine en entités JPA et inversement. */
 @Component
 public class CommissionBoardMapper {
 
     /** @return l'entité du tableau du spawn, sans identifiant, que la base complète à l'insertion */
-    public CommissionBoardEntity toNewSpawnBoardEntity(int slotsPerType) {
-        return toNewEntity(CommissionBoardLevels.forSpawnBoard(slotsPerType), UsageTaxRate.ZERO);
+    public CommissionBoardEntity toSpawnBoardEntity(int slotsPerType) {
+        return toEntity(CommissionBoardLevels.forSpawnBoard(slotsPerType), UsageTaxRate.ZERO);
     }
 
     /** @return l'entité d'un tableau de guilde neuf, sans identifiant, que la base complète à l'insertion */
-    public CommissionBoardEntity toNewGuildBoardEntity(GuildId guildId, UsageTaxRate usageTaxRate) {
-        CommissionBoardEntity entity = toNewEntity(CommissionBoardLevels.GUILD_BOARD_START, usageTaxRate);
-        entity.setGuildId(guildId.value().toString());
+    public CommissionBoardEntity toGuildBoardEntity(GuildId guildId, UsageTaxRate usageTaxRate) {
+        CommissionBoardEntity entity = toEntity(CommissionBoardLevels.GUILD_BOARD_START, usageTaxRate);
+        entity.setGuildId(guildId.value());
         return entity;
     }
 
@@ -35,7 +30,7 @@ public class CommissionBoardMapper {
     public void copyChanges(CommissionBoard commissionBoard, CommissionBoardEntity entity) {
         copyLevels(commissionBoard.getLevels(), entity);
         if (commissionBoard instanceof GuildCommissionBoard guildBoard) {
-            entity.setUsageTaxRate(toColumnRate(guildBoard.getUsageTaxRate()));
+            entity.setUsageTaxPercent(guildBoard.getUsageTaxRate().percent());
         }
     }
 
@@ -51,20 +46,16 @@ public class CommissionBoardMapper {
     public GuildCommissionBoard toGuildBoard(CommissionBoardEntity entity) {
         CommissionBoardLevels levels = new CommissionBoardLevels(entity.getBoardTier(), entity.getMaxHarvestTier(),
                 entity.getMaxCraftTier(), entity.getHarvestSlots(), entity.getCraftSlots(), entity.getMoneyBonusLevel());
-        return new GuildCommissionBoard(new CommissionBoardId(entity.getId()), new GuildId(UUID.fromString(entity.getGuildId())),
-                levels, new UsageTaxRate((int) Math.round(entity.getUsageTaxRate() * 100)));
+        return new GuildCommissionBoard(new CommissionBoardId(entity.getId()), new GuildId(entity.getGuildId()),
+                levels, new UsageTaxRate(entity.getUsageTaxPercent()));
     }
 
-    private static CommissionBoardEntity toNewEntity(CommissionBoardLevels levels, UsageTaxRate usageTaxRate) {
+    private static CommissionBoardEntity toEntity(CommissionBoardLevels levels, UsageTaxRate usageTaxRate) {
         CommissionBoardEntity entity = new CommissionBoardEntity();
         copyLevels(levels, entity);
-        entity.setUsageTaxRate(toColumnRate(usageTaxRate));
+        entity.setUsageTaxPercent(usageTaxRate.percent());
         entity.setCompletedCommissionCount(0);
         return entity;
-    }
-
-    private static double toColumnRate(UsageTaxRate usageTaxRate) {
-        return usageTaxRate.percent() / 100.0;
     }
 
     private static void copyLevels(CommissionBoardLevels levels, CommissionBoardEntity entity) {

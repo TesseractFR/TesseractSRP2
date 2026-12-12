@@ -8,6 +8,10 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
+
+import java.util.UUID;
 
 /** Entité JPA représentant un tableau persisté dans la table {@code t_commission_boards}. */
 @Entity
@@ -21,8 +25,9 @@ public class CommissionBoardEntity {
     private Long id;
 
     /** Nul pour le tableau du spawn. */
+    @JdbcTypeCode(SqlTypes.VARCHAR)
     @Column(name = "guild_id", length = 36, unique = true)
-    private String guildId;
+    private UUID guildId;
 
     @Column(name = "board_tier", nullable = false)
     private int boardTier;
@@ -42,8 +47,9 @@ public class CommissionBoardEntity {
     @Column(name = "money_bonus_level", nullable = false)
     private int moneyBonusLevel;
 
-    @Column(name = "usage_tax_rate", nullable = false)
-    private double usageTaxRate;
+    /** Pourcentage entier, comme {@code UsageTaxRate} dans le domaine : 25 pour 25 %. */
+    @Column(name = "usage_tax_percent", nullable = false)
+    private int usageTaxPercent;
 
     @Column(name = "completed_commission_count", nullable = false)
     private int completedCommissionCount;

@@ -33,7 +33,7 @@ Il n’y a aucune relation JPA vers un autre module : les joueurs et les guildes
 | `id` | Clé |
 | `guild_id` | UUID, vide pour le spawn, unique |
 | `board_tier`, `max_harvest_tier`, `max_craft_tier`, `harvest_slots`, `craft_slots`, `money_bonus_level` | Niveaux d’amélioration |
-| `usage_tax_rate` | Choisi par la guilde ; à la création, `default-usage-tax-rate` de la configuration |
+| `usage_tax_percent` | Pourcentage entier choisi par la guilde ; à la création, `default-usage-tax-rate` de la configuration |
 | `completed_commission_count` | Commissions terminées sur ce tableau, incrémenté dans la transaction de la livraison |
 
 **`t_commissions`** :

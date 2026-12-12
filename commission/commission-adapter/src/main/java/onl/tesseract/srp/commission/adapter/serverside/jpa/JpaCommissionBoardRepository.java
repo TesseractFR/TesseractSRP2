@@ -39,14 +39,14 @@ public class JpaCommissionBoardRepository implements CommissionBoardRepository {
     @Override
     @Transactional
     public SpawnCommissionBoard createSpawnBoard(int slotsPerType) {
-        return commissionBoardMapper.toSpawnBoard(commissionBoardJpaRepository.save(commissionBoardMapper.toNewSpawnBoardEntity(slotsPerType)));
+        return commissionBoardMapper.toSpawnBoard(commissionBoardJpaRepository.save(commissionBoardMapper.toSpawnBoardEntity(slotsPerType)));
     }
 
     @Override
     @Transactional
     public GuildCommissionBoard createGuildBoard(GuildId guildId, UsageTaxRate usageTaxRate) {
         return commissionBoardMapper.toGuildBoard(commissionBoardJpaRepository.save(
-                commissionBoardMapper.toNewGuildBoardEntity(guildId, usageTaxRate)));
+                commissionBoardMapper.toGuildBoardEntity(guildId, usageTaxRate)));
     }
 
     /** Le compteur de commissions terminées n'est pas recopié : seule la livraison l'incrémente, en base. */
@@ -76,13 +76,13 @@ public class JpaCommissionBoardRepository implements CommissionBoardRepository {
     @Override
     @Transactional(readOnly = true)
     public Optional<GuildCommissionBoard> findByGuild(GuildId guildId) {
-        return commissionBoardJpaRepository.findByGuildId(guildId.value().toString()).map(commissionBoardMapper::toGuildBoard);
+        return commissionBoardJpaRepository.findByGuildId(guildId.value()).map(commissionBoardMapper::toGuildBoard);
     }
 
     @Override
     @Transactional
     public void deleteByGuild(GuildId guildId) {
-        commissionBoardJpaRepository.findByGuildId(guildId.value().toString()).ifPresent(entity -> {
+        commissionBoardJpaRepository.findByGuildId(guildId.value()).ifPresent(entity -> {
             commissionJpaRepository.deleteByBoardId(entity.getId());
             commissionDeliveredItemCountJpaRepository.deleteByBoardId(entity.getId());
             commissionBoardJpaRepository.deleteById(entity.getId());
