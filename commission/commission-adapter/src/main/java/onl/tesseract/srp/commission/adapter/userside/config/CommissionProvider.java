@@ -5,12 +5,15 @@ import onl.tesseract.srp.commission.domain.port.serverside.CommissionCatalogRepo
 import onl.tesseract.srp.commission.domain.port.serverside.CommissionConfigRepository;
 import onl.tesseract.srp.commission.domain.port.serverside.CommissionRepository;
 import onl.tesseract.srp.commission.domain.port.serverside.GuildMembershipPort;
+import onl.tesseract.srp.commission.domain.port.serverside.GuildBankPort;
 import onl.tesseract.srp.commission.domain.port.serverside.GuildIncomePort;
 import onl.tesseract.srp.commission.domain.port.serverside.PlayerMaterialPort;
 import onl.tesseract.srp.commission.domain.port.serverside.PlayerPaymentPort;
 import onl.tesseract.srp.commission.domain.port.userside.CommissionBoardAccessService;
 import onl.tesseract.srp.commission.domain.port.userside.CommissionBoardRefillService;
 import onl.tesseract.srp.commission.domain.port.userside.CommissionBoardService;
+import onl.tesseract.srp.commission.domain.port.userside.CommissionBoardTaxService;
+import onl.tesseract.srp.commission.domain.port.userside.CommissionBoardUpgradeService;
 import onl.tesseract.srp.commission.domain.port.userside.CommissionDeliveryService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -44,6 +47,25 @@ public class CommissionProvider {
     @Bean
     public CommissionBoardAccessService commissionBoardAccessService(GuildMembershipPort guildMembershipPort) {
         return new CommissionBoardAccessService(guildMembershipPort);
+    }
+
+    @Bean
+    public CommissionBoardUpgradeService commissionBoardUpgradeService(CommissionBoardRepository commissionBoardRepository,
+                                                                       CommissionConfigRepository commissionConfigRepository,
+                                                                       CommissionRepository commissionRepository,
+                                                                       GuildBankPort guildBankPort,
+                                                                       CommissionBoardService commissionBoardService,
+                                                                       CommissionBoardAccessService commissionBoardAccessService,
+                                                                       CommissionBoardRefillService commissionBoardRefillService) {
+        return new CommissionBoardUpgradeService(commissionBoardRepository, commissionConfigRepository, commissionRepository,
+                guildBankPort, commissionBoardService, commissionBoardAccessService, commissionBoardRefillService);
+    }
+
+    @Bean
+    public CommissionBoardTaxService commissionBoardTaxService(CommissionBoardRepository commissionBoardRepository,
+                                                               CommissionBoardService commissionBoardService,
+                                                               CommissionBoardAccessService commissionBoardAccessService) {
+        return new CommissionBoardTaxService(commissionBoardRepository, commissionBoardService, commissionBoardAccessService);
     }
 
     @Bean

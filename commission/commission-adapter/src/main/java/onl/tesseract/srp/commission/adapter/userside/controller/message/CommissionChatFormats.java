@@ -13,6 +13,7 @@ public final class CommissionChatFormats {
                     .append(Component.text("Commission", NamedTextColor.YELLOW))
                     .append(Component.text("] ", NamedTextColor.GOLD, TextDecoration.BOLD)));
     public static final Component COMMISSION_CHAT_ERROR = COMMISSION_CHAT_FORMAT.color(NamedTextColor.RED);
+    public static final Component COMMISSION_CHAT_SUCCESS = COMMISSION_CHAT_FORMAT.color(NamedTextColor.GREEN);
 
     private CommissionChatFormats() {
     }

@@ -4,6 +4,7 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.JoinConfiguration;
 import net.kyori.adventure.text.format.NamedTextColor;
 import onl.tesseract.srp.commission.domain.model.board.CommissionBoardDeliveryRequirement;
+import onl.tesseract.srp.commission.domain.model.board.CommissionBoardUpgradeType;
 import onl.tesseract.srp.commission.domain.model.board.UsageTaxRate;
 import onl.tesseract.srp.commission.domain.model.commission.Commission;
 import onl.tesseract.srp.commission.domain.model.commission.CommissionDelivery;
@@ -30,6 +31,7 @@ import java.util.Optional;
 
 import static onl.tesseract.srp.commission.adapter.userside.controller.message.CommissionChatFormats.COMMISSION_CHAT_ERROR;
 import static onl.tesseract.srp.commission.adapter.userside.controller.message.CommissionChatFormats.COMMISSION_CHAT_FORMAT;
+import static onl.tesseract.srp.commission.adapter.userside.controller.message.CommissionChatFormats.COMMISSION_CHAT_SUCCESS;
 
 /** Formate les messages de commission affichés aux joueurs, dont la traduction des refus métier. */
 @org.springframework.stereotype.Component
@@ -103,6 +105,15 @@ public class CommissionMessageFormatter {
                 NamedTextColor.WHITE);
     }
 
+    public Component formatUpgradeSucceeded(CommissionBoardUpgradeType upgradeType) {
+        return success("Amélioration effectuée : " + CommissionLabels.formatUpgradeName(upgradeType)
+                + ". Les commissions en cours ne changent pas.");
+    }
+
+    public Component formatUsageTaxChanged(UsageTaxRate usageTaxRate) {
+        return success("La taxe des externes est maintenant de " + CommissionLabels.formatUsageTax(usageTaxRate) + ".");
+    }
+
     public Component formatRefusal(CommissionException refusal) {
         return error(switch (refusal) {
             case CommissionNotAvailableException ignored -> "Cette commission n'est plus disponible.";
@@ -134,6 +145,10 @@ public class CommissionMessageFormatter {
     private static String formatVanillaMaterialName(MaterialName material) {
         String lowerCaseMaterial = material.value().toLowerCase(Locale.ROOT).replace('_', ' ');
         return Character.toUpperCase(lowerCaseMaterial.charAt(0)) + lowerCaseMaterial.substring(1);
+    }
+
+    private static Component success(String text) {
+        return COMMISSION_CHAT_SUCCESS.append(Component.text(text));
     }
 
     private static Component error(String text) {
