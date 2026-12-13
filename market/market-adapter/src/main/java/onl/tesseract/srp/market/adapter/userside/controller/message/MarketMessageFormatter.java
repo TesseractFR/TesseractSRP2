@@ -9,6 +9,9 @@ import onl.tesseract.srp.common.domain.model.PlayerId;
 import onl.tesseract.srp.common.domain.model.item.ItemQuantity;
 import onl.tesseract.srp.common.domain.model.item.MaterialName;
 import onl.tesseract.srp.market.adapter.mapper.MaterialMapper;
+import onl.tesseract.srp.market.domain.model.auction.AuctionListing;
+import onl.tesseract.srp.market.domain.model.auction.AuctionPurchase;
+import onl.tesseract.srp.market.domain.model.auction.ListingQuota;
 import onl.tesseract.srp.market.domain.model.exception.*;
 import onl.tesseract.srp.market.domain.model.shop.Shop;
 import onl.tesseract.srp.market.domain.model.shop.ShopLocation;
@@ -16,8 +19,12 @@ import onl.tesseract.srp.market.domain.model.shop.ShopTerms;
 import onl.tesseract.srp.market.domain.model.shop.ShopTrade;
 
 import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
 
+import static onl.tesseract.srp.market.adapter.userside.controller.message.MarketChatFormats.AUCTION_CHAT_ERROR;
+import static onl.tesseract.srp.market.adapter.userside.controller.message.MarketChatFormats.AUCTION_CHAT_FORMAT;
+import static onl.tesseract.srp.market.adapter.userside.controller.message.MarketChatFormats.AUCTION_CHAT_SUCCESS;
 import static onl.tesseract.srp.market.adapter.userside.controller.message.MarketChatFormats.SHOP_CHAT_ERROR;
 import static onl.tesseract.srp.market.adapter.userside.controller.message.MarketChatFormats.SHOP_CHAT_FORMAT;
 import static onl.tesseract.srp.market.adapter.userside.controller.message.MarketChatFormats.SHOP_CHAT_SUCCESS;
@@ -144,8 +151,55 @@ public class MarketMessageFormatter {
         return amount.value() + " lys";
     }
 
+    /** @return les annonces du vendeur sur sa limite, « 3 / 5 », en rouge quand la limite est atteinte */
+    public Component formatListingQuota(ListingQuota quota) {
+        return Component.text(quota.activeListings() + " / " + quota.maxListings(),
+                quota.isReached() ? NamedTextColor.RED : NamedTextColor.WHITE);
+    }
+
+    /** @return par exemple « 2 j 5 h », « 3 h 12 min » ou « 4 min », arrondi à la minute inférieure */
+    public String formatRemainingTime(Instant expiresAt, Instant now) {
+        Duration remaining = Duration.between(now, expiresAt);
+        if (remaining.toDays() > 0) {
+            return remaining.toDays() + " j " + remaining.toHoursPart() + " h";
+        }
+        if (remaining.toHours() > 0) {
+            return remaining.toHours() + " h " + remaining.toMinutesPart() + " min";
+        }
+        return Math.max(0, remaining.toMinutes()) + " min";
+    }
+
+    public Component formatListingCreated(Component itemName, AuctionListing listing, MoneyValue deposit) {
+        return AUCTION_CHAT_SUCCESS.append(Component.text("Mis en vente : ")).append(itemName)
+                .append(FOR_SEPARATOR).append(formatPrice(listing.price()))
+                .append(Component.text(". Dépôt payé : ")).append(formatPrice(deposit))
+                .append(Component.text("."));
+    }
+
+    public Component formatAuctionPurchase(Component itemName, AuctionPurchase purchase) {
+        Component message = AUCTION_CHAT_FORMAT.append(Component.text("Achat : ")).append(itemName)
+                .append(FOR_SEPARATOR).append(formatPrice(purchase.listing().price())).append(Component.text("."));
+        return purchase.deliveredToRetrievalBox()
+                ? message.append(Component.text(" Ton inventaire est plein : l'objet t'attend dans ta boîte de retrait (/hdv).",
+                NamedTextColor.YELLOW))
+                : message;
+    }
+
+    public Component formatNoCustomItemToSell() {
+        return AUCTION_CHAT_ERROR.append(Component.text("Tu n'as aucun item custom ni parchemin de contrat à mettre en vente."));
+    }
+
     public Component formatRefusal(MarketException refusal) {
-        return error(switch (refusal) {
+        return error(describeRefusal(refusal));
+    }
+
+    /** Le même refus qu'en shop, sous le préfixe de l'hôtel des ventes. */
+    public Component formatAuctionRefusal(MarketException refusal) {
+        return AUCTION_CHAT_ERROR.append(Component.text(describeRefusal(refusal)));
+    }
+
+    private String describeRefusal(MarketException refusal) {
+        return switch (refusal) {
             case CustomItemNotAllowedInShopException _ -> "Les items custom se vendent à l'hôtel des ventes, pas en shop.";
             case ShopInWildernessException _ -> "Un shop ne se crée pas dans la nature : pose-le dans ton campement ou sur le territoire de ta guilde.";
             case ShopInForeignCampementException _ -> "Ce campement n'est pas le tien : tu ne peux pas y créer de shop.";
@@ -177,7 +231,7 @@ public class MarketMessageFormatter {
             case RetrievalItemNotOwnedException _ -> "Cet objet n'est pas dans ta boîte de retrait.";
             case ListingNotOwnedException _ -> "Cette annonce n'est pas la tienne.";
             case NotEnoughRetrievalSpaceException _ -> "Ton inventaire n'a pas assez de place.";
-        });
+        };
     }
 
     /** Au rachat, c'est le propriétaire du shop qui paie : le manque d'argent n'est pas toujours celui du client. */

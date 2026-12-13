@@ -37,5 +37,7 @@ commands:
     description: Commande pour les customitem
   contract:
     description: Contrats
+  hdv:
+    description: Ouvre l'hôtel des ventes
   shops:
     description: Ouvre l'annuaire des shops

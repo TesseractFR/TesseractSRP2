@@ -57,6 +57,11 @@ public final class DialogLayout {
         return Component.text(value, NamedTextColor.WHITE);
     }
 
+    /** @return un texte en blanc, par exemple le nom d'un vendeur */
+    public static Component value(String value) {
+        return Component.text(value, NamedTextColor.WHITE);
+    }
+
     /** @return un champ de saisie sur toute la largeur, son libellé en blanc */
     public static TextDialogInput.Builder field(String key, String label) {
         return DialogInput.text(key, Component.text(label, NamedTextColor.WHITE)).width(WIDTH);
