@@ -19,9 +19,11 @@ import onl.tesseract.srp.market.domain.port.serverside.shop.ShopStockPort;
 import onl.tesseract.srp.market.domain.port.serverside.shop.TerritoryPort;
 import onl.tesseract.srp.market.domain.port.userside.auction.AuctionBrowsingService;
 import onl.tesseract.srp.market.domain.port.userside.auction.AuctionListingService;
+import onl.tesseract.srp.market.domain.port.userside.auction.AuctionListingWithdrawalService;
 import onl.tesseract.srp.market.domain.port.userside.auction.AuctionPurchaseService;
 import onl.tesseract.srp.market.domain.port.userside.auction.AuctionTaxService;
 import onl.tesseract.srp.market.domain.port.userside.auction.ContractScrollValidityService;
+import onl.tesseract.srp.market.domain.port.userside.auction.RetrievalBoxService;
 import onl.tesseract.srp.market.domain.port.userside.shop.ShopAccessService;
 import onl.tesseract.srp.market.domain.port.userside.shop.ShopCreationService;
 import onl.tesseract.srp.market.domain.port.userside.shop.ShopDirectoryService;
@@ -89,6 +91,12 @@ public class MarketProvider {
     }
 
     @Bean
+    public AuctionListingWithdrawalService auctionListingWithdrawalService(AuctionListingRepository auctionListingRepository,
+                                                                           RetrievalBoxRepository retrievalBoxRepository) {
+        return new AuctionListingWithdrawalService(auctionListingRepository, retrievalBoxRepository);
+    }
+
+    @Bean
     public ContractScrollValidityService contractScrollValidityService(ContractScrollPort contractScrollPort) {
         return new ContractScrollValidityService(contractScrollPort);
     }
@@ -101,6 +109,12 @@ public class MarketProvider {
                                                          AuctionConfigRepository auctionConfigRepository) {
         return new AuctionPurchaseService(auctionListingRepository, retrievalBoxRepository, auctionInventoryPort, playerMoneyPort,
                 contractScrollValidityService, auctionConfigRepository, CLOCK);
+    }
+
+    @Bean
+    public RetrievalBoxService retrievalBoxService(RetrievalBoxRepository retrievalBoxRepository,
+                                                   AuctionInventoryPort auctionInventoryPort, ContractScrollValidityService contractScrollValidityService) {
+        return new RetrievalBoxService(retrievalBoxRepository, auctionInventoryPort, contractScrollValidityService);
     }
 
     @Bean
