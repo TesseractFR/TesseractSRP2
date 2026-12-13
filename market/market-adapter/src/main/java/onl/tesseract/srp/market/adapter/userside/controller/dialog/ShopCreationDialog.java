@@ -36,7 +36,7 @@ public final class ShopCreationDialog {
         Component itemName = formatter.formatItemName(material);
         return Dialog.create(factory -> factory.empty()
                 .base(DialogBase.builder(DialogLayout.title("Nouveau shop", NamedTextColor.GOLD))
-                        .body(List.of(DialogLayout.header(new ItemStack(MaterialMapper.toMaterial(material)), itemName.color(NamedTextColor.GOLD))))
+                        .body(DialogLayout.body(new ItemStack(MaterialMapper.toMaterial(material)), itemName.color(NamedTextColor.GOLD)))
                         .inputs(ShopFormInput.create(SignWood.OAK))
                         .build())
                 .type(DialogType.multiAction(List.of(
