@@ -1,5 +1,6 @@
 package onl.tesseract.srp.market.adapter.userside.config;
 
+import onl.tesseract.srp.market.adapter.userside.controller.task.AuctionListingPurgeTask;
 import onl.tesseract.srp.market.domain.port.serverside.CustomItemPort;
 import onl.tesseract.srp.market.domain.port.serverside.PlayerInventoryPort;
 import onl.tesseract.srp.market.domain.port.serverside.PlayerMoneyPort;
@@ -18,6 +19,7 @@ import onl.tesseract.srp.market.domain.port.serverside.shop.ShopRepository;
 import onl.tesseract.srp.market.domain.port.serverside.shop.ShopStockPort;
 import onl.tesseract.srp.market.domain.port.serverside.shop.TerritoryPort;
 import onl.tesseract.srp.market.domain.port.userside.auction.AuctionBrowsingService;
+import onl.tesseract.srp.market.domain.port.userside.auction.AuctionListingPurgeService;
 import onl.tesseract.srp.market.domain.port.userside.auction.AuctionListingService;
 import onl.tesseract.srp.market.domain.port.userside.auction.AuctionListingWithdrawalService;
 import onl.tesseract.srp.market.domain.port.userside.auction.AuctionPurchaseService;
@@ -29,12 +31,13 @@ import onl.tesseract.srp.market.domain.port.userside.shop.ShopCreationService;
 import onl.tesseract.srp.market.domain.port.userside.shop.ShopDirectoryService;
 import onl.tesseract.srp.market.domain.port.userside.shop.ShopManagementService;
 import onl.tesseract.srp.market.domain.port.userside.shop.ShopTradeService;
+import org.springframework.beans.factory.SmartInitializingSingleton;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import java.time.Clock;
 
-/** Déclare les services du domaine du marché, qui n'ont aucune annotation Spring. */
+/** Déclare les services du domaine du marché, qui n'ont aucune annotation Spring, et démarre la purge des annonces. */
 @Configuration
 public class MarketProvider {
 
@@ -102,6 +105,13 @@ public class MarketProvider {
     }
 
     @Bean
+    public AuctionListingPurgeService auctionListingPurgeService(AuctionListingRepository auctionListingRepository,
+                                                                 RetrievalBoxRepository retrievalBoxRepository,
+                                                                 ContractScrollValidityService contractScrollValidityService) {
+        return new AuctionListingPurgeService(auctionListingRepository, retrievalBoxRepository, contractScrollValidityService, CLOCK);
+    }
+
+    @Bean
     public AuctionPurchaseService auctionPurchaseService(AuctionListingRepository auctionListingRepository,
                                                          RetrievalBoxRepository retrievalBoxRepository,
                                                          AuctionInventoryPort auctionInventoryPort, PlayerMoneyPort playerMoneyPort,
@@ -125,5 +135,10 @@ public class MarketProvider {
     @Bean
     public AuctionTaxService auctionTaxService(AuctionConfigRepository auctionConfigRepository) {
         return new AuctionTaxService(auctionConfigRepository);
+    }
+
+    @Bean
+    public SmartInitializingSingleton marketStartup(AuctionListingPurgeTask auctionListingPurgeTask) {
+        return auctionListingPurgeTask::start;
     }
 }
