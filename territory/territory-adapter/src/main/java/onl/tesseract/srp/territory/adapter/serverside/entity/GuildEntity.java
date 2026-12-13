@@ -5,9 +5,8 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import onl.tesseract.srp.common.domain.model.ChunkCoord;
 import onl.tesseract.srp.common.domain.model.Coordinate;
-import onl.tesseract.srp.territory.adapter.serverside.entity.chunk.GuildChunkEntity;
-import onl.tesseract.srp.territory.adapter.serverside.entity.chunk.ChunkEntityId;
 import onl.tesseract.srp.territory.domain.model.guild.GuildChunk;
 import onl.tesseract.srp.territory.domain.model.container.DefaultVisitorSpawnContainer;
 import onl.tesseract.srp.territory.domain.model.guild.Guild;
@@ -21,6 +20,7 @@ import org.hibernate.annotations.FetchMode;
 
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -68,9 +68,6 @@ public class GuildEntity {
             @AttributeOverride(name = "world", column = @Column(name = "visitor_spawn_world"))
     })
     private CoordinateEntity visitorSpawnLocation;
-
-    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, mappedBy = "guild", fetch = FetchType.EAGER)
-    Set<GuildChunkEntity> chunks;
 
     @ElementCollection(fetch = FetchType.EAGER)
     @Fetch(FetchMode.SUBSELECT)
@@ -181,13 +178,15 @@ public class GuildEntity {
                 .map(r -> new JoinRequestEmbeddable(r.getPlayerID(), r.getMessage(), r.getRequestedDate()))
                 .collect(Collectors.toCollection(HashSet::new));
         entity.trustedPlayers = new HashSet<>(guild.getTrusted());
-        entity.chunks = guild.getChunks().stream()
-                .map(chunk -> new GuildChunkEntity(ChunkEntityId.fromDomain(chunk.getChunkCoord()), entity))
-                .collect(java.util.stream.Collectors.toSet());
         return entity;
     }
 
-    public Guild toDomain() {
+    /**
+     * Reconstitue la guilde. Ses chunks sont stockés à part et lus par le repository.
+     *
+     * @param chunkCoords coordonnées des chunks de la guilde
+     */
+    public Guild toDomain(Collection<ChunkCoord> chunkCoords) {
         Coordinate spawn = spawnLocation.toDomain();
         Coordinate visitorSpawn = visitorSpawnLocation != null ? visitorSpawnLocation.toDomain() : spawn;
 
@@ -202,11 +201,9 @@ public class GuildEntity {
 
         Guild guild = new Guild(id,spawn,trustedPlayers != null ? new HashSet<>(trustedPlayers) : new HashSet<>(),memberContainer,
                 new DefaultVisitorSpawnContainer(visitorSpawn),name,money,level,xp,rank);
-        if (chunks != null) {
-            guild.addChunks(chunks.stream()
-                    .map(entity -> new GuildChunk(entity.getChunkEntityId().toDomain(), guild))
-                    .collect(java.util.stream.Collectors.toSet()));
-        }
+        guild.addChunks(chunkCoords.stream()
+                .map(chunkCoord -> new GuildChunk(chunkCoord, guild))
+                .collect(Collectors.toSet()));
         return guild;
     }
 }
