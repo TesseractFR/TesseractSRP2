@@ -16,7 +16,7 @@ onl.tesseract.srp.market.domain
 │   │                 AuctionTax, AuctionDeposit, TaxedSale, RetrievalItem, RetrievalItemId,
 │   │                 AuctionItem (scellée) : CustomItemLot, ContractScroll ; ContractId,
 │   │                 ListingLimit
-│   └── exception/    MarketException (scellée) et ses 31 sous-classes
+│   └── exception/    MarketException (scellée) et ses 30 sous-classes
 └── port/
     ├── serverside/   PlayerMoneyPort, PlayerInventoryPort, CustomItemPort, PlayerRankPort
     │   ├── shop/     ShopRepository, ShopStockPort, TerritoryPort, GuildBankPort,
@@ -111,7 +111,7 @@ L'agrégat porte son identifiant, son propriétaire, sa position, son matériau 
 | `ShopTradeService` | `getAvailableQuantity` (stock ou place libre, pour la pancarte), `getTradeCapacity`, `buy`, `sell` (au prix unitaire vu par le client) | shop introuvable, prix changé depuis l'ouverture, opération non proposée, commerce avec son propre shop, quantité nulle, stock, place ou fonds insuffisants |
 | `ShopDirectoryService` | `getById`, `findShopByLocation`, `findShopsGroupByMaterial` | `getById` : shop introuvable |
 | `ShopAccessService` | `canManage` : le propriétaire au campement, un gestionnaire de la guilde en ville | |
-| `AuctionListingService` | `createListing` (le vendeur paie le dépôt), `getDeposit`, `findSellableLotsBySeller` et `findSellableScrollsBySeller` (les lots d'items custom et les parchemins valides de l'inventaire), `getScrollMaxPrice`, `getQuota`, `findListingsBySeller` | prix nul, item vanilla, parchemin invalide ou au-dessus du plafond, quota atteint, objet absent de l'inventaire, dépôt impayable |
+| `AuctionListingService` | `createListing` (le vendeur paie le dépôt), `getDeposit`, `findSellableLotsBySeller` et `findSellableScrollsBySeller` (les lots d'items custom et les parchemins valides de l'inventaire), `getQuota`, `findListingsBySeller` | prix nul, item vanilla, parchemin invalide, quota atteint, objet absent de l'inventaire, dépôt impayable |
 | `AuctionListingWithdrawalService` | `withdraw` : l'objet part dans la boîte de retrait du vendeur | annonce introuvable ou d'un autre vendeur |
 | `AuctionListingPurgeService` | `purgeEndedListings` : rend les invendus dans la boîte de retrait, supprime les annonces de parchemins périmés | |
 | `ContractScrollValidityService` | `findInvalidContract` : le contrat d'un parchemin périmé, vide pour un lot ou un parchemin valide | |
@@ -128,7 +128,7 @@ Chaque port porte sa Javadoc : valeur renvoyée quand rien n'est trouvé, et eff
 
 ## 5. Exceptions
 
-`MarketException` est scellée ; ses 31 sous-classes sont dans `model/exception` et portent les données du refus (identifiants, quantités, montants en `MoneyValue`). Le domaine ne formate aucun message pour le joueur.
+`MarketException` est scellée ; ses 30 sous-classes sont dans `model/exception` et portent les données du refus (identifiants, quantités, montants en `MoneyValue`). Le domaine ne formate aucun message pour le joueur.
 
 ## 6. Tests
 

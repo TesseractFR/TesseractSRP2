@@ -19,7 +19,6 @@ import onl.tesseract.srp.market.domain.model.exception.ListingLimitReachedExcept
 import onl.tesseract.srp.market.domain.model.exception.NotEnoughItemsToListException;
 import onl.tesseract.srp.market.domain.model.exception.NotEnoughPlayerMoneyException;
 import onl.tesseract.srp.market.domain.model.exception.NotSellableAtAuctionException;
-import onl.tesseract.srp.market.domain.model.exception.ScrollPriceAboveCapException;
 import onl.tesseract.srp.market.domain.port.serverside.CustomItemPort;
 import onl.tesseract.srp.market.domain.port.serverside.PlayerMoneyPort;
 import onl.tesseract.srp.market.domain.port.serverside.PlayerRankPort;
@@ -79,11 +78,10 @@ class AuctionListingServiceTest {
                 customItemPort, contractScrollPort, playerRankPort, listingLimitConfigPort, auctionConfigRepository, Clock.fixed(NOW, ZoneOffset.UTC));
 
         when(customItemPort.isCustomMaterial(TITANIUM)).thenReturn(true);
-        when(contractScrollPort.findReward(new ContractId(42))).thenReturn(Optional.of(MoneyValue.of(1000)));
+        when(contractScrollPort.isValid(new ContractId(42))).thenReturn(true);
         when(playerRankPort.getPlayerGrade(SELLER)).thenReturn(SELLER_GRADE);
         when(listingLimitConfigPort.findListingLimit(SELLER_GRADE)).thenReturn(Optional.of(new ListingLimit(3)));
         when(auctionConfigRepository.getListingDuration()).thenReturn(Duration.ofDays(3));
-        when(auctionConfigRepository.getScrollMaxPricePercent()).thenReturn(70);
         when(auctionConfigRepository.getDeposit()).thenReturn(new AuctionDeposit(MoneyValue.of(10)));
         when(auctionInventoryPort.hasItem(any(), any())).thenReturn(true);
         when(auctionInventoryPort.getMaxStackSize(TITANIUM)).thenReturn(64);
@@ -218,13 +216,13 @@ class AuctionListingServiceTest {
     }
 
     @Test
-    void createListing_acceptsAScrollAtItsCap() {
-        // when : 70 % de 1 000 lys
-        auctionListingService.createListing(SELLER, SCROLL, MoneyValue.of(700));
+    void createListing_takesTheScrollFromTheSellerAtTheChosenPrice() {
+        // when
+        auctionListingService.createListing(SELLER, SCROLL, MoneyValue.of(5000));
 
         // then
         verify(auctionInventoryPort).remove(SELLER, SCROLL);
-        verify(auctionListingRepository).create(new AuctionListingDraft(SELLER, SCROLL, MoneyValue.of(700), NOW.plus(Duration.ofDays(3))));
+        verify(auctionListingRepository).create(new AuctionListingDraft(SELLER, SCROLL, MoneyValue.of(5000), NOW.plus(Duration.ofDays(3))));
     }
 
     @Test
@@ -239,30 +237,14 @@ class AuctionListingServiceTest {
     }
 
     @Test
-    void createListing_throwsForAScrollAboveItsCap() {
-        // given
-        MoneyValue amount = MoneyValue.of(701);
-
-        // when / then
-        ScrollPriceAboveCapException exception = assertThrows(ScrollPriceAboveCapException.class, () -> auctionListingService.createListing(SELLER, SCROLL, amount));
-        assertEquals(MoneyValue.of(700), exception.getMaxPrice());
-    }
-
-    @Test
     void createListing_throwsAndKeepsTheScrollWhenItsContractHasExpired() {
         // given
-        when(contractScrollPort.findReward(new ContractId(42))).thenReturn(Optional.empty());
+        when(contractScrollPort.isValid(new ContractId(42))).thenReturn(false);
         MoneyValue amount = MoneyValue.of(100);
 
         // when / then
         assertThrows(InvalidContractScrollException.class, () -> auctionListingService.createListing(SELLER, SCROLL, amount));
         verify(auctionInventoryPort, never()).remove(any(), any());
-    }
-
-    @Test
-    void getScrollMaxPrice_isTheConfiguredShareOfTheReward() {
-        // when / then : 70 % de 1 000 lys
-        assertEquals(MoneyValue.of(700), auctionListingService.getScrollMaxPrice(SCROLL));
     }
 
     @Test

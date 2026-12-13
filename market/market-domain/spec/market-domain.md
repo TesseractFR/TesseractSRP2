@@ -71,7 +71,7 @@ Le marché des producteurs : les joueurs y vendent les items custom et les parch
 
 - **Mise en vente** (`AuctionListingService.createListing`) : le vendeur paie le dépôt, puis l'objet quitte son inventaire et reste attaché à l'annonce. Refusée si l'objet n'est ni un item custom ni un parchemin, si un lot compte moins d'un item, si le prix est nul, si le vendeur a atteint son nombre d'annonces (fixé par grade dans la configuration), s'il n'a pas l'objet dans son inventaire dans la quantité annoncée, ou s'il ne peut pas payer le dépôt : l'objet reste alors dans son inventaire. La durée d'une annonce vient de la configuration (par exemple 3 jours).
 - **Quota d'annonces** (`AuctionListingService.getQuota`) : les annonces en cours du vendeur et le nombre que son grade autorise (`ListingQuota`). Comme pour les shops, le marché désigne le grade par son nom (`PlayerGrade`, le même que pour les shops) et la configuration donne la limite de chacun (`ListingLimit`) ; un grade absent de la configuration n'a droit à aucune annonce. Le quota est atteint quand les annonces en cours égalent ou dépassent la limite ; les menus l'affichent.
-- **Parchemins** : le prix est plafonné à une part de la récompense du contrat (configuration, 70 % proposé). Un parchemin dont le contrat a expiré ou n'existe plus ne peut pas être mis en vente. Le plafond est affiché au vendeur avant qu'il saisisse son prix (`AuctionListingService.getScrollMaxPrice`). Un parchemin est un simple item qui porte l'identifiant de son contrat : il n'appartient à personne et change de main librement.
+- **Parchemins** : le vendeur fixe librement son prix ; un prix trop haut ne trouvera pas d'acheteur et lui fera perdre son dépôt. Un parchemin dont le contrat a expiré ou n'existe plus ne peut pas être mis en vente. Un parchemin est un simple item qui porte l'identifiant de son contrat : il n'appartient à personne et change de main librement.
 - **Achat** (`AuctionPurchaseService.buy`) : refusé si l'annonce n'existe plus, si l'acheteur est le vendeur, s'il n'a pas l'argent, ou si le parchemin n'est plus valide (l'annonce est alors retirée). L'acheteur paie le prix ; le vendeur touche le prix moins la taxe, même hors ligne ; la taxe est retirée du jeu. L'objet va dans l'inventaire de l'acheteur, ou dans sa boîte de retrait s'il manque de place.
 - **Dépôt** (`AuctionListingService.getDeposit`) : un montant fixe par stack mis en vente, payé à la mise en vente et jamais rendu, même si l'annonce se vend. Un lot compte ses stacks selon la taille de stack de son item, le dernier pouvant être incomplet ; un parchemin compte pour un stack. Une annonce à un prix que personne ne paiera coûte donc quelque chose à son vendeur.
 - **Taxe** : un taux fixe de la configuration (5 % proposé), prélevé sur le prix à la vente et arrondi à l'unité inférieure. La taxe est la même pour tous les grades ; un grade plus élevé donne plus d'annonces, pas moins de taxe.
@@ -90,7 +90,7 @@ Le marché des producteurs : les joueurs y vendent les items custom et les parch
 
 ## Refus métier
 
-Tous les refus sont des exceptions métier qui héritent de la classe scellée `MarketException` : item interdit dans ce lieu, coffre déjà shop, emplacement hors du campement ou de la ville, limite de shops ou d'annonces atteinte, quantité ou prix invalide ou au-dessus du plafond, stock ou place insuffisants, prix du shop changé, fonds insuffisants, commerce avec soi-même, annonce disparue, annonce ou objet de boîte de retrait d'un autre joueur, parchemin invalide. Le domaine n'envoie aucun message : les adapters userside les traduisent pour le joueur.
+Tous les refus sont des exceptions métier qui héritent de la classe scellée `MarketException` : item interdit dans ce lieu, coffre déjà shop, emplacement hors du campement ou de la ville, limite de shops ou d'annonces atteinte, quantité ou prix invalide, stock ou place insuffisants, prix du shop changé, fonds insuffisants, commerce avec soi-même, annonce disparue, annonce ou objet de boîte de retrait d'un autre joueur, parchemin invalide. Le domaine n'envoie aucun message : les adapters userside les traduisent pour le joueur.
 
 ## Interfaces et dépendances
 
@@ -114,7 +114,7 @@ Ports côté serveur :
 | `ListingLimitConfigPort` | Nombre d'annonces autorisées pour un grade, lu dans la configuration |
 | `CustomItemPort` | Dire si un matériau est un item custom |
 | `ContractScrollPort` | Dire si un parchemin est valide, et donner la récompense de son contrat |
-| `AuctionConfigRepository` | Durée des annonces, taux de la taxe, dépôt par stack, plafond des parchemins |
+| `AuctionConfigRepository` | Durée des annonces, taux de la taxe, dépôt par stack |
 
 Dépendances vers les autres modules. Le module n'utilise que ce qui existe sur master : quand une fonctionnalité manque dans un autre module, l'adapter prend une valeur par défaut et porte un `TODO` qui nomme ce qu'il faudra relier.
 - **territory** : l'appartenance d'une position à un campement ou à une ville, le rang de la guilde, le droit de gérer ses shops, et sa banque, débitée et créditée sans joueur (`payFromBank` et `depositToBank` de `GuildService`).
@@ -129,7 +129,7 @@ Dépendances vers les autres modules. Le module n'utilise que ce qui existe sur 
 3. Un achat en shop transfère l'argent au propriétaire (solde ou banque) et les items du coffre au client ; sans stock, sans argent ou sans place, rien ne bouge.
 4. Un rachat prend l'argent au propriétaire au moment du rachat ; si le propriétaire n'a pas les fonds ou si le coffre est plein, rien ne bouge.
 5. Personne ne commerce avec son propre shop.
-6. Une annonce n'est pas créée au-delà du nombre autorisé par le grade ; un parchemin n'est pas mis en vente au-dessus du plafond ni s'il est invalide.
+6. Une annonce n'est pas créée au-delà du nombre autorisé par le grade ; un parchemin n'est pas mis en vente s'il est invalide.
 7. À la mise en vente, le vendeur paie un dépôt par stack qui ne lui est jamais rendu ; à l'achat, il touche le prix moins la taxe. Ni le dépôt ni la taxe ne reviennent à personne.
 8. Un objet qui ne rentre pas dans l'inventaire va dans la boîte de retrait, jamais au sol.
 9. Une annonce expirée ou retirée rend l'objet dans la boîte de retrait du vendeur ; une annonce de parchemin expiré disparaît.

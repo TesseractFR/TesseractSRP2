@@ -15,7 +15,4 @@ public interface AuctionConfigRepository {
 
     /** @return coût de dépôt payé par le vendeur à la mise en vente */
     AuctionDeposit getDeposit();
-
-    /** @return plafond du prix d'un parchemin, en pourcentage de la récompense de son contrat */
-    int getScrollMaxPricePercent();
 }

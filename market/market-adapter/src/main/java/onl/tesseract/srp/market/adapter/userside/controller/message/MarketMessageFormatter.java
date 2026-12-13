@@ -170,7 +170,6 @@ public class MarketMessageFormatter {
             case InvalidLotQuantityException _ -> "Mets en vente au moins un item.";
             case NotEnoughItemsToListException _ -> "Tu n'as pas cette quantité dans ton inventaire.";
             case InvalidContractScrollException _ -> "Le contrat de ce parchemin a expiré : il ne vaut plus rien.";
-            case ScrollPriceAboveCapException cap -> "Ce parchemin se vend au plus " + formatAmount(cap.getMaxPrice()) + ".";
             case ListingLimitReachedException limit -> "Tu as déjà tes " + limit.getMaxListings() + " annonces.";
             case ListingNotFoundException _ -> "Cette annonce n'existe plus.";
             case OwnListingPurchaseException _ -> "Tu ne peux pas acheter ta propre annonce.";
