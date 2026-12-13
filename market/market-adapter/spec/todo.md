@@ -11,5 +11,5 @@
 - [ ] Calage des textures des sous-menus de l'hôtel des ventes avec `TexturedMenuTitle`, et `y_position` de la texture de l'enclume.
 - [ ] Masquage du libellé « Inventaire » par `inventory_label.yml` dans le pack ItemsAdder.
 - [ ] Retours à la ligne des descriptions, coupées à 35 caractères par `ItemLoreBuilder`.
-- [ ] Vente d'un parchemin de contrat : mise en vente et achat.
+- [ ] Vente d'un parchemin de contrat : mise en vente, achat, retrait dans la boîte de retrait, et disparition d'un parchemin expiré.
 - [ ] Dépôt payé à la mise en vente selon le nombre de stacks, refus sans assez d'argent, et taxe de 5 % retenue à l'achat.

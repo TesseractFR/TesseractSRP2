@@ -19,11 +19,12 @@ onl.tesseract.srp.market.adapter
 └── userside
     ├── config      déclaration Spring des services du domaine
     └── controller
-        ├── event   création et protection des coffres, clics
+        ├── event   création et protection des coffres, clics, avis de la boîte de retrait
         ├── display pancarte et item flottant des shops
         ├── dialog  formulaires de création, de modification et de quantité
-        ├── menu    annuaire, hôtel des ventes
+        ├── menu    annuaire, hôtel des ventes, annonces du joueur, boîte de retrait
         ├── command /shops, /hdv
+        ├── task    purge des annonces expirées
         └── message textes affichés aux joueurs
 ```
 
@@ -93,15 +94,19 @@ Un adapter utilise le service d'un autre domaine, jamais son repository.
 
 - `/hdv` ouvre une fenêtre d'enclume. Son champ de texte sert de recherche : à chaque lettre, les annonces sont filtrées sur le nom de l'item ou du vendeur, sans tenir compte des majuscules ni des accents. Un parchemin se trouve aussi par le nom de l'item que son contrat demande : chercher un item montre ses lots et les contrats qui le demandent.
 - Les cases du haut de l'enclume : une loupe (case vide, dessinée par la texture), le tri (plus récentes, prix croissant, prix décroissant, nom, expirent bientôt) et la qualité affichée (toutes, puis une à une). Par défaut, items custom et parchemins sont mélangés, de l'annonce la plus récente à la plus ancienne. Le filtre de qualité retient un parchemin dont le contrat demande au moins cette qualité.
-- L'emplacement de l'inventaire montre trois lignes d'annonces paginées, avec le prix, le vendeur et le temps restant ; un clic demande confirmation avant l'achat. Sa dernière ligne porte les pages, un résumé, « Vendre un item » et « Effacer la recherche ».
+- L'emplacement de l'inventaire montre trois lignes d'annonces paginées, avec le prix, le vendeur et le temps restant ; un clic demande confirmation avant l'achat. Sa dernière ligne porte les pages, un résumé, « Mes annonces », « Vendre un item », la boîte de retrait et « Effacer la recherche ».
 - La recherche, le tri et la qualité sont conservés quand la fenêtre se rouvre, après un achat ou au retour d'un sous-menu.
 - Le contrat d'un parchemin se lit en base : il est lu une fois par annonce à l'ouverture de la fenêtre, avec son icône (`AuctionItemView`). Une lettre tapée, un tri ou un filtre ne fait que filtrer et trier ces annonces, sans requête.
 - La texture ItemsAdder `tesseract:auction_house_menu` (`gui/auction_house.png`, déclarée dans `configs/gui/guis.yml` du pack) couvre la fenêtre : son image de titre est décalée de 60 pixels vers la gauche, la position du titre d'une enclume. Sans ItemsAdder, la fenêtre reste une enclume vanilla.
 - `/hdv sell` ouvre directement « Vendre un item » ; son bouton de retour mène à la fenêtre de l'hôtel des ventes.
-- « Vendre un item » est un coffre de six lignes habillé de la texture `tesseract:auction_sell_menu` (`gui/auction_sell.png`), décalée de 8 pixels comme les autres menus en coffre. C'est un `PagedMenu` de common-adapter, dont le titre vient de `TexturedMenuTitle`.
+- « Mes annonces », « Vendre un item » et la boîte de retrait sont des coffres de six lignes habillés des textures `tesseract:auction_listings_menu`, `tesseract:auction_sell_menu` et `tesseract:auction_retrieval_menu` (`gui/auction_listings.png`, `gui/auction_sell.png`, `gui/auction_retrieval.png`), décalées de 8 pixels comme les autres menus en coffre. Ce sont des `PagedMenu` de common-adapter, dont le titre vient de `TexturedMenuTitle`.
 - « Vendre un item » liste les items custom de l'inventaire, par matériau et qualité, avec la quantité possédée, puis les parchemins dont le contrat est encore valide. Un clic ouvre un formulaire (quantité et prix du lot, ou prix seul pour un parchemin), puis une confirmation qui affiche le prix, le dépôt payé tout de suite, la taxe prélevée à la vente et la somme que le vendeur touchera.
 - Un parchemin s'affiche comme dans l'inventaire : même texture, même nom et même description, construits par `ContractScrollDisplay` de contract-adapter, la seule classe qui les décrit. La ligne du PNJ à qui livrer reste propre à l'item du module contrat.
-- Le quota d'annonces du joueur, « en cours / limite du grade », s'affiche en rouge une fois atteint : sur « Vendre un item », l'information de l'hôtel des ventes et celle de « Vendre un item ». « Vendre un item » remplace alors son action par « Limite de ton grade atteinte ».
+- Le quota d'annonces du joueur, « en cours / limite du grade », s'affiche en rouge une fois atteint : sur « Mes annonces », « Vendre un item » et l'information de l'hôtel des ventes, et sur l'information des deux sous-menus. « Vendre un item » remplace alors son action par « Limite de ton grade atteinte ».
+- « Mes annonces » liste les annonces du joueur ; un clic retire l'annonce et l'objet part dans la boîte de retrait.
+- La boîte de retrait rend un objet par clic, ou tous ceux qui rentrent dans l'inventaire. Le joueur est prévenu à la connexion s'il y a des objets à récupérer.
+- `AuctionListingPurgeTask` rend les invendus toutes les cinq minutes, et une fois au démarrage du serveur.
+- Un parchemin dont le contrat a expiré disparaît : son annonce est supprimée sans être rendue, et il est retiré de la boîte de retrait au lieu d'être récupéré, avec un message au joueur.
 - Ces menus utilisent la bibliothèque de menus du projet : cinq lignes paginées et une ligne de boutons dont les coins changent de page (`PagedMenu`).
 
 ## Configuration

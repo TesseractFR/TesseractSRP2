@@ -25,7 +25,7 @@ onl.tesseract.srp.market.adapter
 │                                                                      AuctionConfigRepository
 │                                MarketConfig
 └── userside/
-    ├── config/                  MarketProvider (services du domaine, horloge)
+    ├── config/                  MarketProvider (services du domaine, horloge, démarrage de la purge)
     └── controller/
         ├── chest/               ShopContainers (identifiant du shop dans le coffre et la pancarte), ShopFinder
         ├── command/             AuctionHouseCommand (/hdv), ShopDirectoryCommand (/shops)
@@ -33,13 +33,15 @@ onl.tesseract.srp.market.adapter
         │                        ListingInput, ConfirmationDialog, DialogLayout, DialogNumberReader
         ├── display/             ShopDisplay (pancarte et item flottant), SignWood
         ├── event/               ShopCreationListener, ShopManagementListener, ShopTradeListener,
-        │                        ShopBlockProtectionListener, ShopFloatingItemListener, ShopContainerCloseListener
+        │                        ShopBlockProtectionListener, ShopFloatingItemListener, ShopContainerCloseListener,
+        │                        RetrievalBoxJoinListener
         ├── menu/                MarketMenuIcons,
         │   │                    MarketMenuLayout et TexturedTitle (InvUI, enclume de l'hôtel des ventes)
-        │   ├── auction/         AuctionHouseMenu, AuctionSellerMenus, AuctionSellMenu,
+        │   ├── auction/         AuctionHouseMenu, AuctionSellerMenus, AuctionSellMenu, AuctionListingsMenu, RetrievalBoxMenu,
         │   │                    AuctionItemIcons, AuctionItemView, AuctionSearch, AuctionSort
         │   └── directory/       ShopDirectoryMenu, ItemShopsMenu, ShopOwnerDisplay, ShopOwnerTeleporter, ShopWaypoint
-        └── message/             MarketMessageFormatter, MarketChatFormats
+        ├── message/             MarketMessageFormatter, MarketChatFormats
+        └── task/                AuctionListingPurgeTask
 ```
 
 ## 2. Ports du domaine
@@ -65,7 +67,7 @@ onl.tesseract.srp.market.adapter
 - Toute action appelle un service du domaine dans un `try`, et `MarketMessageFormatter` traduit chaque `MarketException` ; le `switch` est exhaustif sur la classe scellée. Le refus s'affiche sous le préfixe « [Shop] » (`formatRefusal`) ou « [Hôtel des ventes] » (`formatAuctionRefusal`).
 - Un client n'a qu'un formulaire, celui de l'opération du shop (`ShopTradeDialog`), avec la quantité maximale que donne `ShopTradeService.getTradeCapacity`.
 - `AuctionSellMenu` affiche les lots de `AuctionListingService.findSellableLotsBySeller`, triés par nom, puis une confirmation avec le prix, le dépôt de `AuctionListingService.getDeposit` et le `TaxedSale` de `AuctionTaxService` : le dépôt, la taxe et le gain du vendeur ne sont calculés que dans le domaine.
-- Une mise en vente faite rouvre la fenêtre de l'hôtel des ventes.
+- Une mise en vente faite ouvre « Mes annonces ».
 - Les montants s'affichent tous par `MarketMessageFormatter.formatAmount` (« 1200 lys ») ou `formatPrice`.
 
 ## 5. Menus
@@ -84,3 +86,4 @@ Seule la fenêtre d'enclume de l'hôtel des ventes (`AuctionHouseMenu`) utilise 
 | `ShopBlockProtectionListener` | casse du coffre (suppression ou réduction), agrandissement, pancarte, explosions, entonnoirs |
 | `ShopFloatingItemListener` | item flottant : ni ramassé, ni fusionné, ni disparu |
 | `ShopContainerCloseListener` | met à jour la pancarte quand le coffre se referme |
+| `RetrievalBoxJoinListener` | prévient à la connexion qu'il y a des objets à récupérer |
