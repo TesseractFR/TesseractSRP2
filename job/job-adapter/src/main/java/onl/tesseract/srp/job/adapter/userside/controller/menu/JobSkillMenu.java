@@ -37,6 +37,8 @@ import org.slf4j.LoggerFactory;
 import java.util.Optional;
 import java.util.stream.IntStream;
 
+import static net.kyori.adventure.text.Component.text;
+
 /**
  * Menu de l'arbre de talents d'un métier.
  * <p>
@@ -94,7 +96,7 @@ public class JobSkillMenu extends ItemAdderBiMenu {
             talentTree = jobTalentTreeService.getTalentTree(job.jobName());
         } catch (Exception exception) {
             LOGGER.error("Failed to open skill menu for job {}", job, exception);
-            viewer.sendMessage(Component.text(
+            viewer.sendMessage(text(
                     "Une erreur est survenue lors de l'ouverture du menu. Veuillez contacter un administrateur.",
                     NamedTextColor.RED
             ));
@@ -197,17 +199,16 @@ public class JobSkillMenu extends ItemAdderBiMenu {
         JobExperienceProgress experienceProgress = jobExperienceService.getExperienceProgress(playerId, job.jobName());
         ItemLoreBuilder lore = new ItemLoreBuilder()
                 .newline()
-                .addField("Niveau", String.valueOf(experienceProgress.level().value()), NamedTextColor.GOLD)
+                .addField(text("Niveau"), text(experienceProgress.level().value(), NamedTextColor.GOLD))
                 .newline()
-                .addField("XP", experienceText(experienceProgress), NamedTextColor.GREEN)
+                .addField(text("XP"), text(experienceText(experienceProgress), NamedTextColor.GREEN))
                 .newline()
-                .addField("Points de talent", String.valueOf(
-                        jobPlayerProgressionService.getAvailableTalentPoints(playerId, job.jobName()).value()
-                ), NamedTextColor.AQUA)
+                .addField(text("Points de talent"), text(jobPlayerProgressionService
+                        .getAvailableTalentPoints(playerId, job.jobName()).value(), NamedTextColor.AQUA))
                 .newline()
-                .addField("Rangées", visibleRange(rowOffset, VISIBLE_ROWS, treeHeight()), NamedTextColor.WHITE)
+                .addField(text("Rangées"), text(visibleRange(rowOffset, VISIBLE_ROWS, treeHeight()), NamedTextColor.WHITE))
                 .newline()
-                .addField("Colonnes", visibleRange(columnOffset, VISIBLE_COLUMNS, treeWidth()), NamedTextColor.WHITE)
+                .addField(text("Colonnes"), text(visibleRange(columnOffset, VISIBLE_COLUMNS, treeWidth()), NamedTextColor.WHITE))
                 .newline()
                 .newline();
         for (TalentDisplayState state : TalentDisplayState.values()) {
@@ -268,11 +269,11 @@ public class JobSkillMenu extends ItemAdderBiMenu {
                 .append(JobBonusDescription.of(talent.bonus()), NamedTextColor.GRAY)
                 .newline()
                 .newline()
-                .addField("Niveau", level + " / " + talent.maxLevel(), NamedTextColor.WHITE);
+                .addField(text("Niveau"), text(level + " / " + talent.maxLevel(), NamedTextColor.WHITE));
         if (state != TalentDisplayState.MAXED) {
-            lore.newline().addField("Coût", jobPlayerProgressionService.getTalentCost(
+            lore.newline().addField(text("Coût"), text(jobPlayerProgressionService.getTalentCost(
                     playerId, job.jobName(), talent).value()
-                    + " point(s)", state == TalentDisplayState.UPGRADABLE ? NamedTextColor.GREEN : NamedTextColor.RED);
+                    + " point(s)", state == TalentDisplayState.UPGRADABLE ? NamedTextColor.GREEN : NamedTextColor.RED));
         }
         lore.newline().newline().append(state.label(), state.color());
 
@@ -294,11 +295,11 @@ public class JobSkillMenu extends ItemAdderBiMenu {
     private void buyTalentLevel(Talent talent) {
         try {
             jobPlayerProgressionService.buyTalentLevel(playerId, job.jobName(), talent);
-            viewer.sendMessage(Component.text("Talent " + talent.name().value() + " amélioré au niveau "
+            viewer.sendMessage(text("Talent " + talent.name().value() + " amélioré au niveau "
                     + jobPlayerProgressionService.getTalentLevel(playerId, job.jobName(), talent.name()).value() + ".",
                     NamedTextColor.GREEN));
         } catch (JobException refusal) {
-            viewer.sendMessage(Component.text(refusalMessage(refusal), NamedTextColor.RED));
+            viewer.sendMessage(text(refusalMessage(refusal), NamedTextColor.RED));
         }
         showWindow(rowOffset, columnOffset);
     }

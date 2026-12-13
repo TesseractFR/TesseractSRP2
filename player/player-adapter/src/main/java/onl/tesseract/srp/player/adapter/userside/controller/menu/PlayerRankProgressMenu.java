@@ -172,8 +172,8 @@ public class PlayerRankProgressMenu extends BiMenu {
                         .name("Mes informations", NamedTextColor.GREEN)
                         .lore()
                         .newline()
-                        .addField("Argent", Component.text(player.getMoney() + " Lys",NamedTextColor.GOLD))
-                        .addField("Grade", Component.text(player.getRank().toString(),NamedTextColor.GOLD))
+                        .addField(Component.text("Argent"), Component.text(player.getMoney() + " Lys",NamedTextColor.GOLD))
+                        .addField(Component.text("Grade"), Component.text(player.getRank().toString(),NamedTextColor.GOLD))
                         .buildLore()
                         .build(),
                 null);

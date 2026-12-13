@@ -20,6 +20,7 @@ import org.bukkit.inventory.ItemStack;
 import java.util.List;
 import java.util.UUID;
 
+import static net.kyori.adventure.text.Component.text;
 import static onl.tesseract.lib.chat.ChatFormats.ELYTRA;
 import static onl.tesseract.lib.chat.ChatFormats.ELYTRA_ERROR;
 
@@ -81,17 +82,17 @@ public class ElytraUpgradeMenu extends ElytraBaseMenu {
                         open(viewer);
                         break;
                     case NOT_ENOUGH_POINTS:
-                        viewer.sendMessage(ELYTRA_ERROR.append(Component.text(
+                        viewer.sendMessage(ELYTRA_ERROR.append(text(
                                 "Tu n'as pas assez de points d'illumination."
                         )));
                         break;
                     case MAX_LEVEL_REACHED:
-                        viewer.sendMessage(ELYTRA.append(Component.text(
+                        viewer.sendMessage(ELYTRA.append(text(
                                 "Cette amélioration est déjà au niveau maximal."
                         )));
                         break;
                     case NO_ELYTRA:
-                        viewer.sendMessage(ELYTRA_ERROR.append(Component.text(
+                        viewer.sendMessage(ELYTRA_ERROR.append(text(
                                 "Tu ne possèdes pas d'ailes célestes."
                         )));
                         break;
@@ -147,9 +148,9 @@ public class ElytraUpgradeMenu extends ElytraBaseMenu {
                 .name("Mes informations", NamedTextColor.GREEN)
                 .lore()
                 .newline()
-                .addField("Argent", money + " Lys", NamedTextColor.GOLD)
-                .addField("Points d'illumination", String.valueOf(illuminationPoints), NamedTextColor.GOLD)
-                .addField("Grade", rankLabel, NamedTextColor.GOLD)
+                .addField(text("Argent"), text(money + " Lys", NamedTextColor.GOLD))
+                .addField(text("Points d'illumination"), text(String.valueOf(illuminationPoints), NamedTextColor.GOLD))
+                .addField(text("Grade"), text(rankLabel, NamedTextColor.GOLD))
                 .buildLore()
                 .build());
     }
