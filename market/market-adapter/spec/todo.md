@@ -1,0 +1,14 @@
+# Reste à faire — `market-adapter`
+
+## Plus tard
+
+- [ ] Sortir les textes de `MarketMessageFormatter` et des menus dans un yml, avec le module de traduction de TesseractLib, et afficher les parchemins dans la langue du joueur.
+
+## À vérifier en jeu
+
+- [ ] Commerce d'un client avec un shop posé dans un campement ou une ville : la protection des territoires ne doit pas bloquer le clic.
+- [ ] Calage de la texture de « Vendre un item » avec `TexturedMenuTitle`.
+- [ ] Masquage du libellé « Inventaire » par `inventory_label.yml` dans le pack ItemsAdder.
+- [ ] Retours à la ligne des descriptions, coupées à 35 caractères par `ItemLoreBuilder`.
+- [ ] Mise en vente d'un parchemin de contrat.
+- [ ] Dépôt payé à la mise en vente selon le nombre de stacks, et refus sans assez d'argent.
