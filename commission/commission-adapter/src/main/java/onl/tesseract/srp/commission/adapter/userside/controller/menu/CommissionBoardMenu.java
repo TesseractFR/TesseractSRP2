@@ -25,10 +25,11 @@ import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+
+import static net.kyori.adventure.text.Component.text;
 
 /** Menu d'un tableau : ses commissions par partie et par type. */
 public class CommissionBoardMenu extends ItemAdderMenu {
@@ -125,7 +126,7 @@ public class CommissionBoardMenu extends ItemAdderMenu {
                 ? "Items récoltés avec les métiers"
                 : "Items fabriqués en artisanat";
         addButton(iconSlot, new ItemBuilder(iconMaterial).name(CommissionLabels.formatCommissionType(commissionType), NamedTextColor.GOLD)
-                .lore(CommissionDisplay.describe(description, NamedTextColor.GRAY)).build());
+                .lore().append(text(description, NamedTextColor.GRAY)).buildLore().build());
     }
 
     private void placeCommissionSlots(Player viewer, CommissionBoardPart boardPart, CommissionType commissionType, int[] menuSlots,
@@ -162,27 +163,20 @@ public class CommissionBoardMenu extends ItemAdderMenu {
 
     private ItemStack buildCommissionIcon(Commission commission, CommissionDelivery delivery, Component header,
                                           boolean showsDeliveryHint) {
-        ItemStack commissionIcon = Optional.ofNullable(customItemService.getItemStack(commission.item().materialName()))
+        ItemStack commissionItem = Optional.ofNullable(customItemService.getItemStack(commission.item().materialName()))
                 .orElseGet(() -> new ItemStack(Material.BARRIER));
-        commissionIcon.editMeta(meta -> {
-            meta.displayName(CommissionDisplay.coloredText(commissionMessageFormatter.formatMaterialName(commission.item().materialName()),
-                    NamedTextColor.GOLD));
-            List<Component> loreLines = new ArrayList<>();
-            loreLines.add(header);
-            loreLines.addAll(CommissionDisplay.describeCommission(commission,
-                    commissionDeliveryService.computeTotalGuildXp(commissionBoard, commission), delivery, showsDeliveryHint));
-            meta.lore(loreLines);
-        });
-        return commissionIcon;
+        return new ItemBuilder(commissionItem)
+                .name(commissionMessageFormatter.formatMaterialName(commission.item().materialName()), NamedTextColor.GOLD)
+                .lore(CommissionDisplay.describeCommission(header, commission,
+                        commissionDeliveryService.computeTotalGuildXp(commissionBoard, commission), delivery, showsDeliveryHint))
+                .build();
     }
 
     private void addInformationButton() {
-        ItemStack informationIcon = getCustomButtonItemStack(CustomMenuButton.MENU_INFORMATION_BUTTON);
-        informationIcon.editMeta(meta -> {
-            meta.displayName(CommissionDisplay.coloredText("Informations", NamedTextColor.GOLD));
-            meta.lore(CommissionDisplay.describeBoard(commissionBoard, commissionBoardService.getSpawnRewardRate()));
-        });
-        addButton(INFORMATION_SLOT, informationIcon);
+        addButton(INFORMATION_SLOT, new ItemBuilder(getCustomButtonItemStack(CustomMenuButton.MENU_INFORMATION_BUTTON))
+                .name("Informations", NamedTextColor.GOLD)
+                .lore(CommissionDisplay.describeBoard(commissionBoard, commissionBoardService.getSpawnRewardRate()))
+                .build());
     }
 
     /** Ce que le tableau affiche, calculé une fois à l'ouverture du menu. */
