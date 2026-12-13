@@ -45,8 +45,8 @@ public final class ShopManagementDialog {
                 onSwitchMode, onInvalidNumber);
         return Dialog.create(factory -> factory.empty()
                 .base(DialogBase.builder(DialogLayout.title("Ton shop", NamedTextColor.GOLD))
-                        .body(List.of(DialogLayout.header(new ItemStack(MaterialMapper.toMaterial(shop.getMaterial())),
-                                formatter.formatItemName(shop.getMaterial()).color(NamedTextColor.GOLD), role)))
+                        .body(DialogLayout.body(new ItemStack(MaterialMapper.toMaterial(shop.getMaterial())),
+                                formatter.formatItemName(shop.getMaterial()).color(NamedTextColor.GOLD), role))
                         .inputs(ShopFormInput.create(terms.unitPrice(), currentWood))
                         .build())
                 .type(DialogType.multiAction(List.of(

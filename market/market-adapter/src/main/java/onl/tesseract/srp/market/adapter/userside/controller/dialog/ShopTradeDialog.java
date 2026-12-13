@@ -59,11 +59,9 @@ public final class ShopTradeDialog {
                 .base(DialogBase.builder(selling
                                 ? DialogLayout.title("Acheter", NamedTextColor.GREEN)
                                 : DialogLayout.title("Vendre", NamedTextColor.AQUA))
-                        .body(List.of(
-                                DialogLayout.header(new ItemStack(MaterialMapper.toMaterial(shop.getMaterial())),
-                                        formatter.formatItemName(shop.getMaterial()).color(NamedTextColor.GOLD), unitPrice),
-                                DialogLayout.line(availability),
-                                DialogLayout.line(maximum)))
+                        .body(DialogLayout.body(new ItemStack(MaterialMapper.toMaterial(shop.getMaterial())),
+                                formatter.formatItemName(shop.getMaterial()).color(NamedTextColor.GOLD),
+                                unitPrice, availability, maximum))
                         .inputs(List.of(DialogLayout.field(QUANTITY_KEY, "Quantité").initial(String.valueOf(initialQuantity.value())).maxLength(QUANTITY_MAX_LENGTH).build()))
                         .build())
                 .type(DialogType.confirmation(confirm, ActionButton.builder(Component.text("Annuler")).build())));
