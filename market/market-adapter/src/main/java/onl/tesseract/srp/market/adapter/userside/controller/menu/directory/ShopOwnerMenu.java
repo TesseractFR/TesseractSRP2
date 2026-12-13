@@ -19,6 +19,8 @@ import org.bukkit.inventory.ItemStack;
 import java.util.Comparator;
 import java.util.List;
 
+import static net.kyori.adventure.text.Component.text;
+
 /**
  * Shops d'un propriétaire : vingt ventes au plus à gauche, vingt rachats au plus à droite, séparés par une colonne
  * sombre. Les limites de shops par grade et par rang de guilde restent bien en dessous.
@@ -70,17 +72,17 @@ public class ShopOwnerMenu extends Menu {
 
         addButton(BACK_SLOT, MarketMenuIcons.createBackIcon(), () -> previous.open(viewer));
         addButton(INFORMATION_SLOT, MarketMenuIcons.createInformationIcon(new ItemLoreBuilder()
-                .bullet("À gauche, ce que le lieu vend")
-                .bullet("À droite, ce qu'il rachète")
-                .bullet("Les prix sont à l'unité")
-                .bullet("Commerce sur place, au coffre du shop")
+                .bullet().append(text("À gauche, ce que le lieu vend", NamedTextColor.GRAY)).newline()
+                .bullet().append(text("À droite, ce qu'il rachète", NamedTextColor.GRAY)).newline()
+                .bullet().append(text("Les prix sont à l'unité", NamedTextColor.GRAY)).newline()
+                .bullet().append(text("Commerce sur place, au coffre du shop", NamedTextColor.GRAY)).newline()
                 .get()));
         addButton(TELEPORT_SLOT, MarketMenuIcons.createIcon(new ItemStack(Material.ENDER_PEARL), Component.text("Se téléporter", NamedTextColor.GOLD),
                         new ItemLoreBuilder()
-                                .append(owner instanceof PlayerShopOwner ? "Au spawn du campement" : "Au spawn de la guilde",
-                                        NamedTextColor.GRAY)
+                                .append(text(owner instanceof PlayerShopOwner ? "Au spawn du campement" : "Au spawn de la guilde",
+                                        NamedTextColor.GRAY))
                                 .newline(2)
-                                .action("Clique pour t'y rendre")
+                                .action().append(text("Clique pour t'y rendre", NamedTextColor.YELLOW)).newline()
                                 .get()),
                 () -> shopOwnerTeleporter.teleport(viewer, owner));
     }
@@ -97,9 +99,9 @@ public class ShopOwnerMenu extends Menu {
                 .append(Component.text(" l'unité", NamedTextColor.GRAY));
         return MarketMenuIcons.createIcon(base, marketMessageFormatter.formatItemName(shop.getMaterial()).color(NamedTextColor.GOLD),
                 new ItemLoreBuilder()
-                        .addField(sale ? "Vente" : "Rachat", price)
-                        .addField("Coffre", shop.getLocation().x() + ", " + shop.getLocation().y() + ", " + shop.getLocation().z(),
-                                NamedTextColor.WHITE)
+                        .addField(text(sale ? "Vente" : "Rachat"), price)
+                        .addField(text("Coffre"), text(shop.getLocation().x() + ", " + shop.getLocation().y() + ", "
+                                + shop.getLocation().z(), NamedTextColor.WHITE))
                         .get());
     }
 }
