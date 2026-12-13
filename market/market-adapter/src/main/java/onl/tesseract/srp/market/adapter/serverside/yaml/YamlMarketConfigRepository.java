@@ -1,8 +1,14 @@
 package onl.tesseract.srp.market.adapter.serverside.yaml;
 
+import onl.tesseract.srp.common.domain.model.MoneyValue;
 import onl.tesseract.srp.market.domain.model.PlayerGrade;
+import onl.tesseract.srp.market.domain.model.auction.AuctionDeposit;
+import onl.tesseract.srp.market.domain.model.auction.AuctionTax;
+import onl.tesseract.srp.market.domain.model.auction.ListingLimit;
 import onl.tesseract.srp.market.domain.model.shop.GuildRank;
 import onl.tesseract.srp.market.domain.model.shop.ShopLimit;
+import onl.tesseract.srp.market.domain.port.serverside.auction.AuctionConfigRepository;
+import onl.tesseract.srp.market.domain.port.serverside.auction.ListingLimitConfigPort;
 import onl.tesseract.srp.market.domain.port.serverside.shop.ShopLimitConfigPort;
 import onl.tesseract.srp.player.domain.model.PlayerRank;
 import org.bukkit.configuration.ConfigurationSection;
@@ -17,10 +23,12 @@ import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
+import java.util.function.IntFunction;
 
 /**
  * Charge une fois, à la création du bean, la configuration du marché depuis {@code market.yml} dans un
@@ -29,7 +37,7 @@ import java.util.function.Function;
  * le démarrage ; une modification demande un redémarrage.
  */
 @Component
-public class YamlMarketConfigRepository implements ShopLimitConfigPort {
+public class YamlMarketConfigRepository implements ShopLimitConfigPort, ListingLimitConfigPort, AuctionConfigRepository {
 
     private static final Path CONFIG_FILE_PATH = Path.of("plugins/Tesseract/market/market.yml");
     private static final String DEFAULT_CONFIG_RESOURCE = "/Tesseract/market/market.yml";
@@ -50,6 +58,26 @@ public class YamlMarketConfigRepository implements ShopLimitConfigPort {
         return Optional.ofNullable(marketConfig.shopLimitsByGuildRank().get(guildRank));
     }
 
+    @Override
+    public Optional<ListingLimit> findListingLimit(PlayerGrade grade) {
+        return Optional.ofNullable(marketConfig.listingLimitsByGrade().get(grade));
+    }
+
+    @Override
+    public Duration getListingDuration() {
+        return marketConfig.listingDuration();
+    }
+
+    @Override
+    public AuctionTax getTax() {
+        return marketConfig.auctionTax();
+    }
+
+    @Override
+    public AuctionDeposit getDeposit() {
+        return marketConfig.auctionDeposit();
+    }
+
     private static YamlConfiguration readYaml() {
         if (Files.exists(CONFIG_FILE_PATH)) {
             return YamlConfiguration.loadConfiguration(CONFIG_FILE_PATH.toFile());
@@ -65,23 +93,28 @@ public class YamlMarketConfigRepository implements ShopLimitConfigPort {
 
     private static MarketConfig load(ConfigurationSection yaml) {
         return new MarketConfig(
-                readLimits(yaml, "shops.max-by-grade", PlayerRank.class, PlayerGrade::new),
+                readLimits(yaml, "shops.max-by-grade", PlayerRank.class, PlayerGrade::new, ShopLimit::new),
                 readLimits(yaml, "shops.max-by-guild-rank",
-                        onl.tesseract.srp.territory.domain.model.guild.enums.GuildRank.class, GuildRank::new));
+                        onl.tesseract.srp.territory.domain.model.guild.enums.GuildRank.class, GuildRank::new, ShopLimit::new),
+                Duration.ofHours(requireKey(yaml, "auction.listing-duration-hours").getLong("auction.listing-duration-hours")),
+                readLimits(yaml, "auction.max-listings-by-grade", PlayerRank.class, PlayerGrade::new, ListingLimit::new),
+                new AuctionDeposit(MoneyValue.of(requireKey(yaml, "auction.deposit-per-stack").getInt("auction.deposit-per-stack"))),
+                new AuctionTax(requireKey(yaml, "auction.tax-percent").getInt("auction.tax-percent")));
     }
 
     /**
-     * @param toKey construit la clé du marché à partir du nom du grade ou du rang
+     * @param toKey   construit la clé du marché à partir du nom du grade ou du rang
+     * @param toLimit construit la limite à partir du nombre lu
      * @return les limites de la section, indexées par grade ou par rang ; un nom inconnu ou une limite négative empêche
      * le démarrage, au lieu de donner une limite de zéro sans prévenir
      */
-    private static <K extends Enum<K>, R> Map<R, ShopLimit> readLimits(ConfigurationSection yaml, String sectionName,
-                                                                      Class<K> keyType, Function<String, R> toKey) {
+    private static <K extends Enum<K>, R, L> Map<R, L> readLimits(ConfigurationSection yaml, String sectionName, Class<K> keyType,
+                                                                  Function<String, R> toKey, IntFunction<L> toLimit) {
         ConfigurationSection section = Optional.ofNullable(yaml.getConfigurationSection(sectionName))
                 .orElseThrow(() -> new IllegalArgumentException("La section " + sectionName + " manque dans market.yml"));
-        Map<R, ShopLimit> limits = new HashMap<>();
+        Map<R, L> limits = new HashMap<>();
         for (String name : section.getKeys(false)) {
-            limits.put(toKey.apply(readEnum(keyType, name, sectionName).name()), new ShopLimit(section.getInt(name)));
+            limits.put(toKey.apply(readEnum(keyType, name, sectionName).name()), toLimit.apply(section.getInt(name)));
         }
         return limits;
     }
@@ -93,5 +126,12 @@ public class YamlMarketConfigRepository implements ShopLimitConfigPort {
             throw new IllegalArgumentException("« " + name + " » n'est pas un " + keyType.getSimpleName() + " connu, dans " + sectionName,
                     unknownName);
         }
+    }
+
+    private static ConfigurationSection requireKey(ConfigurationSection yaml, String key) {
+        if (!yaml.contains(key)) {
+            throw new IllegalArgumentException("La clé " + key + " manque dans market.yml");
+        }
+        return yaml;
     }
 }
