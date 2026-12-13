@@ -21,6 +21,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import static net.kyori.adventure.text.Component.text;
+
 /**
  * Annuaire des shops : les guildes puis les campements qui ont des shops. Un clic gauche ouvre les shops du lieu,
  * un clic droit téléporte à son spawn.
@@ -58,11 +60,11 @@ public class ShopDirectoryMenu extends Menu {
             refresh(viewer);
         });
         addButton(MarketMenuPages.buttonSlot(INFORMATION_COLUMN), MarketMenuIcons.createInformationIcon(new ItemLoreBuilder()
-                .bullet("Les campements et les guildes qui ont des shops")
-                .bullet("Ouvre un lieu pour voir ses ventes et ses rachats")
-                .bullet("puis rends-toi sur place pour commercer")
+                .bullet().append(text("Les campements et les guildes qui ont des shops", NamedTextColor.GRAY)).newline()
+                .bullet().append(text("Ouvre un lieu pour voir ses ventes et ses rachats", NamedTextColor.GRAY)).newline()
+                .bullet().append(text("puis rends-toi sur place pour commercer", NamedTextColor.GRAY)).newline()
                 .newline()
-                .addField("Lieux", String.valueOf(entries.size()), NamedTextColor.WHITE)
+                .addField(text("Lieux"), text(entries.size(), NamedTextColor.WHITE))
                 .get()));
     }
 
@@ -71,11 +73,11 @@ public class ShopDirectoryMenu extends Menu {
         long buybackCount = shops.stream().filter(shop -> shop.getTerms().isBuying()).count();
         ItemStack icon = MarketMenuIcons.createIcon(ShopOwnerDisplay.createOwnerBaseIcon(owner), ShopOwnerDisplay.formatOwnerTitle(owner, ownerName),
                 new ItemLoreBuilder()
-                        .addField("En vente", String.valueOf(saleCount), NamedTextColor.GREEN)
-                        .addField("En rachat", String.valueOf(buybackCount), NamedTextColor.AQUA)
+                        .addField(text("En vente"), text(saleCount, NamedTextColor.GREEN))
+                        .addField(text("En rachat"), text(buybackCount, NamedTextColor.AQUA))
                         .newline()
-                        .action("Clic gauche pour voir les shops")
-                        .action("Clic droit pour s'y téléporter")
+                        .action().append(text("Clic gauche pour voir les shops", NamedTextColor.YELLOW)).newline()
+                        .action().append(text("Clic droit pour s'y téléporter", NamedTextColor.YELLOW)).newline()
                         .get());
         return new MarketMenuEntry(icon, click -> {
             if (click.isRightClick()) {
