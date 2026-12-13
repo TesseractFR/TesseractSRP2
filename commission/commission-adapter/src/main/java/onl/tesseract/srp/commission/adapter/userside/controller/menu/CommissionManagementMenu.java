@@ -29,6 +29,8 @@ import org.bukkit.inventory.ItemStack;
 
 import java.util.List;
 
+import static net.kyori.adventure.text.Component.text;
+
 /** Menu de gestion d'un tableau de guilde : améliorations payées par la banque et taxe des externes. */
 public class CommissionManagementMenu extends ItemAdderMenu {
     private static final String BACKGROUND_ID = "tesseract:commission_board_upgrade_menu";
@@ -83,13 +85,13 @@ public class CommissionManagementMenu extends ItemAdderMenu {
     private void addUpgradeButton(Player viewer, int buttonSlot, CommissionBoardUpgradeType upgradeType, Material iconMaterial) {
         int currentLevel = commissionBoard.getLevels().getLevel(upgradeType);
         ItemLoreBuilder lore = new ItemLoreBuilder()
-                .append(CommissionDisplay.describeUpgrade(upgradeType), NamedTextColor.GRAY)
+                .append(text(CommissionDisplay.describeUpgrade(upgradeType), NamedTextColor.GRAY))
                 .newline(2)
-                .addField("Actuel", formatLevel(upgradeType, currentLevel), NamedTextColor.WHITE);
+                .addField(text("Actuel"), text(formatLevel(upgradeType, currentLevel), NamedTextColor.WHITE));
         commissionBoardUpgradeService.findNextUpgradeConditions(commissionBoard, upgradeType).ifPresentOrElse(conditions -> {
-            lore.addField("Prochain", formatLevel(upgradeType, currentLevel + 1), NamedTextColor.GREEN).newline();
+            lore.addField(text("Prochain"), text(formatLevel(upgradeType, currentLevel + 1), NamedTextColor.GREEN)).newline();
             describeConditions(lore, conditions);
-        }, () -> lore.newline().append("Niveau maximal atteint", NamedTextColor.GREEN));
+        }, () -> lore.newline().append(text("Niveau maximal atteint", NamedTextColor.GREEN)));
         ItemStack upgradeIcon = new ItemBuilder(iconMaterial).name(CommissionLabels.formatUpgradeName(upgradeType), NamedTextColor.GOLD)
                 .lore(lore.get()).build();
         addButton(buttonSlot, upgradeIcon, () -> {
@@ -114,17 +116,18 @@ public class CommissionManagementMenu extends ItemAdderMenu {
 
     /** Affiche chaque condition évaluée par le domaine, en vert si elle est remplie et en rouge sinon. */
     private static void describeConditions(ItemLoreBuilder lore, CommissionBoardUpgradeConditions conditions) {
-        lore.append("Conditions", NamedTextColor.GOLD).newline()
-                .addField("Coût", conditions.step().cost().value() + " lys", toConditionColor(conditions.hasEnoughMoney()));
+        lore.append(text("Conditions", NamedTextColor.GOLD)).newline()
+                .addField(text("Coût"), text(conditions.step().cost().value() + " lys", toConditionColor(conditions.hasEnoughMoney())));
         if (conditions.step().requiredBoardTier() > 1) {
-            lore.addField("Tier du tableau", String.valueOf(conditions.step().requiredBoardTier()), toConditionColor(conditions.hasBoardTier()));
+            lore.addField(text("Tier du tableau"),
+                    text(conditions.step().requiredBoardTier(), toConditionColor(conditions.hasBoardTier())));
         }
         conditions.deliveryProgress().forEach(progress -> describeDeliveryProgress(lore, progress));
         lore.newline();
         if (conditions.areAllMet()) {
-            lore.action("Clique pour améliorer");
+            lore.action().append(text("Clique pour améliorer", NamedTextColor.YELLOW)).newline();
         } else {
-            lore.append("Conditions non remplies", NamedTextColor.RED);
+            lore.append(text("Conditions non remplies", NamedTextColor.RED));
         }
     }
 
@@ -133,10 +136,10 @@ public class CommissionManagementMenu extends ItemAdderMenu {
         String itemKind = requirement.type() == CommissionType.HARVEST ? "Items de récolte livrés" : "Items d'artisanat livrés";
         String count = progress.deliveredItemCount().min(requirement.itemCount()).value() + " / " + requirement.itemCount().value();
         QualityDisplay minimalQuality = QualityDisplay.from(requirement.minimalQuality());
-        lore.addField(itemKind, count, toConditionColor(progress.isMet()))
-                .append("sur des commissions de qualité ", NamedTextColor.DARK_GRAY)
-                .append(minimalQuality.label(), minimalQuality.color())
-                .append(" ou plus", NamedTextColor.DARK_GRAY)
+        lore.addField(text(itemKind), text(count, toConditionColor(progress.isMet())))
+                .append(text("sur des commissions de qualité ", NamedTextColor.DARK_GRAY))
+                .append(text(minimalQuality.label(), minimalQuality.color()))
+                .append(text(" ou plus", NamedTextColor.DARK_GRAY))
                 .newline();
     }
 
@@ -147,13 +150,13 @@ public class CommissionManagementMenu extends ItemAdderMenu {
     private void addUsageTaxButton(Player viewer) {
         String stepLabel = USAGE_TAX_STEP_PERCENT + " %";
         List<Component> lore = new ItemLoreBuilder()
-                .append("Payée par les joueurs hors de la guilde et versée à la banque", NamedTextColor.GRAY)
+                .append(text("Payée par les joueurs hors de la guilde et versée à la banque", NamedTextColor.GRAY))
                 .newline(2)
-                .addField("Actuelle", CommissionLabels.formatUsageTax(commissionBoard.getUsageTaxRate()), NamedTextColor.WHITE)
-                .addField("Maximum", UsageTaxRate.MAX_PERCENT + " %", NamedTextColor.WHITE)
+                .addField(text("Actuelle"), text(CommissionLabels.formatUsageTax(commissionBoard.getUsageTaxRate()), NamedTextColor.WHITE))
+                .addField(text("Maximum"), text(UsageTaxRate.MAX_PERCENT + " %", NamedTextColor.WHITE))
                 .newline()
-                .action("Clic gauche : +" + stepLabel)
-                .action("Clic droit : -" + stepLabel)
+                .action().append(text("Clic gauche : +" + stepLabel, NamedTextColor.YELLOW)).newline()
+                .action().append(text("Clic droit : -" + stepLabel, NamedTextColor.YELLOW)).newline()
                 .get();
         ItemStack usageTaxIcon = new ItemBuilder(Material.EMERALD).name("Taxe des externes", NamedTextColor.GOLD).lore(lore).build();
         addButton(USAGE_TAX_SLOT, usageTaxIcon, event -> {
@@ -176,28 +179,28 @@ public class CommissionManagementMenu extends ItemAdderMenu {
         int boardTier = commissionBoard.getLevels().boardTier();
         MoneyValue bankBalance = commissionBoardUpgradeService.getBankBalance(commissionBoard.getGuildId());
         ItemLoreBuilder lore = new ItemLoreBuilder()
-                .addField("Banque de la guilde", bankBalance.value() + " lys", NamedTextColor.GREEN)
-                .addField("Tier du tableau", String.valueOf(boardTier), NamedTextColor.WHITE)
+                .addField(text("Banque de la guilde"), text(bankBalance.value() + " lys", NamedTextColor.GREEN))
+                .addField(text("Tier du tableau"), text(boardTier, NamedTextColor.WHITE))
                 .newline()
-                .append("Fonctionnement", NamedTextColor.GOLD).newline()
-                .bullet("Le tier du tableau fixe jusqu'où vont les autres améliorations")
-                .bullet("Il monte quand assez d'items ont été livrés sur ce tableau, à la qualité demandée")
-                .bullet("Tout est payé par la banque de la guilde")
-                .bullet("Les commissions en cours ne changent pas")
+                .append(text("Fonctionnement", NamedTextColor.GOLD)).newline()
+                .bullet().append(text("Le tier du tableau fixe jusqu'où vont les autres améliorations", NamedTextColor.GRAY)).newline()
+                .bullet().append(text("Il monte quand assez d'items ont été livrés sur ce tableau, à la qualité demandée",
+                        NamedTextColor.GRAY)).newline()
+                .bullet().append(text("Tout est payé par la banque de la guilde", NamedTextColor.GRAY)).newline()
+                .bullet().append(text("Les commissions en cours ne changent pas", NamedTextColor.GRAY)).newline()
                 .newline()
-                .append("Maximum au tier " + boardTier, NamedTextColor.GOLD).newline();
+                .append(text("Maximum au tier " + boardTier, NamedTextColor.GOLD)).newline();
         for (CommissionBoardUpgradeType upgradeType : CommissionBoardUpgradeType.values()) {
             if (upgradeType != CommissionBoardUpgradeType.BOARD_TIER) {
                 int maxLevel = commissionBoardUpgradeService.getMaxLevelAtBoardTier(commissionBoard, upgradeType);
-                lore.addField(CommissionLabels.formatUpgradeName(upgradeType), formatLevel(upgradeType, maxLevel), NamedTextColor.WHITE);
+                lore.addField(text(CommissionLabels.formatUpgradeName(upgradeType)),
+                        text(formatLevel(upgradeType, maxLevel), NamedTextColor.WHITE));
             }
         }
-        ItemStack informationIcon = getCustomButtonItemStack(CustomMenuButton.MENU_INFORMATION_BUTTON);
-        informationIcon.editMeta(meta -> {
-            meta.displayName(CommissionDisplay.coloredText("Informations", NamedTextColor.GOLD));
-            meta.lore(lore.get());
-        });
-        addButton(INFORMATION_SLOT, informationIcon);
+        addButton(INFORMATION_SLOT, new ItemBuilder(getCustomButtonItemStack(CustomMenuButton.MENU_INFORMATION_BUTTON))
+                .name("Informations", NamedTextColor.GOLD)
+                .lore(lore.get())
+                .build());
     }
 
     private void reopenWithUpToDateBoard(Player viewer) {

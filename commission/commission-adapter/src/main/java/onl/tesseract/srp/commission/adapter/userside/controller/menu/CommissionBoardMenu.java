@@ -108,8 +108,8 @@ public class CommissionBoardMenu extends ItemAdderMenu {
 
     private void addManagementButton(Player viewer, GuildCommissionBoard guildBoard) {
         addButton(MANAGEMENT_SLOT, new ItemBuilder(Material.COMPARATOR).name("Gérer le tableau", NamedTextColor.GOLD)
-                        .lore(new ItemLoreBuilder().append("Améliorations et taxe", NamedTextColor.GRAY).newline(2)
-                                .action("Clique pour ouvrir").get()).build(),
+                        .lore(new ItemLoreBuilder().append(text("Améliorations et taxe", NamedTextColor.GRAY)).newline(2)
+                                .action().append(text("Clique pour ouvrir", NamedTextColor.YELLOW)).newline().get()).build(),
                 () -> new CommissionManagementMenu(guildBoard, this,
                         commissionBoardService, commissionBoardUpgradeService, commissionBoardTaxService, commissionMessageFormatter)
                         .open(viewer));
@@ -169,7 +169,7 @@ public class CommissionBoardMenu extends ItemAdderMenu {
 
     private void addLockedSlot(int menuSlot) {
         addButton(menuSlot, new ItemBuilder(Material.GRAY_STAINED_GLASS_PANE).name("À débloquer", NamedTextColor.GRAY)
-                .lore(CommissionDisplay.describe("S'obtient en améliorant le tableau", NamedTextColor.DARK_GRAY)).build());
+                .lore().append(text("S'obtient en améliorant le tableau", NamedTextColor.DARK_GRAY)).buildLore().build());
     }
 
     /** L'icône du menu de livraison n'est construite qu'au clic, avec la livraison recalculée pour cette seule commission. */
