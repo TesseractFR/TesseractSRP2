@@ -14,6 +14,7 @@ import onl.tesseract.srp.territory.domain.port.serverside.TerritoryChunkReposito
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -91,6 +92,46 @@ class CampementServiceTest {
         UnclaimResult result = campementService.unclaimChunk(OWNER_ID, new ChunkCoord(0, 0, WORLD));
 
         assertEquals(UnclaimResult.IS_SPAWN_CHUNK, result);
+        verify(territoryChunkRepository, never()).delete(any());
+    }
+
+    @Test
+    void createCampement_savesNothingWhenPlayerAlreadyHasCampement() {
+        campementService.createCampement(OWNER_ID, new Coordinate(1600, 64, 1600, new ChunkCoord(100, 100, WORLD)));
+
+        verify(campementRepository, never()).save(any());
+        verify(territoryChunkRepository, never()).save(any());
+    }
+
+    @Test
+    void createCampementAsStaff_savesCampementAndItsInitialChunk() {
+        UUID newOwnerId = UUID.randomUUID();
+        ChunkCoord spawnChunk = new ChunkCoord(100, 100, WORLD);
+
+        campementService.createCampementAsStaff(UUID.randomUUID(), newOwnerId, new Coordinate(1600, 64, 1600, spawnChunk));
+
+        verify(campementRepository).save(any());
+        verify(territoryChunkRepository).save(new CampementChunk(spawnChunk, new Campement(newOwnerId, 0, new Coordinate(0, 0, 0, spawnChunk))));
+    }
+
+    @Test
+    void claimChunk_savesNothingWhenAnotherCampementIsTooClose() {
+        ChunkCoord claimedChunk = new ChunkCoord(1, 0, WORLD);
+        Campement otherCampement = new Campement(UUID.randomUUID(), 1, new Coordinate(0, 0, 0, new ChunkCoord(3, 0, WORLD)));
+        when(territoryChunkRepository.findAllByRange(WORLD, -2, 4, -3, 3))
+                .thenReturn(List.of(new CampementChunk(new ChunkCoord(3, 0, WORLD), otherCampement)));
+
+        ClaimResult result = campementService.claimChunk(OWNER_ID, claimedChunk);
+
+        assertEquals(ClaimResult.TOO_CLOSE, result);
+        verify(territoryChunkRepository, never()).save(any());
+    }
+
+    @Test
+    void unclaimChunk_deletesNothingWhenPlayerHasNoCampement() {
+        UnclaimResult result = campementService.unclaimChunk(UUID.randomUUID(), new ChunkCoord(1, 0, WORLD));
+
+        assertEquals(UnclaimResult.TERRITORY_NOT_FOUND, result);
         verify(territoryChunkRepository, never()).delete(any());
     }
 }
