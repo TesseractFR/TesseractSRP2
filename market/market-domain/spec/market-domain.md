@@ -8,7 +8,7 @@ Gérer tous les échanges d'items contre des lys entre joueurs, guildes et serve
 |---|---|---|---|
 | Shop de campement | Un joueur vend et rachète | Vanilla | Déplacé entre joueurs |
 | Shop de ville | Une guilde vend et rachète | Vanilla | Déplacé entre la banque de guilde et les joueurs |
-| Hôtel des ventes | Les joueurs vendent aux joueurs, de partout | Custom et parchemins de contrat | Déplacé, et la taxe en retire du jeu |
+| Hôtel des ventes | Les joueurs vendent aux joueurs, de partout | Custom et parchemins de contrat | Déplacé, et le dépôt et la taxe en retirent du jeu |
 
 **Items custom et vanilla.** Un item custom est un item du module `customItem` : un matériau et une qualité. Tout le reste est vanilla, et le marché n'accepte que les items vanilla **simples** : un `Material` sans aucune donnée (ni enchantement, ni nom, ni effet de potion). Un item vanilla est désigné par son `MaterialName`. Un objet vanilla qui porte des données ne peut pas être vendu.
 
@@ -69,21 +69,22 @@ Le marché des producteurs : les joueurs y vendent les items custom et les parch
 
 ### Règles
 
-- **Mise en vente** (`AuctionListingService.createListing`) : l'objet quitte l'inventaire du vendeur et reste attaché à l'annonce. Refusée si l'objet n'est ni un item custom ni un parchemin, si un lot compte moins d'un item, si le prix est nul, si le vendeur a atteint son nombre d'annonces (fixé par grade dans la configuration), ou s'il n'a pas l'objet dans son inventaire dans la quantité annoncée. La durée d'une annonce vient de la configuration (par exemple 3 jours).
+- **Mise en vente** (`AuctionListingService.createListing`) : le vendeur paie le dépôt, puis l'objet quitte son inventaire et reste attaché à l'annonce. Refusée si l'objet n'est ni un item custom ni un parchemin, si un lot compte moins d'un item, si le prix est nul, si le vendeur a atteint son nombre d'annonces (fixé par grade dans la configuration), s'il n'a pas l'objet dans son inventaire dans la quantité annoncée, ou s'il ne peut pas payer le dépôt : l'objet reste alors dans son inventaire. La durée d'une annonce vient de la configuration (par exemple 3 jours).
 - **Quota d'annonces** (`AuctionListingService.getQuota`) : les annonces en cours du vendeur et le nombre que son grade autorise (`ListingQuota`). Comme pour les shops, le marché désigne le grade par son nom (`PlayerGrade`, le même que pour les shops) et la configuration donne la limite de chacun (`ListingLimit`) ; un grade absent de la configuration n'a droit à aucune annonce. Le quota est atteint quand les annonces en cours égalent ou dépassent la limite ; les menus l'affichent.
 - **Parchemins** : le prix est plafonné à une part de la récompense du contrat (configuration, 70 % proposé). Un parchemin dont le contrat a expiré ou n'existe plus ne peut pas être mis en vente. Le plafond est affiché au vendeur avant qu'il saisisse son prix (`AuctionListingService.getScrollMaxPrice`). Un parchemin est un simple item qui porte l'identifiant de son contrat : il n'appartient à personne et change de main librement.
 - **Achat** (`AuctionPurchaseService.buy`) : refusé si l'annonce n'existe plus, si l'acheteur est le vendeur, s'il n'a pas l'argent, ou si le parchemin n'est plus valide (l'annonce est alors retirée). L'acheteur paie le prix ; le vendeur touche le prix moins la taxe, même hors ligne ; la taxe est retirée du jeu. L'objet va dans l'inventaire de l'acheteur, ou dans sa boîte de retrait s'il manque de place.
-- **Taxe progressive par tranches** : comme un impôt, chaque tranche de prix a son taux, appliqué à la part du prix qui tombe dans cette tranche. Une vente un peu plus chère ne paie donc jamais beaucoup plus d'un coup. Les tranches et les taux viennent de la configuration. La taxe est la même pour tous les grades ; un grade plus élevé donne plus d'annonces, pas moins de taxe.
+- **Dépôt** (`AuctionListingService.getDeposit`) : un montant fixe par stack mis en vente, payé à la mise en vente et jamais rendu, même si l'annonce se vend. Un lot compte ses stacks selon la taille de stack de son item, le dernier pouvant être incomplet ; un parchemin compte pour un stack. Une annonce à un prix que personne ne paiera coûte donc quelque chose à son vendeur.
+- **Taxe** : un taux fixe de la configuration (5 % proposé), prélevé sur le prix à la vente et arrondi à l'unité inférieure. La taxe est la même pour tous les grades ; un grade plus élevé donne plus d'annonces, pas moins de taxe.
 - **Retrait et expiration** : le vendeur retire sa propre annonce quand il veut (`AuctionListingWithdrawalService.withdraw`, `ListingNotOwnedException` pour l'annonce d'un autre), et l'objet part dans sa boîte de retrait. Une tâche régulière (`AuctionListingPurgeService.purgeEndedListings`) rend aussi dans la boîte de retrait les objets des annonces expirées, et supprime les annonces de parchemins dont le contrat n'est plus valide : un tel parchemin ne vaut plus rien, il n'est pas rendu.
-- **Taxe annoncée** (`AuctionTaxService.computeTaxedSale`) : avant de confirmer une mise en vente, le vendeur voit la taxe et la somme qu'il touchera. Le prix, la taxe et le gain forment un `TaxedSale`, le même que celui de l'achat : le gain du vendeur n'est calculé qu'à un endroit.
+- **Frais annoncés** (`AuctionListingService.getDeposit`, `AuctionTaxService.computeTaxedSale`) : avant de confirmer une mise en vente, le vendeur voit le dépôt, la taxe et la somme qu'il touchera. Le prix, la taxe et le gain forment un `TaxedSale`, le même que celui de l'achat : le gain du vendeur n'est calculé qu'à un endroit.
 - **Boîte de retrait** (`RetrievalBoxService`) : le joueur récupère ses objets quand il a la place, un par un ou tous ceux qui rentrent. Il ne retire que les siens (`RetrievalItemNotOwnedException`). Un parchemin dont le contrat a expiré ne vaut plus rien et ne peut plus être recréé : il disparaît de la boîte au lieu d'être rendu, comme partout ailleurs.
 - **Consultation** (`AuctionBrowsingService.findOngoingListings`) : les annonces qui n'ont pas expiré, items custom et parchemins ; l'hôtel des ventes les filtre et les trie ensuite, selon le choix du joueur.
 - **Objets vendables** (`AuctionListingService.findSellableLotsBySeller` et `findSellableScrollsBySeller`) : les items custom de l'inventaire du vendeur, un lot par matériau et qualité, et ses parchemins dont le contrat est encore valide.
 
 ## Intégrité du modèle
 
-- Tous les montants sont des `MoneyValue` : prix, totaux, taxes, gains, et les montants des ports et des refus. Ils ne débordent jamais ; un montant qui dépasse un solde est simplement impayable.
-- Les value objects sont des `record` dont le constructeur vérifie tout : `@NonNull` sur chaque objet, identifiants (`ShopId`, `ListingId`, `RetrievalItemId`, `ContractId`) au moins égaux à 1, monde d'un coffre renseigné, taux d'une tranche entre 0 et 100 %, taxe au plus égale au prix, prix d'une annonce strictement positif, au moins un item par transaction.
+- Tous les montants sont des `MoneyValue` : prix, totaux, dépôts, taxes, gains, et les montants des ports et des refus. Ils ne débordent jamais ; un montant qui dépasse un solde est simplement impayable.
+- Les value objects sont des `record` dont le constructeur vérifie tout : `@NonNull` sur chaque objet, identifiants (`ShopId`, `ListingId`, `RetrievalItemId`, `ContractId`) au moins égaux à 1, monde d'un coffre renseigné, taux de la taxe entre 0 et 100 %, taxe au plus égale au prix, prix d'une annonce strictement positif, au moins un item par transaction.
 - Une valeur qui vient directement de la saisie d'un joueur et que le modèle refuse lève l'exception métier, pour que l'adapter l'affiche : `CustomItemLot` (`InvalidLotQuantityException`), `AuctionListingDraft` et `TaxedSale` (`InvalidListingPriceException`, prix nul) et le calcul de prix de `Shop` (`InvalidTradeQuantityException`). Les services ne répètent pas ces contrôles. Les autres invariants lèvent une `IllegalArgumentException` : ce sont des erreurs de programmation.
 - `Shop` ne change que par `changeTerms`.
 
@@ -102,7 +103,7 @@ Ports côté serveur :
 | `ShopRepository`, `AuctionListingRepository`, `RetrievalBoxRepository` | Persistance des shops, des annonces et des boîtes de retrait |
 | `ShopStockPort` | Lire, retirer et déposer des items dans le coffre d'un shop, connaître sa place libre |
 | `PlayerInventoryPort` | Lire, retirer et donner des items vanilla au joueur, connaître sa place libre (shops) |
-| `AuctionInventoryPort` | Savoir si le joueur a l'objet et la place pour le recevoir, le lui retirer et le lui donner |
+| `AuctionInventoryPort` | Savoir si le joueur a l'objet et la place pour le recevoir, le lui retirer et le lui donner, et la taille de stack d'un item |
 | `PlayerMoneyPort` | Débiter et créditer le solde d'un joueur |
 | `GuildBankPort` | Débiter et créditer la banque d'une guilde |
 | `TerritoryPort` | Dire si une position est dans le campement d'un joueur ou dans la ville d'une guilde |
@@ -113,7 +114,7 @@ Ports côté serveur :
 | `ListingLimitConfigPort` | Nombre d'annonces autorisées pour un grade, lu dans la configuration |
 | `CustomItemPort` | Dire si un matériau est un item custom |
 | `ContractScrollPort` | Dire si un parchemin est valide, et donner la récompense de son contrat |
-| `AuctionConfigRepository` | Durée des annonces, tranches de taxe, plafond des parchemins |
+| `AuctionConfigRepository` | Durée des annonces, taux de la taxe, dépôt par stack, plafond des parchemins |
 
 Dépendances vers les autres modules. Le module n'utilise que ce qui existe sur master : quand une fonctionnalité manque dans un autre module, l'adapter prend une valeur par défaut et porte un `TODO` qui nomme ce qu'il faudra relier.
 - **territory** : l'appartenance d'une position à un campement ou à une ville, le rang de la guilde, le droit de gérer ses shops, et sa banque, débitée et créditée sans joueur (`payFromBank` et `depositToBank` de `GuildService`).
@@ -129,7 +130,7 @@ Dépendances vers les autres modules. Le module n'utilise que ce qui existe sur 
 4. Un rachat prend l'argent au propriétaire au moment du rachat ; si le propriétaire n'a pas les fonds ou si le coffre est plein, rien ne bouge.
 5. Personne ne commerce avec son propre shop.
 6. Une annonce n'est pas créée au-delà du nombre autorisé par le grade ; un parchemin n'est pas mis en vente au-dessus du plafond ni s'il est invalide.
-7. À l'achat d'une annonce, le vendeur touche le prix moins la taxe, calculée tranche par tranche ; la taxe ne revient à personne.
+7. À la mise en vente, le vendeur paie un dépôt par stack qui ne lui est jamais rendu ; à l'achat, il touche le prix moins la taxe. Ni le dépôt ni la taxe ne reviennent à personne.
 8. Un objet qui ne rentre pas dans l'inventaire va dans la boîte de retrait, jamais au sol.
 9. Une annonce expirée ou retirée rend l'objet dans la boîte de retrait du vendeur ; une annonce de parchemin expiré disparaît.
 
@@ -139,7 +140,7 @@ Dépendances vers les autres modules. Le module n'utilise que ce qui existe sur 
 - Les permissions fines de guilde et les règles de retrait de la banque de guilde (module territory).
 - Les permissions des membres de confiance sur les shops de campement : en suspens.
 - La barre de localisation pour guider vers un shop : à prototyper avec la dernière version de Paper.
-- Les valeurs d'équilibrage : limites, durée et taxe de l'hôtel des ventes.
+- Les valeurs d'équilibrage : limites, durée, dépôt et taxe de l'hôtel des ventes.
 
 ## À faire plus tard : l'admin shop
 
@@ -152,5 +153,5 @@ L'admin shop est mis de côté ; il fera partie du module (sous-domaine `adminsh
 
 ## Valeurs par défaut retenues
 
-- Pas de frais de mise en vente à l'hôtel des ventes.
+- Un dépôt fixe par stack à la mise en vente (10 lys proposés), et une taxe de 5 % à la vente.
 - La même durée d'annonce pour tous, réglée en configuration.
