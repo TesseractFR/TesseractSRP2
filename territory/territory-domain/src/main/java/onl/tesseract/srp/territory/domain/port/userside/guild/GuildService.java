@@ -151,7 +151,7 @@ public class GuildService extends TerritoryService<GuildChunk, Guild> {
             return;
         }
         try {
-            territoryRepository.save(guild);
+            saveNewTerritory(guild);
         } catch (RuntimeException exception) {
             moneyService.transfertFromGuild(playerID, GUILD_COST);
             throw exception;

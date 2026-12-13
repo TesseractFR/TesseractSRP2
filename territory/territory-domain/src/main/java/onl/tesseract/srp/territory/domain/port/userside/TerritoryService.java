@@ -92,7 +92,16 @@ public abstract class TerritoryService<TC extends TerritoryChunk, T extends Terr
     }
 
     /**
-     * Permet de claim un chunk
+     * Enregistre un territoire qui vient d'être créé, puis ses chunks initiaux : le save du territoire
+     * n'écrit pas ses chunks.
+     */
+    protected void saveNewTerritory(T territory) {
+        getTerritoryRepository().save(territory);
+        territory.getChunks().forEach(getTerritoryChunkRepository()::save);
+    }
+
+    /**
+     * Permet de claim un chunk. Seul le chunk claim est enregistré, le territoire n'est pas réécrit.
      */
     public synchronized ClaimResult claimChunk(UUID player, ChunkCoord chunkCoord) {
         TerritoryWorld world = getTerritoryWorld(chunkCoord.world());
@@ -115,13 +124,13 @@ public abstract class TerritoryService<TC extends TerritoryChunk, T extends Terr
             return ClaimResult.TOO_CLOSE;
         }
         ClaimResult result = territory.claimChunk(chunkCoord, player);
-        if (result == ClaimResult.SUCCESS) getTerritoryRepository().save(territory);
+        if (result == ClaimResult.SUCCESS) getTerritoryChunkRepository().save(territory.initChunk(chunkCoord));
         if (result == ClaimResult.SUCCESS) getEventService().publish(territory.createClaimEvent(player));
         return result;
     }
 
     /**
-     * Permet de unclaim un chunk
+     * Permet de unclaim un chunk. Seul le chunk unclaim est supprimé, le territoire n'est pas réécrit.
      */
     public synchronized UnclaimResult unclaimChunk(UUID player, ChunkCoord chunkCoord) {
         T territory = getByPlayer(player);
@@ -129,7 +138,7 @@ public abstract class TerritoryService<TC extends TerritoryChunk, T extends Terr
             return UnclaimResult.TERRITORY_NOT_FOUND;
         }
         UnclaimResult result = territory.unclaimChunk(chunkCoord, player);
-        if (result == UnclaimResult.SUCCESS) getTerritoryRepository().save(territory);
+        if (result == UnclaimResult.SUCCESS) getTerritoryChunkRepository().delete(territory.initChunk(chunkCoord));
         if (result == UnclaimResult.SUCCESS) getEventService().publish(territory.createUnclaimEvent(player));
         return result;
     }
