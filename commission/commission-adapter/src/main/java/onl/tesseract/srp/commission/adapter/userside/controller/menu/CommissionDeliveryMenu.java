@@ -19,6 +19,8 @@ import org.bukkit.inventory.ItemStack;
 
 import java.util.Optional;
 
+import static net.kyori.adventure.text.Component.text;
+
 /** Menu de confirmation de livraison, avec un aperçu de la commission et de ce que le joueur livrerait. */
 public class CommissionDeliveryMenu extends ItemAdderMenu {
     private static final String BACKGROUND_ID = "tesseract:commission_board_delivery_menu";
@@ -54,14 +56,14 @@ public class CommissionDeliveryMenu extends ItemAdderMenu {
     public void placeButtons(Player viewer) {
         addButton(COMMISSION_SLOT, commissionIcon);
         ItemStack confirmIcon = new ItemBuilder(Material.LIME_CONCRETE).name("Confirmer la livraison", NamedTextColor.GREEN)
-                .lore(CommissionDisplay.describe("Les items seront retirés de ton inventaire", NamedTextColor.GRAY))
+                .lore().append(text("Les items seront retirés de ton inventaire", NamedTextColor.GRAY)).buildLore()
                 .build();
         addButton(CONFIRM_SLOT, confirmIcon, () -> {
             deliver(viewer);
             commissionBoardMenu.reopenWithUpToDateBoard(viewer);
         });
         addButton(CANCEL_SLOT, new ItemBuilder(Material.RED_CONCRETE).name("Annuler", NamedTextColor.RED)
-                        .lore(CommissionDisplay.describe("Retour au tableau", NamedTextColor.GRAY)).build(),
+                        .lore().append(text("Retour au tableau", NamedTextColor.GRAY)).buildLore().build(),
                 () -> commissionBoardMenu.reopenWithUpToDateBoard(viewer));
     }
 
