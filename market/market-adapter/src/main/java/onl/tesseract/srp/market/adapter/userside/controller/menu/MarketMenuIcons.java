@@ -10,6 +10,8 @@ import org.bukkit.inventory.ItemStack;
 
 import java.util.List;
 
+import static net.kyori.adventure.text.Component.text;
+
 /** Icônes communes des menus du marché : les boutons ItemsAdder du projet, et les items nommés sans italique. */
 public final class MarketMenuIcons {
 
@@ -37,7 +39,7 @@ public final class MarketMenuIcons {
     /** @return l'icône du retour au menu précédent */
     public static ItemStack createBackIcon() {
         return createCustomButtonIcon(CustomMenuButton.MENU_RETURN_BUTTON, Component.text("Retour", NamedTextColor.GOLD),
-                new ItemLoreBuilder().action("Clique pour revenir").get());
+                new ItemLoreBuilder().action().append(text("Clique pour revenir", NamedTextColor.YELLOW)).newline().get());
     }
 
     /** @return le « i » bleu des menus du projet, avec la description du menu */
@@ -54,9 +56,9 @@ public final class MarketMenuIcons {
         CustomMenuButton button = next ? CustomMenuButton.MENU_RIGHT_ARROW_BUTTON : CustomMenuButton.MENU_LEFT_ARROW_BUTTON;
         return createCustomButtonIcon(button, Component.text(next ? "Page suivante" : "Page précédente", NamedTextColor.GOLD),
                 new ItemLoreBuilder()
-                        .addField("Page", (page + 1) + " / " + pageCount, NamedTextColor.WHITE)
+                        .addField(text("Page"), text((page + 1) + " / " + pageCount, NamedTextColor.WHITE))
                         .newline()
-                        .action("Clique pour changer de page")
+                        .action().append(text("Clique pour changer de page", NamedTextColor.YELLOW)).newline()
                         .get());
     }
 }
