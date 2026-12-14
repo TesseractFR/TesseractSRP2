@@ -1,34 +1,29 @@
 package onl.tesseract.srp.common.adapter.userside.menu;
 
 import dev.lone.itemsadder.api.FontImages.FontImageWrapper;
-import dev.lone.itemsadder.api.FontImages.TexturedInventoryWrapper;
 import lombok.extern.slf4j.Slf4j;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 import onl.tesseract.lib.menu.Menu;
 import onl.tesseract.lib.menu.MenuSize;
-import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 @Slf4j
 public abstract class ItemAdderMenu extends Menu {
 
-    private final String backgroundNamespaceId;
-    private final String rawTitle;
-    private final int textureOffset;
-
     public ItemAdderMenu(MenuSize size, String backgroundNamespaceId, String rawTitle, Menu previous, int textureOffset){
-        super(size,rawTitle,previous);
-
-        this.backgroundNamespaceId = backgroundNamespaceId;
-        this.rawTitle = rawTitle;
-        this.textureOffset = textureOffset;
+        super(size,createTitle(backgroundNamespaceId,rawTitle,textureOffset),previous);
     }
 
-    public void open(Player viewer){
-        super.open(viewer);
+    private static Component createTitle(String backgroundNamespaceId, String rawTitle, int textureOffset){
         try {
-            TexturedInventoryWrapper.setPlayerInventoryTexture(viewer, new FontImageWrapper(backgroundNamespaceId),rawTitle,10,textureOffset);
+            FontImageWrapper background = new FontImageWrapper(backgroundNamespaceId);
+            return Component.empty()
+                    .append(Component.text(background.applyPixelsOffset(textureOffset), NamedTextColor.WHITE))
+                    .append(Component.text(FontImageWrapper.applyPixelsOffsetToString(rawTitle, 10 - textureOffset - background.getWidth())));
         } catch (IllegalArgumentException e) {
             log.warn("Menu opened without background: {}", e.getMessage());
+            return Component.text(rawTitle);
         }
     }
 
