@@ -1,6 +1,7 @@
 package onl.tesseract.srp.common.adapter.userside.menu;
 
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.entity.HumanEntity;
 import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.inventory.Inventory;
@@ -15,9 +16,9 @@ public class CustomInventoryView implements InventoryView {
     private final Inventory bottomInventory;
     private final Inventory topInventory;
     private final HumanEntity player;
-    private String title;
+    private Component title;
 
-    public CustomInventoryView(Inventory bottomInventory, Inventory topInventory, HumanEntity player, String title) {
+    public CustomInventoryView(Inventory bottomInventory, Inventory topInventory, HumanEntity player, Component title) {
         this.bottomInventory = bottomInventory;
         this.topInventory = topInventory;
         this.player = player;
@@ -127,25 +128,25 @@ public class CustomInventoryView implements InventoryView {
 
     @Override
     public @NotNull Component title() {
-        return Component.text(title);
+        return title;
     }
 
     @Deprecated
     @Override
     public String getTitle() {
-        return title;
+        return LegacyComponentSerializer.legacySection().serialize(title);
     }
 
     @Deprecated
     @Override
     public String getOriginalTitle() {
-        return title;
+        return getTitle();
     }
 
     @Deprecated
     @Override
     public void setTitle(String title) {
-        this.title = title;
+        this.title = LegacyComponentSerializer.legacySection().deserialize(title);
     }
 
     @Override
