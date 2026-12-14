@@ -1,31 +1,28 @@
 package onl.tesseract.srp.territory.adapter.serverside.entity.chunk;
 
-import jakarta.persistence.*;
-import onl.tesseract.srp.territory.adapter.serverside.entity.GuildEntity;
-import onl.tesseract.srp.territory.domain.model.TerritoryChunk;
-import onl.tesseract.srp.territory.domain.model.guild.GuildChunk;
+import jakarta.persistence.Column;
+import jakarta.persistence.DiscriminatorValue;
+import jakarta.persistence.Entity;
+import lombok.Getter;
+
+import java.util.UUID;
 
 /**
- * JPA entity for GuildChunk domain object.
+ * Chunk appartenant à une guilde. Seul l'identifiant de la guilde est stocké, pour que lire
+ * ou claim un chunk ne charge pas toute la guilde.
  */
 @Entity
 @DiscriminatorValue("GUILD")
+@Getter
 public class GuildChunkEntity extends TerritoryChunkEntity {
 
-    @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "guild_id")
-    private GuildEntity guild;
+    @Column(name = "guild_id")
+    private UUID guildId;
 
     public GuildChunkEntity() {}
 
-    public GuildChunkEntity(ChunkEntityId chunkEntityId, GuildEntity guild) {
+    public GuildChunkEntity(ChunkEntityId chunkEntityId, UUID guildId) {
         this.chunkEntityId = chunkEntityId;
-        this.guild = guild;
-    }
-
-    @Override
-    public GuildChunk toDomain() {
-        return new  GuildChunk(chunkEntityId.toDomain(), guild.toDomain());
+        this.guildId = guildId;
     }
 }
-

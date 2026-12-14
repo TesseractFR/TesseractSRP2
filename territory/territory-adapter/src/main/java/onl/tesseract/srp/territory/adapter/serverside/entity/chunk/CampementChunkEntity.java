@@ -1,26 +1,28 @@
 package onl.tesseract.srp.territory.adapter.serverside.entity.chunk;
 
-import jakarta.persistence.*;
-import onl.tesseract.srp.territory.adapter.serverside.entity.CampementEntity;
-import onl.tesseract.srp.territory.domain.model.TerritoryChunk;
-import onl.tesseract.srp.territory.domain.model.campement.CampementChunk;
+import jakarta.persistence.Column;
+import jakarta.persistence.DiscriminatorValue;
+import jakarta.persistence.Entity;
+import lombok.Getter;
 
+import java.util.UUID;
+
+/**
+ * Chunk appartenant à un campement. Seul l'identifiant du campement est stocké, pour que lire
+ * ou claim un chunk ne charge pas tout le campement.
+ */
 @Entity
 @DiscriminatorValue("CAMPEMENT")
-public class CampementChunkEntity extends TerritoryChunkEntity{
-    @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "campement_id")
-    private CampementEntity campement;
+@Getter
+public class CampementChunkEntity extends TerritoryChunkEntity {
+
+    @Column(name = "campement_id")
+    private UUID campementId;
 
     public CampementChunkEntity() {}
 
-    public CampementChunkEntity(ChunkEntityId chunkEntityId, CampementEntity campement) {
+    public CampementChunkEntity(ChunkEntityId chunkEntityId, UUID campementId) {
         this.chunkEntityId = chunkEntityId;
-        this.campement = campement;
-    }
-
-    @Override
-    public TerritoryChunk toDomain() {
-        return new CampementChunk(chunkEntityId.toDomain(),campement.toDomain());
+        this.campementId = campementId;
     }
 }

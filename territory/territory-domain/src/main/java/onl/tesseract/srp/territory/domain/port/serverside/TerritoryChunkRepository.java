@@ -7,7 +7,11 @@ import onl.tesseract.srp.territory.domain.model.TerritoryChunk;
 import java.util.Collection;
 
 public interface TerritoryChunkRepository extends Repository<TerritoryChunk, ChunkCoord> {
-    <T extends TerritoryChunk> T findByIdAndType(ChunkCoord id, Class<T> type);
 
     Collection<TerritoryChunk> findAllByRange(String world, int minX, int maxX, int minZ, int maxZ);
+
+    /**
+     * Supprime un chunk unclaim, sans réécrire son territoire.
+     */
+    void delete(TerritoryChunk territoryChunk);
 }

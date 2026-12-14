@@ -104,7 +104,7 @@ public class CampementService extends TerritoryService<CampementChunk, Campement
         int campLevel = srpPlayerService.getCampLevel(ownerID);
         Campement campement = new Campement(ownerID, campLevel, spawnLocation);
         campement.claimInitialChunks();
-        territoryRepository.save(campement);
+        saveNewTerritory(campement);
         messaging.playerCampementCreated(ownerID);
     }
 
@@ -234,7 +234,7 @@ public class CampementService extends TerritoryService<CampementChunk, Campement
         }
         Campement campement = new Campement(owner, srpPlayerService.getCampLevel(owner), loc);
         campement.claimInitialChunks();
-        territoryRepository.save(campement);
+        saveNewTerritory(campement);
         var chunk = loc.chunkCoord();
         messaging.staffCampementCreated(staff, owner, chunk.x(), chunk.z());
         messaging.campementCreatedByStaff(owner, chunk.x(), chunk.z());
