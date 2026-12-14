@@ -79,13 +79,21 @@ public class SkillMainMenu extends ItemAdderMenu {
         refreshTask = new BukkitRunnable() {
             @Override
             public void run() {
-                if (!hasViewer() || !viewer.getOpenInventory().title().equals(Component.text(skill.name().value()))) {
+                if (!hasViewer() || !isOpenedBy(viewer)) {
                     cancel();
                     return;
                 }
                 refresh(viewer);
             }
         }.runTaskTimer(ServiceContainer.get(Plugin.class), 20L, 20L);
+    }
+
+    /**
+     * Vérifie que l'inventaire ouvert par le joueur est bien celui de ce menu
+     * (le titre texturé ne permet plus de le reconnaître par son texte).
+     */
+    private boolean isOpenedBy(Player viewer) {
+        return view != null && viewer.getOpenInventory().getTopInventory() == view.getTopInventory();
     }
 
     @Override

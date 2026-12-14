@@ -1,32 +1,18 @@
 package onl.tesseract.srp.common.adapter.userside.menu;
 
-import dev.lone.itemsadder.api.FontImages.FontImageWrapper;
-import dev.lone.itemsadder.api.FontImages.TexturedInventoryWrapper;
-import net.kyori.adventure.text.Component;
 import onl.tesseract.lib.menu.Menu;
 import onl.tesseract.lib.menu.MenuSize;
-import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
-import org.jspecify.annotations.NonNull;
 
 public abstract class ItemAdderBiMenu extends BiMenu {
 
-    private final String backgroundNamespaceId;
-    private final String rawTitle;
-    private final int titleOffset;
+    /** Décalage de l'image de fond des bi-menus, en pixels. */
+    private static final int TEXTURE_OFFSET = -8;
 
     public ItemAdderBiMenu(MenuSize size, String backgroundNamespaceId, String rawTitle, Menu previous, int titleOffset){
-        super(size, Component.text(rawTitle), previous);
-        this.backgroundNamespaceId = backgroundNamespaceId;
-        this.rawTitle = rawTitle;
-        this.titleOffset = titleOffset;
+        super(size, TexturedMenuTitle.create(backgroundNamespaceId, rawTitle, titleOffset, TEXTURE_OFFSET), previous);
     }
 
-    public void open(@NonNull Player viewer){
-        super.open(viewer);
-        TexturedInventoryWrapper.setPlayerInventoryTexture(viewer,
-                new FontImageWrapper(backgroundNamespaceId),rawTitle,titleOffset,-8);
-    }
     protected ItemStack getCustomButtonItemStack(CustomMenuButton customMenuButton){
         return CustomMenuButtonItems.toItemStack(customMenuButton);
     }

@@ -4,7 +4,6 @@ import net.citizensnpcs.api.CitizensAPI;
 import net.citizensnpcs.api.npc.NPC;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
-import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import onl.tesseract.lib.Tick;
 import onl.tesseract.lib.menu.AButton;
 import onl.tesseract.lib.menu.AsyncButton;
@@ -53,10 +52,9 @@ public abstract class BiMenu extends Menu {
 
     @Override
     public void open(Player viewer) {
-        String serializedTitle = LegacyComponentSerializer.legacySection().serialize(getTitle());
         var topInventory = Bukkit.createInventory(null, getSize(), getTitle());
         Player fakePlayer = getOrCreateInventoryNPC(viewer);
-        this.view = new CustomInventoryView(fakePlayer.getInventory(), topInventory, viewer, serializedTitle);
+        this.view = new CustomInventoryView(fakePlayer.getInventory(), topInventory, viewer, getTitle());
         this.viewer = viewer;
         viewer.openInventory(view);
         ServiceContainer.get(PluginService.class).registerEventListener(this);
