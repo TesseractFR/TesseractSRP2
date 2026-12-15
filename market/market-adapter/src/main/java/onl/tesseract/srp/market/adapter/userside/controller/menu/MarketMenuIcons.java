@@ -29,7 +29,7 @@ public final class MarketMenuIcons {
     }
 
     /**
-     * @return le bouton ItemsAdder du projet (flèches, retour, information), avec ce nom et cette description
+     * @return le bouton ItemsAdder du projet (retour, information), avec ce nom et cette description
      * @throws IllegalStateException si ItemsAdder ne connaît pas le bouton
      */
     private static ItemStack createCustomButtonIcon(CustomMenuButton button, Component name, List<Component> lore) {
@@ -45,20 +45,5 @@ public final class MarketMenuIcons {
     /** @return le « i » bleu des menus du projet, avec la description du menu */
     public static ItemStack createInformationIcon(List<Component> lore) {
         return createCustomButtonIcon(CustomMenuButton.MENU_INFORMATION_BUTTON, Component.text("Informations", NamedTextColor.GOLD), lore);
-    }
-
-    /**
-     * @param next      {@code true} pour la flèche de la page suivante
-     * @param page      page affichée, à partir de 0
-     * @param pageCount nombre de pages, au moins 1
-     */
-    public static ItemStack createPageIcon(boolean next, int page, int pageCount) {
-        CustomMenuButton button = next ? CustomMenuButton.MENU_RIGHT_ARROW_BUTTON : CustomMenuButton.MENU_LEFT_ARROW_BUTTON;
-        return createCustomButtonIcon(button, Component.text(next ? "Page suivante" : "Page précédente", NamedTextColor.GOLD),
-                new ItemLoreBuilder()
-                        .addField(text("Page"), text((page + 1) + " / " + pageCount, NamedTextColor.WHITE))
-                        .newline()
-                        .action().append(text("Clique pour changer de page", NamedTextColor.YELLOW)).newline()
-                        .get());
     }
 }

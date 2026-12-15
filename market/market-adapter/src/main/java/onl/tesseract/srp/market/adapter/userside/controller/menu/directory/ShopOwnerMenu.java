@@ -7,7 +7,6 @@ import onl.tesseract.lib.menu.Menu;
 import onl.tesseract.lib.menu.MenuSize;
 import onl.tesseract.srp.market.adapter.mapper.MaterialMapper;
 import onl.tesseract.srp.market.adapter.userside.controller.menu.MarketMenuIcons;
-import onl.tesseract.srp.market.adapter.userside.controller.menu.MarketMenuPages;
 import onl.tesseract.srp.market.adapter.userside.controller.message.MarketMessageFormatter;
 import onl.tesseract.srp.market.domain.model.shop.PlayerShopOwner;
 import onl.tesseract.srp.market.domain.model.shop.Shop;
@@ -31,9 +30,10 @@ public class ShopOwnerMenu extends Menu {
     private static final int SEPARATOR_COLUMN = 4;
     private static final int BUYBACK_FIRST_COLUMN = 5;
     private static final int ROW_SIZE = 9;
-    private static final int BACK_SLOT = MarketMenuPages.buttonSlot(0);
-    private static final int INFORMATION_SLOT = MarketMenuPages.buttonSlot(2);
-    private static final int TELEPORT_SLOT = MarketMenuPages.buttonSlot(4);
+    private static final int BUTTON_ROW_START = OFFER_ROWS * ROW_SIZE;
+    private static final int BACK_SLOT = BUTTON_ROW_START;
+    private static final int INFORMATION_SLOT = BUTTON_ROW_START + 2;
+    private static final int TELEPORT_SLOT = BUTTON_ROW_START + 4;
 
     private final ShopOwner owner;
     private final List<Shop> shops;
@@ -61,7 +61,7 @@ public class ShopOwnerMenu extends Menu {
             addButton(row * ROW_SIZE + SEPARATOR_COLUMN, separator);
         }
         for (int column = 0; column < ROW_SIZE; column++) {
-            addButton(MarketMenuPages.buttonSlot(column), background);
+            addButton(BUTTON_ROW_START + column, background);
         }
         List<Shop> sortedShops = shops.stream()
                 .filter(shop -> MaterialMapper.findMaterial(shop.getMaterial()).isPresent())
