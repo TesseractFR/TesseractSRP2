@@ -82,7 +82,7 @@ public class ItemShopsMenu extends Menu {
             Shop shop = offers.get(index);
             String ownerName = ownerNames.computeIfAbsent(shop.getOwner(), shopOwnerDisplay::getOwnerName);
             addButton(index / OFFER_COLUMNS * ROW_SIZE + firstColumn + index % OFFER_COLUMNS, createOfferIcon(shop, ownerName, sale),
-                    () -> shopOwnerTeleporter.teleport(viewer, shop.getOwner()));
+                    () -> shopOwnerTeleporter.teleportToShop(viewer, shop));
         }
     }
 
@@ -95,7 +95,7 @@ public class ItemShopsMenu extends Menu {
                         .addField(text("Coffre"), text(shop.getLocation().x() + ", " + shop.getLocation().y() + ", "
                                 + shop.getLocation().z(), NamedTextColor.WHITE))
                         .newline()
-                        .action().append(text("Clique pour te téléporter au lieu", NamedTextColor.YELLOW)).newline()
+                        .action().append(text("Clique pour t'y rendre et le repérer", NamedTextColor.YELLOW)).newline()
                         .get());
     }
 }
