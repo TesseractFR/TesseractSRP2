@@ -41,12 +41,12 @@ public class ShopOwnerMenu extends Menu {
     private final MarketMessageFormatter marketMessageFormatter;
 
     /**
-     * @param ownerName nom du joueur ou de la guilde, déjà lu par l'annuaire
-     * @param previous  l'annuaire, rouvert par le bouton de retour
+     * @param title    « Campement de … » ou « Guilde … », déjà construit par l'annuaire
+     * @param previous l'annuaire, rouvert par le bouton de retour
      */
-    public ShopOwnerMenu(ShopOwner owner, String ownerName, List<Shop> shops, ShopOwnerTeleporter shopOwnerTeleporter,
+    public ShopOwnerMenu(ShopOwner owner, Component title, List<Shop> shops, ShopOwnerTeleporter shopOwnerTeleporter,
                          MarketMessageFormatter marketMessageFormatter, Menu previous) {
-        super(MenuSize.Six, ShopOwnerDisplay.formatOwnerTitle(owner, ownerName), previous);
+        super(MenuSize.Six, title, previous);
         this.owner = owner;
         this.shops = shops;
         this.shopOwnerTeleporter = shopOwnerTeleporter;

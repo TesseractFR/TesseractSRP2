@@ -67,14 +67,14 @@ public class ShopDirectoryMenu extends PagedMenu {
     private PagedMenuEntry createOwnerEntry(Player viewer, ShopOwner owner, String ownerName, List<Shop> shops) {
         long saleCount = shops.stream().filter(shop -> shop.getTerms().isSelling()).count();
         long buybackCount = shops.stream().filter(shop -> shop.getTerms().isBuying()).count();
-        ItemStack icon = MarketMenuIcons.createIcon(ShopOwnerDisplay.createOwnerBaseIcon(owner), ShopOwnerDisplay.formatOwnerTitle(owner, ownerName),
+        ItemStack icon = MarketMenuIcons.createIcon(shopOwnerDisplay.createOwnerBaseIcon(owner), shopOwnerDisplay.formatOwnerTitle(owner, ownerName),
                 new ItemLoreBuilder()
                         .addField(text("En vente"), text(saleCount, NamedTextColor.GREEN))
                         .addField(text("En rachat"), text(buybackCount, NamedTextColor.AQUA))
                         .newline()
                         .action().append(text("Clique pour voir les shops", NamedTextColor.YELLOW)).newline()
                         .get());
-        return new PagedMenuEntry(icon, () -> new ShopOwnerMenu(owner, ownerName, shops,
+        return new PagedMenuEntry(icon, () -> new ShopOwnerMenu(owner, shopOwnerDisplay.formatOwnerTitle(owner, ownerName), shops,
                 shopOwnerTeleporter, marketMessageFormatter, this).open(viewer));
     }
 }
