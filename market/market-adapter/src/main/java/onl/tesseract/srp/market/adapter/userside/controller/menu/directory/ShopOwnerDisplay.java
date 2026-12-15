@@ -36,7 +36,7 @@ public class ShopOwnerDisplay {
     }
 
     /** @return « Campement de … » ou « Guilde … », en or, avec le nom déjà lu par {@link #getOwnerName} */
-    public static Component formatOwnerTitle(ShopOwner owner, String ownerName) {
+    public Component formatOwnerTitle(ShopOwner owner, String ownerName) {
         return switch (owner) {
             case PlayerShopOwner _ -> Component.text("Campement de " + ownerName, NamedTextColor.GOLD);
             case GuildShopOwner _ -> Component.text("Guilde " + ownerName, NamedTextColor.GOLD);
@@ -44,7 +44,7 @@ public class ShopOwnerDisplay {
     }
 
     /** @return la tête du joueur pour un campement, une bannière pour une guilde */
-    public static ItemStack createOwnerBaseIcon(ShopOwner owner) {
+    public ItemStack createOwnerBaseIcon(ShopOwner owner) {
         return switch (owner) {
             case PlayerShopOwner(PlayerId ownerPlayer) -> {
                 ItemStack head = new ItemStack(Material.PLAYER_HEAD);
