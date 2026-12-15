@@ -81,8 +81,7 @@ public class ShopTradeListener implements Listener {
             ItemQuantity maxQuantity = capacity.getMaxQuantity();
             ItemQuantity initialQuantity = shop.getTerms().isSelling() || maxQuantity.isZero() ? ONE_ITEM : maxQuantity;
             player.showDialog(ShopTradeDialog.build(shop, capacity, marketMessageFormatter, initialQuantity,
-                    quantity -> trade(player, playerId, shop, quantity),
-                    () -> player.sendMessage(marketMessageFormatter.formatInvalidNumber())));
+                    quantity -> trade(player, playerId, shop, quantity)));
         } catch (MarketException refusal) {
             player.sendMessage(marketMessageFormatter.formatRefusal(refusal));
         }
