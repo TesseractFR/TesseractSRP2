@@ -5,24 +5,23 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import onl.tesseract.lib.itembuilder.ItemLoreBuilder;
 import onl.tesseract.srp.common.adapter.userside.menu.PagedMenu;
 import onl.tesseract.srp.common.adapter.userside.menu.PagedMenuEntry;
+import onl.tesseract.srp.market.adapter.mapper.MaterialMapper;
 import onl.tesseract.srp.market.adapter.userside.controller.menu.MarketMenuIcons;
 import onl.tesseract.srp.market.adapter.userside.controller.message.MarketMessageFormatter;
-import onl.tesseract.srp.market.domain.model.shop.PlayerShopOwner;
 import onl.tesseract.srp.market.domain.model.shop.Shop;
-import onl.tesseract.srp.market.domain.model.shop.ShopOwner;
 import onl.tesseract.srp.market.domain.port.userside.shop.ShopDirectoryService;
+import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.Comparator;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 import static net.kyori.adventure.text.Component.text;
 
 /**
- * Annuaire des shops : les guildes puis les campements qui ont des shops. Un clic ouvre les shops du lieu.
+ * Annuaire des shops : les items vendus ou rachetés en shop, les plus échangés d'abord. Un clic ouvre les shops de
+ * l'item ({@link ItemShopsMenu}).
  */
 public class ShopDirectoryMenu extends PagedMenu {
     private static final int INFORMATION_COLUMN = 4;
@@ -43,38 +42,51 @@ public class ShopDirectoryMenu extends PagedMenu {
 
     @Override
     protected List<PagedMenuEntry> createEntries(Player viewer) {
-        Map<ShopOwner, List<Shop>> shopsByOwner = shopDirectoryService.findShopsGroupByOwner();
-        Map<ShopOwner, String> ownerNames = new HashMap<>();
-        shopsByOwner.keySet().forEach(owner -> ownerNames.put(owner, shopOwnerDisplay.getOwnerName(owner)));
-        return shopsByOwner.entrySet().stream()
-                .sorted(Comparator.comparing((Map.Entry<ShopOwner, List<Shop>> entry) -> entry.getKey() instanceof PlayerShopOwner)
-                        .thenComparing(entry -> ownerNames.get(entry.getKey())))
-                .map(entry -> createOwnerEntry(viewer, entry.getKey(), ownerNames.get(entry.getKey()), entry.getValue()))
+        return shopDirectoryService.findShopsGroupByMaterial().entrySet().stream()
+                .flatMap(entry -> MaterialMapper.findMaterial(entry.getKey())
+                        .map(material -> new ItemShops(material, entry.getValue())).stream())
+                .sorted(Comparator.comparingInt((ItemShops item) -> item.shops().size()).reversed()
+                        .thenComparing(item -> item.material().name()))
+                .map(item -> createItemEntry(viewer, item))
                 .toList();
     }
 
     @Override
     protected void placeButtonRow(Player viewer) {
         addButton(buttonSlot(INFORMATION_COLUMN), MarketMenuIcons.createInformationIcon(new ItemLoreBuilder()
-                .bullet().append(text("Les campements et les guildes qui ont des shops", NamedTextColor.GRAY)).newline()
-                .bullet().append(text("Ouvre un lieu pour voir ses ventes et ses rachats", NamedTextColor.GRAY)).newline()
-                .bullet().append(text("puis rends-toi sur place pour commercer", NamedTextColor.GRAY)).newline()
+                .bullet().append(text("Les items vendus ou rachetés en shop", NamedTextColor.GRAY)).newline()
+                .bullet().append(text("Les plus échangés en premier", NamedTextColor.GRAY)).newline()
+                .bullet().append(text("Ouvre un item pour voir ses shops", NamedTextColor.GRAY)).newline()
                 .newline()
-                .addField(text("Lieux"), text(getEntryCount(), NamedTextColor.WHITE))
+                .addField(text("Items"), text(getEntryCount(), NamedTextColor.WHITE))
                 .get()));
     }
 
-    private PagedMenuEntry createOwnerEntry(Player viewer, ShopOwner owner, String ownerName, List<Shop> shops) {
-        long saleCount = shops.stream().filter(shop -> shop.getTerms().isSelling()).count();
-        long buybackCount = shops.stream().filter(shop -> shop.getTerms().isBuying()).count();
-        ItemStack icon = MarketMenuIcons.createIcon(shopOwnerDisplay.createOwnerBaseIcon(owner), shopOwnerDisplay.formatOwnerTitle(owner, ownerName),
-                new ItemLoreBuilder()
-                        .addField(text("En vente"), text(saleCount, NamedTextColor.GREEN))
-                        .addField(text("En rachat"), text(buybackCount, NamedTextColor.AQUA))
-                        .newline()
-                        .action().append(text("Clique pour voir les shops", NamedTextColor.YELLOW)).newline()
-                        .get());
-        return new PagedMenuEntry(icon, () -> new ShopOwnerMenu(owner, shopOwnerDisplay.formatOwnerTitle(owner, ownerName), shops,
+    private PagedMenuEntry createItemEntry(Player viewer, ItemShops item) {
+        long saleCount = item.shops().stream().filter(shop -> shop.getTerms().isSelling()).count();
+        long buybackCount = item.shops().stream().filter(shop -> shop.getTerms().isBuying()).count();
+        ItemLoreBuilder lore = new ItemLoreBuilder();
+        if (saleCount > 0) {
+            lore.bullet().append(formatShopCount("Vendu par ", saleCount, NamedTextColor.GREEN)).newline();
+        }
+        if (buybackCount > 0) {
+            lore.bullet().append(formatShopCount("Racheté par ", buybackCount, NamedTextColor.AQUA)).newline();
+        }
+        lore.newline().action().append(text("Clique pour voir les shops", NamedTextColor.YELLOW)).newline();
+        ItemStack icon = MarketMenuIcons.createIcon(new ItemStack(item.material()),
+                Component.translatable(item.material(), NamedTextColor.GOLD), lore.get());
+        return new PagedMenuEntry(icon, () -> new ItemShopsMenu(item.material(), item.shops(), shopOwnerDisplay,
                 shopOwnerTeleporter, marketMessageFormatter, this).open(viewer));
+    }
+
+    /** @return « Vendu par 3 shops », le nombre dans sa couleur */
+    private static Component formatShopCount(String label, long count, NamedTextColor countColor) {
+        return text(label, NamedTextColor.GRAY)
+                .append(text(count, countColor))
+                .append(text(count > 1 ? " shops" : " shop", NamedTextColor.GRAY));
+    }
+
+    /** Un item de l'annuaire, son matériau Bukkit et ses shops. */
+    private record ItemShops(Material material, List<Shop> shops) {
     }
 }

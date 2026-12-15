@@ -9,13 +9,10 @@ import onl.tesseract.srp.market.domain.model.shop.ShopOwner;
 import onl.tesseract.srp.territory.domain.model.guild.Guild;
 import onl.tesseract.srp.territory.domain.port.userside.guild.GuildService;
 import org.bukkit.Bukkit;
-import org.bukkit.Material;
-import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.meta.SkullMeta;
 
 import java.util.Optional;
 
-/** Ce que l'annuaire affiche d'un propriétaire de shops : son nom, le titre de son lieu et son icône. */
+/** Ce que l'annuaire affiche d'un propriétaire de shops : son nom et le titre de son lieu. */
 @org.springframework.stereotype.Component
 public class ShopOwnerDisplay {
     private final GuildService guildService;
@@ -40,18 +37,6 @@ public class ShopOwnerDisplay {
         return switch (owner) {
             case PlayerShopOwner _ -> Component.text("Campement de " + ownerName, NamedTextColor.GOLD);
             case GuildShopOwner _ -> Component.text("Guilde " + ownerName, NamedTextColor.GOLD);
-        };
-    }
-
-    /** @return la tête du joueur pour un campement, une bannière pour une guilde */
-    public ItemStack createOwnerBaseIcon(ShopOwner owner) {
-        return switch (owner) {
-            case PlayerShopOwner(PlayerId ownerPlayer) -> {
-                ItemStack head = new ItemStack(Material.PLAYER_HEAD);
-                head.editMeta(SkullMeta.class, meta -> meta.setOwningPlayer(Bukkit.getOfflinePlayer(ownerPlayer.value())));
-                yield head;
-            }
-            case GuildShopOwner _ -> new ItemStack(Material.WHITE_BANNER);
         };
     }
 }

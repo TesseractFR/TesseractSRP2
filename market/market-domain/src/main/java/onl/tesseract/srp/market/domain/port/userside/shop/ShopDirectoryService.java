@@ -1,10 +1,10 @@
 package onl.tesseract.srp.market.domain.port.userside.shop;
 
+import onl.tesseract.srp.common.domain.model.item.MaterialName;
 import onl.tesseract.srp.market.domain.model.exception.ShopNotFoundException;
 import onl.tesseract.srp.market.domain.model.shop.Shop;
 import onl.tesseract.srp.market.domain.model.shop.ShopId;
 import onl.tesseract.srp.market.domain.model.shop.ShopLocation;
-import onl.tesseract.srp.market.domain.model.shop.ShopOwner;
 import onl.tesseract.srp.market.domain.port.serverside.shop.ShopRepository;
 
 import java.util.LinkedHashMap;
@@ -13,7 +13,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-/** Donne accès aux shops : un shop précis, celui d'un coffre, et l'annuaire de tous les shops par propriétaire. */
+/** Donne accès aux shops : un shop précis, celui d'un coffre, et l'annuaire de tous les shops par item. */
 public class ShopDirectoryService {
     private final ShopRepository shopRepository;
 
@@ -34,9 +34,9 @@ public class ShopDirectoryService {
         return shopRepository.findByLocation(location);
     }
 
-    /** @return les shops regroupés par propriétaire, pour l'annuaire ; table vide s'il n'y en a aucun */
-    public Map<ShopOwner, List<Shop>> findShopsGroupByOwner() {
+    /** @return les shops regroupés par item vendu ou racheté, pour l'annuaire ; table vide s'il n'y en a aucun */
+    public Map<MaterialName, List<Shop>> findShopsGroupByMaterial() {
         return shopRepository.findAll().stream()
-                .collect(Collectors.groupingBy(Shop::getOwner, LinkedHashMap::new, Collectors.toList()));
+                .collect(Collectors.groupingBy(Shop::getMaterial, LinkedHashMap::new, Collectors.toList()));
     }
 }
