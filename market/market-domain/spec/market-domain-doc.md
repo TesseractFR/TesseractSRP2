@@ -112,7 +112,7 @@ L'agrégat porte son identifiant, son propriétaire, sa position, son matériau 
 | `ShopCreationService` | `createShop(joueur, position, matériau, conditions)` : le propriétaire découle de la position (son campement, ou une ville dont il gère les shops) ; la limite est celle du grade ou du rang configuré, aucune sinon | item custom, coffre déjà shop, position interdite, limite atteinte |
 | `ShopManagementService` | `changeTerms`, `deleteShop` | shop introuvable, joueur qui ne le gère pas |
 | `ShopTradeService` | `getAvailableQuantity` (stock ou place libre, pour la pancarte), `getTradeCapacity`, `buy`, `sell` (au prix unitaire vu par le client) | shop introuvable, prix changé depuis l'ouverture, opération non proposée, commerce avec son propre shop, quantité nulle, stock, place ou fonds insuffisants |
-| `ShopDirectoryService` | `getById`, `findShopByLocation`, `findShopsGroupByOwner` | `getById` : shop introuvable |
+| `ShopDirectoryService` | `getById`, `findShopByLocation`, `findShopsGroupByMaterial` | `getById` : shop introuvable |
 | `ShopAccessService` | `canManage` : le propriétaire au campement, un gestionnaire de la guilde en ville | |
 | `AuctionListingService` | `createListing`, `findSellableLotsBySeller` et `findSellableScrollsBySeller` (les lots d'items custom et les parchemins valides de l'inventaire), `getScrollMaxPrice`, `getQuota`, `findListingsBySeller` | prix nul, item vanilla, parchemin invalide ou au-dessus du plafond, quota atteint, objet absent de l'inventaire |
 | `AuctionListingWithdrawalService` | `withdraw` : l'objet part dans la boîte de retrait du vendeur | annonce introuvable ou d'un autre vendeur |

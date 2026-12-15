@@ -10,7 +10,6 @@ import onl.tesseract.srp.market.domain.model.shop.PlayerShopOwner;
 import onl.tesseract.srp.market.domain.model.shop.Shop;
 import onl.tesseract.srp.market.domain.model.shop.ShopId;
 import onl.tesseract.srp.market.domain.model.shop.ShopLocation;
-import onl.tesseract.srp.market.domain.model.shop.ShopOwner;
 import onl.tesseract.srp.market.domain.model.shop.ShopMode;
 import onl.tesseract.srp.market.domain.model.shop.ShopTerms;
 import onl.tesseract.srp.market.domain.port.serverside.shop.ShopRepository;
@@ -43,19 +42,21 @@ class ShopDirectoryServiceTest {
     }
 
     @Test
-    void findShopsGroupByOwner_groupsTheShopsOfEachOwner() {
+    void findShopsGroupByMaterial_groupsTheShopsOfEachItem() {
         // given
-        Shop stone = new Shop(new ShopId(1), PLAYER_OWNER, new ShopLocation("world", 0, 64, 0), new MaterialName("STONE"), TERMS);
-        Shop dirt = new Shop(new ShopId(2), PLAYER_OWNER, new ShopLocation("world", 1, 64, 0), new MaterialName("DIRT"), TERMS);
-        Shop sand = new Shop(new ShopId(3), GUILD_OWNER, new ShopLocation("guilds", 0, 64, 0), new MaterialName("SAND"), TERMS);
-        when(shopRepository.findAll()).thenReturn(List.of(stone, dirt, sand));
+        MaterialName stoneMaterial = new MaterialName("STONE");
+        MaterialName dirtMaterial = new MaterialName("DIRT");
+        Shop playerStone = new Shop(new ShopId(1), PLAYER_OWNER, new ShopLocation("world", 0, 64, 0), stoneMaterial, TERMS);
+        Shop dirt = new Shop(new ShopId(2), PLAYER_OWNER, new ShopLocation("world", 1, 64, 0), dirtMaterial, TERMS);
+        Shop guildStone = new Shop(new ShopId(3), GUILD_OWNER, new ShopLocation("guilds", 0, 64, 0), stoneMaterial, TERMS);
+        when(shopRepository.findAll()).thenReturn(List.of(playerStone, dirt, guildStone));
 
         // when
-        Map<ShopOwner, List<Shop>> shopsByOwner = shopDirectoryService.findShopsGroupByOwner();
+        Map<MaterialName, List<Shop>> shopsByMaterial = shopDirectoryService.findShopsGroupByMaterial();
 
         // then
-        assertEquals(List.of(stone, dirt), shopsByOwner.get(PLAYER_OWNER));
-        assertEquals(List.of(sand), shopsByOwner.get(GUILD_OWNER));
+        assertEquals(List.of(playerStone, guildStone), shopsByMaterial.get(stoneMaterial));
+        assertEquals(List.of(dirt), shopsByMaterial.get(dirtMaterial));
     }
 
     @Test
