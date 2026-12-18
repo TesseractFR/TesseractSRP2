@@ -30,7 +30,7 @@ public class JobSourcePlacementListener implements Listener {
         Material material = event.getBlockPlaced().getType();
         Source source = new Source(new SourceName(material.name()), SourceType.BLOCK);
         WorldName worldName = new WorldName(event.getBlockPlaced().getWorld().getName());
-        if (!jobSourcePlacementService.canPlace(source, worldName, Tag.CROPS.isTagged(material))) {
+        if (!jobSourcePlacementService.canPlaceSource(source, worldName, Tag.CROPS.isTagged(material))) {
             event.setCancelled(true);
             event.getPlayer().sendMessage(text("Tu ne peux pas poser ce bloc dans un monde ressource.", NamedTextColor.RED));
         }
