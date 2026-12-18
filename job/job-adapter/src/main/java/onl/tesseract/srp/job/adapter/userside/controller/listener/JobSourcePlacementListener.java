@@ -25,12 +25,16 @@ public class JobSourcePlacementListener implements Listener {
         this.jobSourcePlacementService = jobSourcePlacementService;
     }
 
+    /** Planter une culture reste permis : elle ne donne rien avant d'être mûre ({@link JobBlockBreakListener}). */
     @EventHandler(ignoreCancelled = true)
     public void onPlace(BlockPlaceEvent event) {
         Material material = event.getBlockPlaced().getType();
+        if (Tag.CROPS.isTagged(material)) {
+            return;
+        }
         Source source = new Source(new SourceName(material.name()), SourceType.BLOCK);
         WorldName worldName = new WorldName(event.getBlockPlaced().getWorld().getName());
-        if (!jobSourcePlacementService.canPlaceSource(source, worldName, Tag.CROPS.isTagged(material))) {
+        if (!jobSourcePlacementService.canPlaceSource(source, worldName)) {
             event.setCancelled(true);
             event.getPlayer().sendMessage(text("Tu ne peux pas poser ce bloc dans un monde ressource.", NamedTextColor.RED));
         }

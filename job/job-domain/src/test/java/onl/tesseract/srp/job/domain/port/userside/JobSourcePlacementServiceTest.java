@@ -38,24 +38,18 @@ class JobSourcePlacementServiceTest {
     @EnumSource(SrpWorld.class)
     void canPlaceSource_refusesJobSourceOnlyInResourceWorlds(SrpWorld world) {
         // when / then
-        assertEquals(!world.isResourceWorld(), service.canPlaceSource(OAK_LOG, world.getBukkitName(), false));
+        assertEquals(!world.isResourceWorld(), service.canPlaceSource(OAK_LOG, world.getBukkitName()));
     }
 
     @Test
     void canPlaceSource_acceptsJobSourceOutsideSrpWorlds() {
         // when / then
-        assertTrue(service.canPlaceSource(OAK_LOG, new WorldName("world"), false));
+        assertTrue(service.canPlaceSource(OAK_LOG, new WorldName("world")));
     }
 
     @Test
     void canPlaceSource_acceptsBlockThatIsNotAJobSource() {
         // when / then
-        assertTrue(service.canPlaceSource(TORCH, RESOURCE_WORLD, false));
-    }
-
-    @Test
-    void canPlaceSource_acceptsCropInResourceWorld() {
-        // when / then
-        assertTrue(service.canPlaceSource(OAK_LOG, RESOURCE_WORLD, true));
+        assertTrue(service.canPlaceSource(TORCH, RESOURCE_WORLD));
     }
 }

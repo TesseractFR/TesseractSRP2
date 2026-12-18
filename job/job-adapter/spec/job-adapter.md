@@ -28,9 +28,9 @@ Chaque entrée de talent fournit sa clé/nom, `maxLevel` (défaut 1), `bonus`, `
 
 `CustomItemJobRewardPort` traduit un matériau métier, un joueur, une quantité et une qualité en appel `CustomItemService.addItem`. Il utilise le système d’objets partagés, qui choisit entre item personnalisé et vanilla.
 
-`JobBlockBreakListener` capte `BlockBreakEvent` et transmet au `JobHarvestService` une `Source` constituée du type du bloc cassé et de `SourceType.BLOCK`, avec l’UUID du joueur. Il passe après tous les autres listeners et ignore les casses annulées : un bloc protégé ne donne ni butin ni XP. Le traitement de récompense, incluant les tirages de loot et de qualité, est délégué au domaine.
+`JobBlockBreakListener` capte `BlockBreakEvent` et transmet au `JobHarvestService` une `Source` constituée du type du bloc cassé et de `SourceType.BLOCK`, avec l’UUID du joueur. Il passe après tous les autres listeners et ignore les casses annulées : un bloc protégé ne donne ni butin ni XP. Il ignore aussi une culture (`Tag.CROPS`) pas mûre, pour qu’on ne puisse pas la planter et la casser en boucle. Le traitement de récompense, incluant les tirages de loot et de qualité, est délégué au domaine.
 
-`JobSourcePlacementListener` capte `BlockPlaceEvent` et annule la pose refusée par `JobSourcePlacementService`, avec un message au joueur. Les cultures sont les blocs de `Tag.CROPS`. Poser une algue (`KELP`) transforme celle du dessous en `KELP_PLANT` : les deux doivent donc rester déclarées ensemble comme sources.
+`JobSourcePlacementListener` capte `BlockPlaceEvent` et annule la pose refusée par `JobSourcePlacementService`, avec un message au joueur. Il laisse toujours planter une culture (`Tag.CROPS`). Poser une algue (`KELP`) transforme celle du dessous en `KELP_PLANT` : les deux doivent donc rester déclarées ensemble comme sources.
 
 ## Interface joueur
 

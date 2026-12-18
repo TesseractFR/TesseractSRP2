@@ -14,7 +14,7 @@ Les métiers de récolte donnent des items custom, récoltés uniquement dans le
 
 **Sources de loot.** Une source est un couple action + bloc ou mob. L'action peut être : casser un bloc, tuer un mob, pêcher, ou une interaction, chaque sorte d'interaction étant un type d'action à part (tondre, récolter une ruche, écorcer…). Une même source peut donner plusieurs items et servir à plusieurs métiers : chaque métier tire ses propres items, indépendamment. Chaque item a sa propre chance de loot, déterminée par l'arbre. Elle vaut 0 % tant que l'item n'est pas débloqué. Si une même action fait tomber plusieurs items différents, le joueur touche l'XP de chacun. Exemple : tondre un mouton donne de la laine fine à l'éleveur, le tuer donne de la viande au chasseur.
 
-Pas de loot custom hors des mondes ressources, ni sur une culture pas mûre, ni sur un mob de spawner ou de ferme. Dans les mondes ressources, poser un bloc qui est une source de métier est interdit, ce qui empêche de reposer un bloc pour le recasser.
+Pas de loot custom hors des mondes ressources, ni sur une culture pas mûre, ni sur un mob de spawner ou de ferme. Dans les mondes ressources, poser un bloc qui est une source de métier est interdit, ce qui empêche de reposer un bloc pour le recasser. Planter une culture reste permis.
 
 **Arbre de talents.** Un nœud d'arbre fait l'une de ces choses : débloquer un item, augmenter sa chance de loot, augmenter la qualité, augmenter l'XP ou le gain d'argent. Le joueur commence chaque métier avec 1 point de talent, de quoi débloquer un premier item, puis reçoit un point de talent par niveau de métier. L'XP est gagnée à chaque item custom récolté, pas à la livraison, pour que la revente à un autre joueur ne fasse rien perdre.
 
