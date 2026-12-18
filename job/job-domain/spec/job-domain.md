@@ -38,7 +38,7 @@ Les ports serveur couvrent la lecture des métiers, des progressions, des arbres
 
 - Les missions de livraison (ancien `JobMission`, `MissionDepositResult`) ont été **retirées** de ce module : elles sont remplacées par le module `contrat` (`contrat-domain.md`).
 - `Source` est un couple matériau/type; `SourceType` distingue la nature de la source. `Sources` mappe chaque source vers une liste de matériaux de sortie et retourne la liste associée (liste vide si la source n’a aucune sortie). `Products` est un ensemble séparé de matériaux déclarés comme produits.
-- `Talent` contient son identifiant, le bonus, l’objet/matériau visé, les valeurs par niveau, les prérequis, le niveau maximal et le coût par niveau. `getValue(level)` fournit la valeur de bonus au niveau demandé. `Talents.findAllByItemAndBonus(material, bonus)` filtre les talents à la fois par matériau et type de bonus.
+- `Talent` contient son identifiant, le bonus, l’objet/matériau visé, les valeurs par niveau, les prérequis, le niveau maximal et le coût par niveau. `getValue(level)` fournit la valeur de bonus au niveau demandé. `Talents.findAllByItemAndBonus(material, bonus)` filtre les talents à la fois par matériau et type de bonus. `Talents.isUnlockTalent(talent)` indique si un talent débloque son item : c’est un talent de chance de butin dont aucun parent ne porte sur le même item.
 - `TalentTree` contient une matrice de `CellType`; `SkillCell` référence un talent, `RootCell` la racine et `Arrow` une orientation/connexion rendue via `ArrowType` et ses données de modèle d’objet.
 - `JobPlayerProgression` contient métier, points disponibles et progressions de talents. Un talent absent de la map est de niveau zéro.
 
