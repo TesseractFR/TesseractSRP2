@@ -5,6 +5,7 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import onl.tesseract.lib.itembuilder.ItemBuilder;
 import onl.tesseract.lib.itembuilder.ItemLoreBuilder;
+import onl.tesseract.lib.menu.Menu;
 import onl.tesseract.lib.menu.MenuSize;
 import onl.tesseract.srp.common.adapter.userside.menu.CustomMenuButton;
 import onl.tesseract.srp.common.adapter.userside.menu.ItemAdderBiMenu;
@@ -43,7 +44,7 @@ import static net.kyori.adventure.text.Component.text;
  * L'inventaire du haut affiche une fenêtre de six rangées sur neuf colonnes de l'arbre, centrée sur
  * la racine à l'ouverture, sur le fond ItemsAdder {@value #BACKGROUND_ID}. L'inventaire du joueur sert de
  * barre de navigation : une croix de défilement dans les quatre directions autour d'un résumé de la progression,
- * et un bouton pour fermer.
+ * un bouton pour revenir au menu précédent et un bouton pour fermer.
  */
 public class JobSkillMenu extends ItemAdderBiMenu {
     private static final Logger LOGGER = LoggerFactory.getLogger(JobSkillMenu.class);
@@ -60,6 +61,7 @@ public class JobSkillMenu extends ItemAdderBiMenu {
     private static final int SCROLL_LEFT_INDEX = 21;
     private static final int INFORMATION_INDEX = 22;
     private static final int SCROLL_RIGHT_INDEX = 23;
+    private static final int BACK_INDEX = 27;
     private static final int SCROLL_DOWN_INDEX = 31;
     private static final int CLOSE_INDEX = 35;
 
@@ -79,8 +81,9 @@ public class JobSkillMenu extends ItemAdderBiMenu {
                         JobTalentTreeService jobTalentTreeService,
                         JobPlayerProgressionService jobPlayerProgressionService,
                         JobExperienceService jobExperienceService,
-                        CustomItemService customItemService) {
-        super(MenuSize.Six, BACKGROUND_ID, job.jobDisplayName().value(), null, TITLE_OFFSET);
+                        CustomItemService customItemService,
+                        Menu previous) {
+        super(MenuSize.Six, BACKGROUND_ID, job.jobDisplayName().value(), previous, TITLE_OFFSET);
         this.playerId = playerId;
         this.job = job;
         this.jobTalentTreeService = jobTalentTreeService;
@@ -170,6 +173,10 @@ public class JobSkillMenu extends ItemAdderBiMenu {
                 "Voir les talents de droite", columnOffset < maxColumnOffset(), 0, 1);
 
         addBottomButton(INFORMATION_INDEX, informationItem(), null);
+
+        addBottomButton(BACK_INDEX, new ItemBuilder(getCustomButtonItemStack(CustomMenuButton.JOB_MENU_BACK_BUTTON))
+                .name("Retour aux métiers", NamedTextColor.GOLD)
+                .build(), event -> getPrevious().open(viewer));
 
         addBottomButton(CLOSE_INDEX, new ItemBuilder(getCustomButtonItemStack(CustomMenuButton.JOB_MENU_CLOSE_BUTTON))
                 .name("Fermer", NamedTextColor.RED)

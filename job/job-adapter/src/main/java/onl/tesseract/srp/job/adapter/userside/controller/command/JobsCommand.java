@@ -7,7 +7,6 @@ import onl.tesseract.srp.common.adapter.SrpCommandInstanceProvider;
 import onl.tesseract.srp.common.domain.model.PlayerId;
 import onl.tesseract.srp.customitem.domain.port.userside.CustomItemService;
 import onl.tesseract.srp.job.adapter.userside.controller.menu.JobSelectionMenu;
-import onl.tesseract.srp.job.adapter.userside.controller.menu.JobSkillMenu;
 import onl.tesseract.srp.job.domain.port.userside.JobExperienceService;
 import onl.tesseract.srp.job.domain.port.userside.JobPlayerProgressionService;
 import onl.tesseract.srp.job.domain.port.userside.JobCatalogService;
@@ -36,17 +35,7 @@ public class JobsCommand extends CommandContext {
 
     @CommandBody
     public void openMenu(Player sender) {
-        new JobSelectionMenu(
-                "Métiers",
-                jobCatalogService,
-                (viewer, job) -> new JobSkillMenu(
-                        new PlayerId(viewer.getUniqueId()),
-                        job,
-                        jobTalentTreeService,
-                        jobPlayerProgressionService,
-                        jobExperienceService,
-                        customItemService
-                ).open(viewer)
-        ).open(sender);
+        new JobSelectionMenu(new PlayerId(sender.getUniqueId()), jobCatalogService, jobTalentTreeService,
+                jobPlayerProgressionService, jobExperienceService, customItemService).open(sender);
     }
 }
