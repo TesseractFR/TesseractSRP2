@@ -7,7 +7,6 @@ Cette liste rassemble les TODO explicites et les opérations manifestement incom
 - [ ] Migrer/réimplémenter le rendu de chat et le préfixe de rang dans `PlayerChatPrefixListener`.
 - [ ] Migrer/réimplémenter le traitement d’utilisation des bâtons d’annexion dans `AnnexionStickUseListener`.
 - [ ] Migrer/réimplémenter les drops d’objets personnalisés lors de casse de bloc et de mort d’entité dans `CustomItemDropListener`.
-- [ ] Migrer/réimplémenter la protection des objets personnalisés lors de pose, consommation et fabrication dans `CustomItemProtectionListener`.
 - [ ] Migrer/réimplémenter le listener de récolte de métiers et sa planification dans `CustomItemHarvestListener`.
 - [ ] Migrer/réimplémenter les réactions aux événements de progression métier dans `JobsEventListener`.
 - [ ] Migrer/réimplémenter la création/initialisation du ledger au chargement serveur dans `LedgerCreationListener`.

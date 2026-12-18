@@ -18,6 +18,7 @@ Ce module implémente les ports de `customItem-domain` avec Bukkit, ItemAdder et
 - Pour un `MaterialName` vanilla, utilise `Material.getMaterial`; un matériau Bukkit invalide retourne `null`, sinon crée un `ItemStack`.
 - Pour un `CustomItem`, ajoute au `PersistentDataContainer` les clés namespacées `customMaterial` et `quality`, puis ajoute une ligne de lore `Quality: <qualité>` à l’item ItemAdder.
 - `isCustom` classe comme personnalisé un item portant la clé PDC `customMaterial`.
+- Les crafts vanilla refusent déjà ces items, à l’établi comme dans le fabricateur, sans code de ce module.
 - `getCustomItemData` retourne le couple nom/qualité lu dans les données persistantes, ou `null` si la clé de matériau manque. Une qualité manquante ou invalide échoue lors de `Quality.valueOf`.
 
 ## Inventaires Bukkit
