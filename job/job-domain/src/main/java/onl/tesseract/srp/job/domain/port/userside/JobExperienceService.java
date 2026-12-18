@@ -1,7 +1,9 @@
 package onl.tesseract.srp.job.domain.port.userside;
 
 import onl.tesseract.srp.common.domain.model.PlayerId;
+import onl.tesseract.srp.common.domain.port.serverside.EventPublisher;
 import onl.tesseract.srp.job.domain.model.JobName;
+import onl.tesseract.srp.job.domain.model.event.JobLevelUpEvent;
 import onl.tesseract.srp.job.domain.model.progression.JobExperienceProgress;
 import onl.tesseract.srp.job.domain.model.progression.PlayerJobProgression;
 import onl.tesseract.srp.job.domain.model.progression.XPAmount;
@@ -16,16 +18,19 @@ public class JobExperienceService {
 
     private final JobPlayerProgressionRepository jobPlayerProgressionRepository;
     private final ExperienceCurveRepository experienceCurveRepository;
+    private final EventPublisher eventPublisher;
 
     public JobExperienceService(JobPlayerProgressionRepository jobPlayerProgressionRepository,
-                                ExperienceCurveRepository experienceCurveRepository) {
+                                ExperienceCurveRepository experienceCurveRepository,
+                                EventPublisher eventPublisher) {
         this.jobPlayerProgressionRepository = jobPlayerProgressionRepository;
         this.experienceCurveRepository = experienceCurveRepository;
+        this.eventPublisher = eventPublisher;
     }
 
     /**
      * Ajoute de l'XP au joueur dans un métier, passe les niveaux atteints selon la courbe commune
-     * et enregistre la progression.
+     * et enregistre la progression. Si au moins un niveau est passé, publie un {@link JobLevelUpEvent}.
      *
      * @param playerId le joueur
      * @param jobName  le métier
@@ -37,6 +42,10 @@ public class JobExperienceService {
         PlayerJobProgression progression = jobPlayerProgressionRepository.getPlayerJobProgression(playerId, jobName);
         int levelsGained = progression.gainExperience(amount, experienceCurveRepository.getExperienceCurve());
         jobPlayerProgressionRepository.save(playerId, progression);
+        if (levelsGained > 0) {
+            eventPublisher.publish(new JobLevelUpEvent(playerId, jobName, progression.getLevel(),
+                    progression.getAvailableTalentPoints()));
+        }
         return levelsGained;
     }
 
