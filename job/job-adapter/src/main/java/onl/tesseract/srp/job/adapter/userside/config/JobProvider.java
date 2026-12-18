@@ -10,6 +10,7 @@ import onl.tesseract.srp.job.domain.port.userside.JobPlayerProgressionService;
 import onl.tesseract.srp.job.domain.port.userside.JobCatalogService;
 import onl.tesseract.srp.job.domain.port.userside.JobExperienceService;
 import onl.tesseract.srp.job.domain.port.userside.JobHarvestService;
+import onl.tesseract.srp.job.domain.port.userside.JobSourcePlacementService;
 import onl.tesseract.srp.job.domain.port.userside.JobTalentBonusService;
 import onl.tesseract.srp.job.domain.port.userside.JobTalentTreeService;
 import org.springframework.context.annotation.Bean;
@@ -56,6 +57,11 @@ public class JobProvider {
                                                Random random) {
         return new JobHarvestService(jobCatalogService, jobTalentBonusService, jobRewardPort, jobExperienceService,
                 random);
+    }
+
+    @Bean
+    public JobSourcePlacementService jobSourcePlacementService(JobCatalogService jobCatalogService) {
+        return new JobSourcePlacementService(jobCatalogService);
     }
 
 }
