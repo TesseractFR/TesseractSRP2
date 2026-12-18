@@ -13,12 +13,13 @@ Modéliser les métiers, leurs sources de récolte et produits, la progression d
 - `JobCatalogService.findAllJobs` charge les métiers depuis le dépôt et prépare l’index source → métier. `findJobBySource` et `findLoadedJob` cherchent dans le catalogue chargé.
 - `JobTalentBonusService.getBonusValue` additionne la valeur des talents du métier qui portent un bonus sur un objet, selon le niveau du joueur ; il renvoie 0 si le métier est inconnu.
 - `JobHarvestService.process` ignore une source nulle, inconnue ou sans sorties. Pour chaque sortie, il effectue un tirage de chance de butin à partir des bonus du talent, puis attribue un objet de quantité 1 et une qualité déterminée par le bonus de qualité.
+- `JobSourcePlacementService.canPlace` refuse la pose d’un bloc source de métier dans un monde ressource, sauf une culture : un joueur ne peut pas reposer un bloc pour le recasser.
 - La qualité part de `POOR` et progresse tant que le tirage aléatoire est inférieur au bonus, jusqu’à `EXCEPTIONAL`.
 - Le coût d’amélioration est le coût du prochain niveau. `canBuyUpgrade` compare ce coût aux points de talent disponibles. L’arbre est fourni par `JobTalentTreeRepository`.
 
 ## Interfaces et dépendances
 
-Les ports serveur couvrent la lecture des métiers, des progressions, des arbres et des objets. Les services côté utilisateur sont `JobCatalogService`, `JobTalentBonusService`, `JobHarvestService`, `JobPlayerProgressionService` et `JobTalentTreeService`.
+Les ports serveur couvrent la lecture des métiers, des progressions, des arbres et des objets. Les services côté utilisateur sont `JobCatalogService`, `JobTalentBonusService`, `JobHarvestService`, `JobSourcePlacementService`, `JobPlayerProgressionService` et `JobTalentTreeService`.
 
 ## Critères d’acceptation
 

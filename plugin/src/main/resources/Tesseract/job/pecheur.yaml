@@ -145,7 +145,7 @@ items:
   ALGUE_PURIFIANTE:
     xp: 5
     sources:
-      BLOCK: [SEAGRASS, TALL_SEAGRASS, KELP_PLANT]
+      BLOCK: [SEAGRASS, TALL_SEAGRASS, KELP, KELP_PLANT]
   ECAILLE_TERNIE:
     xp: 5
     sources:
