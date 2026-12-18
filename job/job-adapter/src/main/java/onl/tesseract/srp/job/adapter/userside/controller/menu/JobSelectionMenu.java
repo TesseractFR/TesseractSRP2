@@ -39,7 +39,7 @@ public class JobSelectionMenu extends Menu {
         int index = 0;
         for (Job job : jobCatalogService.findAllJobs()) {
             addButton(index++, new ItemBuilder(Material.DIAMOND_PICKAXE)
-                    .name(job.jobName().value())
+                    .name(job.jobDisplayName().value())
                     .build(), event -> onJobClick.accept(viewer, job));
         }
 
