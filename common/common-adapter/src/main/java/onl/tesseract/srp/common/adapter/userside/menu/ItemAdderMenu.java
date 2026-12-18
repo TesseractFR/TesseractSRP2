@@ -10,7 +10,8 @@ public abstract class ItemAdderMenu extends Menu {
     private static final int DEFAULT_TITLE_OFFSET = 10;
 
     public ItemAdderMenu(MenuSize size, String backgroundNamespaceId, String rawTitle, Menu previous, int textureOffset){
-        super(size, TexturedMenuTitle.create(backgroundNamespaceId, rawTitle, DEFAULT_TITLE_OFFSET, textureOffset), previous);
+        super(size, TexturedMenuTitle.create(backgroundNamespaceId, rawTitle, TexturedMenuTitle.DEFAULT_TITLE_COLOR,
+                DEFAULT_TITLE_OFFSET, textureOffset), previous);
     }
 
     protected ItemStack getCustomButtonItemStack(CustomMenuButton customMenuButton){
