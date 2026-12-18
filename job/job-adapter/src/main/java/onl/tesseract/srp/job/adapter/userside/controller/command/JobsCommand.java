@@ -2,6 +2,7 @@ package onl.tesseract.srp.job.adapter.userside.controller.command;
 
 import onl.tesseract.commandBuilder.CommandContext;
 import onl.tesseract.commandBuilder.annotation.Command;
+import onl.tesseract.commandBuilder.annotation.CommandBody;
 import onl.tesseract.srp.common.adapter.SrpCommandInstanceProvider;
 import onl.tesseract.srp.common.domain.model.PlayerId;
 import onl.tesseract.srp.customitem.domain.port.userside.CustomItemService;
@@ -15,8 +16,8 @@ import org.bukkit.entity.Player;
 import org.springframework.stereotype.Component;
 
 @Component
-@Command(name = "jobskill", playerOnly = true)
-public class JobSkillCommand extends CommandContext {
+@Command(name = "jobs", playerOnly = true)
+public class JobsCommand extends CommandContext {
     private final JobCatalogService jobCatalogService;
     private final JobPlayerProgressionService jobPlayerProgressionService;
     private final JobExperienceService jobExperienceService;
@@ -24,7 +25,7 @@ public class JobSkillCommand extends CommandContext {
     private final CustomItemService customItemService;
 
 
-    public JobSkillCommand(SrpCommandInstanceProvider provider, JobCatalogService jobCatalogService, JobPlayerProgressionService jobPlayerProgressionService, JobExperienceService jobExperienceService, JobTalentTreeService jobTalentTreeService, CustomItemService customItemService) {
+    public JobsCommand(SrpCommandInstanceProvider provider, JobCatalogService jobCatalogService, JobPlayerProgressionService jobPlayerProgressionService, JobExperienceService jobExperienceService, JobTalentTreeService jobTalentTreeService, CustomItemService customItemService) {
         super(provider);
         this.jobCatalogService = jobCatalogService;
         this.jobPlayerProgressionService = jobPlayerProgressionService;
@@ -33,10 +34,10 @@ public class JobSkillCommand extends CommandContext {
         this.customItemService = customItemService;
     }
 
-    @Command
+    @CommandBody
     public void openMenu(Player sender) {
         new JobSelectionMenu(
-                "Compétences de métier",
+                "Métiers",
                 jobCatalogService,
                 (viewer, job) -> new JobSkillMenu(
                         new PlayerId(viewer.getUniqueId()),

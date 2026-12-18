@@ -9,8 +9,8 @@ commands:
     description: Commandes staff du SRP
     aliases:
       - staffs
-  jobskill:
-    description: Ouvrir le menu des compétences de métier
+  jobs:
+    description: Ouvrir le menu des métiers
   campement:
     permission: campement
     description: Gère les campements
