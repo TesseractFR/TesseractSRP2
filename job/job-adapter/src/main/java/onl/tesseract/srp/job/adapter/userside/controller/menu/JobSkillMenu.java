@@ -23,7 +23,6 @@ import onl.tesseract.srp.job.domain.model.talenttree.CellType;
 import onl.tesseract.srp.job.domain.model.talenttree.RootCell;
 import onl.tesseract.srp.job.domain.model.talenttree.SkillCell;
 import onl.tesseract.srp.job.domain.model.talenttree.TalentTree;
-import onl.tesseract.srp.job.domain.model.progression.JobExperienceProgress;
 import onl.tesseract.srp.job.domain.port.userside.JobExperienceService;
 import onl.tesseract.srp.job.domain.port.userside.JobPlayerProgressionService;
 import onl.tesseract.srp.job.domain.port.userside.JobTalentTreeService;
@@ -43,14 +42,15 @@ import static net.kyori.adventure.text.Component.text;
  * <p>
  * L'inventaire du haut affiche une fenêtre de six rangées sur neuf colonnes de l'arbre, centrée sur
  * la racine à l'ouverture, sur le fond ItemsAdder {@value #BACKGROUND_ID}. L'inventaire du joueur sert de
- * barre de navigation : une croix de défilement dans les quatre directions autour d'un résumé des points de talent, et un bouton
- * pour fermer.
+ * barre de navigation : une croix de défilement dans les quatre directions autour d'un résumé de la progression,
+ * et un bouton pour fermer.
  */
 public class JobSkillMenu extends ItemAdderBiMenu {
     private static final Logger LOGGER = LoggerFactory.getLogger(JobSkillMenu.class);
 
     private static final String BACKGROUND_ID = "tesseract:job_skill_menu";
-    private static final int TITLE_OFFSET = 10;
+    /** Décalage du nom du métier, réglé pour tomber dans la plaque du fond. */
+    private static final int TITLE_OFFSET = 78;
 
     private static final int VISIBLE_ROWS = 6;
     private static final int VISIBLE_COLUMNS = 9;
@@ -160,20 +160,19 @@ public class JobSkillMenu extends ItemAdderBiMenu {
     }
 
     private void placeNavigation() {
-        placeScrollButton(SCROLL_UP_INDEX, CustomMenuButton.MENU_UP_ARROW_BUTTON, "Monter",
-                "Affiche les branches du haut", rowOffset < maxRowOffset(), 1, 0);
-        placeScrollButton(SCROLL_DOWN_INDEX, CustomMenuButton.MENU_DOWN_ARROW_BUTTON, "Descendre",
-                "Affiche les branches du bas", rowOffset > 0, -1, 0);
-        placeScrollButton(SCROLL_LEFT_INDEX, CustomMenuButton.MENU_LEFT_ARROW_BUTTON, "Gauche",
-                "Affiche les branches de gauche", columnOffset > 0, 0, -1);
-        placeScrollButton(SCROLL_RIGHT_INDEX, CustomMenuButton.MENU_RIGHT_ARROW_BUTTON, "Droite",
-                "Affiche les branches de droite", columnOffset < maxColumnOffset(), 0, 1);
+        placeScrollButton(SCROLL_UP_INDEX, CustomMenuButton.JOB_MENU_UP_BUTTON, "Monter",
+                "Voir les talents du haut", rowOffset < maxRowOffset(), 1, 0);
+        placeScrollButton(SCROLL_DOWN_INDEX, CustomMenuButton.JOB_MENU_DOWN_BUTTON, "Descendre",
+                "Voir les talents du bas", rowOffset > 0, -1, 0);
+        placeScrollButton(SCROLL_LEFT_INDEX, CustomMenuButton.JOB_MENU_LEFT_BUTTON, "Aller à gauche",
+                "Voir les talents de gauche", columnOffset > 0, 0, -1);
+        placeScrollButton(SCROLL_RIGHT_INDEX, CustomMenuButton.JOB_MENU_RIGHT_BUTTON, "Aller à droite",
+                "Voir les talents de droite", columnOffset < maxColumnOffset(), 0, 1);
 
         addBottomButton(INFORMATION_INDEX, informationItem(), null);
 
-        addBottomButton(CLOSE_INDEX, new ItemBuilder(getCustomButtonItemStack(CustomMenuButton.MENU_CLOSE2_BUTTON))
+        addBottomButton(CLOSE_INDEX, new ItemBuilder(getCustomButtonItemStack(CustomMenuButton.JOB_MENU_CLOSE_BUTTON))
                 .name("Fermer", NamedTextColor.RED)
-                .lore(new ItemLoreBuilder().get())
                 .build(), event -> close());
     }
 
@@ -188,51 +187,26 @@ public class JobSkillMenu extends ItemAdderBiMenu {
                                    int rowStep,
                                    int columnStep) {
         ItemStack item = new ItemBuilder(getCustomButtonItemStack(button))
-                .name(name, NamedTextColor.GRAY)
-                .lore(new ItemLoreBuilder().append(description, NamedTextColor.DARK_GRAY).get())
+                .name(name, NamedTextColor.GOLD)
+                .lore(new ItemLoreBuilder().append(text(description, NamedTextColor.GRAY)).get())
                 .build()
                 .asQuantity(enabled ? 1 : 0);
         addBottomButton(index, item, event -> showWindow(rowOffset + rowStep, columnOffset + columnStep));
     }
 
     private ItemStack informationItem() {
-        JobExperienceProgress experienceProgress = jobExperienceService.getExperienceProgress(playerId, job.jobName());
-        ItemLoreBuilder lore = new ItemLoreBuilder()
-                .newline()
-                .addField(text("Niveau"), text(experienceProgress.level().value(), NamedTextColor.GOLD))
-                .newline()
-                .addField(text("XP"), text(experienceText(experienceProgress), NamedTextColor.GREEN))
-                .newline()
-                .addField(text("Points de talent"), text(jobPlayerProgressionService
-                        .getAvailableTalentPoints(playerId, job.jobName()).value(), NamedTextColor.AQUA))
-                .newline()
-                .addField(text("Rangées"), text(visibleRange(rowOffset, VISIBLE_ROWS, treeHeight()), NamedTextColor.WHITE))
-                .newline()
-                .addField(text("Colonnes"), text(visibleRange(columnOffset, VISIBLE_COLUMNS, treeWidth()), NamedTextColor.WHITE))
-                .newline()
+        ItemLoreBuilder lore = JobProgressDescription.describe(
+                        jobExperienceService.getExperienceProgress(playerId, job.jobName()),
+                        jobPlayerProgressionService.getAvailableTalentPoints(playerId, job.jobName()))
                 .newline();
         for (TalentDisplayState state : TalentDisplayState.values()) {
-            lore.append("■ ", state.color()).append(state.label(), NamedTextColor.GRAY).newline();
+            lore.append(text("■ ", state.color())).append(text(state.label(), NamedTextColor.GRAY)).newline();
         }
 
-        return new ItemBuilder(getCustomButtonItemStack(CustomMenuButton.MENU_INFORMATION_BUTTON))
+        return new ItemBuilder(getCustomButtonItemStack(CustomMenuButton.JOB_MENU_INFORMATION_BUTTON))
                 .name(job.jobDisplayName().value(), NamedTextColor.GOLD, TextDecoration.BOLD)
                 .lore(lore.get())
                 .build();
-    }
-
-    /**
-     * Donne l'XP affichée : l'XP accumulée sur l'XP requise pour le niveau suivant, ou la mention du niveau maximal.
-     */
-    private static String experienceText(JobExperienceProgress experienceProgress) {
-        if (experienceProgress.maxLevel()) {
-            return "Niveau maximal";
-        }
-        return experienceProgress.experience().value() + " / " + experienceProgress.requiredExperience().value();
-    }
-
-    private static String visibleRange(int offset, int visible, int total) {
-        return (offset + 1) + " à " + Math.min(total, offset + visible) + " sur " + total;
     }
 
     private void placeCell(CellType cellType, int index) {
@@ -314,8 +288,9 @@ public class JobSkillMenu extends ItemAdderBiMenu {
         return switch (refusal) {
             case TalentMaxLevelReachedException ignored -> "Ce talent est déjà au niveau maximal.";
             case TalentNotAccessibleException ignored -> "Débloque d'abord l'un des talents parents.";
-            case NotEnoughTalentPointsException notEnough -> "Il te faut " + notEnough.getPrice().value()
-                    + " point(s) de talent, tu en as " + notEnough.getAvailablePoints().value() + ".";
+            case NotEnoughTalentPointsException notEnough -> "Il te faut "
+                    + JobProgressDescription.pointsOf(notEnough.getPrice().value()) + " de talent, tu en as "
+                    + notEnough.getAvailablePoints().value() + ".";
         };
     }
 
