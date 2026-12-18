@@ -80,7 +80,7 @@ Les trois protections spécialisées dérivent de `ChunkProtectionListener`, qui
 
 Sur les territoires de campement et de guilde, les décisions de construction/casse, conteneurs, dégâts aux créatures passives, seaux, feu, redstone, pêche, selle/monture/véhicules, cadres, entités attachées (laisse), tonte, capture au seau, nommage et interaction avec les supports d’armure sont déléguées au contrôle d’interaction du service. Les coffres de l’Ender sont explicitement toujours accessibles. Les dégâts hostiles aux joueurs et les explosions sont refusés par ces deux listeners.
 
-`NatureProtectionListener` prend en charge les chunks qui ne sont revendiqués ni par un campement ni par une guilde. Il autorise la pose et la casse de blocs dans les mondes ressources ; dans les autres mondes, il interdit la casse et réserve la pose aux OP. Partout, il interdit l’usage de seaux, l’allumage manuel/naturel, la casse/édition des entités suspendues (dont cadres) et le nommage d’entités. Il autorise les conteneurs, dégâts d’entités, dégâts hostiles, redstone, pêche, montures/véhicules, explosions, laisses, tonte, capture d’entité au seau, édition/casse des supports d’armure.
+`NatureProtectionListener` prend en charge, dans les mondes à territoires (Elysea et le monde des guildes), les chunks qui ne sont revendiqués ni par un campement ni par une guilde ; il ignore les autres mondes. Il interdit la pose/casse de blocs, l’usage de seaux, l’allumage manuel/naturel, la casse/édition des entités suspendues (dont cadres) et le nommage d’entités. Il autorise les conteneurs, dégâts d’entités, dégâts hostiles, redstone, pêche, montures/véhicules, explosions, laisses, tonte, capture d’entité au seau, édition/casse des supports d’armure.
 
 ## Affichage et événements
 
