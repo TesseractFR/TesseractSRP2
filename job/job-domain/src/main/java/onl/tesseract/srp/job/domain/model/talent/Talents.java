@@ -28,6 +28,20 @@ public record Talents(Map<TalentName, Talent> value){
         return Optional.ofNullable(value.get(talentName));
     }
 
+    /**
+     * Indique si un talent débloque son item, c'est-à-dire s'il est le premier talent de chance de butin de l'item :
+     * aucun de ses parents ne porte sur le même item.
+     *
+     * @param talent un talent de ce métier
+     * @return {@code true} si l'item ne peut pas être obtenu sans ce talent
+     */
+    public boolean isUnlockTalent(Talent talent) {
+        return talent.bonus() == Bonus.LOOT_CHANCE
+                && talent.parents().stream()
+                        .flatMap(parent -> findByName(parent).stream())
+                        .noneMatch(parent -> parent.item().equals(talent.item()));
+    }
+
     public List<Talent> findAllByItemAndBonus(Material item, Bonus bonus) {
         return value.values()
                 .stream()
