@@ -1,6 +1,7 @@
 package onl.tesseract.srp.common.adapter.userside.menu;
 
 import dev.lone.itemsadder.api.CustomStack;
+import onl.tesseract.srp.common.domain.model.ItemTag;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.Optional;
@@ -20,8 +21,19 @@ public final class CustomMenuButtonItems {
      *                               (pack de ressources incomplet ou tag mal écrit)
      */
     public static ItemStack toItemStack(CustomMenuButton button) {
-        return Optional.ofNullable(CustomStack.getInstance(button.getItemTag().value()))
+        return toItemStack(button.getItemTag());
+    }
+
+    /**
+     * Renvoie l'objet ItemsAdder d'un élément de menu dont le tag est composé, comme les flèches d'un arbre.
+     *
+     * @param itemTag tag ItemsAdder de l'élément
+     * @return l'objet, jamais vide
+     * @throws IllegalStateException si ItemsAdder ne connaît pas ce tag
+     */
+    public static ItemStack toItemStack(ItemTag itemTag) {
+        return Optional.ofNullable(CustomStack.getInstance(itemTag.value()))
                 .map(CustomStack::getItemStack)
-                .orElseThrow(() -> new IllegalStateException("Item de menu ItemsAdder introuvable : " + button));
+                .orElseThrow(() -> new IllegalStateException("Item de menu ItemsAdder introuvable : " + itemTag.value()));
     }
 }
