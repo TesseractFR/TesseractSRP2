@@ -278,7 +278,7 @@ public class JobSkillMenu extends ItemAdderBiMenu {
         lore.newline().newline().append(state.label(), state.color());
 
         addButton(index, new ItemBuilder(talentIcon(talent))
-                .name(talent.name().value(), state.color())
+                .name(talentDisplayName(talent), state.color())
                 .lore(lore.get())
                 .enchanted(level.isGreaterThan(TalentLevel.ZERO))
                 .flags(ItemFlag.HIDE_ATTRIBUTES)
@@ -295,7 +295,7 @@ public class JobSkillMenu extends ItemAdderBiMenu {
     private void buyTalentLevel(Talent talent) {
         try {
             jobPlayerProgressionService.buyTalentLevel(playerId, job.jobName(), talent);
-            viewer.sendMessage(text("Talent " + talent.name().value() + " amélioré au niveau "
+            viewer.sendMessage(text("Talent « " + talentDisplayName(talent) + " » amélioré au niveau "
                     + jobPlayerProgressionService.getTalentLevel(playerId, job.jobName(), talent.name()).value() + ".",
                     NamedTextColor.GREEN));
         } catch (JobException refusal) {
@@ -323,6 +323,19 @@ public class JobSkillMenu extends ItemAdderBiMenu {
         return jobPlayerProgressionService.canBuyTalentLevel(playerId, job.jobName(), talent)
                 ? TalentDisplayState.UPGRADABLE
                 : TalentDisplayState.TOO_EXPENSIVE;
+    }
+
+    /**
+     * Donne le nom du talent présenté au joueur, par exemple « Blé Doré : Déblocage » ou « Blé Doré : Qualité ».
+     */
+    private String talentDisplayName(Talent talent) {
+        MaterialName item = new MaterialName(talent.item().value());
+        String itemName = Optional.ofNullable(customItemService.getCustomMaterial(item))
+                .map(material -> material.displayName().value())
+                .orElse(item.value());
+        return itemName + " : " + (job.talents().isUnlockTalent(talent)
+                ? "Déblocage"
+                : JobBonusDescription.nameOf(talent.bonus()));
     }
 
     /**

@@ -13,6 +13,21 @@ public final class JobBonusDescription {
     }
 
     /**
+     * Donne le nom court d'un bonus, utilisé dans le nom des talents.
+     *
+     * @param bonus le bonus
+     * @return le nom affiché au joueur
+     */
+    public static String nameOf(Bonus bonus) {
+        return switch (bonus) {
+            case QUALITY -> "Qualité";
+            case LOOT_CHANCE -> "Chance de butin";
+            case MONEY -> "Argent";
+            case XP -> "XP";
+        };
+    }
+
+    /**
      * Donne le libellé d'un bonus.
      *
      * @param bonus le bonus
