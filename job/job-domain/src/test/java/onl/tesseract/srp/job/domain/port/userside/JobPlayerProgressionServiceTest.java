@@ -25,6 +25,7 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -84,5 +85,22 @@ class JobPlayerProgressionServiceTest {
         assertThrows(TalentNotAccessibleException.class,
                 () -> service.buyTalentLevel(PLAYER, MINER, talent(Set.of(UNLOCK))));
         verify(jobPlayerProgressionRepository, never()).save(any(), any());
+    }
+
+    @Test
+    void resetTalents_savesProgressionWithoutTalentsAndWithRefundedPoints() {
+        // given
+        PlayerJobProgression progression = new PlayerJobProgression(MINER);
+        progression.buyTalentLevel(talent(Set.of()));
+        when(jobPlayerProgressionRepository.getPlayerJobProgression(PLAYER, MINER)).thenReturn(progression);
+
+        // when
+        service.resetTalents(PLAYER, MINER);
+
+        // then
+        ArgumentCaptor<PlayerJobProgression> saved = ArgumentCaptor.forClass(PlayerJobProgression.class);
+        verify(jobPlayerProgressionRepository).save(eq(PLAYER), saved.capture());
+        assertEquals(TalentLevel.ZERO, saved.getValue().getTalentLevel(UNLOCK));
+        assertEquals(new TalentPoints(1), saved.getValue().getAvailableTalentPoints());
     }
 }

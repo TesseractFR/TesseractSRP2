@@ -13,6 +13,8 @@ import onl.tesseract.srp.job.domain.port.userside.JobHarvestService;
 import onl.tesseract.srp.job.domain.port.userside.JobSourcePlacementService;
 import onl.tesseract.srp.job.domain.port.userside.JobTalentBonusService;
 import onl.tesseract.srp.job.domain.port.userside.JobTalentTreeService;
+import onl.tesseract.lib.service.ServiceContainer;
+import org.springframework.beans.factory.SmartInitializingSingleton;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -34,6 +36,12 @@ public class JobProvider {
     @Bean
     public JobCatalogService jobCatalogService(JobRepository jobRepository) {
         return new JobCatalogService(jobRepository);
+    }
+
+    /** Rend le catalogue accessible aux arguments de commande, que Spring n'instancie pas. */
+    @Bean
+    public SmartInitializingSingleton registerJobCatalogService(JobCatalogService jobCatalogService) {
+        return () -> ServiceContainer.getInstance().registerService(JobCatalogService.class, jobCatalogService);
     }
 
     @Bean
