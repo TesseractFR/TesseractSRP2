@@ -22,7 +22,7 @@ public class JobSourcePlacementService {
      * @param crop      {@code true} si le bloc est une culture
      * @return {@code true} si le bloc peut être posé
      */
-    public boolean canPlace(Source source, WorldName worldName, boolean crop) {
+    public boolean canPlaceSource(Source source, WorldName worldName, boolean crop) {
         return crop || !isResourceWorld(worldName) || jobCatalogService.findJobsBySource(source).isEmpty();
     }
 
