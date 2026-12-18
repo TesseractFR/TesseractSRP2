@@ -24,10 +24,11 @@ Ce module implémente les ports de `customItem-domain` avec Bukkit, ItemAdder et
 
 `BukkitInventoryRepository` récupère le joueur connecté par UUID; l’absence du joueur déclenche `IllegalArgumentException("Player not found")`.
 
-- Le comptage personnalisé parcourt l’inventaire du joueur et additionne les piles `isSimilar` à l’item de référence (matériau et qualité compris par les métadonnées).
+- Un item custom est reconnu par son matériau et sa qualité, lus dans ses données persistantes. Le nom et la description sont ignorés : un item renommé, ou donné avant un changement de valeur, reste utilisable.
+- Le comptage personnalisé parcourt l’inventaire du joueur et additionne les piles de même matériau et de même qualité.
 - Le comptage vanilla compare le type Bukkit correspondant au nom et exclut les items portant le marqueur `customMaterial`, pour ne pas les compter comme matériaux vanilla.
 - L’ajout vanilla ou personnalisé divise la quantité en piles ne dépassant pas la taille maximale de l’item et appelle `addItem` pour chaque pile. Les surplus retournés par Bukkit ne sont pas traités explicitement.
-- Le retrait parcourt les slots, réduit les piles similaires jusqu’à la quantité demandée ou épuisement de l’inventaire, puis vide les slots dont la quantité atteint zéro. Aucune erreur n’est signalée si la quantité disponible est insuffisante.
+- Le retrait parcourt les slots, réduit les piles correspondantes (même matériau et même qualité pour un item custom, `isSimilar` pour un item vanilla) jusqu’à la quantité demandée ou épuisement de l’inventaire, puis vide les slots dont la quantité atteint zéro. Aucune erreur n’est signalée si la quantité disponible est insuffisante.
 
 ## Limites
 
