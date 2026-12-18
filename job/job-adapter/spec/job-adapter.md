@@ -18,7 +18,7 @@ flowchart LR
 
 Chaque entrée de talent fournit sa clé/nom, `maxLevel` (défaut 1), `bonus`, `parents`, `prices`, `item` et `values`. La liste `prices` est indexée en niveaux à partir de 1. Chaque entrée `break` associe un nom de matériau source à la liste des matériaux de sortie; le type de source est fixé à `BLOCK`. `findAll` retourne une copie immuable de la collection des valeurs. La map est uniquement chargée lorsqu’elle est vide et n’est pas rechargée dynamiquement.
 
-`YamlJobTalentTreeRepository` lit `plugins/Tesseract/job/<jobName>.skills`. Les lignes de correspondance caractère=talent précèdent les lignes du dessin; le dessin se termine à `END`. Il construit une matrice de cellules avec cases vides, racine, cellules de talent et flèches typées. Un fichier absent ou un nom nul déclenche `IllegalArgumentException`; les erreurs de lecture deviennent `RuntimeException`. Bien qu’une map statique soit présente, la condition de cache contient `&& false`, donc le fichier est relu à chaque appel.
+`YamlJobTalentTreeRepository` lit `plugins/Tesseract/job/<jobName>.skills` ; le nom du fichier reprend exactement le `name` du métier, en minuscules, car Linux distingue la casse. Les lignes de correspondance caractère=talent précèdent les lignes du dessin; le dessin se termine à `END`. Il construit une matrice de cellules avec cases vides, racine, cellules de talent et flèches typées. Un fichier absent ou un nom nul déclenche `IllegalArgumentException`; les erreurs de lecture deviennent `RuntimeException`. Chaque arbre est mis en cache à sa première lecture : modifier un fichier demande un redémarrage.
 
 ## Progressions JPA
 
