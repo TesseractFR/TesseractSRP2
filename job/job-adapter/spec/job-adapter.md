@@ -14,7 +14,7 @@ flowchart LR
 
 ## Chargement de métiers et talents
 
-`YamlJobRepository` lit les fichiers `*.yaml` directement sous `plugins/Tesseract/job` et met les `Job` en cache à la première lecture. Les champs lus sont `name`, `display-name`, `talents` et `break`.
+`YamlJobRepository` lit les fichiers `*.yaml` directement sous `plugins/Tesseract/job` et met les `Job` en cache à la première lecture. Les champs lus sont `name`, `display-name`, `icon`, `talents` et `break`.
 
 Chaque entrée de talent fournit sa clé/nom, `maxLevel` (défaut 1), `bonus`, `parents`, `prices`, `item` et `values`. La liste `prices` est indexée en niveaux à partir de 1. Chaque entrée `break` associe un nom de matériau source à la liste des matériaux de sortie; le type de source est fixé à `BLOCK`. `findAll` retourne une copie immuable de la collection des valeurs. La map est uniquement chargée lorsqu’elle est vide et n’est pas rechargée dynamiquement.
 

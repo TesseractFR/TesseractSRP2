@@ -1,5 +1,6 @@
 name: terrassier
 display-name: "Terrassier"
+icon: GRAVIER_BRUT
 talents:
   TERRASSIER_CROUTE_DE_SABLE_UNLOCK:
     maxLevel: 1

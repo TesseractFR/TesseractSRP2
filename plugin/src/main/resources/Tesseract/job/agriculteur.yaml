@@ -1,5 +1,6 @@
 name: agriculteur
 display-name: "Agriculteur"
+icon: BLE_DORE
 talents:
   AGRICULTEUR_BLE_DORE_UNLOCK:
     maxLevel: 1

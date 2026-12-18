@@ -1,5 +1,6 @@
 name: bucheron
 display-name: "Bûcheron"
+icon: RONDIN_SOLIDE
 talents:
   BUCHERON_COPEAUX_RESISTANTS_UNLOCK:
     maxLevel: 1

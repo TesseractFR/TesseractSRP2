@@ -1,5 +1,6 @@
 name: gardien
 display-name: "Gardien"
+icon: OS_RENFORCE
 talents:
   GARDIEN_FRAGMENT_DE_CERVEAU_UNLOCK:
     maxLevel: 1
