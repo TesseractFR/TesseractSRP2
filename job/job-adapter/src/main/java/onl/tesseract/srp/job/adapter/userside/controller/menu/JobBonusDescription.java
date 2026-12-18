@@ -1,6 +1,11 @@
 package onl.tesseract.srp.job.adapter.userside.controller.menu;
 
 import onl.tesseract.srp.job.domain.model.talent.Bonus;
+import onl.tesseract.srp.job.domain.model.talent.TalentBonusValue;
+
+import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
+import java.util.Locale;
 
 /**
  * Libellés des bonus de talent affichés au joueur dans les menus.
@@ -25,6 +30,17 @@ public final class JobBonusDescription {
             case MONEY -> "Argent";
             case XP -> "XP";
         };
+    }
+
+    /**
+     * Donne la valeur d'un bonus en pourcentage, par exemple « +2,5 % ».
+     *
+     * @param bonusValue la valeur du bonus
+     * @return le pourcentage affiché au joueur
+     */
+    public static String percentageOf(TalentBonusValue bonusValue) {
+        return "+" + new DecimalFormat("0.##", DecimalFormatSymbols.getInstance(Locale.FRENCH))
+                .format(bonusValue.value() * 100) + " %";
     }
 
     /**
