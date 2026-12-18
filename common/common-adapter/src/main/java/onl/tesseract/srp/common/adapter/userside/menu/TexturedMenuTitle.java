@@ -4,6 +4,7 @@ import dev.lone.itemsadder.api.FontImages.FontImageWrapper;
 import lombok.extern.slf4j.Slf4j;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextColor;
 
 /**
  * Compose le titre d'un menu texturé ItemsAdder : l'image de fond suivie du titre, chacun décalé en pixels.
@@ -17,6 +18,9 @@ import net.kyori.adventure.text.format.NamedTextColor;
 @Slf4j
 public final class TexturedMenuTitle {
 
+    /** Gris des titres d'inventaire vanilla. */
+    public static final TextColor DEFAULT_TITLE_COLOR = TextColor.color(0x404040);
+
     private TexturedMenuTitle() {
     }
 
@@ -25,17 +29,19 @@ public final class TexturedMenuTitle {
      *
      * @param backgroundNamespaceId identifiant ItemsAdder de l'image de fond ({@code namespace:id})
      * @param rawTitle              texte du titre
+     * @param titleColor            couleur du texte du titre
      * @param titleOffset           décalage en pixels du texte du titre
      * @param textureOffset         décalage en pixels de l'image de fond
      * @return le composant du titre
      */
-    public static Component create(String backgroundNamespaceId, String rawTitle, int titleOffset, int textureOffset) {
+    public static Component create(String backgroundNamespaceId, String rawTitle, TextColor titleColor,
+                                   int titleOffset, int textureOffset) {
         try {
             FontImageWrapper background = new FontImageWrapper(backgroundNamespaceId);
             return Component.empty()
                     .append(Component.text(background.applyPixelsOffset(textureOffset), NamedTextColor.WHITE))
                     .append(Component.text(FontImageWrapper.applyPixelsOffsetToString(rawTitle,
-                            titleOffset - textureOffset - background.getWidth())));
+                            titleOffset - textureOffset - background.getWidth()), titleColor));
         } catch (IllegalArgumentException e) {
             log.warn("Menu built without background: {}", e.getMessage());
             return Component.text(rawTitle);
