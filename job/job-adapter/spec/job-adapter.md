@@ -36,7 +36,7 @@ Chaque entrée de talent fournit sa clé/nom, `maxLevel` (défaut 1), `bonus`, `
 
 - `JobLevelUpListener` réagit à `JobLevelUpEvent` : il envoie au joueur un message (métier, niveau atteint, points de talent à dépenser) et joue le son de montée de niveau.
 - `/jobs` (`JobsCommand`) ouvre un sélecteur de métier à deux rangées. Il liste les métiers chargés, avec un bouton par nom affiché; cliquer ouvre l’arbre de talents du métier choisi.
-- `JobSkillMenu` dessine la matrice renversée verticalement, affiche les racines, flèches et talents, et permet de faire défiler verticalement. Une cellule de talent montre sa description de bonus, son état acquis ou son coût prochain, indique si les points disponibles suffisent et si les prérequis bloquent l’achat. Le clic appelle `upgradeSkill`; le menu se rafraîchit uniquement si la méthode retourne vrai. Une erreur de chargement de l’arbre est journalisée, notifiée au joueur et ferme le menu.
+- `JobSkillMenu` dessine la matrice renversée verticalement, centrée sur la racine à l’ouverture, affiche les racines, flèches et talents, et permet de défiler dans les quatre directions. Une cellule de talent montre sa description de bonus, son état acquis ou son coût prochain, indique si les points disponibles suffisent et si les prérequis bloquent l’achat. Le clic appelle `upgradeSkill`; le menu se rafraîchit uniquement si la méthode retourne vrai. Une erreur de chargement de l’arbre est journalisée, notifiée au joueur et ferme le menu.
 
 ## Limites
 
