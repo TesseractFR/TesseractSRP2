@@ -22,16 +22,18 @@ public class YamlJobTalentTreeRepository implements JobTalentTreeRepository {
     private final static Path JOB_DIRECTORY = Path.of("plugins/Tesseract/job");
     private final static String FILE_EXT = ".skills";
 
-    private final static Map<JobName, TalentTree> skillTrees = new HashMap<>();
+    private final Map<JobName, TalentTree> talentTrees = new HashMap<>();
 
+    /** Le fichier d'un métier est lu une seule fois : le modifier demande un redémarrage. */
     @Override
     public TalentTree getTalentTree(JobName jobName) {
-        if (skillTrees.containsKey(jobName) && false) {
-            return skillTrees.get(jobName);
-        }
         if (jobName == null) {
             throw new IllegalArgumentException("jobName cannot be null");
         }
+        return talentTrees.computeIfAbsent(jobName, this::loadTalentTree);
+    }
+
+    private TalentTree loadTalentTree(JobName jobName) {
         Path file = JOB_DIRECTORY.resolve(jobName.value() + FILE_EXT);
         if(!Files.exists(file)){
             throw new IllegalArgumentException("Fichier non trouvé: " + file);
@@ -60,9 +62,7 @@ public class YamlJobTalentTreeRepository implements JobTalentTreeRepository {
                 ));
 
         CellType[][] grid2D = parseGraphToGrid(graph,talentNameMap);
-        TalentTree skillTree = new TalentTree(grid2D);
-        skillTrees.put(jobName, skillTree);
-        return skillTree;
+        return new TalentTree(grid2D);
     }
 
     private CellType[][] parseGraphToGrid(List<String> graphLines, Map<Character, TalentName> talentNameMap) {
