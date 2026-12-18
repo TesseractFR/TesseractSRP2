@@ -1,5 +1,6 @@
 package onl.tesseract.srp.job.domain.port.userside;
 
+import onl.tesseract.srp.common.domain.model.item.MaterialName;
 import onl.tesseract.srp.job.domain.model.Job;
 import onl.tesseract.srp.job.domain.model.JobName;
 import onl.tesseract.srp.job.domain.model.Material;
@@ -46,6 +47,7 @@ class JobCatalogServiceTest {
         return Job.builder()
                 .jobName(new JobName(name))
                 .jobDisplayName(new Job.JobDisplayName(name))
+                .icon(new MaterialName("STONE"))
                 .talents(new Talents())
                 .sources(new Sources(Map.of(source, List.of(output))))
                 .products(new Products(Set.of(output)))

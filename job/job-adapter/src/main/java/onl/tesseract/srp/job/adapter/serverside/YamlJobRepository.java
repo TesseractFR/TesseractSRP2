@@ -1,5 +1,6 @@
 package onl.tesseract.srp.job.adapter.serverside;
 
+import onl.tesseract.srp.common.domain.model.item.MaterialName;
 import onl.tesseract.srp.job.domain.model.Job;
 import onl.tesseract.srp.job.domain.model.JobName;
 import onl.tesseract.srp.job.domain.model.Material;
@@ -65,6 +66,7 @@ public class YamlJobRepository implements JobRepository {
         Job job = Job.builder()
                 .jobName(new JobName(config.getString("name")))
                 .jobDisplayName(new Job.JobDisplayName(config.getString("display-name")))
+                .icon(new MaterialName(config.getString("icon")))
                 .talents(loadTalents(config.getConfigurationSection("talents"), products))
                 .sources(loadSources(itemsConfig, products))
                 .products(products)

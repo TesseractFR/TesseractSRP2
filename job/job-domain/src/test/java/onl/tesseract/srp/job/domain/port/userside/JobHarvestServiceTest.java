@@ -4,6 +4,7 @@ import onl.tesseract.srp.common.domain.model.ChunkCoord;
 import onl.tesseract.srp.common.domain.model.Coordinate;
 import onl.tesseract.srp.common.domain.model.PlayerId;
 import onl.tesseract.srp.common.domain.model.enums.Quality;
+import onl.tesseract.srp.common.domain.model.item.MaterialName;
 import onl.tesseract.srp.job.domain.model.Job;
 import onl.tesseract.srp.job.domain.model.JobName;
 import onl.tesseract.srp.job.domain.model.Material;
@@ -58,6 +59,7 @@ class JobHarvestServiceTest {
         miner = Job.builder()
                 .jobName(MINER)
                 .jobDisplayName(new Job.JobDisplayName("Mineur"))
+                .icon(new MaterialName("STONE"))
                 .talents(new Talents())
                 .sources(new Sources(Map.of(IRON_ORE, List.of(TITANIUM, IRON_DUST))))
                 .products(new Products(Set.of(TITANIUM, IRON_DUST)))
@@ -134,6 +136,7 @@ class JobHarvestServiceTest {
         Job smith = Job.builder()
                 .jobName(SMITH)
                 .jobDisplayName(new Job.JobDisplayName("Forgeron"))
+                .icon(new MaterialName("STONE"))
                 .talents(new Talents())
                 .sources(new Sources(Map.of(IRON_ORE, List.of(IRON_SCRAP))))
                 .products(new Products(Set.of(IRON_SCRAP)))

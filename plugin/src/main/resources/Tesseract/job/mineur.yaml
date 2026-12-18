@@ -1,5 +1,6 @@
 name: mineur
 display-name: "Mineur"
+icon: LINGOT_ETAIN_BRUT
 talents:
   MINEUR_LINGOT_ETAIN_BRUT_UNLOCK:
     maxLevel: 1

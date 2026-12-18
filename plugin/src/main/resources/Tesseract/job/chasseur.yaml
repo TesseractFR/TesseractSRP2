@@ -1,5 +1,6 @@
 name: chasseur
 display-name: "Chasseur"
+icon: PLUME_ARGENTEE
 talents:
   CHASSEUR_CORNE_DE_VACHE_UNLOCK:
     maxLevel: 1

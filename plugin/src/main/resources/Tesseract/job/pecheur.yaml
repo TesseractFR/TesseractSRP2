@@ -1,5 +1,6 @@
 name: pecheur
 display-name: "Pêcheur"
+icon: POISSON_ARGENTE
 talents:
   PECHEUR_ALGUE_PURIFIANTE_UNLOCK:
     maxLevel: 1

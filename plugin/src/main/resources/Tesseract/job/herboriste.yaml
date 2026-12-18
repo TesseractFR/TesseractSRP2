@@ -1,5 +1,6 @@
 name: herboriste
 display-name: "Herboriste"
+icon: HERBE_MEDICINALE
 talents:
   HERBORISTE_FEUILLAGE_DENSE_UNLOCK:
     maxLevel: 1
