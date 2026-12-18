@@ -8,7 +8,7 @@ Les métiers de récolte donnent des items custom, récoltés uniquement dans le
 
 **Métiers.** Mineur, Terrassier, Bûcheron, Pêcheur, Chasseur, Gardien, Agriculteur, Fleuriste. Éleveur et Apiculteur viendront plus tard ; en attendant, leurs sources (tondre, récolter une ruche) reviennent à l'Agriculteur ou au Chasseur.
 
-**Item custom.** Un item custom a un matériau, une rareté fixe (nom en couleur) et une qualité variable (de `POOR` à `EXCEPTIONAL`). La rareté est surtout honorifique. La qualité est tirée à la récolte et améliorée par les talents. Renommé à l'enclume, un item custom reste utilisable à l'artisanat et dans les contrats.
+**Item custom.** Un item custom a un matériau, une rareté fixe (nom en couleur) et une qualité variable (de `POOR` à `EXCEPTIONAL`). La rareté est surtout honorifique. La qualité est tirée à la récolte et améliorée par les talents. Un item custom ne peut pas servir d'ingrédient dans un craft vanilla. Renommé à l'enclume, il reste utilisable à l'artisanat et dans les contrats.
 
 **Paliers d'items.** 4 items de palier 0 par métier (environ 32 au total). Comme tous les autres, chacun a un nœud de déblocage dans l'arbre : sans lui, sa chance de loot vaut 0 %. Le palier d'un item est le nombre de nœuds de déblocage traversés entre la racine et son propre nœud de déblocage : un item débloqué sans passer par un autre déblocage est de palier 0. Le palier est un repère de design, ni configuré ni calculé par le plugin : il sert à concevoir l'arbre et à choisir le tier de table qui utilise l'item.
 
