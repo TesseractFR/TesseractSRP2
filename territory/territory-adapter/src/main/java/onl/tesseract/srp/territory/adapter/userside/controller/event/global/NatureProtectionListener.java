@@ -8,7 +8,6 @@ import onl.tesseract.srp.common.domain.model.world.WorldName;
 import onl.tesseract.srp.territory.domain.port.userside.campement.CampementService;
 import onl.tesseract.srp.territory.domain.port.userside.guild.GuildService;
 import org.bukkit.Chunk;
-import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.Container;
 import org.bukkit.entity.*;
@@ -16,8 +15,6 @@ import org.bukkit.event.block.BlockIgniteEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.Plugin;
-
-import java.util.Optional;
 
 @org.springframework.stereotype.Component
 public class NatureProtectionListener extends ChunkProtectionListener {
@@ -33,12 +30,17 @@ public class NatureProtectionListener extends ChunkProtectionListener {
     @Override
     public boolean hasProcessingResponsibility(Chunk chunk) {
         var chunkCoord = ChunkCoordMapper.toChunkCoord(chunk);
-        return campementService.getByChunk(chunkCoord) == null && guildService.getByChunk(chunkCoord) == null;
+        return isTerritoryWorld(chunkCoord.world())
+                && campementService.getByChunk(chunkCoord) == null && guildService.getByChunk(chunkCoord) == null;
+    }
+
+    private boolean isTerritoryWorld(String worldName) {
+        return campementService.isCorrectWorld(worldName) || guildService.isCorrectWorld(worldName);
     }
 
     @Override
     public Component getProtectionMessage(Chunk chunk) {
-        Component prefix = findSrpWorld(chunk.getWorld())
+        Component prefix = SrpWorld.findByWorldName(new WorldName(chunk.getWorld().getName()))
                 .map(this::protectionMessagePrefix)
                 .orElse(Component.text(""));
         return prefix.append(Component.text("Tu ne peux pas interagir dans la nature."));
@@ -52,19 +54,10 @@ public class NatureProtectionListener extends ChunkProtectionListener {
         };
     }
 
-    private static Optional<SrpWorld> findSrpWorld(World world) {
-        return SrpWorld.findByWorldName(new WorldName(world.getName()));
-    }
+    // TODO remplacer par le mode admin quand il existera : en attendant, seuls les OP posent dans la nature.
+    @Override public boolean canPlaceBlock(Player player, Block block) { return player.isOp(); }
 
-    /** Les mondes ressources sont faits pour être exploités : on y casse et on y pose hors des territoires. */
-    private static boolean isInResourceWorld(Block block) {
-        return findSrpWorld(block.getWorld()).filter(SrpWorld::isResourceWorld).isPresent();
-    }
-
-    // TODO remplacer par le mode admin quand il existera : en attendant, seuls les OP posent dans la nature des autres mondes.
-    @Override public boolean canPlaceBlock(Player player, Block block) { return isInResourceWorld(block) || player.isOp(); }
-
-    @Override public boolean canBreakBlock(Player player, Block block) { return isInResourceWorld(block); }
+    @Override public boolean canBreakBlock(Player player, Block block) { return false; }
     @Override public boolean canOpenContainer(Player player, Container container) { return true; }
     @Override public boolean canDamagePassiveEntity(Player player, LivingEntity entity) { return true; }
     @Override public boolean canHostileDamagePlayer(Player player, Entity attacker) { return true; }
