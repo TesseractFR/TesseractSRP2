@@ -126,6 +126,11 @@ public class CustomItemService {
         return customItemRepository.toVanillaItemStack(materialName);
     }
 
+    /** Fabrique un item custom avec sa qualité, tel qu'un joueur le reçoit. */
+    public ItemStack getItemStack(MaterialName materialName, Quality quality) {
+        return customItemRepository.toItemStack(new CustomItem(getCustomMaterial(materialName), quality));
+    }
+
     public MoneyValue getMoneyValue(MaterialName materialName,Quality quality) {
         return moneyRepository.getValue(materialName, quality);
     }

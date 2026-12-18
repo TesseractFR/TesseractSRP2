@@ -28,6 +28,8 @@ Les méthodes de service routent selon la présence du nom dans cette map :
 
 `isCustomMaterial` et `getCustomMaterial` interrogent le cache. `getCustomMaterials` retourne actuellement la map modifiable elle-même, pas une copie immuable.
 
+`getItemStack(name, quality)` construit un item custom avec sa qualité, tel qu’un joueur le reçoit.
+
 ## Ports
 
 - `CustumMaterialRepository.findAll()` fournit les définitions disponibles (le nom d’interface conserve cette orthographe historique).
