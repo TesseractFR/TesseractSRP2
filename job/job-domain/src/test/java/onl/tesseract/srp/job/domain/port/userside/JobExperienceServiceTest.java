@@ -1,7 +1,9 @@
 package onl.tesseract.srp.job.domain.port.userside;
 
 import onl.tesseract.srp.common.domain.model.PlayerId;
+import onl.tesseract.srp.common.domain.port.serverside.EventPublisher;
 import onl.tesseract.srp.job.domain.model.JobName;
+import onl.tesseract.srp.job.domain.model.event.JobLevelUpEvent;
 import onl.tesseract.srp.job.domain.model.progression.ExperienceCurve;
 import onl.tesseract.srp.job.domain.model.progression.JobExperienceProgress;
 import onl.tesseract.srp.job.domain.model.progression.JobLevel;
@@ -18,8 +20,10 @@ import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -30,6 +34,7 @@ class JobExperienceServiceTest {
     private static final ExperienceCurve CURVE = new ExperienceCurve(List.of(new XPAmount(100), new XPAmount(200)));
 
     private JobPlayerProgressionRepository jobPlayerProgressionRepository;
+    private EventPublisher eventPublisher;
     private JobExperienceService service;
 
     @BeforeEach
@@ -39,7 +44,8 @@ class JobExperienceServiceTest {
         when(experienceCurveRepository.getExperienceCurve()).thenReturn(CURVE);
         when(jobPlayerProgressionRepository.getPlayerJobProgression(PLAYER, MINER))
                 .thenReturn(new PlayerJobProgression(MINER));
-        service = new JobExperienceService(jobPlayerProgressionRepository, experienceCurveRepository);
+        eventPublisher = mock(EventPublisher.class);
+        service = new JobExperienceService(jobPlayerProgressionRepository, experienceCurveRepository, eventPublisher);
     }
 
     @Test
@@ -66,6 +72,33 @@ class JobExperienceServiceTest {
         assertEquals(new JobLevel(2), saved.getValue().getLevel());
         assertEquals(new XPAmount(50), saved.getValue().getExperience());
         assertEquals(new TalentPoints(2), saved.getValue().getAvailableTalentPoints());
+    }
+
+    @Test
+    void gainExperience_publishesNothingWhenNoLevelIsGained() {
+        // when
+        service.gainExperience(PLAYER, MINER, new XPAmount(40));
+
+        // then
+        verify(eventPublisher, never()).publish(any());
+    }
+
+    @Test
+    void gainExperience_publishesLevelReachedAndAvailableTalentPoints() {
+        // when
+        service.gainExperience(PLAYER, MINER, new XPAmount(150));
+
+        // then
+        verify(eventPublisher).publish(new JobLevelUpEvent(PLAYER, MINER, new JobLevel(2), new TalentPoints(2)));
+    }
+
+    @Test
+    void gainExperience_publishesOnlyFinalLevelWhenSeveralLevelsAreGained() {
+        // when
+        service.gainExperience(PLAYER, MINER, new XPAmount(300));
+
+        // then
+        verify(eventPublisher).publish(new JobLevelUpEvent(PLAYER, MINER, new JobLevel(3), new TalentPoints(3)));
     }
 
     @Test

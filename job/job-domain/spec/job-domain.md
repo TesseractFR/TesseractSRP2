@@ -15,6 +15,7 @@ Modéliser les métiers, leurs sources de récolte et produits, la progression d
 - `JobHarvestService.process` ignore une source nulle, inconnue ou sans sorties. Pour chaque sortie, il effectue un tirage de chance de butin à partir des bonus du talent, puis attribue un objet de quantité 1 et une qualité déterminée par le bonus de qualité.
 - La qualité part de `POOR` et progresse tant que le tirage aléatoire est inférieur au bonus, jusqu’à `EXCEPTIONAL`.
 - Le coût d’amélioration est le coût du prochain niveau. `canBuyUpgrade` compare ce coût aux points de talent disponibles. L’arbre est fourni par `JobTalentTreeRepository`.
+- `JobExperienceService.gainExperience` ajoute l’XP, passe les niveaux atteints et enregistre la progression. Si au moins un niveau est passé, il publie un seul `JobLevelUpEvent`, avec le niveau final et les points de talent disponibles.
 
 ## Interfaces et dépendances
 
