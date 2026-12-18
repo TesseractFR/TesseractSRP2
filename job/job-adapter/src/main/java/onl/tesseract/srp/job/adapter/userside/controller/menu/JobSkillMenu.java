@@ -269,8 +269,14 @@ public class JobSkillMenu extends ItemAdderBiMenu {
                 .append(JobBonusDescription.of(talent.bonus()), NamedTextColor.GRAY)
                 .newline()
                 .newline()
-                .addField(text("Niveau"), text(level + " / " + talent.maxLevel(), NamedTextColor.WHITE));
+                .addField(text("Niveau"), text(level.value() + " / " + talent.maxLevel().value(), NamedTextColor.WHITE));
+        if (level.isUnlocked()) {
+            lore.newline().addField(text("Bonus actuel"),
+                    text(JobBonusDescription.percentageOf(talent.getValue(level)), NamedTextColor.AQUA));
+        }
         if (state != TalentDisplayState.MAXED) {
+            lore.newline().addField(text("Niveau suivant"),
+                    text(JobBonusDescription.percentageOf(talent.getValue(level.next())), NamedTextColor.AQUA));
             lore.newline().addField(text("Coût"), text(jobPlayerProgressionService.getTalentCost(
                     playerId, job.jobName(), talent).value()
                     + " point(s)", state == TalentDisplayState.UPGRADABLE ? NamedTextColor.GREEN : NamedTextColor.RED));
