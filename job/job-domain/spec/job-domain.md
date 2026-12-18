@@ -44,6 +44,8 @@ Les ports serveur couvrent la lecture des métiers, des progressions, des arbres
 
 ## État réel des achats de talents
 
+`JobPlayerProgressionService.resetTalents` remet à 0 les talents d’un joueur dans un métier, rend tous ses points et enregistre la progression. Le niveau et l’XP sont conservés.
+
 `JobPlayerProgressionService` sait tester la disponibilité des prérequis, lire un niveau, calculer le prix du niveau suivant et comparer ce prix aux points disponibles. Le calcul du prix lève `IllegalStateException` quand le talent a atteint son niveau maximal. Il ne vérifie pas les prérequis dans `canBuyUpgrade`. L’opération `upgradeSkill` n’effectue aucune mutation ni persistance et retourne toujours `false`.
 
 ## Détails du traitement de récolte

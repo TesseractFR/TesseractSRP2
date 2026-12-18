@@ -13,8 +13,8 @@ import onl.tesseract.srp.job.domain.model.talent.TalentName;
 import onl.tesseract.srp.job.domain.port.serverside.JobPlayerProgressionRepository;
 
 /**
- * Consulte la progression d'un joueur dans les talents de ses métiers (niveaux, coûts, accès)
- * et lui fait acheter des niveaux de talent.
+ * Consulte la progression d'un joueur dans les talents de ses métiers (niveaux, coûts, accès),
+ * lui fait acheter des niveaux de talent et les réinitialise.
  */
 public class JobPlayerProgressionService {
     private final JobPlayerProgressionRepository jobPlayerProgressionRepository;
@@ -97,6 +97,19 @@ public class JobPlayerProgressionService {
     public void buyTalentLevel(PlayerId playerId, JobName jobName, Talent talent) {
         PlayerJobProgression progression = getJobProgression(playerId, jobName);
         progression.buyTalentLevel(talent);
+        jobPlayerProgressionRepository.save(playerId, progression);
+    }
+
+    /**
+     * Remet à 0 tous les talents du joueur dans un métier, rend tous ses points et enregistre la progression.
+     * Le niveau et l'XP sont conservés.
+     *
+     * @param playerId le joueur
+     * @param jobName  le métier
+     */
+    public void resetTalents(PlayerId playerId, JobName jobName) {
+        PlayerJobProgression progression = getJobProgression(playerId, jobName);
+        progression.resetTalents();
         jobPlayerProgressionRepository.save(playerId, progression);
     }
 
