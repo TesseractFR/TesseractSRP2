@@ -9,17 +9,15 @@ import onl.tesseract.srp.commission.domain.model.commission.CommissionDelivery;
 import onl.tesseract.srp.commission.domain.model.exception.CommissionNotAvailableException;
 import onl.tesseract.srp.common.domain.model.enums.Quality;
 import onl.tesseract.srp.common.domain.model.item.ItemQuantity;
+import onl.tesseract.srp.common.domain.port.serverside.Repository;
 
 import java.util.List;
 
-/** Port de persistance des commissions et de leurs livraisons. */
-public interface CommissionRepository {
-    /**
-     * @return la commission
-     * @throws CommissionNotAvailableException si elle n'existe plus
-     */
-    Commission getById(CommissionId commissionId);
-
+/**
+ * Port de persistance des commissions et de leurs livraisons. {@link #getById} lève
+ * {@link CommissionNotAvailableException} si la commission n'existe plus.
+ */
+public interface CommissionRepository extends Repository<Commission, CommissionId> {
     /** @return les commissions du tableau, de la plus ancienne à la plus récente, liste vide si aucune */
     List<Commission> findCommissionsByBoard(CommissionBoardId boardId);
 
