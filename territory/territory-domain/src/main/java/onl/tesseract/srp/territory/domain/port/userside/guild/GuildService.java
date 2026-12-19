@@ -78,11 +78,11 @@ public class GuildService extends TerritoryService<GuildChunk, Guild> {
 
     @Override
     public Guild getByChunk(ChunkCoord chunkCoord) {
-        TerritoryChunk territoryChunk = territoryChunkRepository.getById(chunkCoord);
-        if (territoryChunk == null) return null;
-        var owner = territoryChunk.getOwner();
-        if (!(owner instanceof Guild)) return null;
-        return (Guild) owner;
+        return territoryChunkRepository.findById(chunkCoord)
+                .map(TerritoryChunk::getOwner)
+                .filter(Guild.class::isInstance)
+                .map(Guild.class::cast)
+                .orElse(null);
     }
 
     @Override
@@ -98,11 +98,7 @@ public class GuildService extends TerritoryService<GuildChunk, Guild> {
     }
 
     private Guild getGuild(UUID guildID) {
-        var guild = territoryRepository.getById(guildID);
-        if (guild == null) {
-            throw new IllegalArgumentException("Guild not found with id " + guildID);
-        }
-        return guild;
+        return territoryRepository.getById(guildID);
     }
 
     public Collection<Guild> getAllGuilds() {
@@ -229,7 +225,7 @@ public class GuildService extends TerritoryService<GuildChunk, Guild> {
 
 
     public synchronized void deleteGuildAsStaff(UUID staff, UUID guildId) {
-        var guild = territoryRepository.getById(guildId);
+        var guild = territoryRepository.findById(guildId).orElse(null);
         if (guild == null) {
             messaging.staffDeleteFailed(staff);
             return;

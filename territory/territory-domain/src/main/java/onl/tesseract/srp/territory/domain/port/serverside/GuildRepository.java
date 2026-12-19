@@ -19,6 +19,5 @@ public interface GuildRepository extends TerritoryRepository<Guild, UUID> {
 
     Collection<Guild> findAll();
 
-    void deleteById(UUID id);
 }
 

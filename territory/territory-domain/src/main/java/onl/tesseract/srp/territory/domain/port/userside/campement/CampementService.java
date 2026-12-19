@@ -63,11 +63,11 @@ public class CampementService extends TerritoryService<CampementChunk, Campement
 
     @Override
     public Campement getByChunk(ChunkCoord chunkCoord) {
-        TerritoryChunk territoryChunk = territoryChunkRepository.getById(chunkCoord);
-        if (territoryChunk == null) return null;
-        var owner = territoryChunk.getOwner();
-        if (!(owner instanceof Campement)) return null;
-        return (Campement) owner;
+        return territoryChunkRepository.findById(chunkCoord)
+                .map(TerritoryChunk::getOwner)
+                .filter(Campement.class::isInstance)
+                .map(Campement.class::cast)
+                .orElse(null);
     }
 
     @Override
@@ -81,7 +81,7 @@ public class CampementService extends TerritoryService<CampementChunk, Campement
     }
 
     public Campement getCampementByOwner(UUID ownerID) {
-        return territoryRepository.getById(ownerID);
+        return territoryRepository.findById(ownerID).orElse(null);
     }
 
     public List<Campement> getAllCampements() {
@@ -122,9 +122,9 @@ public class CampementService extends TerritoryService<CampementChunk, Campement
     }
 
     public Coordinate getCampSpawn(UUID ownerID) {
-        Campement campement = territoryRepository.getById(ownerID);
-        if (campement == null) return null;
-        return campement.getSpawnpoint();
+        return territoryRepository.findById(ownerID)
+                .map(Campement::getSpawnpoint)
+                .orElse(null);
     }
 
     public Coordinate resolveSpawnDestination(UUID player, UUID targetOwner) {
@@ -209,9 +209,6 @@ public class CampementService extends TerritoryService<CampementChunk, Campement
     public void setCampLevel(UUID ownerID, int level) {
         if (level < 1) throw new IllegalArgumentException("Camp level must be at least 1");
         Campement campement = territoryRepository.getById(ownerID);
-        if (campement == null) {
-            throw new IllegalArgumentException("Campement from " + ownerID + " does not exist");
-        }
 
         if (campement.getCampLevel() != level) {
             campement.setCampLevel(level);

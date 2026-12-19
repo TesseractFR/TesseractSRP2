@@ -17,6 +17,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -54,6 +55,7 @@ class GuildServiceTest {
         guildService = new GuildService(guildRepository, territoryChunkRepository, playerRepository,
                 eventPublisher, moneyService, mock(PlayerGuildMessagingRepository.class));
         guild = new Guild(LEADER_ID, "Guilde", new Coordinate(0, 0, 0, new ChunkCoord(0, 0, "guildWorld")));
+        when(guildRepository.findById(guild.getId())).thenReturn(Optional.of(guild));
         when(guildRepository.getById(guild.getId())).thenReturn(guild);
     }
 
@@ -177,7 +179,7 @@ class GuildServiceTest {
         createGuildWithInitialChunks();
         ChunkCoord claimedChunk = new ChunkCoord(2, 0, GUILD_WORLD);
         Guild otherGuild = new Guild(UUID.randomUUID(), "Rivale", new Coordinate(0, 64, 0, new ChunkCoord(3, 0, GUILD_WORLD)));
-        when(territoryChunkRepository.getById(claimedChunk)).thenReturn(new GuildChunk(claimedChunk, otherGuild));
+        when(territoryChunkRepository.findById(claimedChunk)).thenReturn(Optional.of(new GuildChunk(claimedChunk, otherGuild)));
 
         ClaimResult result = guildService.claimChunk(LEADER_ID, claimedChunk);
 
@@ -194,7 +196,7 @@ class GuildServiceTest {
         UnclaimResult result = guildService.unclaimChunk(LEADER_ID, unclaimedChunk);
 
         assertEquals(UnclaimResult.SUCCESS, result);
-        verify(territoryChunkRepository).delete(new GuildChunk(unclaimedChunk, claimingGuild));
+        verify(territoryChunkRepository).deleteById(unclaimedChunk);
         verify(guildRepository, never()).save(any());
     }
 
@@ -205,7 +207,7 @@ class GuildServiceTest {
         UnclaimResult result = guildService.unclaimChunk(LEADER_ID, new ChunkCoord(0, 0, GUILD_WORLD));
 
         assertEquals(UnclaimResult.IS_SPAWN_CHUNK, result);
-        verify(territoryChunkRepository, never()).delete(any());
+        verify(territoryChunkRepository, never()).deleteById(any());
     }
 
     private void allowGuildCreation(UUID founderId) {

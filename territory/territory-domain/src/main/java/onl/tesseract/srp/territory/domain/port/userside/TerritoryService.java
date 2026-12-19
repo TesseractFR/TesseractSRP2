@@ -54,18 +54,16 @@ public abstract class TerritoryService<TC extends TerritoryChunk, T extends Terr
      * Permet de savoir si un chunk est déjà occupé par un territoire.
      */
     protected boolean isChunkTaken(ChunkCoord chunkCoord) {
-        return getTerritoryChunkRepository().getById(chunkCoord) != null;
+        return getTerritoryChunkRepository().findById(chunkCoord).isPresent();
     }
 
     /**
      * Permet de savoir si un chunk est déjà occupé par un autre.
      */
     protected boolean isTakenByOther(T territory, ChunkCoord chunkCoord) {
-        TerritoryChunk territoryChunk = getTerritoryChunkRepository().getById(chunkCoord);
-        if (territoryChunk == null) {
-            return false;
-        }
-        return !territory.equals(territoryChunk.getOwner());
+        return getTerritoryChunkRepository().findById(chunkCoord)
+                .map(territoryChunk -> !territory.equals(territoryChunk.getOwner()))
+                .orElse(false);
     }
 
     /**
@@ -77,11 +75,9 @@ public abstract class TerritoryService<TC extends TerritoryChunk, T extends Terr
      * Retourne le territoire qui possède ce chunkCoord.
      */
     public Territory<? extends TerritoryChunk> getAnyByChunk(ChunkCoord chunkCoord) {
-        TerritoryChunk territoryChunk = getTerritoryChunkRepository().getById(chunkCoord);
-        if (territoryChunk == null) {
-            return null;
-        }
-        return territoryChunk.getOwner();
+        return getTerritoryChunkRepository().findById(chunkCoord)
+                .<Territory<? extends TerritoryChunk>>map(TerritoryChunk::getOwner)
+                .orElse(null);
     }
 
     /**
@@ -138,7 +134,7 @@ public abstract class TerritoryService<TC extends TerritoryChunk, T extends Terr
             return UnclaimResult.TERRITORY_NOT_FOUND;
         }
         UnclaimResult result = territory.unclaimChunk(chunkCoord, player);
-        if (result == UnclaimResult.SUCCESS) getTerritoryChunkRepository().delete(territory.initChunk(chunkCoord));
+        if (result == UnclaimResult.SUCCESS) getTerritoryChunkRepository().deleteById(chunkCoord);
         if (result == UnclaimResult.SUCCESS) getEventService().publish(territory.createUnclaimEvent(player));
         return result;
     }
@@ -215,7 +211,7 @@ public abstract class TerritoryService<TC extends TerritoryChunk, T extends Terr
     }
 
     public T getById(UUID id) {
-        return getTerritoryRepository().getById(id);
+        return getTerritoryRepository().findById(id).orElse(null);
     }
 
     /**
