@@ -6,6 +6,7 @@ import onl.tesseract.srp.job.domain.model.exception.NotEnoughTalentPointsExcepti
 import onl.tesseract.srp.job.domain.model.exception.TalentMaxLevelReachedException;
 import onl.tesseract.srp.job.domain.model.exception.TalentNotAccessibleException;
 import onl.tesseract.srp.job.domain.model.progression.PlayerJobProgression;
+import onl.tesseract.srp.job.domain.model.progression.PlayerJobProgressionId;
 import onl.tesseract.srp.job.domain.model.talent.TalentLevel;
 import onl.tesseract.srp.job.domain.model.talent.TalentPoints;
 import onl.tesseract.srp.job.domain.model.talent.Talent;
@@ -97,10 +98,14 @@ public class JobPlayerProgressionService {
     public void buyTalentLevel(PlayerId playerId, JobName jobName, Talent talent) {
         PlayerJobProgression progression = getJobProgression(playerId, jobName);
         progression.buyTalentLevel(talent);
-        jobPlayerProgressionRepository.save(playerId, progression);
+        jobPlayerProgressionRepository.save(progression);
     }
 
+    /**
+     * Progression enregistrée, sinon celle d'un débutant (niveau 1, aucune XP, 1 point de talent, aucun talent).
+     */
     private PlayerJobProgression getJobProgression(PlayerId playerId, JobName jobName) {
-        return jobPlayerProgressionRepository.getPlayerJobProgression(playerId, jobName);
+        return jobPlayerProgressionRepository.findById(new PlayerJobProgressionId(playerId, jobName))
+                .orElseGet(() -> new PlayerJobProgression(playerId, jobName));
     }
 }

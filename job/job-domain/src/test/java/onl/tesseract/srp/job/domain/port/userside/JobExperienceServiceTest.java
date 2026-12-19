@@ -6,6 +6,7 @@ import onl.tesseract.srp.job.domain.model.progression.ExperienceCurve;
 import onl.tesseract.srp.job.domain.model.progression.JobExperienceProgress;
 import onl.tesseract.srp.job.domain.model.progression.JobLevel;
 import onl.tesseract.srp.job.domain.model.progression.PlayerJobProgression;
+import onl.tesseract.srp.job.domain.model.progression.PlayerJobProgressionId;
 import onl.tesseract.srp.job.domain.model.progression.XPAmount;
 import onl.tesseract.srp.job.domain.model.talent.TalentPoints;
 import onl.tesseract.srp.job.domain.port.serverside.ExperienceCurveRepository;
@@ -15,10 +16,10 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -37,8 +38,8 @@ class JobExperienceServiceTest {
         jobPlayerProgressionRepository = mock(JobPlayerProgressionRepository.class);
         ExperienceCurveRepository experienceCurveRepository = mock(ExperienceCurveRepository.class);
         when(experienceCurveRepository.getExperienceCurve()).thenReturn(CURVE);
-        when(jobPlayerProgressionRepository.getPlayerJobProgression(PLAYER, MINER))
-                .thenReturn(new PlayerJobProgression(MINER));
+        when(jobPlayerProgressionRepository.findById(new PlayerJobProgressionId(PLAYER, MINER)))
+                .thenReturn(Optional.of(new PlayerJobProgression(PLAYER, MINER)));
         service = new JobExperienceService(jobPlayerProgressionRepository, experienceCurveRepository);
     }
 
@@ -49,7 +50,7 @@ class JobExperienceServiceTest {
 
         // then
         ArgumentCaptor<PlayerJobProgression> saved = ArgumentCaptor.forClass(PlayerJobProgression.class);
-        verify(jobPlayerProgressionRepository).save(eq(PLAYER), saved.capture());
+        verify(jobPlayerProgressionRepository).save(saved.capture());
         assertEquals(0, levelsGained);
         assertEquals(new XPAmount(40), saved.getValue().getExperience());
     }
@@ -61,7 +62,7 @@ class JobExperienceServiceTest {
 
         // then
         ArgumentCaptor<PlayerJobProgression> saved = ArgumentCaptor.forClass(PlayerJobProgression.class);
-        verify(jobPlayerProgressionRepository).save(eq(PLAYER), saved.capture());
+        verify(jobPlayerProgressionRepository).save(saved.capture());
         assertEquals(1, levelsGained);
         assertEquals(new JobLevel(2), saved.getValue().getLevel());
         assertEquals(new XPAmount(50), saved.getValue().getExperience());
