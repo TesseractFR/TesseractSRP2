@@ -26,6 +26,17 @@ public class ContractMapper {
         return entity;
     }
 
+    /**
+     * @return l'entité d'un contrat déjà enregistré. Les contrats ne sont jamais modifiés : la version
+     *         reste celle de leur création.
+     */
+    public ContractEntity toEntity(Contract contract) {
+        ContractEntity entity = toEntity(new ContractDraft(contract.type(), contract.client(), contract.material(),
+                contract.quantity(), contract.minimalQuality(), contract.reward(), contract.expiresAt()));
+        entity.setId(contract.id().value());
+        return entity;
+    }
+
     public Contract toDomain(ContractEntity entity) {
         return new Contract(new ContractId(entity.getId()), entity.getType(), new ContractClient(entity.getJob()),
                 new MaterialName(entity.getMaterial()), entity.getQuantity(), entity.getMinimalQuality(),

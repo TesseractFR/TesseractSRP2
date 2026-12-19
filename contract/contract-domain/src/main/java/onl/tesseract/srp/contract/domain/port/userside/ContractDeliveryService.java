@@ -91,7 +91,7 @@ public class ContractDeliveryService {
     public MoneyValue deliver(PlayerId deliverer, ContractId contractId, ContractClient npcClient) {
         Contract contract = getContract(contractId);
         if (contract.isExpiredAt(clock.instant())) {
-            contractRepository.delete(contractId);
+            contractRepository.deleteById(contractId);
             throw new ContractExpiredException(contractId);
         }
         if (!contract.isFor(npcClient)) {
@@ -109,7 +109,7 @@ public class ContractDeliveryService {
             throw new ContractScrollNotOwnedException(deliverer, contractId);
         }
         playerMaterialPort.removeAtLeast(deliverer, contract.material(), contract.minimalQuality(), contract.quantity());
-        contractRepository.delete(contractId);
+        contractRepository.deleteById(contractId);
 
         // Le bonus est celui du livreur, pas de l'acheteur : il est calculé au moment de la livraison.
         MoneyValue payment = findMoneyBonus(deliverer, contract)
