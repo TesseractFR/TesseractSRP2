@@ -35,16 +35,15 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.Optional;
-import java.util.stream.IntStream;
 
 import static net.kyori.adventure.text.Component.text;
 
 /**
  * Menu de l'arbre de talents d'un métier.
  * <p>
- * L'inventaire du haut affiche une fenêtre de six rangées sur neuf colonnes de l'arbre, la racine en bas,
- * sur le fond ItemsAdder {@value #BACKGROUND_ID}. L'inventaire du joueur sert de barre de navigation :
- * une croix de défilement dans les quatre directions autour d'un résumé des points de talent, et un bouton
+ * L'inventaire du haut affiche une fenêtre de six rangées sur neuf colonnes de l'arbre, centrée sur
+ * la racine à l'ouverture, sur le fond ItemsAdder {@value #BACKGROUND_ID}. L'inventaire du joueur sert de
+ * barre de navigation : une croix de défilement dans les quatre directions autour d'un résumé des points de talent, et un bouton
  * pour fermer.
  */
 public class JobSkillMenu extends ItemAdderBiMenu {
@@ -104,19 +103,20 @@ public class JobSkillMenu extends ItemAdderBiMenu {
             return;
         }
 
-        showWindow(0, initialColumnOffset());
+        showWindowCenteredOnRoot();
     }
 
-    /**
-     * Donne la première colonne affichée à l'ouverture : celle qui centre la racine de l'arbre.
-     */
-    private int initialColumnOffset() {
+    private void showWindowCenteredOnRoot() {
         CellType[][] matrix = talentTree.matrix();
-        int rootColumn = matrix.length == 0 ? 0 : IntStream.range(0, matrix[0].length)
-                .filter(column -> matrix[0][column] instanceof RootCell)
-                .findFirst()
-                .orElse(0);
-        return clamp(rootColumn - VISIBLE_COLUMNS / 2, maxColumnOffset());
+        for (int row = 0; row < matrix.length; row++) {
+            for (int column = 0; column < matrix[row].length; column++) {
+                if (matrix[row][column] instanceof RootCell) {
+                    showWindow(row - VISIBLE_ROWS / 2, column - VISIBLE_COLUMNS / 2);
+                    return;
+                }
+            }
+        }
+        showWindow(0, 0);
     }
 
     private void showWindow(int rowOffset, int columnOffset) {
@@ -161,9 +161,9 @@ public class JobSkillMenu extends ItemAdderBiMenu {
 
     private void placeNavigation() {
         placeScrollButton(SCROLL_UP_INDEX, CustomMenuButton.MENU_UP_ARROW_BUTTON, "Monter",
-                "Affiche les talents plus avancés", rowOffset < maxRowOffset(), 1, 0);
+                "Affiche les branches du haut", rowOffset < maxRowOffset(), 1, 0);
         placeScrollButton(SCROLL_DOWN_INDEX, CustomMenuButton.MENU_DOWN_ARROW_BUTTON, "Descendre",
-                "Revient vers la racine de l'arbre", rowOffset > 0, -1, 0);
+                "Affiche les branches du bas", rowOffset > 0, -1, 0);
         placeScrollButton(SCROLL_LEFT_INDEX, CustomMenuButton.MENU_LEFT_ARROW_BUTTON, "Gauche",
                 "Affiche les branches de gauche", columnOffset > 0, 0, -1);
         placeScrollButton(SCROLL_RIGHT_INDEX, CustomMenuButton.MENU_RIGHT_ARROW_BUTTON, "Droite",
@@ -269,8 +269,14 @@ public class JobSkillMenu extends ItemAdderBiMenu {
                 .append(JobBonusDescription.of(talent.bonus()), NamedTextColor.GRAY)
                 .newline()
                 .newline()
-                .addField(text("Niveau"), text(level + " / " + talent.maxLevel(), NamedTextColor.WHITE));
+                .addField(text("Niveau"), text(level.value() + " / " + talent.maxLevel().value(), NamedTextColor.WHITE));
+        if (level.isUnlocked()) {
+            lore.newline().addField(text("Bonus actuel"),
+                    text(JobBonusDescription.percentageOf(talent.getValue(level)), NamedTextColor.AQUA));
+        }
         if (state != TalentDisplayState.MAXED) {
+            lore.newline().addField(text("Niveau suivant"),
+                    text(JobBonusDescription.percentageOf(talent.getValue(level.next())), NamedTextColor.AQUA));
             lore.newline().addField(text("Coût"), text(jobPlayerProgressionService.getTalentCost(
                     playerId, job.jobName(), talent).value()
                     + " point(s)", state == TalentDisplayState.UPGRADABLE ? NamedTextColor.GREEN : NamedTextColor.RED));
@@ -278,7 +284,7 @@ public class JobSkillMenu extends ItemAdderBiMenu {
         lore.newline().newline().append(state.label(), state.color());
 
         addButton(index, new ItemBuilder(talentIcon(talent))
-                .name(talent.name().value(), state.color())
+                .name(talentDisplayName(talent), state.color())
                 .lore(lore.get())
                 .enchanted(level.isGreaterThan(TalentLevel.ZERO))
                 .flags(ItemFlag.HIDE_ATTRIBUTES)
@@ -295,7 +301,7 @@ public class JobSkillMenu extends ItemAdderBiMenu {
     private void buyTalentLevel(Talent talent) {
         try {
             jobPlayerProgressionService.buyTalentLevel(playerId, job.jobName(), talent);
-            viewer.sendMessage(text("Talent " + talent.name().value() + " amélioré au niveau "
+            viewer.sendMessage(text("Talent « " + talentDisplayName(talent) + " » amélioré au niveau "
                     + jobPlayerProgressionService.getTalentLevel(playerId, job.jobName(), talent.name()).value() + ".",
                     NamedTextColor.GREEN));
         } catch (JobException refusal) {
@@ -323,6 +329,19 @@ public class JobSkillMenu extends ItemAdderBiMenu {
         return jobPlayerProgressionService.canBuyTalentLevel(playerId, job.jobName(), talent)
                 ? TalentDisplayState.UPGRADABLE
                 : TalentDisplayState.TOO_EXPENSIVE;
+    }
+
+    /**
+     * Donne le nom du talent présenté au joueur, par exemple « Blé Doré : Déblocage » ou « Blé Doré : Qualité ».
+     */
+    private String talentDisplayName(Talent talent) {
+        MaterialName item = new MaterialName(talent.item().value());
+        String itemName = Optional.ofNullable(customItemService.getCustomMaterial(item))
+                .map(material -> material.displayName().value())
+                .orElse(item.value());
+        return itemName + " : " + (job.talents().isUnlockTalent(talent)
+                ? "Déblocage"
+                : JobBonusDescription.nameOf(talent.bonus()));
     }
 
     /**
