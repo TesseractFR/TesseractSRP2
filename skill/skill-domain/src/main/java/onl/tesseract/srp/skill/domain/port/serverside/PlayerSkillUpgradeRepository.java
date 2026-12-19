@@ -1,11 +1,12 @@
 package onl.tesseract.srp.skill.domain.port.serverside;
 
-import onl.tesseract.srp.common.domain.model.PlayerId;
-import onl.tesseract.srp.common.domain.model.enums.Quality;
-import onl.tesseract.srp.skill.domain.model.skill.SkillName;
+import onl.tesseract.srp.common.domain.port.serverside.Repository;
+import onl.tesseract.srp.skill.domain.model.skill.PlayerSkillUpgrade;
+import onl.tesseract.srp.skill.domain.model.skill.PlayerSkillUpgradeId;
 
-public interface PlayerSkillUpgradeRepository {
-    Quality getMaximumIngredientQuality(PlayerId player, SkillName skill);
-
-    void saveMaximumIngredientQuality(PlayerId player, SkillName skill, Quality quality);
+/**
+ * Persistance des améliorations des joueurs dans leurs skills. {@link #findById} renvoie vide pour un joueur
+ * qui n'a encore rien amélioré dans le skill.
+ */
+public interface PlayerSkillUpgradeRepository extends Repository<PlayerSkillUpgrade, PlayerSkillUpgradeId> {
 }
