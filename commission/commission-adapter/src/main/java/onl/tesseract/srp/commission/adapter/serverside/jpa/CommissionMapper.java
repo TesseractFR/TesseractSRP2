@@ -29,6 +29,21 @@ public class CommissionMapper {
         return entity;
     }
 
+    /** @return l'entité d'une commission déjà enregistrée, avec son identifiant et sa livraison */
+    public CommissionEntity toEntity(Commission commission) {
+        CommissionEntity entity = new CommissionEntity();
+        entity.setId(commission.id().value());
+        entity.setBoardId(commission.boardId().value());
+        entity.setPart(commission.part());
+        entity.setType(commission.type());
+        entity.setMaterial(commission.item().materialName().value());
+        entity.setQuantity(commission.quantity().value());
+        entity.setDeliveredQuantity(commission.deliveredQuantity().value());
+        entity.setMinimalQuality(commission.item().quality());
+        entity.setReward(commission.reward().value());
+        return entity;
+    }
+
     public Commission toDomain(CommissionEntity entity) {
         return new Commission(new CommissionId(entity.getId()), new CommissionBoardId(entity.getBoardId()), entity.getPart(),
                 entity.getType(), new CommissionItem(new MaterialName(entity.getMaterial()), entity.getMinimalQuality()),

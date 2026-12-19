@@ -8,29 +8,21 @@ import onl.tesseract.srp.commission.domain.model.board.GuildId;
 import onl.tesseract.srp.commission.domain.model.board.SpawnCommissionBoard;
 import onl.tesseract.srp.commission.domain.model.board.UsageTaxRate;
 import onl.tesseract.srp.commission.domain.model.exception.CommissionBoardNotFoundException;
+import onl.tesseract.srp.common.domain.port.serverside.Repository;
 
 import java.util.Optional;
 
-/** Port de persistance des tableaux de commissions. */
-public interface CommissionBoardRepository {
+/**
+ * Port de persistance des tableaux de commissions. {@link #save} enregistre les niveaux et la taxe du tableau,
+ * et lève {@link CommissionBoardNotFoundException} si le tableau n'existe plus en base ; {@link #getById} la
+ * lève si le tableau n'existe pas.
+ */
+public interface CommissionBoardRepository extends Repository<CommissionBoard, CommissionBoardId> {
     /** Enregistre le tableau du spawn avec ce nombre de commissions par type, sans taxe ni commission terminée. */
     SpawnCommissionBoard createSpawnBoard(int slotsPerType);
 
     /** Enregistre le tableau d'une guilde avec les niveaux {@link CommissionBoardLevels#GUILD_BOARD_START} et cette taxe. */
     GuildCommissionBoard createGuildBoard(GuildId guildId, UsageTaxRate usageTaxRate);
-
-    /**
-     * Enregistre les niveaux et la taxe du tableau.
-     *
-     * @throws CommissionBoardNotFoundException si le tableau n'existe plus en base
-     */
-    void save(CommissionBoard commissionBoard);
-
-    /**
-     * @return le tableau
-     * @throws CommissionBoardNotFoundException s'il n'existe pas
-     */
-    CommissionBoard getById(CommissionBoardId boardId);
 
     /** @return le tableau du spawn, ou {@link Optional#empty()} s'il n'a pas encore été créé */
     Optional<SpawnCommissionBoard> findSpawnBoard();
