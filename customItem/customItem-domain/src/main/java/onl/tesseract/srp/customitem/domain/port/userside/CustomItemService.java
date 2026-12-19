@@ -1,5 +1,6 @@
 package onl.tesseract.srp.customitem.domain.port.userside;
 
+import onl.tesseract.srp.common.domain.model.Coordinate;
 import onl.tesseract.srp.common.domain.model.MoneyValue;
 import onl.tesseract.srp.common.domain.model.PlayerId;
 import onl.tesseract.srp.common.domain.model.enums.Quality;
@@ -11,6 +12,7 @@ import onl.tesseract.srp.customitem.domain.model.PartialCustomItem;
 import onl.tesseract.srp.customitem.domain.port.serverside.CustomItemRepository;
 import onl.tesseract.srp.customitem.domain.port.serverside.CustumMaterialRepository;
 import onl.tesseract.srp.customitem.domain.port.serverside.InventoryRepository;
+import onl.tesseract.srp.customitem.domain.port.serverside.ItemDropPort;
 import onl.tesseract.srp.customitem.domain.port.serverside.MoneyRepository;
 import org.bukkit.inventory.ItemStack;
 
@@ -26,14 +28,16 @@ public class CustomItemService {
     private final InventoryRepository inventoryRepository;
     private final CustomItemRepository customItemRepository;
     private final MoneyRepository moneyRepository;
+    private final ItemDropPort itemDropPort;
 
     private final Map<MaterialName, CustomMaterial> customItems = new HashMap<>();
 
-    public CustomItemService(CustumMaterialRepository custumMaterialRepository, InventoryRepository inventoryRepository, CustomItemRepository customItemRepository, MoneyRepository moneyRepository) {
+    public CustomItemService(CustumMaterialRepository custumMaterialRepository, InventoryRepository inventoryRepository, CustomItemRepository customItemRepository, MoneyRepository moneyRepository, ItemDropPort itemDropPort) {
         this.custumMaterialRepository = custumMaterialRepository;
         this.inventoryRepository = inventoryRepository;
         this.customItemRepository = customItemRepository;
         this.moneyRepository = moneyRepository;
+        this.itemDropPort = itemDropPort;
         loadAll();
     }
 
@@ -114,6 +118,17 @@ public class CustomItemService {
         } else {
             inventoryRepository.removeVanillaItem(player, materialName, amount);
         }
+    }
+
+    /**
+     * Fait tomber un item custom au sol, comme du butin vanilla : n'importe quel joueur peut le ramasser.
+     *
+     * @param materialName le matériau custom
+     * @param quality      la qualité de l'item
+     * @param coordinate   la position où il tombe
+     */
+    public void dropCustomItem(MaterialName materialName, Quality quality, Coordinate coordinate) {
+        itemDropPort.dropCustomItem(new CustomItem(getCustomMaterial(materialName), quality), coordinate);
     }
 
     public Map<MaterialName, CustomMaterial> getCustomMaterials() {

@@ -28,11 +28,14 @@ Les méthodes de service routent selon la présence du nom dans cette map :
 
 `isCustomMaterial` et `getCustomMaterial` interrogent le cache. `getCustomMaterials` retourne actuellement la map modifiable elle-même, pas une copie immuable.
 
+`dropCustomItem(name, quality, coordinate)` fait tomber un item custom au sol, à la position donnée.
+
 ## Ports
 
 - `CustumMaterialRepository.findAll()` fournit les définitions disponibles (le nom d’interface conserve cette orthographe historique).
 - `InventoryRepository` expose les quantités et opérations d’ajout/retrait distinctes pour objets `CustomItem` et matériaux vanilla.
 - `CustomItemRepository` construit les `ItemStack` personnalisés ou vanilla.
+- `ItemDropPort` fait tomber un `CustomItem` dans le monde.
 
 ## Limites
 

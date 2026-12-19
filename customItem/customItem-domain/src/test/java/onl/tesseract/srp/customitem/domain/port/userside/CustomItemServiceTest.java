@@ -1,13 +1,20 @@
 package onl.tesseract.srp.customitem.domain.port.userside;
 
+import onl.tesseract.srp.common.domain.model.ChunkCoord;
+import onl.tesseract.srp.common.domain.model.Coordinate;
+import onl.tesseract.srp.common.domain.model.ItemTag;
 import onl.tesseract.srp.common.domain.model.PlayerId;
 import onl.tesseract.srp.common.domain.model.enums.Quality;
 import onl.tesseract.srp.common.domain.model.item.ItemQuantity;
 import onl.tesseract.srp.common.domain.model.item.MaterialName;
+import onl.tesseract.srp.customitem.domain.model.CustomItem;
+import onl.tesseract.srp.customitem.domain.model.CustomMaterial;
 import onl.tesseract.srp.customitem.domain.model.PartialCustomItem;
+import onl.tesseract.srp.customitem.domain.model.Rarity;
 import onl.tesseract.srp.customitem.domain.port.serverside.CustomItemRepository;
 import onl.tesseract.srp.customitem.domain.port.serverside.CustumMaterialRepository;
 import onl.tesseract.srp.customitem.domain.port.serverside.InventoryRepository;
+import onl.tesseract.srp.customitem.domain.port.serverside.ItemDropPort;
 import onl.tesseract.srp.customitem.domain.port.serverside.MoneyRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -28,16 +35,21 @@ class CustomItemServiceTest {
     private static final MaterialName WOOD = new MaterialName("BOIS");
     private static final MaterialName STONE = new MaterialName("PIERRE");
 
+    private static final CustomMaterial SILVER_FEATHER = new CustomMaterial(new MaterialName("PLUME_ARGENTEE"),
+            new MaterialName("Plume argentée"), new ItemTag("tesseract:plume_argentee"), Rarity.COMMON);
+
     private InventoryRepository inventoryRepository;
+    private ItemDropPort itemDropPort;
     private CustomItemService customItemService;
 
     @BeforeEach
     void setUp() {
         CustumMaterialRepository custumMaterialRepository = mock(CustumMaterialRepository.class);
-        when(custumMaterialRepository.findAll()).thenReturn(Set.of());
+        when(custumMaterialRepository.findAll()).thenReturn(Set.of(SILVER_FEATHER));
         inventoryRepository = mock(InventoryRepository.class);
+        itemDropPort = mock(ItemDropPort.class);
         customItemService = new CustomItemService(custumMaterialRepository, inventoryRepository,
-                mock(CustomItemRepository.class), mock(MoneyRepository.class));
+                mock(CustomItemRepository.class), mock(MoneyRepository.class), itemDropPort);
     }
 
     private void givenOwnedItems(Map<PartialCustomItem, ItemQuantity> ownedItems) {
@@ -144,5 +156,17 @@ class CustomItemServiceTest {
         // then
         assertEquals(customItemService.getItemQuantitiesAtLeast(PLAYER, Set.of(normalWood)).get(normalWood), quantity);
         assertEquals(new ItemQuantity(3), quantity);
+    }
+
+    @Test
+    void dropCustomItem_dropsTheCustomItemWithItsQualityAtTheCoordinate() {
+        // given
+        Coordinate coordinate = new Coordinate(1.5, 64, 2.5, new ChunkCoord(0, 0, "anterra"));
+
+        // when
+        customItemService.dropCustomItem(SILVER_FEATHER.name(), Quality.GOOD, coordinate);
+
+        // then
+        verify(itemDropPort).dropCustomItem(new CustomItem(SILVER_FEATHER, Quality.GOOD), coordinate);
     }
 }
