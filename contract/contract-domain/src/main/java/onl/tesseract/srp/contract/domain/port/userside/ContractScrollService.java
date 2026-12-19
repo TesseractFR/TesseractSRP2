@@ -60,7 +60,7 @@ public class ContractScrollService {
      * @throws ContractNotFoundException si le contrat n'existe plus : son parchemin ne peut pas être recréé
      */
     public void giveScroll(PlayerId holder, ContractId contractId) {
-        Contract contract = contractRepository.findById(contractId).orElseThrow(() -> new ContractNotFoundException(contractId));
+        Contract contract = contractRepository.getById(contractId);
         contractScrollPort.giveScroll(holder, contract);
     }
 }

@@ -47,7 +47,7 @@ public class ContractPurchaseService {
         contractTicketService.withdrawTicket(buyer);
         Contract contract = createContractOrRefundTicket(buyer, draft);
         if (!contractScrollPort.giveScroll(buyer, contract)) {
-            contractRepository.delete(contract.id());
+            contractRepository.deleteById(contract.id());
             contractTicketService.refundTicket(buyer);
             throw new ScrollInventoryFullException(buyer);
         }

@@ -94,7 +94,7 @@ class ContractDeliveryServiceTest {
         assertMoney(100, payment);
         verify(contractScrollPort).removeScroll(PLAYER, CONTRACT_ID);
         verify(playerMaterialPort).removeAtLeast(PLAYER, WHEAT, Quality.POOR, 10);
-        verify(contractRepository).delete(CONTRACT_ID);
+        verify(contractRepository).deleteById(CONTRACT_ID);
         verify(paymentPort).pay(PLAYER, payment);
     }
 
@@ -157,7 +157,7 @@ class ContractDeliveryServiceTest {
 
         // when / then
         assertThrows(ContractExpiredException.class, () -> contractDeliveryService.deliver(PLAYER, CONTRACT_ID, FARMER));
-        verify(contractRepository).delete(CONTRACT_ID);
+        verify(contractRepository).deleteById(CONTRACT_ID);
         verify(contractScrollPort, never()).removeScroll(any(), any());
     }
 
@@ -216,7 +216,7 @@ class ContractDeliveryServiceTest {
         // when / then
         assertThrows(PaymentFailedException.class, () -> contractDeliveryService.deliver(PLAYER, CONTRACT_ID, FARMER));
         verify(playerMaterialPort).removeAtLeast(PLAYER, WHEAT, Quality.POOR, 10);
-        verify(contractRepository).delete(CONTRACT_ID);
+        verify(contractRepository).deleteById(CONTRACT_ID);
     }
 
     @Test
