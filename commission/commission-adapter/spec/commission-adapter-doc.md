@@ -8,18 +8,31 @@ Rôle du module : implémenter les ports `serverside` du domaine avec le serveur
 
 ```
 onl.tesseract.srp.commission.adapter
-└── serverside                                        implémentations des ports du domaine
-    ├── jpa
-    │   ├── JpaCommissionBoardRepository              → CommissionBoardRepository
-    │   ├── JpaCommissionRepository                   → CommissionRepository
-    │   ├── CommissionBoardMapper, CommissionMapper   conversion domaine ↔ entités
-    │   ├── entity/CommissionBoardEntity, CommissionEntity, CommissionDeliveredItemCountEntity
-    │   └── repository/CommissionBoardJpaRepository, CommissionJpaRepository,
-    │       CommissionDeliveredItemCountJpaRepository   (Spring Data)
-    ├── catalog/SkillCustomItemCommissionCatalogRepository   → CommissionCatalogRepository
-    └── yaml/YamlCommissionConfigRepository           → CommissionConfigRepository et CommissionCatalogConfig
-        yaml/CommissionConfig, CommissionRarityQuantity   configuration chargée et validée au démarrage
+├── serverside                                        implémentations des ports du domaine
+│   ├── jpa
+│   │   ├── JpaCommissionBoardRepository              → CommissionBoardRepository
+│   │   ├── JpaCommissionRepository                   → CommissionRepository
+│   │   ├── CommissionBoardMapper, CommissionMapper   conversion domaine ↔ entités
+│   │   ├── entity/CommissionBoardEntity, CommissionEntity, CommissionDeliveredItemCountEntity
+│   │   └── repository/CommissionBoardJpaRepository, CommissionJpaRepository,
+│   │       CommissionDeliveredItemCountJpaRepository   (Spring Data)
+│   ├── catalog/SkillCustomItemCommissionCatalogRepository   → CommissionCatalogRepository
+│   ├── yaml/YamlCommissionConfigRepository           → CommissionConfigRepository et CommissionCatalogConfig
+│   │   yaml/CommissionConfig, CommissionRarityQuantity   configuration chargée et validée au démarrage
+│   ├── guild/GuildServiceMembershipPort              → GuildMembershipPort
+│   │   guild/GuildServiceBankPort                    → GuildBankPort
+│   │   guild/GuildServiceIncomePort                  → GuildIncomePort
+│   ├── payment/PlayerServicePaymentPort              → PlayerPaymentPort
+│   └── material/CustomItemPlayerMaterialPort         → PlayerMaterialPort
+└── userside
+    ├── config/CommissionProvider                     déclaration Spring des services du domaine
+    └── controller
+        └── event/GuildDeletionListener             suppression du tableau avec la guilde
 ```
+
+## Assemblage : `CommissionProvider`
+
+`@Configuration` Spring. Le domaine n'a aucune annotation Spring ; ce fichier déclare comme beans les services du tableau et de la livraison, et Spring y injecte les implémentations des ports **par type d'interface**. `CommissionBoardRefillService` reçoit comme source d'aléa le bean `Random` partagé, déclaré dans `common-adapter`.
 
 ## Persistance (JPA)
 
@@ -115,8 +128,32 @@ Un item sans prix (`customItemService.hasMoneyValue`) est ignoré avec un warnin
 
 `getUnitValue` lit `customItemService.getMoneyValue(material, quality)`. `findAllItemTiersByType` relit `harvest-tiers` ou parcourt les recettes de toutes les compétences ; un item retiré de la configuration ou des recettes en est absent, même si une commission en cours le demande encore.
 
+### Ports de guilde
+
+Tous s'appuient sur `GuildService` de `territory-domain` :
+
+- `GuildServiceMembershipPort` : `isMember` compare la guilde du joueur à celle du tableau ; `canManageBoard` demande en plus le rang Adjoint ou chef ; `findMembersByGuild` lit les membres avec `getMemberIds`.
+- `GuildServiceBankPort` : le solde vient de `getGuildMoney` et le retrait de `payFromBank`. Un retrait refusé, ou plus grand qu'une banque (`int`), lève `NotEnoughBankMoneyException`.
+- `GuildServiceIncomePort` : verse la taxe par `depositToBank` et l'XP par `addXp`, qui publie aussi les montées de niveau de la guilde. Une taxe ou une XP nulle n'est pas versée.
+
+### `PlayerServicePaymentPort` (→ `PlayerPaymentPort`)
+
+`PlayerMoneyService.addMoney`, avec le `MoneyValue` converti en `int`. Un gain nul n'est pas versé, donc le montant reçu n'est jamais refusé. Le bean est nommé `commissionPlayerPaymentPort`, car le module contrat déclare une classe du même nom.
+
+### `CustomItemPlayerMaterialPort` (→ `PlayerMaterialPort`)
+
+S'appuie sur `CustomItemService`. Le retrait boucle sur les qualités :
+
+- item custom : qualités de la qualité minimale à `EXCEPTIONAL`, la plus basse d'abord ;
+- item vanilla : il n'a pas de qualité, donc une seule lecture en `POOR`, quelle que soit la qualité minimale.
+
+La version groupée de `countAtLeast` (un ensemble de `CommissionItem`) compte chaque item une seule fois et renvoie une quantité pour chacun, zéro compris. Les items custom passent par `CustomItemService.getItemQuantitiesAtLeast`, qui lit l'inventaire une seule fois ; un item vanilla, sans qualité, est compté à part par `getItemQuantity`. La version simple délègue à la version groupée avec un seul item.
+
+`removeAtLeast` ne recompte pas : le service vient de compter les items dans le même appel.
+
 ## Liens avec les autres modules
 
+- `territory-domain` : `GuildService` fournit la guilde d'un joueur, son rang, les membres d'une guilde et sa banque, et verse l'XP. La suppression d'une guilde publie `GuildDeletedEvent`, que `GuildDeletionListener` écoute pour supprimer son tableau.
 - `skill-domain` : `SkillService.findAllSkills()` fournit les recettes au catalogue.
 - `customItem` : `MoneyRepository.hasValue` et `CustomItemService.hasMoneyValue`.
 - `plugin` : dépendances vers les deux modules et modèle `Tesseract/commission/commissions.yml`.
@@ -124,4 +161,5 @@ Un item sans prix (`customItemService.hasMoneyValue`) est ignoré avec un warnin
 ## Points d'attention connus
 
 - **Non testé en jeu ni sur une vraie base** : le module n'a aucun test propre.
+- **Livraison non atomique** : la progression, le retrait des items et les paiements sont des étapes séparées. Une panne entre deux étapes laisse la progression avancée sans que tout soit appliqué ; c'est limité à une livraison.
 - **Warnings répétés** : un item sans prix écrit un warning à chaque lecture du catalogue, donc à chaque génération.

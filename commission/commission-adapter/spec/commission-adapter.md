@@ -10,6 +10,9 @@
 flowchart TD
     S[Services du domaine] --> JPA[Dépôts JPA]
     JPA --> DB[(t_commission_boards, t_commissions, t_commission_delivered_items)]
+    S --> G[Ports de guilde : GuildService]
+    S --> PAY[PlayerPaymentPort : PlayerMoneyService]
+    S --> MAT[PlayerMaterialPort : CustomItemService]
     S --> CAT[CommissionCatalogRepository : commissions.yml, SkillService, CustomItemService]
     S --> CFG[YAML commissions.yml]
 ```
@@ -18,13 +21,20 @@ flowchart TD
 
 ```text
 onl.tesseract.srp.commission.adapter
-└── serverside
-    ├── jpa/JpaCommissionBoardRepository, JpaCommissionRepository, mappers, entity, repository
-    ├── catalog/SkillCustomItemCommissionCatalogRepository
-    └── yaml/YamlCommissionConfigRepository, CommissionConfig
+├── serverside
+│   ├── jpa/JpaCommissionBoardRepository, JpaCommissionRepository, mappers, entity, repository
+│   ├── catalog/SkillCustomItemCommissionCatalogRepository
+│   ├── yaml/YamlCommissionConfigRepository, CommissionConfig
+│   ├── guild/GuildServiceMembershipPort, GuildServiceBankPort, GuildServiceIncomePort
+│   ├── payment/PlayerServicePaymentPort
+│   └── material/CustomItemPlayerMaterialPort
+└── userside
+    ├── config/CommissionProvider
+    └── controller
+        └── event/GuildDeletionListener
 ```
 
-Le module est déclaré dans le `pom.xml` racine et dans les dépendances du plugin.
+`CommissionProvider` déclare les services du domaine comme beans Spring. Le module est déclaré dans le `pom.xml` racine et dans les dépendances du plugin.
 
 ## Persistance
 
@@ -58,7 +68,7 @@ Le détail de qui a livré quoi n’est pas stocké ici : il relève du journal 
 - **Progression d’abord :** la progression et les compteurs du tableau sont enregistrés dans une seule transaction, avant le retrait des items et les crédits (joueur, banque, XP) : si la base échoue, rien n’est retiré ni versé. Les étapes suivantes ne sont pas dans cette transaction ; un échec après l’enregistrement est un risque accepté, limité à une livraison.
 - **Remplacement :** suppression des commissions terminées et insertion des nouvelles, dans une seule transaction.
 - **Création :** un tableau est créé en base à son premier accès, ce qui couvre aussi les guildes déjà existantes.
-- **Suppression d’une guilde :** `CommissionBoardService.deleteGuildBoard` supprime le tableau en base, avec ses commissions et ses compteurs, mais rien ne l’appelle encore : territory ne publie pas d’événement à la suppression d’une guilde.
+- **Suppression d’une guilde :** `CommissionBoardService.deleteGuildBoard` supprime le tableau en base, avec ses commissions et ses compteurs, à la réception de `GuildDeletedEvent` publié par territory. Le meuble posé dans le monde relève du moteur des structures.
 
 ## Configuration
 
@@ -88,12 +98,16 @@ upgrades:
 
 | Port du domaine | Implémentation |
 |---|---|
+| `GuildMembershipPort`, `GuildBankPort`, `GuildIncomePort` | `GuildService` : appartenance, rôle, membres, banque, taxe et XP des livraisons |
 | `CommissionCatalogRepository` | `harvest-tiers` et `SkillService.findAllSkills` pour le catalogue, `CustomItemService.getMoneyValue` pour la valeur ; un item sans prix est ignoré avec un warning |
+| `PlayerMaterialPort` | `CustomItemService`, boucle sur les qualités jusqu’à A7 (#70) |
+| `PlayerPaymentPort` | `PlayerMoneyService.addMoney`, puis `MoneyService` à l’arrivée de B2 (#72) |
 
 L’adapter utilise les services des autres domaines, jamais leurs repositories.
 
 ## Critères d’acceptation
 
-1. Après un redémarrage, tableaux, commissions et progressions sont identiques.
-2. Un changement de `commissions.yml` s’applique après un redémarrage, aux prochaines générations ; les commissions déjà générées ne changent pas.
-3. Item sans prix : la génération ne plante pas, et un warning est journalisé. Une valeur de configuration invalide empêche le démarrage.
+1. Une panne de base pendant l’enregistrement de la livraison ne retire aucun item et ne verse rien.
+2. Après un redémarrage, tableaux, commissions et progressions sont identiques.
+3. Un changement de `commissions.yml` s’applique après un redémarrage, aux prochaines générations ; les commissions déjà générées ne changent pas.
+4. Item sans prix : la génération ne plante pas, et un warning est journalisé. Une valeur de configuration invalide empêche le démarrage.
