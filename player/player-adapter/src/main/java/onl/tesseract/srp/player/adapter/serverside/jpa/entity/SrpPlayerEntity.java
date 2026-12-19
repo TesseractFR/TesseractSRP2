@@ -6,7 +6,6 @@ import lombok.Setter;
 import onl.tesseract.srp.player.domain.model.PlayerRank;
 import onl.tesseract.srp.player.domain.model.SrpPlayer;
 import onl.tesseract.srp.common.domain.model.PlayerId;
-import org.hibernate.annotations.CacheConcurrencyStrategy;
 
 import java.util.UUID;
 
@@ -14,8 +13,6 @@ import java.util.UUID;
 @Getter
 @Entity
 @Table(name = "t_srp_player")
-@Cacheable
-@org.hibernate.annotations.Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
 public class SrpPlayerEntity {
     @Id
     private UUID uuid;
