@@ -6,6 +6,7 @@ import onl.tesseract.srp.job.domain.model.Material;
 import onl.tesseract.srp.job.domain.model.progression.XPAmount;
 import onl.tesseract.srp.job.domain.model.exception.TalentNotAccessibleException;
 import onl.tesseract.srp.job.domain.model.progression.PlayerJobProgression;
+import onl.tesseract.srp.job.domain.model.progression.PlayerJobProgressionId;
 import onl.tesseract.srp.job.domain.model.talent.TalentPoints;
 import onl.tesseract.srp.job.domain.model.talent.Bonus;
 import onl.tesseract.srp.job.domain.model.talent.Talent;
@@ -19,13 +20,13 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -62,15 +63,15 @@ class JobPlayerProgressionServiceTest {
     @Test
     void buyTalentLevel_savesProgressionWithSpentPoints() {
         // given
-        when(jobPlayerProgressionRepository.getPlayerJobProgression(PLAYER, MINER))
-                .thenReturn(new PlayerJobProgression(MINER));
+        when(jobPlayerProgressionRepository.findById(new PlayerJobProgressionId(PLAYER, MINER)))
+                .thenReturn(Optional.of(new PlayerJobProgression(PLAYER, MINER)));
 
         // when
         service.buyTalentLevel(PLAYER, MINER, talent(Set.of()));
 
         // then
         ArgumentCaptor<PlayerJobProgression> saved = ArgumentCaptor.forClass(PlayerJobProgression.class);
-        verify(jobPlayerProgressionRepository).save(any(PlayerId.class), saved.capture());
+        verify(jobPlayerProgressionRepository).save(saved.capture());
         assertEquals(new TalentLevel(1), saved.getValue().getTalentLevel(UNLOCK));
         assertEquals(new TalentPoints(0), saved.getValue().getAvailableTalentPoints());
     }
@@ -78,28 +79,29 @@ class JobPlayerProgressionServiceTest {
     @Test
     void buyTalentLevel_savesNothingWhenRefused() {
         // given
-        when(jobPlayerProgressionRepository.getPlayerJobProgression(PLAYER, MINER))
-                .thenReturn(new PlayerJobProgression(MINER));
+        when(jobPlayerProgressionRepository.findById(new PlayerJobProgressionId(PLAYER, MINER)))
+                .thenReturn(Optional.of(new PlayerJobProgression(PLAYER, MINER)));
 
         // when / then
         assertThrows(TalentNotAccessibleException.class,
                 () -> service.buyTalentLevel(PLAYER, MINER, talent(Set.of(UNLOCK))));
-        verify(jobPlayerProgressionRepository, never()).save(any(), any());
+        verify(jobPlayerProgressionRepository, never()).save(any());
     }
 
     @Test
     void resetTalents_savesProgressionWithoutTalentsAndWithRefundedPoints() {
         // given
-        PlayerJobProgression progression = new PlayerJobProgression(MINER);
+        PlayerJobProgression progression = new PlayerJobProgression(PLAYER, MINER);
         progression.buyTalentLevel(talent(Set.of()));
-        when(jobPlayerProgressionRepository.getPlayerJobProgression(PLAYER, MINER)).thenReturn(progression);
+        when(jobPlayerProgressionRepository.findById(new PlayerJobProgressionId(PLAYER, MINER)))
+                .thenReturn(Optional.of(progression));
 
         // when
         service.resetTalents(PLAYER, MINER);
 
         // then
         ArgumentCaptor<PlayerJobProgression> saved = ArgumentCaptor.forClass(PlayerJobProgression.class);
-        verify(jobPlayerProgressionRepository).save(eq(PLAYER), saved.capture());
+        verify(jobPlayerProgressionRepository).save(saved.capture());
         assertEquals(TalentLevel.ZERO, saved.getValue().getTalentLevel(UNLOCK));
         assertEquals(new TalentPoints(1), saved.getValue().getAvailableTalentPoints());
     }

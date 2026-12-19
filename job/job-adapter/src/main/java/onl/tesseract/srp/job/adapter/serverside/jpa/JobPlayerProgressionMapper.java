@@ -29,6 +29,7 @@ public final class JobPlayerProgressionMapper {
      */
     public static PlayerJobProgression toDomain(JobPlayerProgressionEntity entity) {
         return new PlayerJobProgression(
+                new PlayerId(entity.getId().getPlayerUuid()),
                 new JobName(entity.getId().getJobName()),
                 new JobLevel(entity.getJobLevel()),
                 new XPAmount(entity.getExperience()),
@@ -48,13 +49,12 @@ public final class JobPlayerProgressionMapper {
     /**
      * Construit l'entité à enregistrer à partir de la progression du domaine.
      *
-     * @param player      le joueur
      * @param progression la progression
      * @return l'entité correspondante
      */
-    public static JobPlayerProgressionEntity toEntity(PlayerId player, PlayerJobProgression progression) {
+    public static JobPlayerProgressionEntity toEntity(PlayerJobProgression progression) {
         return new JobPlayerProgressionEntity(
-                new JobPlayerProgressionEntityKey(player.value(), progression.getJobName().value()),
+                new JobPlayerProgressionEntityKey(progression.getPlayerId().value(), progression.getJobName().value()),
                 progression.getLevel().value(),
                 progression.getExperience().value(),
                 progression.getAvailableTalentPoints().value(),
