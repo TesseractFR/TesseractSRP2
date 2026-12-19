@@ -11,6 +11,8 @@ import onl.tesseract.srp.skill.domain.model.recipe.RecipeComponent;
 import onl.tesseract.srp.skill.domain.model.skill.SkillName;
 import onl.tesseract.srp.skill.domain.model.station.StatType;
 import onl.tesseract.srp.skill.domain.model.station.Station;
+import onl.tesseract.srp.skill.domain.model.skill.PlayerSkillUpgrade;
+import onl.tesseract.srp.skill.domain.model.skill.PlayerSkillUpgradeId;
 import onl.tesseract.srp.skill.domain.port.serverside.*;
 import lombok.NonNull;
 
@@ -163,15 +165,24 @@ public class CraftingService {
     }
 
     public Quality getMaximumIngredientQuality(PlayerId player, SkillName skill) {
-        return playerSkillUpgradeRepository.getMaximumIngredientQuality(player, skill);
+        return getPlayerSkillUpgrade(player, skill).maximumIngredientQuality();
     }
 
     public Quality upgradeMaximumIngredientQuality(PlayerId player, SkillName skill) {
-        Quality current = getMaximumIngredientQuality(player, skill);
-        if (current == Quality.EXCEPTIONAL) return current;
-        Quality next = current.next();
-        playerSkillUpgradeRepository.saveMaximumIngredientQuality(player, skill, next);
-        return next;
+        PlayerSkillUpgrade current = getPlayerSkillUpgrade(player, skill);
+        PlayerSkillUpgrade upgraded = current.upgradeMaximumIngredientQuality();
+        if (upgraded != current) {
+            playerSkillUpgradeRepository.save(upgraded);
+        }
+        return upgraded.maximumIngredientQuality();
+    }
+
+    /**
+     * Améliorations enregistrées, sinon celles d'un joueur qui n'a encore rien amélioré.
+     */
+    private PlayerSkillUpgrade getPlayerSkillUpgrade(PlayerId player, SkillName skill) {
+        PlayerSkillUpgradeId id = new PlayerSkillUpgradeId(player, skill);
+        return playerSkillUpgradeRepository.findById(id).orElseGet(() -> PlayerSkillUpgrade.initial(id));
     }
 
     public int getMaxCraft(Recipe recipe, PlayerId player, Quality quality) {

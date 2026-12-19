@@ -2,6 +2,7 @@ package onl.tesseract.srp.skill.domain.port.userside;
 
 
 import onl.tesseract.srp.common.domain.model.ChunkCoord;
+import onl.tesseract.srp.skill.domain.model.exception.StationNotFoundException;
 import onl.tesseract.srp.skill.domain.model.station.StatType;
 import onl.tesseract.srp.skill.domain.model.skill.SkillName;
 import onl.tesseract.srp.skill.domain.model.station.Station;
@@ -11,15 +12,12 @@ import onl.tesseract.srp.skill.domain.port.serverside.StationRepository;
 import onl.tesseract.srp.skill.domain.port.serverside.TerritoryRepository;
 import lombok.NonNull;
 
-import java.util.HashMap;
-import java.util.Map;
 import java.util.UUID;
 
 public class StationService {
 
     final private TerritoryRepository territoryRepository;
     final private StationRepository stationRepository;
-    private final Map<StationKey, Station> stationCache = new HashMap<>();
 
     public StationService(TerritoryRepository territoryRepository, StationRepository stationRepository) {
         this.territoryRepository = territoryRepository;
@@ -27,13 +25,11 @@ public class StationService {
     }
 
 
+    /**
+     * @throws StationNotFoundException si aucune station n'est enregistrée pour cette clé
+     */
     public Station getStation(StationKey key) {
-        if (stationCache.containsKey(key)) {
-            return stationCache.get(key);
-        }
-        Station station = stationRepository.get(key);
-        stationCache.put(key, station);
-        return station;
+        return stationRepository.getById(key);
     }
 
     public Station getStationByChunkCoord(ChunkCoord coord, SkillName skillName) {
@@ -46,8 +42,6 @@ public class StationService {
     }
 
     public Station upgradeStat(@NonNull Station station, @NonNull StatType statType){
-        Station upgradedStation = station.upgradeStat(statType);
-        stationCache.put(station.key(), upgradedStation);
-        return upgradedStation;
+        return stationRepository.save(station.upgradeStat(statType));
     }
 }
