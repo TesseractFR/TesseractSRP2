@@ -9,13 +9,16 @@ Rôle du module : implémenter les ports `serverside` du domaine avec le serveur
 ```
 onl.tesseract.srp.commission.adapter
 └── serverside                                        implémentations des ports du domaine
-    └── jpa
-        ├── JpaCommissionBoardRepository              → CommissionBoardRepository
-        ├── JpaCommissionRepository                   → CommissionRepository
-        ├── CommissionBoardMapper, CommissionMapper   conversion domaine ↔ entités
-        ├── entity/CommissionBoardEntity, CommissionEntity, CommissionDeliveredItemCountEntity
-        └── repository/CommissionBoardJpaRepository, CommissionJpaRepository,
-            CommissionDeliveredItemCountJpaRepository   (Spring Data)
+    ├── jpa
+    │   ├── JpaCommissionBoardRepository              → CommissionBoardRepository
+    │   ├── JpaCommissionRepository                   → CommissionRepository
+    │   ├── CommissionBoardMapper, CommissionMapper   conversion domaine ↔ entités
+    │   ├── entity/CommissionBoardEntity, CommissionEntity, CommissionDeliveredItemCountEntity
+    │   └── repository/CommissionBoardJpaRepository, CommissionJpaRepository,
+    │       CommissionDeliveredItemCountJpaRepository   (Spring Data)
+    ├── catalog/SkillCustomItemCommissionCatalogRepository   → CommissionCatalogRepository
+    └── yaml/YamlCommissionConfigRepository           → CommissionConfigRepository et CommissionCatalogConfig
+        yaml/CommissionConfig, CommissionRarityQuantity   configuration chargée et validée au démarrage
 ```
 
 ## Persistance (JPA)
@@ -76,6 +79,49 @@ Toutes les méthodes sont `@Transactional` (lecture seule pour les lectures). `g
 
 Une panne de base annule toute la transaction. Les gains du livreur et de la guilde ne passent pas par ce dépôt : le service de livraison les verse ensuite par `PlayerPaymentPort` et `GuildIncomePort`. Il n'y a pas de contrôle de concurrence : tout s'exécute sur le thread principal, et la commission est relue juste avant dans le même appel.
 
+## Configuration : `YamlCommissionConfigRepository`
+
+Lit `plugins/Tesseract/commission/commissions.yml` (chemin relatif au dossier du serveur). Le modèle est dans les ressources du plugin, qui le copie sur le serveur au démarrage s'il manque ; au premier démarrage, la copie n'est pas encore faite et le modèle est lu directement dans le jar. La classe implémente le port `CommissionConfigRepository` du domaine et l'interface `CommissionCatalogConfig` de l'adapter, qui sert au catalogue.
+
+- **Chargement** : le fichier est lu une fois, à la création du bean, dans un record `CommissionConfig` ; une modification demande un redémarrage.
+- **Validation au démarrage** : une valeur invalide empêche le démarrage au lieu de faire échouer un clic plus tard. `CommissionConfig` vérifie les taux (part du spawn strictement positive, XP, bonus et poids de rareté positifs ou nuls), les slots du spawn et des paliers d'emplacements (entre 1 et `CommissionBoardLevels.MAX_SLOTS`, soit 6, ce que le menu affiche) et les tiers de récolte (au moins 1) ; `UsageTaxRate` la taxe par défaut ; `CommissionQualityWeights` et `QuantityRate` les poids et coefficients de qualité ; `CommissionRarityQuantity` vérifie la quantité (au moins 1) et la variance ; `CommissionBoardUpgradeStep` le tier requis, et `MoneyValue` un prix positif ou nul. Les clés `cost` d'un palier et `value` du bonus d'argent sont obligatoires : Bukkit lirait une clé absente comme zéro, ce qui rendrait un palier gratuit sans prévenir. Une qualité, une rareté ou un type inconnu, ou une condition de livraison sans `quality`, est aussi refusé. Seules les erreurs qu'une modification du fichier peut produire sont vérifiées.
+
+| Méthode | Clé | Absent du fichier |
+|---|---|---|
+| `getSpawnRewardRate()` | `spawn-reward-rate` | refusé au démarrage |
+| `getMoneyBonusRate(level)` | `upgrades.money-bonus.<level>.value` | 0 |
+| `getGuildXpPerLys()` | `guild-xp-per-lys` | 0 |
+| `getDefaultUsageTaxRate()` | `default-usage-tax-percent`, pourcentage entier | refusé au démarrage |
+| `getQualityWeights()` | `quality-weights.<QUALITÉ>` | qualité jamais tirée ; section vide refusée au démarrage |
+| `getQuantityRate(qualité)` | `quantity-rate-by-quality.<QUALITÉ>` | 1 (`QuantityRate.NEUTRAL`) |
+| `getSpawnSlotsPerType()` | `spawn-slots-per-type` | refusé au démarrage |
+| `findUpgradeStep(type, level)` | voir ci-dessous | vide |
+| `findAllHarvestTiers()` | `harvest-tiers` | table vide |
+| `getRarityQuantity(rareté)` | `quantity-by-rarity.<RARETÉ>.quantity` et `.variance` | 300 et 0 (`CommissionRarityQuantity.DEFAULT`) |
+| `getRarityWeight(rareté)` | `rarity-weights.<RARETÉ>` | 0 |
+
+`findUpgradeStep` lit `upgrades.<amélioration>.<niveau>`, où l'amélioration est `board-tier`, `max-harvest-tier`, `max-craft-tier`, `harvest-slots`, `craft-slots` ou `money-bonus`. Un palier a un `cost`, un `board-tier` minimal (1 s'il est absent) et, pour le tier du tableau, des `deliveries` indexées par type : `HARVEST: { quality: GOOD, count: 100 }`. Une section absente signifie que le niveau maximal est atteint.
+
+## Implémentations des ports
+
+### `SkillCustomItemCommissionCatalogRepository` (→ `CommissionCatalogRepository`)
+
+`findCatalogItemsByType(type)` :
+
+- `HARVEST` : les items listés dans `harvest-tiers`, avec leur tier. Un item absent de la liste n'est jamais demandé.
+- `CRAFT` : le résultat de toutes les recettes des compétences, lues avec `SkillService.findAllSkills()`. Si plusieurs recettes donnent le même item, le plus petit tier est retenu.
+
+Un item sans prix (`customItemService.hasMoneyValue`) est ignoré avec un warning. Les items mis en configuration sont toujours chargés par ItemsAdder : leur chargement n'est pas vérifié. Pour les autres, le poids et la quantité viennent de la rareté : `customMaterial.rarity()`, ou `COMMON` pour un item vanilla.
+
+`getUnitValue` lit `customItemService.getMoneyValue(material, quality)`. `findAllItemTiersByType` relit `harvest-tiers` ou parcourt les recettes de toutes les compétences ; un item retiré de la configuration ou des recettes en est absent, même si une commission en cours le demande encore.
+
+## Liens avec les autres modules
+
+- `skill-domain` : `SkillService.findAllSkills()` fournit les recettes au catalogue.
+- `customItem` : `MoneyRepository.hasValue` et `CustomItemService.hasMoneyValue`.
+- `plugin` : dépendances vers les deux modules et modèle `Tesseract/commission/commissions.yml`.
+
 ## Points d'attention connus
 
 - **Non testé en jeu ni sur une vraie base** : le module n'a aucun test propre.
+- **Warnings répétés** : un item sans prix écrit un warning à chaque lecture du catalogue, donc à chaque génération.

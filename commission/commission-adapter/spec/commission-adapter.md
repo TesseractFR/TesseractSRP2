@@ -10,6 +10,8 @@
 flowchart TD
     S[Services du domaine] --> JPA[Dépôts JPA]
     JPA --> DB[(t_commission_boards, t_commissions, t_commission_delivered_items)]
+    S --> CAT[CommissionCatalogRepository : commissions.yml, SkillService, CustomItemService]
+    S --> CFG[YAML commissions.yml]
 ```
 
 ## Organisation
@@ -17,7 +19,9 @@ flowchart TD
 ```text
 onl.tesseract.srp.commission.adapter
 └── serverside
-    └── jpa/JpaCommissionBoardRepository, JpaCommissionRepository, mappers, entity, repository
+    ├── jpa/JpaCommissionBoardRepository, JpaCommissionRepository, mappers, entity, repository
+    ├── catalog/SkillCustomItemCommissionCatalogRepository
+    └── yaml/YamlCommissionConfigRepository, CommissionConfig
 ```
 
 Le module est déclaré dans le `pom.xml` racine et dans les dépendances du plugin.
@@ -33,7 +37,7 @@ Il n’y a aucune relation JPA vers un autre module : les joueurs et les guildes
 | `id` | Clé |
 | `guild_id` | UUID, vide pour le spawn, unique |
 | `board_tier`, `max_harvest_tier`, `max_craft_tier`, `harvest_slots`, `craft_slots`, `money_bonus_level` | Niveaux d’amélioration |
-| `usage_tax_percent` | Pourcentage entier choisi par la guilde ; à la création, `default-usage-tax-rate` de la configuration |
+| `usage_tax_percent` | Pourcentage entier choisi par la guilde ; à la création, `default-usage-tax-percent` de la configuration |
 | `completed_commission_count` | Commissions terminées sur ce tableau, incrémenté dans la transaction de la livraison |
 
 **`t_commissions`** :
@@ -56,6 +60,40 @@ Le détail de qui a livré quoi n’est pas stocké ici : il relève du journal 
 - **Création :** un tableau est créé en base à son premier accès, ce qui couvre aussi les guildes déjà existantes.
 - **Suppression d’une guilde :** `CommissionBoardService.deleteGuildBoard` supprime le tableau en base, avec ses commissions et ses compteurs, mais rien ne l’appelle encore : territory ne publie pas d’événement à la suppression d’une guilde.
 
+## Configuration
+
+`YamlCommissionConfigRepository` lit `plugins/Tesseract/commission/commissions.yml`, chargé une fois au démarrage. Les valeurs ci-dessous illustrent la structure :
+
+```yaml
+quantity-by-rarity: { COMMON: { quantity: 300, variance: 50 }, RARE: { quantity: 60, variance: 50 } }
+rarity-weights: { COMMON: 100, RARE: 20 }
+quality-weights: { POOR: 30, NORMAL: 35, GOOD: 20, VERY_GOOD: 10, EXCEPTIONAL: 5 }
+quantity-rate-by-quality: { POOR: 1.0, NORMAL: 0.8, GOOD: 0.6, VERY_GOOD: 0.4, EXCEPTIONAL: 0.25 }
+spawn-reward-rate: 0.5
+guild-xp-per-lys: 0.1
+default-usage-tax-percent: 25
+spawn-slots-per-type: 6
+harvest-tiers:
+  TITANE: 1
+upgrades:
+  board-tier:       { 2: { cost: 10000, deliveries: { HARVEST: { quality: GOOD, count: 200 }, CRAFT: { quality: GOOD, count: 100 } } } }
+  max-harvest-tier: { 2: { cost: 5000, board-tier: 2 } }
+  max-craft-tier:   { 2: { cost: 5000, board-tier: 2 } }
+  harvest-slots:    { 2: { cost: 5000, board-tier: 1 }, 3: { cost: 20000, board-tier: 2 } }
+  craft-slots:      { 2: { cost: 5000, board-tier: 1 }, 3: { cost: 20000, board-tier: 2 } }
+  money-bonus:      { 1: { value: 0.02, cost: 5000, board-tier: 1 } }
+```
+
+## Ports et modules voisins
+
+| Port du domaine | Implémentation |
+|---|---|
+| `CommissionCatalogRepository` | `harvest-tiers` et `SkillService.findAllSkills` pour le catalogue, `CustomItemService.getMoneyValue` pour la valeur ; un item sans prix est ignoré avec un warning |
+
+L’adapter utilise les services des autres domaines, jamais leurs repositories.
+
 ## Critères d’acceptation
 
 1. Après un redémarrage, tableaux, commissions et progressions sont identiques.
+2. Un changement de `commissions.yml` s’applique après un redémarrage, aux prochaines générations ; les commissions déjà générées ne changent pas.
+3. Item sans prix : la génération ne plante pas, et un warning est journalisé. Une valeur de configuration invalide empêche le démarrage.
