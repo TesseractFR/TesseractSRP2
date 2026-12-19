@@ -3,6 +3,7 @@ package onl.tesseract.srp.commission.adapter.userside.controller.menu;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import onl.tesseract.lib.itembuilder.ItemBuilder;
+import onl.tesseract.lib.itembuilder.ItemLoreBuilder;
 import onl.tesseract.lib.menu.MenuSize;
 import onl.tesseract.srp.commission.adapter.userside.controller.message.CommissionLabels;
 import onl.tesseract.srp.commission.adapter.userside.controller.message.CommissionMessageFormatter;
@@ -15,6 +16,8 @@ import onl.tesseract.srp.commission.domain.model.commission.CommissionType;
 import onl.tesseract.srp.commission.domain.model.commission.CommissionDelivery;
 import onl.tesseract.srp.commission.domain.model.commission.CommissionId;
 import onl.tesseract.srp.commission.domain.port.userside.CommissionBoardAccessService;
+import onl.tesseract.srp.commission.domain.port.userside.CommissionBoardTaxService;
+import onl.tesseract.srp.commission.domain.port.userside.CommissionBoardUpgradeService;
 import onl.tesseract.srp.commission.domain.port.userside.CommissionBoardService;
 import onl.tesseract.srp.commission.domain.port.userside.CommissionDeliveryService;
 import onl.tesseract.srp.common.adapter.userside.menu.CustomMenuButton;
@@ -31,7 +34,7 @@ import java.util.Optional;
 
 import static net.kyori.adventure.text.Component.text;
 
-/** Menu d'un tableau : ses commissions par partie et par type. */
+/** Menu d'un tableau : ses commissions par partie et par type, et l'accès à la gestion pour les adjoints et le chef. */
 public class CommissionBoardMenu extends ItemAdderMenu {
     private static final String BACKGROUND_ID = "tesseract:commission_board_menu";
     private static final int TEXTURE_OFFSET = -8;
@@ -46,22 +49,29 @@ public class CommissionBoardMenu extends ItemAdderMenu {
     private static final int[] PUBLIC_CRAFT_SLOTS = {28, 29, 30, 37, 38, 39};
     private static final int[] GUILD_CRAFT_SLOTS = {34, 33, 32, 43, 42, 41};
     private static final int INFORMATION_SLOT = 45;
+    private static final int MANAGEMENT_SLOT = 53;
 
     private final CommissionBoard commissionBoard;
     private final CommissionBoardService commissionBoardService;
     private final CommissionBoardAccessService commissionBoardAccessService;
+    private final CommissionBoardUpgradeService commissionBoardUpgradeService;
+    private final CommissionBoardTaxService commissionBoardTaxService;
     private final CommissionDeliveryService commissionDeliveryService;
     private final CustomItemService customItemService;
     private final CommissionMessageFormatter commissionMessageFormatter;
 
     public CommissionBoardMenu(CommissionBoard commissionBoard, CommissionBoardService commissionBoardService,
                                CommissionBoardAccessService commissionBoardAccessService,
+                               CommissionBoardUpgradeService commissionBoardUpgradeService,
+                               CommissionBoardTaxService commissionBoardTaxService,
                                CommissionDeliveryService commissionDeliveryService, CustomItemService customItemService,
                                CommissionMessageFormatter commissionMessageFormatter) {
         super(MenuSize.Six, BACKGROUND_ID, "", null, TEXTURE_OFFSET);
         this.commissionBoard = commissionBoard;
         this.commissionBoardService = commissionBoardService;
         this.commissionBoardAccessService = commissionBoardAccessService;
+        this.commissionBoardUpgradeService = commissionBoardUpgradeService;
+        this.commissionBoardTaxService = commissionBoardTaxService;
         this.commissionDeliveryService = commissionDeliveryService;
         this.customItemService = customItemService;
         this.commissionMessageFormatter = commissionMessageFormatter;
@@ -81,6 +91,9 @@ public class CommissionBoardMenu extends ItemAdderMenu {
         placeBoardPart(viewer, CommissionBoardPart.PUBLIC, boardContent);
         placeGuildPart(viewer, boardContent);
         addInformationButton();
+        if (commissionBoard instanceof GuildCommissionBoard guildBoard && commissionBoardAccessService.canManageBoard(player, guildBoard)) {
+            addManagementButton(viewer, guildBoard);
+        }
     }
 
     /** Rouvre le menu avec le tableau relu, pour afficher la progression et les commissions arrivées entre-temps. */
@@ -89,8 +102,17 @@ public class CommissionBoardMenu extends ItemAdderMenu {
             case SpawnCommissionBoard spawnBoard -> commissionBoardService.openSpawnBoard();
             case GuildCommissionBoard guildBoard -> commissionBoardService.openGuildBoard(guildBoard.getGuildId());
         };
-        new CommissionBoardMenu(upToDateBoard, commissionBoardService, commissionBoardAccessService, commissionDeliveryService,
-                customItemService, commissionMessageFormatter).open(viewer);
+        new CommissionBoardMenu(upToDateBoard, commissionBoardService, commissionBoardAccessService, commissionBoardUpgradeService,
+                commissionBoardTaxService, commissionDeliveryService, customItemService, commissionMessageFormatter).open(viewer);
+    }
+
+    private void addManagementButton(Player viewer, GuildCommissionBoard guildBoard) {
+        addButton(MANAGEMENT_SLOT, new ItemBuilder(Material.COMPARATOR).name("Gérer le tableau", NamedTextColor.GOLD)
+                        .lore(new ItemLoreBuilder().append(text("Améliorations et taxe", NamedTextColor.GRAY)).newline(2)
+                                .action().append(text("Clique pour ouvrir", NamedTextColor.YELLOW)).newline().get()).build(),
+                () -> new CommissionManagementMenu(guildBoard, this,
+                        commissionBoardService, commissionBoardUpgradeService, commissionBoardTaxService, commissionMessageFormatter)
+                        .open(viewer));
     }
 
     private void placeGuildPart(Player viewer, BoardContent boardContent) {
@@ -146,7 +168,8 @@ public class CommissionBoardMenu extends ItemAdderMenu {
     }
 
     private void addLockedSlot(int menuSlot) {
-        addButton(menuSlot, new ItemBuilder(Material.GRAY_STAINED_GLASS_PANE).name("À débloquer", NamedTextColor.GRAY).build());
+        addButton(menuSlot, new ItemBuilder(Material.GRAY_STAINED_GLASS_PANE).name("À débloquer", NamedTextColor.GRAY)
+                .lore().append(text("S'obtient en améliorant le tableau", NamedTextColor.DARK_GRAY)).buildLore().build());
     }
 
     /** L'icône du menu de livraison n'est construite qu'au clic, avec la livraison recalculée pour cette seule commission. */

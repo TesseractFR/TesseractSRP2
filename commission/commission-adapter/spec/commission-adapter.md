@@ -36,7 +36,7 @@ onl.tesseract.srp.commission.adapter
     ├── config/CommissionProvider
     └── controller
         ├── event/CommissionBoardClickListener, GuildDeletionListener
-        ├── menu/CommissionBoardMenu, CommissionDeliveryMenu, CommissionDisplay
+        ├── menu/CommissionBoardMenu, CommissionDeliveryMenu, CommissionManagementMenu, CommissionDisplay
         └── message/CommissionMessageFormatter, CommissionLabels, CommissionChatFormats
 ```
 
@@ -133,7 +133,7 @@ Il n’y a aucune commande joueur.
 | 2 | Barre de séparation entre les types | Séparation | Barre de séparation entre les types |
 | 3 | Artisanat : icône en 0, slots en 1, 2, 3 | Séparation | Artisanat : slots en 7, 6, 5, icône en 8 |
 | 4 | Artisanat : slots en 1, 2, 3 | Séparation | Artisanat : slots en 7, 6, 5 |
-| 5 | Informations en 0 | Séparation | Vide |
+| 5 | Informations en 0 | Séparation | Gestion en 8, pour les Adjoints et le chef |
 
 Les étiquettes « Public » et « Guilde » font partie de la texture. Un tableau peut monter à 6 slots par type, de chaque côté.
 
@@ -147,6 +147,14 @@ Les étiquettes « Public » et « Guilde » font partie de la texture. Un table
 ### Livraison
 
 Le clic sur une commission ouvre `CommissionDeliveryMenu`, qui récapitule la progression, ce qui sera réellement livré et le montant net correspondant, puis demande confirmation. Le joueur livre tout ce qu’il peut d’un coup. Le message dans le chat, préfixé par `CommissionChatFormats`, indique la quantité livrée et le montant touché, ou la cause du refus : déjà terminée, aucun item, qualité insuffisante, accès refusé. Après la livraison, le menu du tableau se rafraîchit.
+
+### Gestion du tableau
+
+`CommissionManagementMenu` n’est proposé qu’aux Adjoints et au chef et n’existe pas au spawn. Il affiche :
+
+- le tier du tableau, avec les livraisons faites et celles demandées pour le palier suivant ;
+- pour chaque autre amélioration, le niveau actuel, le suivant, le coût payé par la banque et le tier de tableau requis ;
+- le taux de taxe d’usage, modifiable entre 0 et 50 %.
 
 ## Remplacement des commissions
 
@@ -162,3 +170,4 @@ Il n’y a aucune tâche périodique : une commission est remplacée quand elle 
 6. Sur une base vide, le tableau du spawn et celui d’une guilde sont créés à leur premier accès.
 7. Un changement de `commissions.yml` s’applique après un redémarrage, aux prochaines générations ; les commissions déjà générées ne changent pas.
 8. Item sans prix : la génération ne plante pas, et un warning est journalisé. Une valeur de configuration invalide empêche le démarrage.
+9. Le menu de gestion n’apparaît qu’aux rôles autorisés, et un taux changé s’affiche aussitôt aux externes.
