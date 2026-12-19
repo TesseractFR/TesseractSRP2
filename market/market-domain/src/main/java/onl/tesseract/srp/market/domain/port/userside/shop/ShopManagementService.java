@@ -42,7 +42,7 @@ public class ShopManagementService {
      */
     public void deleteShop(PlayerId player, ShopId shopId) {
         requireCanManage(player, shopDirectoryService.getById(shopId));
-        shopRepository.delete(shopId);
+        shopRepository.deleteById(shopId);
     }
 
     private void requireCanManage(PlayerId player, Shop shop) {
