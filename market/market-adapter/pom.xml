@@ -59,6 +59,16 @@
             <scope>provided</scope>
         </dependency>
         <dependency>
+            <groupId>onl.tesseract.srp</groupId>
+            <artifactId>contract-domain</artifactId>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>onl.tesseract.srp</groupId>
+            <artifactId>contract-adapter</artifactId>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
             <scope>provided</scope>

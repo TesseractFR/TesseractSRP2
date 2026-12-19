@@ -1,6 +1,7 @@
 package onl.tesseract.srp.market.domain.port.serverside.auction;
 
 import onl.tesseract.srp.common.domain.model.PlayerId;
+import onl.tesseract.srp.common.domain.model.item.MaterialName;
 import onl.tesseract.srp.market.domain.model.auction.AuctionItem;
 import onl.tesseract.srp.market.domain.model.auction.ContractScroll;
 import onl.tesseract.srp.market.domain.model.auction.CustomItemLot;
@@ -27,4 +28,7 @@ public interface AuctionInventoryPort {
 
     /** Donne l'objet au joueur. L'appelant vérifie au préalable qu'il a la place. */
     void give(PlayerId player, AuctionItem item);
+
+    /** @return le nombre d'items de ce matériau qui tiennent dans un emplacement d'inventaire, au moins 1 */
+    int getMaxStackSize(MaterialName material);
 }

@@ -4,6 +4,12 @@ import onl.tesseract.srp.market.domain.port.serverside.CustomItemPort;
 import onl.tesseract.srp.market.domain.port.serverside.PlayerInventoryPort;
 import onl.tesseract.srp.market.domain.port.serverside.PlayerMoneyPort;
 import onl.tesseract.srp.market.domain.port.serverside.PlayerRankPort;
+import onl.tesseract.srp.market.domain.port.serverside.auction.AuctionConfigRepository;
+import onl.tesseract.srp.market.domain.port.serverside.auction.AuctionInventoryPort;
+import onl.tesseract.srp.market.domain.port.serverside.auction.AuctionListingRepository;
+import onl.tesseract.srp.market.domain.port.serverside.auction.ContractScrollPort;
+import onl.tesseract.srp.market.domain.port.serverside.auction.ListingLimitConfigPort;
+import onl.tesseract.srp.market.domain.port.serverside.auction.RetrievalBoxRepository;
 import onl.tesseract.srp.market.domain.port.serverside.shop.GuildBankPort;
 import onl.tesseract.srp.market.domain.port.serverside.shop.GuildRankPort;
 import onl.tesseract.srp.market.domain.port.serverside.shop.GuildShopPermissionPort;
@@ -11,6 +17,11 @@ import onl.tesseract.srp.market.domain.port.serverside.shop.ShopLimitConfigPort;
 import onl.tesseract.srp.market.domain.port.serverside.shop.ShopRepository;
 import onl.tesseract.srp.market.domain.port.serverside.shop.ShopStockPort;
 import onl.tesseract.srp.market.domain.port.serverside.shop.TerritoryPort;
+import onl.tesseract.srp.market.domain.port.userside.auction.AuctionBrowsingService;
+import onl.tesseract.srp.market.domain.port.userside.auction.AuctionListingService;
+import onl.tesseract.srp.market.domain.port.userside.auction.AuctionPurchaseService;
+import onl.tesseract.srp.market.domain.port.userside.auction.AuctionTaxService;
+import onl.tesseract.srp.market.domain.port.userside.auction.ContractScrollValidityService;
 import onl.tesseract.srp.market.domain.port.userside.shop.ShopAccessService;
 import onl.tesseract.srp.market.domain.port.userside.shop.ShopCreationService;
 import onl.tesseract.srp.market.domain.port.userside.shop.ShopDirectoryService;
@@ -19,9 +30,19 @@ import onl.tesseract.srp.market.domain.port.userside.shop.ShopTradeService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-/** Déclare les services des shops, qui n'ont aucune annotation Spring. */
+import java.time.Clock;
+
+/** Déclare les services du domaine du marché, qui n'ont aucune annotation Spring. */
 @Configuration
 public class MarketProvider {
+
+    private static final Clock CLOCK = Clock.systemUTC();
+
+    /** Horloge des menus du marché : la même que celle des services, pour afficher le temps restant qu'ils appliquent. */
+    @Bean
+    public Clock marketClock() {
+        return CLOCK;
+    }
 
     @Bean
     public ShopAccessService shopAccessService(GuildShopPermissionPort guildShopPermissionPort) {
@@ -55,5 +76,40 @@ public class MarketProvider {
                                              ShopDirectoryService shopDirectoryService, ShopAccessService shopAccessService) {
         return new ShopTradeService(shopStockPort, playerInventoryPort, playerMoneyPort, guildBankPort, shopDirectoryService,
                 shopAccessService);
+    }
+
+    @Bean
+    public AuctionListingService auctionListingService(AuctionListingRepository auctionListingRepository,
+                                                       AuctionInventoryPort auctionInventoryPort, PlayerMoneyPort playerMoneyPort,
+                                                       CustomItemPort customItemPort, ContractScrollPort contractScrollPort,
+                                                       PlayerRankPort playerRankPort, ListingLimitConfigPort listingLimitConfigPort,
+                                                       AuctionConfigRepository auctionConfigRepository) {
+        return new AuctionListingService(auctionListingRepository, auctionInventoryPort, playerMoneyPort, customItemPort,
+                contractScrollPort, playerRankPort, listingLimitConfigPort, auctionConfigRepository, CLOCK);
+    }
+
+    @Bean
+    public ContractScrollValidityService contractScrollValidityService(ContractScrollPort contractScrollPort) {
+        return new ContractScrollValidityService(contractScrollPort);
+    }
+
+    @Bean
+    public AuctionPurchaseService auctionPurchaseService(AuctionListingRepository auctionListingRepository,
+                                                         RetrievalBoxRepository retrievalBoxRepository,
+                                                         AuctionInventoryPort auctionInventoryPort, PlayerMoneyPort playerMoneyPort,
+                                                         ContractScrollValidityService contractScrollValidityService,
+                                                         AuctionConfigRepository auctionConfigRepository) {
+        return new AuctionPurchaseService(auctionListingRepository, retrievalBoxRepository, auctionInventoryPort, playerMoneyPort,
+                contractScrollValidityService, auctionConfigRepository, CLOCK);
+    }
+
+    @Bean
+    public AuctionBrowsingService auctionBrowsingService(AuctionListingRepository auctionListingRepository) {
+        return new AuctionBrowsingService(auctionListingRepository, CLOCK);
+    }
+
+    @Bean
+    public AuctionTaxService auctionTaxService(AuctionConfigRepository auctionConfigRepository) {
+        return new AuctionTaxService(auctionConfigRepository);
     }
 }
