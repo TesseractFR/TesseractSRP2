@@ -2,6 +2,7 @@ package onl.tesseract.srp.job.domain.model.progression;
 
 import lombok.Getter;
 import lombok.NonNull;
+import onl.tesseract.srp.common.domain.model.PlayerId;
 import onl.tesseract.srp.job.domain.model.JobName;
 import onl.tesseract.srp.job.domain.model.exception.NotEnoughTalentPointsException;
 import onl.tesseract.srp.job.domain.model.exception.TalentMaxLevelReachedException;
@@ -24,6 +25,8 @@ import java.util.Map;
 public final class PlayerJobProgression {
 
     @Getter
+    private final PlayerId playerId;
+    @Getter
     private final JobName jobName;
     @Getter
     private JobLevel level;
@@ -36,31 +39,42 @@ public final class PlayerJobProgression {
     /**
      * Crée la progression d'un joueur qui n'a jamais pratiqué le métier.
      *
-     * @param jobName le métier
+     * @param playerId le joueur
+     * @param jobName  le métier
      */
-    public PlayerJobProgression(@NonNull JobName jobName) {
-        this(jobName, JobLevel.START, XPAmount.ZERO, TalentPoints.STARTING, Map.of());
+    public PlayerJobProgression(@NonNull PlayerId playerId, @NonNull JobName jobName) {
+        this(playerId, jobName, JobLevel.START, XPAmount.ZERO, TalentPoints.STARTING, Map.of());
     }
 
     /**
      * Reconstitue une progression enregistrée.
      *
+     * @param playerId              le joueur
      * @param jobName               le métier
      * @param level                 le niveau de métier
      * @param experience            l'XP accumulée vers le niveau suivant
      * @param availableTalentPoints les points de talent encore disponibles
      * @param talentLevels          le niveau de chaque talent acheté
      */
-    public PlayerJobProgression(@NonNull JobName jobName,
+    public PlayerJobProgression(@NonNull PlayerId playerId,
+                                @NonNull JobName jobName,
                                 @NonNull JobLevel level,
                                 @NonNull XPAmount experience,
                                 @NonNull TalentPoints availableTalentPoints,
                                 @NonNull Map<TalentName, TalentLevel> talentLevels) {
+        this.playerId = playerId;
         this.jobName = jobName;
         this.level = level;
         this.experience = experience;
         this.availableTalentPoints = availableTalentPoints;
         this.talentLevels = new HashMap<>(talentLevels);
+    }
+
+    /**
+     * @return l'identifiant de la progression : le joueur et le métier
+     */
+    public PlayerJobProgressionId getId() {
+        return new PlayerJobProgressionId(playerId, jobName);
     }
 
     /**

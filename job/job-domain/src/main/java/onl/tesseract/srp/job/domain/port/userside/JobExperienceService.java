@@ -6,6 +6,7 @@ import onl.tesseract.srp.job.domain.model.JobName;
 import onl.tesseract.srp.job.domain.model.event.JobLevelUpEvent;
 import onl.tesseract.srp.job.domain.model.progression.JobExperienceProgress;
 import onl.tesseract.srp.job.domain.model.progression.PlayerJobProgression;
+import onl.tesseract.srp.job.domain.model.progression.PlayerJobProgressionId;
 import onl.tesseract.srp.job.domain.model.progression.XPAmount;
 import onl.tesseract.srp.job.domain.port.serverside.ExperienceCurveRepository;
 import onl.tesseract.srp.job.domain.port.serverside.JobPlayerProgressionRepository;
@@ -39,9 +40,9 @@ public class JobExperienceService {
      */
     public int gainExperience(PlayerId playerId, JobName jobName, XPAmount amount) {
         if(amount.isZero())return 0;
-        PlayerJobProgression progression = jobPlayerProgressionRepository.getPlayerJobProgression(playerId, jobName);
+        PlayerJobProgression progression = getJobProgression(playerId, jobName);
         int levelsGained = progression.gainExperience(amount, experienceCurveRepository.getExperienceCurve());
-        jobPlayerProgressionRepository.save(playerId, progression);
+        jobPlayerProgressionRepository.save(progression);
         if (levelsGained > 0) {
             eventPublisher.publish(new JobLevelUpEvent(playerId, jobName, progression.getLevel(),
                     progression.getAvailableTalentPoints()));
@@ -57,7 +58,15 @@ public class JobExperienceService {
      * @return la progression à afficher
      */
     public JobExperienceProgress getExperienceProgress(PlayerId playerId, JobName jobName) {
-        return JobExperienceProgress.of(jobPlayerProgressionRepository.getPlayerJobProgression(playerId, jobName),
+        return JobExperienceProgress.of(getJobProgression(playerId, jobName),
                 experienceCurveRepository.getExperienceCurve());
+    }
+
+    /**
+     * Progression enregistrée, sinon celle d'un débutant.
+     */
+    private PlayerJobProgression getJobProgression(PlayerId playerId, JobName jobName) {
+        return jobPlayerProgressionRepository.findById(new PlayerJobProgressionId(playerId, jobName))
+                .orElseGet(() -> new PlayerJobProgression(playerId, jobName));
     }
 }

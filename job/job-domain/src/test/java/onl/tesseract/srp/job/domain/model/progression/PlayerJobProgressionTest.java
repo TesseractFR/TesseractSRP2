@@ -1,5 +1,6 @@
 package onl.tesseract.srp.job.domain.model.progression;
 
+import onl.tesseract.srp.common.domain.model.PlayerId;
 import onl.tesseract.srp.job.domain.model.JobName;
 import onl.tesseract.srp.job.domain.model.Material;
 import onl.tesseract.srp.job.domain.model.progression.XPAmount;
@@ -18,6 +19,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -26,6 +28,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class PlayerJobProgressionTest {
 
+    private static final PlayerId PLAYER = new PlayerId(UUID.randomUUID());
     private static final JobName MINER = new JobName("mineur");
     private static final TalentName UNLOCK = new TalentName("MINEUR_TITANE_UNLOCK");
     private static final TalentName QUALITY = new TalentName("MINEUR_TITANE_QUALITY_1");
@@ -64,14 +67,14 @@ class PlayerJobProgressionTest {
     private static final Talent UNLOCK_TALENT = talent(UNLOCK, Set.of(), prices(1));
 
     private static PlayerJobProgression progression(int level, int availablePoints, Map<TalentName, TalentLevel> talents) {
-        return new PlayerJobProgression(MINER, new JobLevel(level), XPAmount.ZERO,
+        return new PlayerJobProgression(PLAYER, MINER, new JobLevel(level), XPAmount.ZERO,
                 new TalentPoints(availablePoints), talents);
     }
 
     @Test
     void constructor_startsAtLevelOneWithOneTalentPoint() {
         // when
-        PlayerJobProgression progression = new PlayerJobProgression(MINER);
+        PlayerJobProgression progression = new PlayerJobProgression(PLAYER, MINER);
 
         // then
         assertEquals(JobLevel.START, progression.getLevel());
@@ -89,7 +92,7 @@ class PlayerJobProgressionTest {
     @Test
     void gainExperience_keepsExperienceBelowNextLevelCost() {
         // given
-        PlayerJobProgression progression = new PlayerJobProgression(MINER);
+        PlayerJobProgression progression = new PlayerJobProgression(PLAYER, MINER);
 
         // when
         int levelsGained = progression.gainExperience(new XPAmount(99), CURVE);
@@ -103,7 +106,7 @@ class PlayerJobProgressionTest {
     @Test
     void gainExperience_levelsUpAndKeepsSurplus() {
         // given
-        PlayerJobProgression progression = new PlayerJobProgression(MINER);
+        PlayerJobProgression progression = new PlayerJobProgression(PLAYER, MINER);
 
         // when
         int levelsGained = progression.gainExperience(new XPAmount(130), CURVE);
@@ -118,7 +121,7 @@ class PlayerJobProgressionTest {
     @Test
     void gainExperience_passesSeveralLevelsAtOnce() {
         // given
-        PlayerJobProgression progression = new PlayerJobProgression(MINER);
+        PlayerJobProgression progression = new PlayerJobProgression(PLAYER, MINER);
 
         // when
         int levelsGained = progression.gainExperience(new XPAmount(350), CURVE);
@@ -133,7 +136,7 @@ class PlayerJobProgressionTest {
     @Test
     void gainExperience_dropsExperienceAtMaxLevel() {
         // given
-        PlayerJobProgression progression = new PlayerJobProgression(MINER);
+        PlayerJobProgression progression = new PlayerJobProgression(PLAYER, MINER);
 
         // when
         int levelsGained = progression.gainExperience(new XPAmount(1000), CURVE);
@@ -150,7 +153,7 @@ class PlayerJobProgressionTest {
     @Test
     void buyTalentLevel_spendsPriceAndRaisesLevel() {
         // given
-        PlayerJobProgression progression = new PlayerJobProgression(MINER);
+        PlayerJobProgression progression = new PlayerJobProgression(PLAYER, MINER);
 
         // when
         progression.buyTalentLevel(UNLOCK_TALENT);
@@ -188,7 +191,7 @@ class PlayerJobProgressionTest {
     void buyTalentLevel_throwsWhenNoParentHasALevel() {
         // given
         Talent quality = talent(QUALITY, Set.of(UNLOCK), prices(1, 2, 3));
-        PlayerJobProgression progression = new PlayerJobProgression(MINER);
+        PlayerJobProgression progression = new PlayerJobProgression(PLAYER, MINER);
 
         // when / then
         assertThrows(TalentNotAccessibleException.class, () -> progression.buyTalentLevel(quality));
@@ -211,7 +214,7 @@ class PlayerJobProgressionTest {
     @Test
     void isTalentAccessible_returnsTrueWithoutParent() {
         // when / then
-        assertTrue(new PlayerJobProgression(MINER).isTalentAccessible(UNLOCK_TALENT));
+        assertTrue(new PlayerJobProgression(PLAYER, MINER).isTalentAccessible(UNLOCK_TALENT));
     }
 
     @Test
@@ -230,7 +233,7 @@ class PlayerJobProgressionTest {
         Talent money = talent(MONEY, Set.of(UNLOCK, QUALITY), prices(1, 2, 3));
 
         // when / then
-        assertFalse(new PlayerJobProgression(MINER).isTalentAccessible(money));
+        assertFalse(new PlayerJobProgression(PLAYER, MINER).isTalentAccessible(money));
     }
 
     @Test
@@ -254,13 +257,13 @@ class PlayerJobProgressionTest {
     @Test
     void canBuyTalentLevel_returnsTrueWhenAccessibleAndAffordable() {
         // when / then
-        assertTrue(new PlayerJobProgression(MINER).canBuyTalentLevel(UNLOCK_TALENT));
+        assertTrue(new PlayerJobProgression(PLAYER, MINER).canBuyTalentLevel(UNLOCK_TALENT));
     }
 
     @Test
     void resetTalents_clearsTalentsAndRefundsAllPointsKeepingLevelAndExperience() {
         // given
-        PlayerJobProgression progression = new PlayerJobProgression(MINER, new JobLevel(3), new XPAmount(40),
+        PlayerJobProgression progression = new PlayerJobProgression(PLAYER, MINER, new JobLevel(3), new XPAmount(40),
                 new TalentPoints(0), Map.of(UNLOCK, level(1), QUALITY, level(2)));
 
         // when
