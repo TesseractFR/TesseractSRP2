@@ -1,5 +1,7 @@
 package onl.tesseract.srp.job.domain.port.userside;
 
+import onl.tesseract.srp.common.domain.model.ChunkCoord;
+import onl.tesseract.srp.common.domain.model.Coordinate;
 import onl.tesseract.srp.common.domain.model.PlayerId;
 import onl.tesseract.srp.common.domain.model.enums.Quality;
 import onl.tesseract.srp.job.domain.model.Job;
@@ -41,6 +43,7 @@ class JobHarvestServiceTest {
     private static final Material IRON_DUST = new Material("POUSSIERE_DE_FER", new XPAmount(4));
     private static final Material IRON_SCRAP = new Material("FERRAILLE", new XPAmount(7));
     private static final Source IRON_ORE = new Source(new SourceName("IRON_ORE"), SourceType.BLOCK);
+    private static final Coordinate COORDINATE = new Coordinate(1.5, 64, 2.5, new ChunkCoord(0, 0, "anterra"));
 
     private Job miner;
     private JobCatalogService jobCatalogService;
@@ -79,23 +82,23 @@ class JobHarvestServiceTest {
     @Test
     void process_givesNothingAndNoExperienceWhenItemIsLocked() {
         // when
-        service.process(PLAYER, IRON_ORE);
+        service.process(PLAYER, IRON_ORE, COORDINATE);
 
         // then
-        verify(jobRewardPort, never()).giveItem(any(), any(), any(Integer.class), any());
+        verify(jobRewardPort, never()).dropItem(any(), any(), any());
         verify(jobExperienceService, never()).gainExperience(any(), any(), any());
     }
 
     @Test
-    void process_givesItemAndItsFixedExperience() {
+    void process_dropsItemAndGivesItsFixedExperience() {
         // given
         givenBonus(TITANIUM, Bonus.LOOT_CHANCE, 1.0);
 
         // when
-        service.process(PLAYER, IRON_ORE);
+        service.process(PLAYER, IRON_ORE, COORDINATE);
 
         // then
-        verify(jobRewardPort).giveItem(PLAYER, TITANIUM, 1, Quality.POOR);
+        verify(jobRewardPort).dropItem(TITANIUM, Quality.POOR, COORDINATE);
         verify(jobExperienceService).gainExperience(PLAYER, MINER, new XPAmount(10));
     }
 
@@ -106,7 +109,7 @@ class JobHarvestServiceTest {
         givenBonus(TITANIUM, Bonus.XP, 0.15);
 
         // when
-        service.process(PLAYER, IRON_ORE);
+        service.process(PLAYER, IRON_ORE, COORDINATE);
 
         // then
         verify(jobExperienceService).gainExperience(PLAYER, MINER, new XPAmount(12));
@@ -119,7 +122,7 @@ class JobHarvestServiceTest {
         givenBonus(IRON_DUST, Bonus.LOOT_CHANCE, 1.0);
 
         // when
-        service.process(PLAYER, IRON_ORE);
+        service.process(PLAYER, IRON_ORE, COORDINATE);
 
         // then
         verify(jobExperienceService).gainExperience(PLAYER, MINER, new XPAmount(14));
@@ -142,11 +145,11 @@ class JobHarvestServiceTest {
                 .thenReturn(new TalentBonusValue(1.0));
 
         // when
-        service.process(PLAYER, IRON_ORE);
+        service.process(PLAYER, IRON_ORE, COORDINATE);
 
         // then : chaque métier donne son butin et gagne sa propre XP
-        verify(jobRewardPort).giveItem(PLAYER, TITANIUM, 1, Quality.POOR);
-        verify(jobRewardPort).giveItem(PLAYER, IRON_SCRAP, 1, Quality.POOR);
+        verify(jobRewardPort).dropItem(TITANIUM, Quality.POOR, COORDINATE);
+        verify(jobRewardPort).dropItem(IRON_SCRAP, Quality.POOR, COORDINATE);
         verify(jobExperienceService).gainExperience(PLAYER, MINER, new XPAmount(10));
         verify(jobExperienceService).gainExperience(PLAYER, SMITH, new XPAmount(7));
     }
@@ -154,10 +157,10 @@ class JobHarvestServiceTest {
     @Test
     void process_ignoresUnknownSource() {
         // when
-        service.process(PLAYER, new Source(new SourceName("STONE"), SourceType.BLOCK));
+        service.process(PLAYER, new Source(new SourceName("STONE"), SourceType.BLOCK), COORDINATE);
 
         // then
-        verify(jobRewardPort, never()).giveItem(any(), any(), any(Integer.class), any());
+        verify(jobRewardPort, never()).dropItem(any(), any(), any());
         verify(jobExperienceService, never()).gainExperience(any(), any(), any());
     }
 
