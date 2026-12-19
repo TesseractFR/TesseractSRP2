@@ -9,6 +9,7 @@ Un joueur est identifié par son UUID. En base, une table centrale légère cont
 | Table | Clé | Contenu | Module | État |
 | --- | --- | --- | --- | --- |
 | t\_srp\_player | uuid | Grade, lys, titre, points d'illumination | commun | existe |
+| t\_player\_mailbox\_item | id | Boîte aux lettres : joueur et pile d'items en attente | player | existe |
 | Préférences | player\_uuid | PvP activé ou non dans le monde des guildes, animation de téléportation | commun | à créer (ou colonnes de t\_srp\_player) |
 | Progression de métier | player\_uuid + nom du métier | Points de talent disponibles, niveau de chaque talent, XP et niveau | job | existe, XP et niveau à ajouter (voir `06`) |
 | Contrats | id du contrat | Acheteur d'origine (issued\_to), type, métier, matériau, quantité, qualité minimale, tier, récompense, dates d'émission et d'expiration | contrat | à créer |
@@ -24,6 +25,8 @@ Un joueur est identifié par son UUID. En base, une table centrale légère cont
 **Pas de clé étrangère vers le métier.** Les métiers sont définis dans des fichiers de configuration, pas en base. La ligne de progression porte donc le nom du métier (un texte), sans table « métier ».
 
 **Un contrat n'a pas de propriétaire.** Il est porté par un parchemin physique : celui qui le livre touche la récompense. La table garde seulement l'acheteur d'origine (`issued_to`). Un contrat livré ou expiré est supprimé. Les tickets de chaque joueur sont dans une table à part.
+
+**Boîte aux lettres.** Les objets qu'un joueur ne peut pas recevoir (absent ou inventaire plein) l'attendent dans sa boîte aux lettres, sans limite de temps. Il est prévenu à sa connexion et les récupère avec `/mailbox`. Tous les modules peuvent y déposer un objet.
 
 **Préférences et cosmétiques** sont de petites tables, car elles doivent survivre à un redémarrage. **Les limites anti-abus ne sont pas en base** : ce sont des compteurs en mémoire (drops par heure, transferts récents) qui décroissent avec le temps. Seules les alertes pour le staff sont écrites dans les journaux.
 

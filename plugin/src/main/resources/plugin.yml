@@ -20,6 +20,8 @@ commands:
   rank:
     permission: rank
     description: Ouvre le menu des grades
+  mailbox:
+    description: Ouvre la boîte aux lettres
   missions:
     description: Ouvre le menu des job missions
   missions2:
