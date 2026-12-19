@@ -80,6 +80,9 @@ class ContractScrollServiceTest {
 
     @Test
     void giveScroll_recreatesTheScrollFromItsContract() {
+        // given
+        when(contractRepository.getById(VALID_ID)).thenReturn(VALID);
+
         // when
         contractScrollService.giveScroll(HOLDER, VALID_ID);
 
@@ -89,6 +92,9 @@ class ContractScrollServiceTest {
 
     @Test
     void giveScroll_throwsWhenTheContractNoLongerExists() {
+        // given
+        when(contractRepository.getById(DELETED_ID)).thenThrow(new ContractNotFoundException(DELETED_ID));
+
         // when / then
         assertThrows(ContractNotFoundException.class, () -> contractScrollService.giveScroll(HOLDER, DELETED_ID));
         verify(contractScrollPort, never()).giveScroll(any(), any());

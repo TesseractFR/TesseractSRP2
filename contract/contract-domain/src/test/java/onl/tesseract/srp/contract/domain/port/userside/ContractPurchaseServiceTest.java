@@ -133,7 +133,7 @@ class ContractPurchaseServiceTest {
 
         // when / then
         assertThrows(ScrollInventoryFullException.class, () -> contractPurchaseService.buyScroll(PLAYER));
-        verify(contractRepository).delete(CONTRACT_ID);
+        verify(contractRepository).deleteById(CONTRACT_ID);
         verify(contractTicketService).refundTicket(PLAYER);
     }
 }

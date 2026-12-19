@@ -1,14 +1,12 @@
 package onl.tesseract.srp.contract.domain.port.serverside;
 
 import onl.tesseract.srp.common.domain.model.PlayerId;
+import onl.tesseract.srp.common.domain.port.serverside.Repository;
+import onl.tesseract.srp.contract.domain.model.ticket.ContractTicketBalance;
 
-import java.util.OptionalInt;
-
-/** Port de persistance du solde de tickets de contrat des joueurs. */
-public interface ContractTicketRepository {
-    /** @return le solde enregistré, ou un résultat vide si le joueur n'en a jamais eu */
-    OptionalInt findTickets(PlayerId player);
-
-    /** Enregistre le solde de tickets du joueur. */
-    void saveTickets(PlayerId player, int tickets);
+/**
+ * Port de persistance du solde de tickets de contrat des joueurs. {@link #findById} renvoie vide pour
+ * un joueur qui n'a jamais eu de solde.
+ */
+public interface ContractTicketRepository extends Repository<ContractTicketBalance, PlayerId> {
 }
