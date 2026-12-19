@@ -56,7 +56,7 @@ Un seul système de shop. Seul le propriétaire change : un joueur au campement,
 - **Achat** (`ShopTradeService.buy`) : le client achète un nombre d'items. Refusé si le prix a changé, si le shop ne vend pas, si la quantité est nulle, si le stock ne la couvre pas, si le client n'a pas l'argent ou la place dans son inventaire. Le client paie, l'argent va au propriétaire (solde du joueur ou banque de la guilde), les items passent du coffre à l'inventaire du client.
 - **Rachat** (`ShopTradeService.sell`) : le client vend un nombre d'items. Refusé si le prix a changé, si le shop ne rachète pas, si la quantité est nulle, si le client n'a pas les items, si le coffre n'a pas la place, ou si le propriétaire n'a pas les fonds. L'argent est pris au propriétaire **au moment du rachat** : rien n'est réservé d'avance. Un coffre plein ou un propriétaire sans fonds arrête simplement le rachat.
 - On ne commerce pas avec son propre shop, ni avec un shop de sa guilde quand on peut le gérer.
-- **Annuaire** (`ShopDirectoryService`) : liste les campements et les villes qui ont des shops, et pour chacun ce qui s'y vend et ce qui s'y rachète, avec les prix. Il retrouve aussi un shop par son identifiant ou par la position de son coffre.
+- **Annuaire** (`ShopDirectoryService`) : liste les items vendus ou rachetés en shop, et pour chacun les shops qui le vendent ou le rachètent, avec leur lieu et leur prix. Il retrouve aussi un shop par son identifiant ou par la position de son coffre.
 
 ## Hôtel des ventes
 

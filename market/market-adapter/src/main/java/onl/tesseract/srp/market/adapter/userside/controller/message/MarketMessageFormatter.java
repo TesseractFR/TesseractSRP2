@@ -11,9 +11,11 @@ import onl.tesseract.srp.common.domain.model.item.MaterialName;
 import onl.tesseract.srp.market.adapter.mapper.MaterialMapper;
 import onl.tesseract.srp.market.domain.model.exception.*;
 import onl.tesseract.srp.market.domain.model.shop.Shop;
+import onl.tesseract.srp.market.domain.model.shop.ShopLocation;
 import onl.tesseract.srp.market.domain.model.shop.ShopTerms;
 import onl.tesseract.srp.market.domain.model.shop.ShopTrade;
 
+import java.time.Duration;
 import java.util.List;
 
 import static onl.tesseract.srp.market.adapter.userside.controller.message.MarketChatFormats.SHOP_CHAT_ERROR;
@@ -96,6 +98,13 @@ public class MarketMessageFormatter {
     private Component formatTrade(String operation, ShopTrade trade, Component totalPrice) {
         return SHOP_CHAT_FORMAT.append(Component.text(operation + " : " + trade.itemCount().value() + " × "))
                 .append(formatItemName(trade.material())).append(FOR_SEPARATOR).append(totalPrice);
+    }
+
+    /** @return l'invitation à suivre le repère doré de la locator bar jusqu'au coffre du shop */
+    public Component formatShopWaypointShown(ShopLocation location, Duration lifetime) {
+        return SHOP_CHAT_FORMAT.append(Component.text("Suis la balise dorée de ta barre de repères jusqu'au coffre du shop ("
+                + location.x() + ", " + location.y() + ", " + location.z() + "). Elle disparaît dans "
+                + lifetime.toMinutes() + " minutes."));
     }
 
     public Component formatItemNotSimple() {
