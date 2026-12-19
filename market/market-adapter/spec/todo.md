@@ -6,9 +6,10 @@
 
 ## À vérifier en jeu
 
+- [ ] Fenêtre d'enclume de l'hôtel des ventes avec InvUI 2.5.2 sur Paper 26.3.
 - [ ] Commerce d'un client avec un shop posé dans un campement ou une ville : la protection des territoires ne doit pas bloquer le clic.
-- [ ] Calage de la texture de « Vendre un item » avec `TexturedMenuTitle`.
+- [ ] Calage des textures des sous-menus de l'hôtel des ventes avec `TexturedMenuTitle`, et `y_position` de la texture de l'enclume.
 - [ ] Masquage du libellé « Inventaire » par `inventory_label.yml` dans le pack ItemsAdder.
 - [ ] Retours à la ligne des descriptions, coupées à 35 caractères par `ItemLoreBuilder`.
-- [ ] Mise en vente d'un parchemin de contrat.
-- [ ] Dépôt payé à la mise en vente selon le nombre de stacks, et refus sans assez d'argent.
+- [ ] Vente d'un parchemin de contrat : mise en vente et achat.
+- [ ] Dépôt payé à la mise en vente selon le nombre de stacks, refus sans assez d'argent, et taxe de 5 % retenue à l'achat.

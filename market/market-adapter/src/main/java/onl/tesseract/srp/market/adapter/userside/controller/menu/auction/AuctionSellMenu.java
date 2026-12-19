@@ -43,25 +43,29 @@ public class AuctionSellMenu extends PagedMenu {
     private static final String TEXTURE_ID = "tesseract:auction_sell_menu";
     /** Le titre d'un coffre commence à 8 pixels du bord gauche de la fenêtre. */
     private static final int TEXTURE_OFFSET = -8;
+    private static final int BACK_COLUMN = 1;
     private static final int INFORMATION_COLUMN = 4;
 
     private final AuctionListingService auctionListingService;
     private final AuctionTaxService auctionTaxService;
     private final AuctionItemIcons auctionItemIcons;
     private final MarketMessageFormatter marketMessageFormatter;
+    private final Runnable back;
     private final Consumer<Player> afterListing;
 
     /**
+     * @param back         rouvre le menu précédent
      * @param afterListing ce que le joueur voit une fois sa mise en vente faite
      */
     public AuctionSellMenu(AuctionListingService auctionListingService, AuctionTaxService auctionTaxService,
-                           AuctionItemIcons auctionItemIcons, MarketMessageFormatter marketMessageFormatter,
+                           AuctionItemIcons auctionItemIcons, MarketMessageFormatter marketMessageFormatter, Runnable back,
                            Consumer<Player> afterListing) {
         super(TexturedMenuTitle.create(TEXTURE_ID, "", 0, TEXTURE_OFFSET), null);
         this.auctionListingService = auctionListingService;
         this.auctionTaxService = auctionTaxService;
         this.auctionItemIcons = auctionItemIcons;
         this.marketMessageFormatter = marketMessageFormatter;
+        this.back = back;
         this.afterListing = afterListing;
     }
 
@@ -80,6 +84,7 @@ public class AuctionSellMenu extends PagedMenu {
     @Override
     protected void placeButtonRow(Player viewer) {
         ListingQuota quota = auctionListingService.getQuota(new PlayerId(viewer.getUniqueId()));
+        addButton(buttonSlot(BACK_COLUMN), MarketMenuIcons.createBackIcon(), back);
         addButton(buttonSlot(INFORMATION_COLUMN), MarketMenuIcons.createInformationIcon(new ItemLoreBuilder()
                 .bullet().append(text("Les items custom et les parchemins de contrat de ton inventaire", NamedTextColor.GRAY)).newline()
                 .bullet().append(text("Choisis un objet, puis sa quantité et son prix", NamedTextColor.GRAY)).newline()
