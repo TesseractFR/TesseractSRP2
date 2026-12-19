@@ -4,17 +4,21 @@
 
 ## Périmètre
 
-`commission-adapter` relie `commission-domain` au serveur : il implémente les ports `serverside` du domaine (JPA, YAML, modules voisins). Il ne contient aucune règle métier : tier, taxes, accès et concurrence sont décidés par le domaine.
+`commission-adapter` relie `commission-domain` au serveur : il implémente les ports `serverside` (JPA, YAML, Bukkit, modules voisins) et expose les services du domaine aux joueurs par le tableau et les menus. Il ne contient aucune règle métier : tier, taxes, accès et concurrence sont décidés par le domaine. Il traduit les refus du domaine, qui sont des exceptions, en messages pour le joueur.
 
 ```mermaid
 flowchart TD
-    S[Services du domaine] --> JPA[Dépôts JPA]
+    J[Joueur] --> L[Listener du clic sur le tableau]
+    L --> M[Menus du tableau]
+    M --> S[Services du domaine]
+    S --> JPA[Dépôts JPA]
     JPA --> DB[(t_commission_boards, t_commissions, t_commission_delivered_items)]
     S --> G[Ports de guilde : GuildService]
     S --> PAY[PlayerPaymentPort : PlayerMoneyService]
     S --> MAT[PlayerMaterialPort : CustomItemService]
     S --> CAT[CommissionCatalogRepository : commissions.yml, SkillService, CustomItemService]
     S --> CFG[YAML commissions.yml]
+    M --> F[CommissionMessageFormatter]
 ```
 
 ## Organisation
@@ -31,7 +35,9 @@ onl.tesseract.srp.commission.adapter
 └── userside
     ├── config/CommissionProvider
     └── controller
-        └── event/GuildDeletionListener
+        ├── event/CommissionBoardClickListener, GuildDeletionListener
+        ├── menu/CommissionBoardMenu, CommissionDeliveryMenu, CommissionDisplay
+        └── message/CommissionMessageFormatter, CommissionLabels, CommissionChatFormats
 ```
 
 `CommissionProvider` déclare les services du domaine comme beans Spring. Le module est déclaré dans le `pom.xml` racine et dans les dépendances du plugin.
@@ -67,7 +73,7 @@ Le détail de qui a livré quoi n’est pas stocké ici : il relève du journal 
 - **Pas de concurrence :** tout s’exécute sur le thread principal du serveur ; une commission ne peut pas changer entre sa lecture et l’enregistrement de la livraison.
 - **Progression d’abord :** la progression et les compteurs du tableau sont enregistrés dans une seule transaction, avant le retrait des items et les crédits (joueur, banque, XP) : si la base échoue, rien n’est retiré ni versé. Les étapes suivantes ne sont pas dans cette transaction ; un échec après l’enregistrement est un risque accepté, limité à une livraison.
 - **Remplacement :** suppression des commissions terminées et insertion des nouvelles, dans une seule transaction.
-- **Création :** un tableau est créé en base à son premier accès, ce qui couvre aussi les guildes déjà existantes.
+- **Création :** le tableau d’une guilde est créé à son premier accès, ce qui couvre aussi les guildes déjà existantes. Le tableau du spawn est créé au premier clic sur un tableau posé hors des guildes.
 - **Suppression d’une guilde :** `CommissionBoardService.deleteGuildBoard` supprime le tableau en base, avec ses commissions et ses compteurs, à la réception de `GuildDeletedEvent` publié par territory. Le meuble posé dans le monde relève du moteur des structures.
 
 ## Configuration
@@ -105,9 +111,54 @@ upgrades:
 
 L’adapter utilise les services des autres domaines, jamais leurs repositories.
 
+## Interface
+
+### Tableau dans le monde
+
+Dans le monde, le tableau est un item ItemsAdder, `tesseract:commission_board`, obtenu par craft ou par achat. Sa pose, sa récupération et le blocage d’un second tableau sont gérés par le moteur des structures, pas par ce module. Ses données en base existent même s’il n’est pas posé.
+
+- Un clic droit sur le tableau ouvre le tableau de la guilde propriétaire du chunk, calculé avec `ChunkCoordMapper`.
+- Un tableau posé hors de toute guilde, quel que soit le monde, ouvre le tableau du spawn. Dans la nature, seuls les OP peuvent le poser.
+
+Il n’y a aucune commande joueur.
+
+### Menu du tableau
+
+`CommissionBoardMenu` étend `ItemAdderMenu`, comme les menus de `skill-adapter`, avec un fond personnalisé de 6 lignes sur 9 colonnes (`tesseract:commission_board_menu`, déclaré dans `configs/gui/guis.yml` d’ItemsAdder ; sans lui, le menu s’ouvre sans fond). Le fond montre un tableau d’affichage coupé verticalement : **public à gauche, guilde à droite**. Tout tient sur un seul écran, sans page.
+
+| Ligne | Moitié gauche (colonnes 0 à 3) | Colonne 4 | Moitié droite (colonnes 5 à 8) |
+|---|---|---|---|
+| 0 | Récolte : icône en 0, slots en 1, 2, 3 | Séparation | Récolte : slots en 7, 6, 5, icône en 8 |
+| 1 | Récolte : slots en 1, 2, 3 | Séparation | Récolte : slots en 7, 6, 5 |
+| 2 | Barre de séparation entre les types | Séparation | Barre de séparation entre les types |
+| 3 | Artisanat : icône en 0, slots en 1, 2, 3 | Séparation | Artisanat : slots en 7, 6, 5, icône en 8 |
+| 4 | Artisanat : slots en 1, 2, 3 | Séparation | Artisanat : slots en 7, 6, 5 |
+| 5 | Informations en 0 | Séparation | Vide |
+
+Les étiquettes « Public » et « Guilde » font partie de la texture. Un tableau peut monter à 6 slots par type, de chaque côté.
+
+- Un membre voit les deux moitiés. Pour un externe, la moitié droite affiche des vitres grises, avec le message « Réservé aux membres de la guilde ».
+- Le tableau du spawn a la même apparence : ses slots par type (`spawn-slots-per-type`) sont tous disponibles à gauche, sans slot à débloquer, et la moitié droite affiche des vitres grises, avec le message « Pas de commissions de guilde au spawn ».
+- Chaque commission affiche son type, son tier s’il est connu, son item, sa progression (par exemple 5 / 10), sa qualité minimale et sa récompense.
+- Le montant affiché est **net pour ce joueur** ; la taxe est indiquée à l’externe avant de livrer.
+- Un slot verrouillé indique qu’il reste à débloquer.
+- Les libellés et couleurs de qualité viennent de `QualityDisplay` (`common-adapter`), partagé avec les items custom et les contrats.
+
+### Livraison
+
+Le clic sur une commission ouvre `CommissionDeliveryMenu`, qui récapitule la progression, ce qui sera réellement livré et le montant net correspondant, puis demande confirmation. Le joueur livre tout ce qu’il peut d’un coup. Le message dans le chat, préfixé par `CommissionChatFormats`, indique la quantité livrée et le montant touché, ou la cause du refus : déjà terminée, aucun item, qualité insuffisante, accès refusé. Après la livraison, le menu du tableau se rafraîchit.
+
+## Remplacement des commissions
+
+Il n’y a aucune tâche périodique : une commission est remplacée quand elle est terminée. Si un autre joueur a un menu ouvert à ce moment-là, sa livraison est refusée proprement puisque la commission n’existe plus. Les livraisons déjà faites restent payées.
+
 ## Critères d’acceptation
 
-1. Une panne de base pendant l’enregistrement de la livraison ne retire aucun item et ne verse rien.
-2. Après un redémarrage, tableaux, commissions et progressions sont identiques.
-3. Un changement de `commissions.yml` s’applique après un redémarrage, aux prochaines générations ; les commissions déjà générées ne changent pas.
-4. Item sans prix : la génération ne plante pas, et un warning est journalisé. Une valeur de configuration invalide empêche le démarrage.
+1. Un clic droit sur le tableau ouvre le bon tableau ; un autre meuble ItemsAdder n’est pas intercepté.
+2. Un externe et un membre voient les bonnes parties et le bon montant net pour la même commission.
+3. Deux joueurs qui confirment l’un après l’autre : la progression ne dépasse jamais la quantité demandée, et le second ne livre que ce qui reste.
+4. Une panne de base pendant l’enregistrement de la livraison ne retire aucun item et ne verse rien.
+5. Après un redémarrage, tableaux, commissions et progressions sont identiques.
+6. Sur une base vide, le tableau du spawn et celui d’une guilde sont créés à leur premier accès.
+7. Un changement de `commissions.yml` s’applique après un redémarrage, aux prochaines générations ; les commissions déjà générées ne changent pas.
+8. Item sans prix : la génération ne plante pas, et un warning est journalisé. Une valeur de configuration invalide empêche le démarrage.
