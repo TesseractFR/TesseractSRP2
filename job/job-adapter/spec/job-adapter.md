@@ -26,7 +26,7 @@ Chaque entrée de talent fournit sa clé/nom, `maxLevel` (défaut 1), `bonus`, `
 
 ## Objets et déclencheurs Bukkit
 
-`CustomItemJobRewardPort` traduit un matériau métier, un joueur, une quantité et une qualité en appel `CustomItemService.addItem`. Il utilise le système d’objets partagés, qui choisit entre item personnalisé et vanilla.
+`CustomItemJobRewardPort` demande l’item custom avec sa qualité à `CustomItemService.getItemStack` et le pose dans le monde : il tombe au sol, au centre du bloc cassé, et tout joueur peut le ramasser.
 
 `JobBlockBreakListener` capte `BlockBreakEvent` et transmet au `JobHarvestService` une `Source` constituée du type du bloc cassé et de `SourceType.BLOCK`, avec l’UUID du joueur. Il passe après tous les autres listeners et ignore les casses annulées : un bloc protégé ne donne ni butin ni XP. Il ignore aussi une culture (`Tag.CROPS`) pas mûre, pour qu’on ne puisse pas la planter et la casser en boucle. Le traitement de récompense, incluant les tirages de loot et de qualité, est délégué au domaine.
 
