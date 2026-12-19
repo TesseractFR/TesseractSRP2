@@ -1,6 +1,7 @@
 package onl.tesseract.srp.job.adapter.userside.controller.listener;
 
 import onl.tesseract.srp.job.domain.model.source.SourceName;
+import onl.tesseract.srp.common.adapter.mapper.CoordinateMapper;
 import onl.tesseract.srp.common.domain.model.PlayerId;
 import onl.tesseract.srp.job.domain.model.source.Source;
 import onl.tesseract.srp.job.domain.model.source.SourceType;
@@ -34,7 +35,8 @@ public class JobBlockBreakListener implements Listener {
             return;
         }
         jobHarvestService.process(new PlayerId(event.getPlayer().getUniqueId()),
-                new Source(new SourceName(block.getType().name()), SourceType.BLOCK));
+                new Source(new SourceName(block.getType().name()), SourceType.BLOCK),
+                CoordinateMapper.toCoordinate(block.getLocation().toCenterLocation()));
     }
 
     /** D'autres plantes ont un âge sans jamais « mûrir » (algue, canne à sucre) : seules les cultures sont concernées. */
