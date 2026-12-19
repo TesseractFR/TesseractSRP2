@@ -1,8 +1,12 @@
 package onl.tesseract.srp.player.adapter.userside.config;
 
 import onl.tesseract.srp.common.domain.port.serverside.EventPublisher;
+import onl.tesseract.srp.player.domain.port.serverside.ItemReceptionPort;
+import onl.tesseract.srp.player.domain.port.serverside.MailboxItemRepository;
 import onl.tesseract.srp.player.domain.port.serverside.PlayerLedgerPort;
 import onl.tesseract.srp.player.domain.port.serverside.PlayerRepository;
+import onl.tesseract.srp.player.domain.port.userside.MailboxDepositService;
+import onl.tesseract.srp.player.domain.port.userside.MailboxRetrievalService;
 import onl.tesseract.srp.player.domain.port.userside.PlayerIlluminationService;
 import onl.tesseract.srp.player.domain.port.userside.PlayerMoneyService;
 import onl.tesseract.srp.player.domain.port.userside.PlayerRankService;
@@ -35,5 +39,16 @@ public class PlayerProvider {
     @Bean
     public PlayerIlluminationService playerIlluminationService(SrpPlayerProfileService srpPlayerProfileService) {
         return new PlayerIlluminationService(srpPlayerProfileService);
+    }
+
+    @Bean
+    public MailboxDepositService mailboxDepositService(MailboxItemRepository mailboxItemRepository) {
+        return new MailboxDepositService(mailboxItemRepository);
+    }
+
+    @Bean
+    public MailboxRetrievalService mailboxRetrievalService(MailboxItemRepository mailboxItemRepository,
+                                                           ItemReceptionPort itemReceptionPort) {
+        return new MailboxRetrievalService(mailboxItemRepository, itemReceptionPort);
     }
 }
