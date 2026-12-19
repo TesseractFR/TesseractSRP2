@@ -185,6 +185,28 @@ public class MarketMessageFormatter {
                 : message;
     }
 
+    public Component formatListingWithdrawn(Component itemName) {
+        return AUCTION_CHAT_FORMAT.append(Component.text("Annonce retirée : ")).append(itemName)
+                .append(Component.text(" t'attend dans ta boîte de retrait."));
+    }
+
+    public Component formatItemRetrieved(Component itemName) {
+        return AUCTION_CHAT_SUCCESS.append(Component.text("Récupéré : ")).append(itemName).append(Component.text("."));
+    }
+
+    public Component formatItemsRetrieved(int retrievedCount, int remainingCount) {
+        String text = retrievedCount + " objet(s) récupéré(s).";
+        return remainingCount == 0
+                ? AUCTION_CHAT_SUCCESS.append(Component.text(text))
+                : AUCTION_CHAT_FORMAT.append(Component.text(text + " Ton inventaire est plein : " + remainingCount
+                + " objet(s) restent dans la boîte.", NamedTextColor.YELLOW));
+    }
+
+    public Component formatRetrievalBoxNotice(int itemCount) {
+        return AUCTION_CHAT_FORMAT.append(Component.text(itemCount + " objet(s) t'attendent dans ta boîte de retrait : ", NamedTextColor.YELLOW))
+                .append(Component.text("/hdv", NamedTextColor.GOLD));
+    }
+
     public Component formatNoCustomItemToSell() {
         return AUCTION_CHAT_ERROR.append(Component.text("Tu n'as aucun item custom ni parchemin de contrat à mettre en vente."));
     }

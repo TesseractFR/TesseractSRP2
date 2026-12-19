@@ -108,7 +108,7 @@ public class AuctionHouseMenu {
         PlayerId playerId = new PlayerId(player.getUniqueId());
         ListingQuota quota = auctionListingService.getQuota(playerId);
 
-        PagedGui<Item> results = createPagedGui(CONTENT_ROWS, "< i . . s . . c >", createBottomButtons(player, search, listings.size(), quota), List.of());
+        PagedGui<Item> results = createPagedGui(CONTENT_ROWS, "< i . m s b . c >", createBottomButtons(player, search, listings.size(), quota), List.of());
         Runnable refresh = () -> results.setContent(search.apply(listings, listing -> views.get(listing).sortName(), searchableTexts::get,
                         listing -> views.get(listing).qualities())
                 .stream()
@@ -163,6 +163,7 @@ public class AuctionHouseMenu {
                         .newline()
                         .append(text("Vendre", NamedTextColor.GOLD))
                         .newline()
+                        .bullet().append(text("Un invendu revient dans ta boîte de retrait", NamedTextColor.GRAY)).newline()
                         .bullet().append(text("Ton grade limite tes annonces en même temps", NamedTextColor.GRAY)).newline()
                         .bullet().append(text("Un dépôt par stack, payé à la mise en vente et jamais rendu", NamedTextColor.GRAY)).newline()
                         .bullet().append(text("Une taxe est retenue sur le prix à la vente", NamedTextColor.GRAY)).newline()
