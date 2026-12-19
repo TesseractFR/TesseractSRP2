@@ -149,7 +149,7 @@ items:
   MOUSSE_ECORCE:
     xp: 5
     sources:
-      BLOCK: [DARK_OAK_LOG, MANGROVE_LOG, CHERRY_LOG]
+      BLOCK: [DARK_OAK_LOG, PALE_OAK_LOG, MANGROVE_LOG, CHERRY_LOG]
   RONDIN_SOLIDE:
     xp: 5
     sources:
