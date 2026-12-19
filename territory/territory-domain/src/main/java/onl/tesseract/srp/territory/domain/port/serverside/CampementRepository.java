@@ -6,7 +6,6 @@ import java.util.List;
 import java.util.UUID;
 
 public interface CampementRepository extends TerritoryRepository<Campement, UUID> {
-    void deleteById(UUID id);
 
     List<Campement> findAll();
 }

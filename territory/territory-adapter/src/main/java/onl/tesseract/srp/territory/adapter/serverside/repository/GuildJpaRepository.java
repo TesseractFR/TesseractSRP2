@@ -1,9 +1,7 @@
 package onl.tesseract.srp.territory.adapter.serverside.repository;
 
-import onl.tesseract.srp.territory.adapter.serverside.cache.TerritoryCacheNames;
 import onl.tesseract.srp.territory.adapter.serverside.entity.GuildEntity;
 import onl.tesseract.srp.territory.domain.model.guild.enums.GuildRole;
-import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -30,9 +28,8 @@ public interface GuildJpaRepository extends JpaRepository<GuildEntity, UUID> {
     GuildEntity findGuildByMember(@Param("memberId") UUID memberId);
 
     /**
-     * Identifiant de la guilde d'un joueur, avec mise en cache (un joueur sans guilde est mis en cache aussi).
+     * Identifiant de la guilde d'un joueur, vide s'il n'en a pas.
      */
-    @Cacheable(cacheNames = TerritoryCacheNames.GUILD_ID_BY_MEMBER)
     @Query("SELECT g.id FROM GuildEntity g JOIN g.members m WHERE m.playerID = :memberId")
     Optional<UUID> findGuildIdByMember(@Param("memberId") UUID memberId);
 

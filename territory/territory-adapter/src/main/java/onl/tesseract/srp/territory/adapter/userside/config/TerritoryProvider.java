@@ -20,8 +20,8 @@ public class TerritoryProvider {
 
     @Bean
     public GuildService guildService(
-            GuildRepositoryImpl guildRepository,
-            TerritoryChunkRepositoryImpl territoryChunkRepository,
+            GuildRepositoryJpaAdapter guildRepository,
+            TerritoryChunkRepositoryJpaAdapter territoryChunkRepository,
             SrpPlayerRepositoryImpl srpPlayerService,
             EventPublisher eventService,
             MoneyServiceImpl moneyService,
@@ -31,8 +31,8 @@ public class TerritoryProvider {
 
     @Bean
     public CampementService campementService(
-            CampementRepositoryImpl campementRepository,
-            TerritoryChunkRepositoryImpl territoryChunkRepository,
+            CampementRepositoryJpaAdapter campementRepository,
+            TerritoryChunkRepositoryJpaAdapter territoryChunkRepository,
             EventPublisher eventService,
             SrpPlayerRepositoryImpl srpPlayerService,
             PlayerCampementMessagingRepository messaging) {

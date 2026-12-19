@@ -13,29 +13,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Collection;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 @Repository
 public interface TerritoryChunkJpaRepository extends JpaRepository<TerritoryChunkEntity, ChunkEntityId> {
-
-    /**
-     * Lit un chunk par coordonnée, avec mise en cache (un chunk libre est mis en cache aussi).
-     */
-    @Override
-    Optional<TerritoryChunkEntity> findById(ChunkEntityId id);
-
-    /**
-     * Enregistre un chunk et retire sa coordonnée du cache.
-     */
-    @Override
-    <S extends TerritoryChunkEntity> S save(S entity);
-
-    /**
-     * Supprime un chunk et retire sa coordonnée du cache.
-     */
-    @Override
-    void deleteById(ChunkEntityId id);
 
     @Query("SELECT t FROM TerritoryChunkEntity t WHERE t.chunkEntityId.world = :world AND t.chunkEntityId.x BETWEEN :minX AND :maxX AND t.chunkEntityId.z BETWEEN :minZ AND :maxZ")
     Collection<TerritoryChunkEntity> findAllByRange(@Param("world") String world, @Param("minX") int minX, @Param("maxX") int maxX, @Param("minZ") int minZ, @Param("maxZ") int maxZ);
@@ -47,8 +28,7 @@ public interface TerritoryChunkJpaRepository extends JpaRepository<TerritoryChun
     List<CampementChunkEntity> findCampementChunks(@Param("campementId") UUID campementId);
 
     /**
-     * Supprime en une requête tous les chunks d'une guilde. Les coordonnées supprimées ne sont pas
-     * connues ici : tout le cache des chunks est vidé.
+     * Supprime en une requête tous les chunks d'une guilde.
      */
     @Transactional
     @Modifying
@@ -56,8 +36,7 @@ public interface TerritoryChunkJpaRepository extends JpaRepository<TerritoryChun
     void deleteAllByGuildId(@Param("guildId") UUID guildId);
 
     /**
-     * Supprime en une requête tous les chunks d'un campement. Les coordonnées supprimées ne sont pas
-     * connues ici : tout le cache des chunks est vidé.
+     * Supprime en une requête tous les chunks d'un campement.
      */
     @Transactional
     @Modifying

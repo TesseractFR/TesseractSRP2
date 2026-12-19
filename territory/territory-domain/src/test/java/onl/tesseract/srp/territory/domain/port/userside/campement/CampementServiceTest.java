@@ -83,7 +83,7 @@ class CampementServiceTest {
         UnclaimResult result = campementService.unclaimChunk(OWNER_ID, claimedChunk);
 
         assertEquals(UnclaimResult.SUCCESS, result);
-        verify(territoryChunkRepository).delete(new CampementChunk(claimedChunk, campement));
+        verify(territoryChunkRepository).deleteById(claimedChunk);
         verify(campementRepository, never()).save(any());
     }
 
@@ -92,7 +92,7 @@ class CampementServiceTest {
         UnclaimResult result = campementService.unclaimChunk(OWNER_ID, new ChunkCoord(0, 0, WORLD));
 
         assertEquals(UnclaimResult.IS_SPAWN_CHUNK, result);
-        verify(territoryChunkRepository, never()).delete(any());
+        verify(territoryChunkRepository, never()).deleteById(any());
     }
 
     @Test
@@ -132,6 +132,6 @@ class CampementServiceTest {
         UnclaimResult result = campementService.unclaimChunk(UUID.randomUUID(), new ChunkCoord(1, 0, WORLD));
 
         assertEquals(UnclaimResult.TERRITORY_NOT_FOUND, result);
-        verify(territoryChunkRepository, never()).delete(any());
+        verify(territoryChunkRepository, never()).deleteById(any());
     }
 }
