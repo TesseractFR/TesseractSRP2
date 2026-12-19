@@ -82,14 +82,14 @@ class ShopManagementServiceTest {
         shopManagementService.deleteShop(PLAYER, SHOP_ID);
 
         // then
-        verify(shopRepository).delete(SHOP_ID);
+        verify(shopRepository).deleteById(SHOP_ID);
     }
 
     @Test
     void deleteShop_throwsForAPlayerWhoDoesNotManageTheShop() {
         // when / then
         assertThrows(ShopManagementNotAllowedException.class, () -> shopManagementService.deleteShop(OTHER, SHOP_ID));
-        verify(shopRepository, never()).delete(any());
+        verify(shopRepository, never()).deleteById(any());
     }
 
     @Test
