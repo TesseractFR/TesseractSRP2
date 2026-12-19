@@ -42,7 +42,6 @@ public class CustomItemstackMapper implements CustomItemRepository {
         return ItemStack.of(material);
     }
 
-    @Override
     public ItemStack toItemStack(CustomItem customItem) {
         ItemStack itemStack = toCustomItemStack(customItem.material());
         CustomMaterial material = customItem.material();
