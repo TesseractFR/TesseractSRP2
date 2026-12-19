@@ -1,5 +1,7 @@
 package onl.tesseract.srp.customitem.domain.port.userside;
 
+import onl.tesseract.srp.common.domain.model.ChunkCoord;
+import onl.tesseract.srp.common.domain.model.Coordinate;
 import onl.tesseract.srp.common.domain.model.ItemTag;
 import onl.tesseract.srp.common.domain.model.PlayerId;
 import onl.tesseract.srp.common.domain.model.enums.Quality;
@@ -12,6 +14,7 @@ import onl.tesseract.srp.customitem.domain.model.Rarity;
 import onl.tesseract.srp.customitem.domain.port.serverside.CustomItemRepository;
 import onl.tesseract.srp.customitem.domain.port.serverside.CustumMaterialRepository;
 import onl.tesseract.srp.customitem.domain.port.serverside.InventoryRepository;
+import onl.tesseract.srp.customitem.domain.port.serverside.ItemDropPort;
 import onl.tesseract.srp.customitem.domain.port.serverside.MoneyRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -36,7 +39,7 @@ class CustomItemServiceTest {
             new MaterialName("Plume argentée"), new ItemTag("tesseract:plume_argentee"), Rarity.COMMON);
 
     private InventoryRepository inventoryRepository;
-    private CustomItemRepository customItemRepository;
+    private ItemDropPort itemDropPort;
     private CustomItemService customItemService;
 
     @BeforeEach
@@ -44,9 +47,9 @@ class CustomItemServiceTest {
         CustumMaterialRepository custumMaterialRepository = mock(CustumMaterialRepository.class);
         when(custumMaterialRepository.findAll()).thenReturn(Set.of(SILVER_FEATHER));
         inventoryRepository = mock(InventoryRepository.class);
-        customItemRepository = mock(CustomItemRepository.class);
+        itemDropPort = mock(ItemDropPort.class);
         customItemService = new CustomItemService(custumMaterialRepository, inventoryRepository,
-                customItemRepository, mock(MoneyRepository.class));
+                mock(CustomItemRepository.class), mock(MoneyRepository.class), itemDropPort);
     }
 
     private void givenOwnedItems(Map<PartialCustomItem, ItemQuantity> ownedItems) {
@@ -156,11 +159,14 @@ class CustomItemServiceTest {
     }
 
     @Test
-    void getItemStack_buildsTheCustomItemWithItsQuality() {
+    void dropCustomItem_dropsTheCustomItemWithItsQualityAtTheCoordinate() {
+        // given
+        Coordinate coordinate = new Coordinate(1.5, 64, 2.5, new ChunkCoord(0, 0, "anterra"));
+
         // when
-        customItemService.getItemStack(SILVER_FEATHER.name(), Quality.GOOD);
+        customItemService.dropCustomItem(SILVER_FEATHER.name(), Quality.GOOD, coordinate);
 
         // then
-        verify(customItemRepository).toItemStack(new CustomItem(SILVER_FEATHER, Quality.GOOD));
+        verify(itemDropPort).dropCustomItem(new CustomItem(SILVER_FEATHER, Quality.GOOD), coordinate);
     }
 }
