@@ -31,7 +31,6 @@ import org.bukkit.entity.Player;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.function.Consumer;
 
 import static net.kyori.adventure.text.Component.text;
 
@@ -51,22 +50,18 @@ public class AuctionSellMenu extends PagedMenu {
     private final AuctionItemIcons auctionItemIcons;
     private final MarketMessageFormatter marketMessageFormatter;
     private final Runnable back;
-    private final Consumer<Player> afterListing;
 
     /**
-     * @param back         rouvre le menu précédent
-     * @param afterListing ce que le joueur voit une fois sa mise en vente faite
+     * @param back rouvre le menu précédent, aussi une fois la mise en vente faite
      */
     public AuctionSellMenu(AuctionListingService auctionListingService, AuctionTaxService auctionTaxService,
-                           AuctionItemIcons auctionItemIcons, MarketMessageFormatter marketMessageFormatter, Runnable back,
-                           Consumer<Player> afterListing) {
+                           AuctionItemIcons auctionItemIcons, MarketMessageFormatter marketMessageFormatter, Runnable back) {
         super(TexturedMenuTitle.create(TEXTURE_ID, "", 0, TEXTURE_OFFSET), null);
         this.auctionListingService = auctionListingService;
         this.auctionTaxService = auctionTaxService;
         this.auctionItemIcons = auctionItemIcons;
         this.marketMessageFormatter = marketMessageFormatter;
         this.back = back;
-        this.afterListing = afterListing;
     }
 
     @Override
@@ -168,7 +163,7 @@ public class AuctionSellMenu extends PagedMenu {
             MoneyValue deposit = auctionListingService.getDeposit(item);
             AuctionListing listing = auctionListingService.createListing(new PlayerId(viewer.getUniqueId()), item, price);
             viewer.sendMessage(marketMessageFormatter.formatListingCreated(auctionItemIcons.formatItem(item), listing, deposit));
-            afterListing.accept(viewer);
+            back.run();
         } catch (MarketException refusal) {
             viewer.sendMessage(marketMessageFormatter.formatAuctionRefusal(refusal));
             open(viewer);

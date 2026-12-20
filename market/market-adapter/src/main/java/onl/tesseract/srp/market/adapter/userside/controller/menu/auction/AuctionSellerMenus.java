@@ -39,8 +39,8 @@ public class AuctionSellerMenus {
 
     /** Ouvre le choix de l'item à vendre ; une mise en vente faite rouvre l'hôtel des ventes. */
     public void openSellSelection(Player player, Runnable back) {
-        new AuctionSellMenu(auctionListingService, auctionTaxService, auctionItemIcons, marketMessageFormatter, back,
-                viewer -> back.run()).open(player);
+        new AuctionSellMenu(auctionListingService, auctionTaxService, auctionItemIcons, marketMessageFormatter, back)
+                .open(player);
     }
 
     private List<Component> createSellLore(ListingQuota quota) {
