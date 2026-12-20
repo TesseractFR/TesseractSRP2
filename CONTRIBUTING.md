@@ -67,6 +67,28 @@ onl.tesseract.srp.<feature>.domain
 | **I**: ségrégation des interfaces | Des ports petits et ciblés. On ne crée pas un `PlayerPort` fourre-tout, mais `TeleportationPort` ou `PlayerInventoryPort`. |
 | **D**: inversion des dépendances | Le domaine définit ses ports serverside, et les adapters les implémentent. Les dépendances sont injectées par le constructeur, jamais par `@Autowired` sur un champ. |
 
+### 2.4 Persistance et cache
+
+Un agrégat persisté en JPA utilise le cache commun de `common-adapter`. On n'écrit pas de cache à la main (`HashMap` dans un service ou un adapter) pour des données enregistrées en base.
+
+- Le port du domaine étend `Repository<Agrégat, Identifiant>`, qui fournit `findById`, `getById`, `save` et `deleteById`. On n'y ajoute que les requêtes propres à l'agrégat.
+- L'adapter étend `CachedRepositoryJpaAdapter` et déclare son `AggregateCache` dans son constructeur :
+
+  ```java
+  super(shopJpaRepository, AggregateCache.<ShopId, Shop>builder("shop")
+          .identifiedBy(Shop::getId)
+          .maximumSize(5_000)
+          .uniqueIndex(BY_LOCATION)
+          .build());
+  ```
+
+- Une recherche fréquente par une autre clé que l'identifiant passe par un index du cache (`uniqueIndex` pour un seul résultat, `multiIndex` pour plusieurs).
+- **Toute modification d'un agrégat lu est suivie d'un `save`.** Les objets en cache sont partagés : sans `save`, le cache ne correspond plus à la base.
+- **Toutes les écritures d'un agrégat passent par son adapter.** Une requête de modification en masse est suivie d'un `invalidateAll()`.
+- `getById` lève une exception métier du module (`ShopNotFoundException`) quand l'agrégat n'existe pas.
+
+Ce cache oublie un objet après un temps sans accès. Il ne convient donc pas à un état qui doit rester en mémoire, comme une tâche en cours avec son minuteur.
+
 ---
 
 ## 3. Nommage
@@ -245,6 +267,7 @@ Lombok est autorisé sans restriction. Les règles des sections précédentes re
 - [ ] Aucun adapter n'utilise le repository d'un autre domaine.
 - [ ] Les noms de classes et de méthodes disent ce qu'elles font, sans abréviation.
 - [ ] Les implémentations de ports suivent `<Techno><Port>`, sans `Impl`.
+- [ ] Les agrégats persistés en JPA passent par `CachedRepositoryJpaAdapter`, et chaque modification est suivie d'un `save`.
 - [ ] Aucune méthode ne renvoie `null` : `Optional` pour un objet, une collection vide pour une liste.
 - [ ] `find…` renvoie `Optional` (une `List` si le nom est au pluriel), `get…` ne renvoie jamais vide.
 - [ ] Les nouveaux identifiants et grandeurs métier sont des `record`.
