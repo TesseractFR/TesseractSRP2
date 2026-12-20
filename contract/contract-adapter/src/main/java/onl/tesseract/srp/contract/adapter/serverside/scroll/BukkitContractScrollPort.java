@@ -96,7 +96,7 @@ public class BukkitContractScrollPort implements ContractScrollPort {
      * Le texte du parchemin est écrit dans la langue de l'acheteur au moment de l'achat : il ne suit pas
      * un changement de langue ultérieur, ce qui reste acceptable vu la courte durée de vie d'un contrat.
      */
-    private ItemStack buildScroll(PlayerId owner, Contract contract) {
+    public ItemStack buildScroll(PlayerId owner, Contract contract) {
         Locale locale = LanguageManager.getPlayerLocale(owner.value());
         return new ItemBuilder(BASE_SCROLL)
                 .lore(buildLore(contract, locale))
