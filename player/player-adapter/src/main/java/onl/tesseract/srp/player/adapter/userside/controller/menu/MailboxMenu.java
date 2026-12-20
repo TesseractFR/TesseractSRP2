@@ -2,7 +2,7 @@ package onl.tesseract.srp.player.adapter.userside.controller.menu;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
-import net.kyori.adventure.text.format.TextDecoration;
+import onl.tesseract.lib.itembuilder.ItemBuilder;
 import onl.tesseract.lib.itembuilder.ItemLoreBuilder;
 import onl.tesseract.srp.common.adapter.userside.menu.CustomMenuButton;
 import onl.tesseract.srp.common.adapter.userside.menu.CustomMenuButtonItems;
@@ -48,20 +48,23 @@ public class MailboxMenu extends PagedMenu {
 
     @Override
     protected void placeButtonRow(Player viewer) {
-        addButton(buttonSlot(INFORMATION_COLUMN), createButtonIcon(
-                CustomMenuButtonItems.toItemStack(CustomMenuButton.MENU_INFORMATION_BUTTON), "Informations",
-                new ItemLoreBuilder()
+        addButton(buttonSlot(INFORMATION_COLUMN), new ItemBuilder(CustomMenuButtonItems.toItemStack(CustomMenuButton.MENU_INFORMATION_BUTTON))
+                .name("Informations", NamedTextColor.GOLD)
+                .lore(new ItemLoreBuilder()
                         .bullet().append(text("Les objets que tu n'as pas pu recevoir t'attendent ici", NamedTextColor.GRAY)).newline()
                         .bullet().append(text("Récupère-les quand tu veux", NamedTextColor.GRAY)).newline()
                         .newline()
                         .addField(text("À récupérer"), text(getEntryCount(), NamedTextColor.WHITE))
-                        .get()));
-        addButton(buttonSlot(RETRIEVE_ALL_COLUMN), createButtonIcon(new ItemStack(Material.HOPPER), "Tout récupérer",
-                new ItemLoreBuilder()
+                        .get())
+                .build());
+        addButton(buttonSlot(RETRIEVE_ALL_COLUMN), new ItemBuilder(Material.HOPPER)
+                .name("Tout récupérer", NamedTextColor.GOLD)
+                .lore(new ItemLoreBuilder()
                         .append(text("Ce qui ne rentre pas dans ton inventaire reste ici", NamedTextColor.GRAY))
                         .newline(2)
                         .action().append(text("Clique pour tout récupérer", NamedTextColor.YELLOW)).newline()
-                        .get()), () -> retrieveAll(viewer));
+                        .get())
+                .build(), () -> retrieveAll(viewer));
     }
 
     private PagedMenuEntry createEntry(Player viewer, MailboxItem mailboxItem) {
@@ -90,26 +93,9 @@ public class MailboxMenu extends PagedMenu {
 
     /** L'icône est l'objet lui-même, avec l'action du clic ajoutée sous sa description. */
     private static ItemStack createItemIcon(ItemStack stack) {
-        ItemStack icon = stack.clone();
-        icon.editMeta(meta -> {
-            List<Component> lore = new ArrayList<>(Optional.ofNullable(meta.lore()).orElse(List.of()));
-            lore.addAll(withoutItalic(new ItemLoreBuilder().newline()
-                    .action().append(text("Clique pour récupérer", NamedTextColor.YELLOW)).newline().get()));
-            meta.lore(lore);
-        });
-        return icon;
-    }
-
-    private static ItemStack createButtonIcon(ItemStack base, String name, List<Component> lore) {
-        ItemStack icon = base.clone();
-        icon.editMeta(meta -> {
-            meta.displayName(text(name, NamedTextColor.GOLD).decoration(TextDecoration.ITALIC, false));
-            meta.lore(withoutItalic(lore));
-        });
-        return icon;
-    }
-
-    private static List<Component> withoutItalic(List<Component> lore) {
-        return lore.stream().map(line -> line.decoration(TextDecoration.ITALIC, false)).toList();
+        List<Component> lore = new ArrayList<>(Optional.ofNullable(stack.lore()).orElse(List.of()));
+        lore.addAll(new ItemLoreBuilder().newline()
+                .action().append(text("Clique pour récupérer", NamedTextColor.YELLOW)).newline().get());
+        return new ItemBuilder(stack).lore(lore).amount(stack.getAmount()).build();
     }
 }
