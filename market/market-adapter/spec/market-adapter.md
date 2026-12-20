@@ -91,7 +91,7 @@ Un adapter utilise le service d'un autre domaine, jamais son repository.
 
 ### Hôtel des ventes
 
-- `/hdv` ouvre l'hôtel des ventes : un `PagedMenu` qui montre quarante-cinq annonces par page, avec le prix, le vendeur et le temps restant. Par défaut, items custom et parchemins sont mélangés, de l'annonce la plus récente à la plus ancienne. Un clic demande confirmation avant l'achat.
+- `/hdv` ouvre l'hôtel des ventes : un `PagedMenu` qui montre quarante-cinq annonces par page, avec le prix, le vendeur et le temps restant. Par défaut, items custom et parchemins sont mélangés, de l'annonce la plus récente à la plus ancienne. Un clic demande confirmation avant l'achat ; les annonces du joueur portent « C'est ton annonce » et ne s'achètent pas.
 - « Rechercher » ouvre un formulaire (`AuctionSearchDialog`) : les annonces sont filtrées sur le nom de l'item ou du vendeur, sans tenir compte des majuscules ni des accents. Un parchemin se trouve aussi par le nom de l'item que son contrat demande : chercher un item montre ses lots et les contrats qui le demandent. Un clic droit sur le bouton efface la recherche.
 - Les autres boutons du bas : le tri (plus récentes, prix croissant, prix décroissant, nom, expirent bientôt), la qualité affichée (toutes, puis une à une), un résumé et « Vendre un item ». Le filtre de qualité retient un parchemin dont le contrat demande au moins cette qualité.
 - La recherche, le tri et la qualité sont conservés quand le menu se rouvre, après un achat ou au retour d'un sous-menu.

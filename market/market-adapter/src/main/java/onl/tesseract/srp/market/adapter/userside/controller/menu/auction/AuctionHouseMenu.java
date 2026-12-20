@@ -155,6 +155,10 @@ public class AuctionHouseMenu extends PagedMenu {
                 .addField(text("Expire dans"),
                         text(marketMessageFormatter.formatRemainingTime(listing.expiresAt(), now), NamedTextColor.WHITE))
                 .newline();
+        if (listing.seller().value().equals(viewer.getUniqueId())) {
+            lore.append(text("C'est ton annonce", NamedTextColor.GRAY));
+            return new PagedMenuEntry(auctionItemIcons.createIcon(view, lore.get()), () -> { });
+        }
         lore.action().append(text("Clique pour acheter", NamedTextColor.YELLOW)).newline();
         return new PagedMenuEntry(auctionItemIcons.createIcon(view, lore.get()), () -> confirmPurchase(viewer, listing, view, sellerName));
     }
