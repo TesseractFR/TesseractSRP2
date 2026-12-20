@@ -17,8 +17,8 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.springframework.stereotype.Component;
 
-import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
@@ -40,18 +40,13 @@ public class BukkitAuctionInventoryPort implements AuctionInventoryPort {
         this.contractScrollService = contractScrollService;
     }
 
+    /** Lit l'inventaire une seule fois. Les lots sont triés par matériau, puis par qualité. */
     @Override
     public List<CustomItemLot> findCustomItemLotsByPlayer(PlayerId player) {
-        List<CustomItemLot> lots = new ArrayList<>();
-        for (MaterialName material : customItemService.getCustomMaterials().keySet()) {
-            for (Quality quality : Quality.values()) {
-                ItemQuantity quantity = countItems(player, material, quality);
-                if (!quantity.isZero()) {
-                    lots.add(new CustomItemLot(material, quality, quantity));
-                }
-            }
-        }
-        return lots;
+        return customItemService.getItemQuantities(player).entrySet().stream()
+                .map(entry -> new CustomItemLot(entry.getKey().materialName(), entry.getKey().quality(), entry.getValue()))
+                .sorted(Comparator.comparing((CustomItemLot lot) -> lot.material().value()).thenComparing(CustomItemLot::quality))
+                .toList();
     }
 
     @Override
