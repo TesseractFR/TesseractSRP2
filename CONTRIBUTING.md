@@ -118,7 +118,8 @@ Les classes fourre-tout `*Utils` et `*Helper` sont à éviter : leur nom ne dit 
 | Service (port userside) | `<Agrégat><Responsabilité>Service`, classe concrète sans interface | `GuildBankService`, `ContractPurchaseService` |
 | Port serverside de persistance | `<Agrégat>Repository` | `CraftingRepository` |
 | Autre port serverside | `<Capacité>Port` | `TeleportationPort` |
-| Implémentation d'un port | `<Techno><Port>`, **jamais `Impl`** | `JpaCraftingRepository`, `YamlMoneyRepository`, `BukkitTeleportationPort` |
+| Implémentation JPA d'un repository | `<Agrégat>RepositoryJpaAdapter` | `GuildRepositoryJpaAdapter` |
+| Autre implémentation d'un port | `<Techno><Port>`, **jamais `Impl`** | `YamlMoneyRepository`, `BukkitTeleportationPort` |
 | Repository Spring Data | `<Agrégat>JpaRepository` | `CraftingJpaRepository` |
 | Entité JPA | `<Agrégat>Entity` | `CraftingEntity` |
 | Mapper domaine ↔ technique | `<Agrégat>Mapper` | `CraftingMapper` |
@@ -131,11 +132,11 @@ Les classes fourre-tout `*Utils` et `*Helper` sont à éviter : leur nom ne dit 
 Exemple complet pour un même agrégat :
 
 ```
-port      : CraftingRepository
-adapter   : JpaCraftingRepository
-Spring    : CraftingJpaRepository (extends JpaRepository)
-entité    : CraftingEntity
-mapper    : CraftingMapper
+port      : ShopRepository (extends Repository)
+adapter   : ShopRepositoryJpaAdapter (extends CachedRepositoryJpaAdapter)
+Spring    : ShopJpaRepository (extends JpaRepository)
+entité    : ShopEntity
+mapper    : ShopMapper
 ```
 
 ### 3.3 Méthodes
@@ -266,7 +267,7 @@ Lombok est autorisé sans restriction. Les règles des sections précédentes re
 - [ ] Le domaine n'importe ni Bukkit, ni Spring, ni JPA, ni un autre domaine que `common-domain`.
 - [ ] Aucun adapter n'utilise le repository d'un autre domaine.
 - [ ] Les noms de classes et de méthodes disent ce qu'elles font, sans abréviation.
-- [ ] Les implémentations de ports suivent `<Techno><Port>`, sans `Impl`.
+- [ ] Les implémentations de ports suivent `<Agrégat>RepositoryJpaAdapter` en JPA, `<Techno><Port>` sinon, sans `Impl`.
 - [ ] Les agrégats persistés en JPA passent par `CachedRepositoryJpaAdapter`, et chaque modification est suivie d'un `save`.
 - [ ] Aucune méthode ne renvoie `null` : `Optional` pour un objet, une collection vide pour une liste.
 - [ ] `find…` renvoie `Optional` (une `List` si le nom est au pluriel), `get…` ne renvoie jamais vide.
