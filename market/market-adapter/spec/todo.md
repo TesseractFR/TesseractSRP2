@@ -8,7 +8,7 @@
 
 - [ ] Hôtel des ventes : recherche, tri, qualité et achat, avec le menu paginé.
 - [ ] Commerce d'un client avec un shop posé dans un campement ou une ville : la protection des territoires ne doit pas bloquer le clic.
-- [ ] Calage de la texture de « Vendre un item » avec `TexturedMenuTitle`.
+- [ ] Calage des textures de l'hôtel des ventes et de « Vendre un item » avec `TexturedMenuTitle`.
 - [ ] Masquage du libellé « Inventaire » par `inventory_label.yml` dans le pack ItemsAdder.
 - [ ] Retours à la ligne des descriptions, coupées à 35 caractères par `ItemLoreBuilder`.
 - [ ] Vente d'un parchemin de contrat : mise en vente et achat.

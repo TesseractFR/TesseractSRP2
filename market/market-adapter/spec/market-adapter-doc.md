@@ -69,7 +69,7 @@ onl.tesseract.srp.market.adapter
 
 ## 5. Menus
 
-Les menus utilisent la bibliothèque du projet : les listes étendent `PagedMenu` de common-adapter, qui pagine sur cinq lignes et place les flèches dans les coins de la ligne de boutons, et « Vendre un item » compose son titre texturé avec `TexturedMenuTitle`. Les descriptions sont construites avec `ItemLoreBuilder` de TesseractLib (`bullet`, `action`, `addField`). Les menus lisent l'heure dans l'horloge `marketClock`, la même que celle des services.
+Les menus utilisent la bibliothèque du projet : les listes étendent `PagedMenu` de common-adapter, qui pagine sur cinq lignes et place les flèches dans les coins de la ligne de boutons, et les menus texturés de l'hôtel des ventes composent leur titre avec `TexturedMenuTitle`. Les descriptions sont construites avec `ItemLoreBuilder` de TesseractLib (`bullet`, `action`, `addField`). Les menus lisent l'heure dans l'horloge `marketClock`, la même que celle des services.
 
 `AuctionItemIcons.view` lit une fois ce que les menus montrent d'un objet (`AuctionItemView` : nom, noms de recherche, qualités du filtre, icône et description) ; pour un parchemin, c'est la seule lecture de son contrat, affiché en français par `ContractScrollDisplay` tant que les menus du marché ne sont pas traduits. `AuctionHouseCommand` crée un `AuctionHouseMenu` par ouverture, qui garde la recherche du joueur ; ce menu construit à son ouverture la vue et l'élément de chaque annonce ; la recherche, le tri et le filtre de qualité ne font ensuite que filtrer et trier.
 

@@ -6,6 +6,7 @@ import onl.tesseract.lib.itembuilder.ItemLoreBuilder;
 import onl.tesseract.srp.common.adapter.userside.display.QualityDisplay;
 import onl.tesseract.srp.common.adapter.userside.menu.PagedMenu;
 import onl.tesseract.srp.common.adapter.userside.menu.PagedMenuEntry;
+import onl.tesseract.srp.common.adapter.userside.menu.TexturedMenuTitle;
 import onl.tesseract.srp.common.domain.model.PlayerId;
 import onl.tesseract.srp.common.domain.model.enums.Quality;
 import onl.tesseract.srp.market.adapter.userside.controller.dialog.AuctionSearchDialog;
@@ -42,6 +43,9 @@ import static net.kyori.adventure.text.Component.text;
  * La recherche, le tri et la qualité sont gardés tant que le joueur revient à ce menu.
  */
 public class AuctionHouseMenu extends PagedMenu {
+    private static final String TEXTURE_ID = "tesseract:auction_house_menu";
+    /** Le titre d'un coffre commence à 8 pixels du bord gauche du menu. */
+    private static final int TEXTURE_OFFSET = -8;
     private static final int INFORMATION_COLUMN = 2;
     private static final int SEARCH_COLUMN = 3;
     private static final int SORT_COLUMN = 4;
@@ -63,7 +67,7 @@ public class AuctionHouseMenu extends PagedMenu {
     public AuctionHouseMenu(AuctionBrowsingService auctionBrowsingService, AuctionPurchaseService auctionPurchaseService,
                             AuctionListingService auctionListingService, AuctionItemIcons auctionItemIcons,
                             MarketMessageFormatter marketMessageFormatter, Clock marketClock, AuctionSellerMenus auctionSellerMenus) {
-        super(Component.text("Hôtel des ventes"), null);
+        super(TexturedMenuTitle.create(TEXTURE_ID, "", 0, TEXTURE_OFFSET), null);
         this.auctionBrowsingService = auctionBrowsingService;
         this.auctionPurchaseService = auctionPurchaseService;
         this.auctionListingService = auctionListingService;
