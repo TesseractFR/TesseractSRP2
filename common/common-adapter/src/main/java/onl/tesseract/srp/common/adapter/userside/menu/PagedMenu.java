@@ -7,6 +7,10 @@ import onl.tesseract.lib.itembuilder.ItemLoreBuilder;
 import onl.tesseract.lib.menu.Menu;
 import onl.tesseract.lib.menu.MenuSize;
 import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryDragEvent;
+import org.bukkit.event.inventory.InventoryInteractEvent;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.List;
@@ -19,6 +23,9 @@ import static net.kyori.adventure.text.Component.text;
  * <p>
  * Les éléments sont lus à l'ouverture du menu et à chaque {@link #refresh(Player)} ; changer de page ne fait que replacer
  * les éléments déjà lus, sans relire les données ni reposer la ligne de boutons.
+ * <p>
+ * Aucun item ne se déplace tant que le menu est ouvert, pas même dans l'inventaire du joueur : un item déposé dans le
+ * menu serait perdu à la fermeture.
  */
 public abstract class PagedMenu extends Menu {
     private static final int PAGE_SIZE = 45;
@@ -46,6 +53,25 @@ public abstract class PagedMenu extends Menu {
         entries = createEntries(viewer);
         placeButtonRow(viewer);
         showPage(page);
+    }
+
+    @EventHandler
+    @Override
+    public void onClick(InventoryClickEvent event) {
+        cancelIfOpen(event);
+        super.onClick(event);
+    }
+
+    @EventHandler
+    public void onDrag(InventoryDragEvent event) {
+        cancelIfOpen(event);
+    }
+
+    /** Annule l'action si elle a lieu dans ce menu, et non dans celui d'un autre joueur. */
+    private void cancelIfOpen(InventoryInteractEvent event) {
+        if (view != null && event.getInventory().equals(view.getTopInventory())) {
+            event.setCancelled(true);
+        }
     }
 
     /** @return la case de la ligne de boutons dans cette colonne, de 1 à 7 (les coins portent les flèches) */
