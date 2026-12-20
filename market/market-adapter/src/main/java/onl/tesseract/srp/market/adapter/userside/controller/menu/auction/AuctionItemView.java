@@ -9,7 +9,7 @@ import java.util.Set;
 
 /**
  * Ce que les menus de l'hôtel des ventes montrent d'un objet, lu une seule fois : le contrat d'un parchemin vient de la
- * base, et la recherche ne doit pas le relire à chaque lettre tapée.
+ * base, et la recherche ou le tri ne doivent pas le relire.
  *
  * @param title           nom de l'icône
  * @param sortName        nom en texte simple, pour le tri par nom : « Titane », ou « Contrat · Wheat » comme sur le parchemin

@@ -30,12 +30,11 @@ onl.tesseract.srp.market.adapter
         ├── chest/               ShopContainers (identifiant du shop dans le coffre et la pancarte), ShopFinder
         ├── command/             AuctionHouseCommand (/hdv), ShopDirectoryCommand (/shops)
         ├── dialog/              ShopCreationDialog, ShopManagementDialog, ShopTradeDialog, ShopFormInput, ListingDialog,
-        │                        ListingInput, ConfirmationDialog, DialogLayout, DialogNumberReader
+        │                        ListingInput, AuctionSearchDialog, ConfirmationDialog, DialogLayout, DialogNumberReader
         ├── display/             ShopDisplay (pancarte et item flottant), SignWood
         ├── event/               ShopCreationListener, ShopManagementListener, ShopTradeListener,
         │                        ShopBlockProtectionListener, ShopFloatingItemListener, ShopContainerCloseListener
-        ├── menu/                MarketMenuIcons,
-        │   │                    MarketMenuLayout et TexturedTitle (InvUI, enclume de l'hôtel des ventes)
+        ├── menu/                MarketMenuIcons
         │   ├── auction/         AuctionHouseMenu, AuctionSellerMenus, AuctionSellMenu,
         │   │                    AuctionItemIcons, AuctionItemView, AuctionSearch, AuctionSort
         │   └── directory/       ShopDirectoryMenu, ItemShopsMenu, ShopOwnerDisplay, ShopOwnerTeleporter, ShopWaypoint
@@ -65,14 +64,14 @@ onl.tesseract.srp.market.adapter
 - Toute action appelle un service du domaine dans un `try`, et `MarketMessageFormatter` traduit chaque `MarketException` ; le `switch` est exhaustif sur la classe scellée. Le refus s'affiche sous le préfixe « [Shop] » (`formatRefusal`) ou « [Hôtel des ventes] » (`formatAuctionRefusal`).
 - Un client n'a qu'un formulaire, celui de l'opération du shop (`ShopTradeDialog`), avec la quantité maximale que donne `ShopTradeService.getTradeCapacity`.
 - `AuctionSellMenu` affiche les lots de `AuctionListingService.findSellableLotsBySeller`, triés par nom, puis une confirmation avec le prix, le dépôt de `AuctionListingService.getDeposit` et le `TaxedSale` de `AuctionTaxService` : le dépôt, la taxe et le gain du vendeur ne sont calculés que dans le domaine.
-- Une mise en vente faite rouvre la fenêtre de l'hôtel des ventes.
+- Une mise en vente faite rouvre l'hôtel des ventes.
 - Les montants s'affichent tous par `MarketMessageFormatter.formatAmount` (« 1200 lys ») ou `formatPrice`.
 
 ## 5. Menus
 
-Seule la fenêtre d'enclume de l'hôtel des ventes (`AuctionHouseMenu`) utilise InvUI, pour filtrer à chaque lettre tapée. Les autres menus utilisent la bibliothèque du projet : les listes étendent `PagedMenu` de common-adapter, qui pagine sur cinq lignes et place les flèches dans les coins de la ligne de boutons, et les menus texturés de l'hôtel des ventes composent leur titre avec `TexturedMenuTitle`. Les descriptions sont construites avec `ItemLoreBuilder` de TesseractLib (`bullet`, `action`, `addField`). Les menus lisent l'heure dans l'horloge `marketClock`, la même que celle des services.
+Les menus utilisent la bibliothèque du projet : les listes étendent `PagedMenu` de common-adapter, qui pagine sur cinq lignes et place les flèches dans les coins de la ligne de boutons, et « Vendre un item » compose son titre texturé avec `TexturedMenuTitle`. Les descriptions sont construites avec `ItemLoreBuilder` de TesseractLib (`bullet`, `action`, `addField`). Les menus lisent l'heure dans l'horloge `marketClock`, la même que celle des services.
 
-`AuctionItemIcons.view` lit une fois ce que les menus montrent d'un objet (`AuctionItemView` : nom, noms de recherche, qualités du filtre, icône et description) ; pour un parchemin, c'est la seule lecture de son contrat, affiché en français par `ContractScrollDisplay` tant que les menus du marché ne sont pas traduits. `AuctionHouseMenu` construit à l'ouverture la vue et l'élément de menu de chaque annonce ; la recherche, le tri et le filtre de qualité ne font ensuite que filtrer et trier.
+`AuctionItemIcons.view` lit une fois ce que les menus montrent d'un objet (`AuctionItemView` : nom, noms de recherche, qualités du filtre, icône et description) ; pour un parchemin, c'est la seule lecture de son contrat, affiché en français par `ContractScrollDisplay` tant que les menus du marché ne sont pas traduits. `AuctionHouseCommand` crée un `AuctionHouseMenu` par ouverture, qui garde la recherche du joueur ; ce menu construit à son ouverture la vue et l'élément de chaque annonce ; la recherche, le tri et le filtre de qualité ne font ensuite que filtrer et trier.
 
 ## 6. Listeners
 

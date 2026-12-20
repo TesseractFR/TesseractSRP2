@@ -10,16 +10,13 @@ import onl.tesseract.srp.market.domain.port.userside.auction.AuctionTaxService;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
-import xyz.xenondevs.invui.item.Item;
 
 import java.util.List;
-import java.util.Map;
 
 import static net.kyori.adventure.text.Component.text;
 import static onl.tesseract.srp.market.adapter.userside.controller.menu.MarketMenuIcons.createIcon;
-import static onl.tesseract.srp.market.adapter.userside.controller.menu.MarketMenuLayout.createButton;
 
-/** Le côté vendeur de l'hôtel des ventes : la mise en vente, avec le bouton qui y mène depuis la fenêtre de l'hôtel des ventes. */
+/** Le côté vendeur de l'hôtel des ventes : la mise en vente, avec l'icône du bouton qui y mène depuis l'hôtel des ventes. */
 @org.springframework.stereotype.Component
 public class AuctionSellerMenus {
     private final AuctionListingService auctionListingService;
@@ -35,15 +32,9 @@ public class AuctionSellerMenus {
         this.marketMessageFormatter = marketMessageFormatter;
     }
 
-    /**
-     * @param quota annonces du joueur sur sa limite, affichées sur le bouton
-     * @param back  rouvre l'hôtel des ventes depuis le menu ouvert
-     * @return le bouton « Vendre un item » ({@code s})
-     */
-    public Map<Character, Item> createButtons(Player player, ListingQuota quota, Runnable back) {
-        return Map.of(
-                's', createButton(createIcon(new ItemStack(Material.EMERALD), Component.text("Vendre un item", NamedTextColor.GOLD), createSellLore(quota)),
-                        clicker -> openSellSelection(clicker, back)));
+    /** @return l'icône du bouton « Vendre un item », avec les annonces du joueur sur sa limite */
+    public ItemStack createSellIcon(ListingQuota quota) {
+        return createIcon(new ItemStack(Material.EMERALD), Component.text("Vendre un item", NamedTextColor.GOLD), createSellLore(quota));
     }
 
     /** Ouvre le choix de l'item à vendre ; une mise en vente faite rouvre l'hôtel des ventes. */

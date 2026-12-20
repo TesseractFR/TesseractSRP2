@@ -4,7 +4,7 @@
 
 Relier le domaine marché au serveur. Le module implémente les ports `serverside` de `market-domain` avec JPA, YAML, Bukkit et les services des autres domaines. Il expose les services du domaine aux joueurs par des coffres de shop, des affichages flottants, des formulaires, des menus et des commandes. Il ne contient aucune règle métier : chaque décision (création, achat, rachat, annonce, taxe) est prise par un service du domaine.
 
-Le module compile avec Paper 26.3, la version du serveur : les formulaires utilisent l'API Dialog, et l'affichage des shops une pancarte et un item au sol. La fenêtre d'enclume de l'hôtel des ventes, qui filtre les annonces à chaque lettre tapée, utilise InvUI 2.5.2 (licence MIT) : la bibliothèque de menus du projet ne gère pas l'enclume. InvUI utilise le code interne de Minecraft, propre à chaque version : la série 2.4 et suivantes vise Minecraft 26.3. Elle est embarquée dans le jar du plugin, sans relocalisation. Passer le serveur à une autre version de Minecraft demande de changer InvUI en même temps.
+Le module compile avec Paper 26.3, la version du serveur : les formulaires utilisent l'API Dialog, et l'affichage des shops une pancarte et un item au sol.
 
 ## Organisation
 
@@ -91,13 +91,12 @@ Un adapter utilise le service d'un autre domaine, jamais son repository.
 
 ### Hôtel des ventes
 
-- `/hdv` ouvre une fenêtre d'enclume. Son champ de texte sert de recherche : à chaque lettre, les annonces sont filtrées sur le nom de l'item ou du vendeur, sans tenir compte des majuscules ni des accents. Un parchemin se trouve aussi par le nom de l'item que son contrat demande : chercher un item montre ses lots et les contrats qui le demandent.
-- Les cases du haut de l'enclume : une loupe (case vide, dessinée par la texture), le tri (plus récentes, prix croissant, prix décroissant, nom, expirent bientôt) et la qualité affichée (toutes, puis une à une). Par défaut, items custom et parchemins sont mélangés, de l'annonce la plus récente à la plus ancienne. Le filtre de qualité retient un parchemin dont le contrat demande au moins cette qualité.
-- L'emplacement de l'inventaire montre trois lignes d'annonces paginées, avec le prix, le vendeur et le temps restant ; un clic demande confirmation avant l'achat. Sa dernière ligne porte les pages, un résumé, « Vendre un item » et « Effacer la recherche ».
-- La recherche, le tri et la qualité sont conservés quand la fenêtre se rouvre, après un achat ou au retour d'un sous-menu.
-- Le contrat d'un parchemin se lit en base : il est lu une fois par annonce à l'ouverture de la fenêtre, avec son icône (`AuctionItemView`). Une lettre tapée, un tri ou un filtre ne fait que filtrer et trier ces annonces, sans requête.
-- La texture ItemsAdder `tesseract:auction_house_menu` (`gui/auction_house.png`, déclarée dans `configs/gui/guis.yml` du pack) couvre la fenêtre : son image de titre est décalée de 60 pixels vers la gauche, la position du titre d'une enclume. Sans ItemsAdder, la fenêtre reste une enclume vanilla.
-- `/hdv sell` ouvre directement « Vendre un item » ; son bouton de retour mène à la fenêtre de l'hôtel des ventes.
+- `/hdv` ouvre l'hôtel des ventes : un `PagedMenu` qui montre quarante-cinq annonces par page, avec le prix, le vendeur et le temps restant. Par défaut, items custom et parchemins sont mélangés, de l'annonce la plus récente à la plus ancienne. Un clic demande confirmation avant l'achat.
+- « Rechercher » ouvre un formulaire (`AuctionSearchDialog`) : les annonces sont filtrées sur le nom de l'item ou du vendeur, sans tenir compte des majuscules ni des accents. Un parchemin se trouve aussi par le nom de l'item que son contrat demande : chercher un item montre ses lots et les contrats qui le demandent. Un clic droit sur le bouton efface la recherche.
+- Les autres boutons du bas : le tri (plus récentes, prix croissant, prix décroissant, nom, expirent bientôt), la qualité affichée (toutes, puis une à une), un résumé et « Vendre un item ». Le filtre de qualité retient un parchemin dont le contrat demande au moins cette qualité.
+- La recherche, le tri et la qualité sont conservés quand le menu se rouvre, après un achat ou au retour d'un sous-menu.
+- Tout ce qui vient de la base est lu à l'ouverture du menu : les annonces, le quota du joueur et le contrat de chaque parchemin, avec son icône (`AuctionItemView`). Un changement de tri ou de qualité ne fait que filtrer et trier ces annonces, sans requête.
+- `/hdv sell` ouvre directement « Vendre un item » ; son bouton de retour mène à l'hôtel des ventes.
 - « Vendre un item » est un coffre de six lignes habillé de la texture `tesseract:auction_sell_menu` (`gui/auction_sell.png`), décalée de 8 pixels comme les autres menus en coffre. C'est un `PagedMenu` de common-adapter, dont le titre vient de `TexturedMenuTitle`.
 - « Vendre un item » liste les items custom de l'inventaire, par matériau et qualité, avec la quantité possédée, puis les parchemins dont le contrat est encore valide. Un clic ouvre un formulaire (quantité et prix du lot, ou prix seul pour un parchemin), puis une confirmation qui affiche le prix, le dépôt payé tout de suite, la taxe prélevée à la vente et la somme que le vendeur touchera.
 - Un parchemin s'affiche comme dans l'inventaire : même texture, même nom et même description, construits par `ContractScrollDisplay` de contract-adapter, la seule classe qui les décrit. La ligne du PNJ à qui livrer reste propre à l'item du module contrat.

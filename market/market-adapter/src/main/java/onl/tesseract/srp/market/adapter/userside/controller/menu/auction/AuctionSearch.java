@@ -13,7 +13,7 @@ import java.util.function.Function;
 
 /**
  * Recherche en cours d'un joueur dans l'hôtel des ventes : texte saisi, tri et qualité affichée. Elle survit à la
- * réouverture de la fenêtre, après un achat ou un retour depuis un sous-menu.
+ * réouverture du menu, après un achat ou un retour depuis un sous-menu.
  */
 final class AuctionSearch {
     /** Position dans le cycle des qualités : 0 pour toutes, puis une qualité à la fois. */
