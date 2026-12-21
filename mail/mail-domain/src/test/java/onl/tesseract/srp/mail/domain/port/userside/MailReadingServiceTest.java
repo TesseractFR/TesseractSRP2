@@ -4,6 +4,7 @@ import onl.tesseract.srp.common.domain.model.PlayerId;
 import onl.tesseract.srp.mail.domain.model.Mail;
 import onl.tesseract.srp.mail.domain.model.MailBody;
 import onl.tesseract.srp.mail.domain.model.MailSubject;
+import onl.tesseract.srp.mail.domain.model.exception.MailNotOwnedException;
 import onl.tesseract.srp.mail.domain.model.sender.PlayerMailSender;
 import onl.tesseract.srp.mail.domain.port.serverside.MailRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -14,7 +15,12 @@ import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class MailReadingServiceTest {
@@ -47,5 +53,44 @@ class MailReadingServiceTest {
 
         // then
         assertEquals(mails, foundMails);
+    }
+
+    @Test
+    void read_marksTheMailAsReadAndSavesIt() {
+        // given
+        Mail mail = mailTo(RECIPIENT);
+        when(mailRepository.getById(mail.getId())).thenReturn(mail);
+
+        // when
+        Mail readMail = mailReadingService.read(RECIPIENT, mail.getId());
+
+        // then
+        assertFalse(readMail.isUnread());
+        verify(mailRepository).save(mail);
+    }
+
+    @Test
+    void read_doesNotSaveAMailAlreadyRead() {
+        // given
+        Mail mail = mailTo(RECIPIENT);
+        mail.markRead();
+        when(mailRepository.getById(mail.getId())).thenReturn(mail);
+
+        // when
+        mailReadingService.read(RECIPIENT, mail.getId());
+
+        // then
+        verify(mailRepository, never()).save(any());
+    }
+
+    @Test
+    void read_throwsWhenTheMailIsAddressedToAnotherPlayer() {
+        // given
+        Mail mail = mailTo(SENDER);
+        when(mailRepository.getById(mail.getId())).thenReturn(mail);
+
+        // when / then
+        assertThrows(MailNotOwnedException.class, () -> mailReadingService.read(RECIPIENT, mail.getId()));
+        verify(mailRepository, never()).save(any());
     }
 }
