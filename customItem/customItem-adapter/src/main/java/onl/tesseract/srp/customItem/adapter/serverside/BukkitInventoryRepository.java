@@ -1,6 +1,7 @@
 package onl.tesseract.srp.customItem.adapter.serverside;
 
 import onl.tesseract.lib.util.Pair;
+import onl.tesseract.lib.util.Util;
 import onl.tesseract.srp.common.domain.model.PlayerId;
 import onl.tesseract.srp.common.domain.model.enums.Quality;
 import onl.tesseract.srp.common.domain.model.item.ItemQuantity;
@@ -17,7 +18,6 @@ import org.springframework.stereotype.Component;
 
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 @Component
@@ -39,9 +39,7 @@ public class BukkitInventoryRepository implements InventoryRepository {
 
     @Override
     public int getCustomQuantity(UUID player, CustomItem customItem) {
-        return getItemQuantities(new PlayerId(player))
-                .getOrDefault(toPartialCustomItem(customItem), new ItemQuantity(0))
-                .value();
+        return Util.countItems(getPlayerInventory(player), itemStack -> isSameCustomItem(itemStack, customItem));
     }
 
     @Override
@@ -60,38 +58,13 @@ public class BukkitInventoryRepository implements InventoryRepository {
 
     @Override
     public void removeCustomItem(UUID player, CustomItem customItem, int amount) {
-        PlayerInventory inventory = getPlayerInventory(player);
-        PartialCustomItem searchedItem = toPartialCustomItem(customItem);
-        removeItemStack(inventory,
-                itemStack -> isCustomItem(itemStack) && getPartialCustomItem(itemStack).equals(searchedItem),
-                amount);
-    }
-
-    private static void removeItemStack(PlayerInventory inventory, Predicate<ItemStack> isSearchedItem, int amount) {
-        AtomicInteger count = new AtomicInteger(amount);
-        for(int i = 0; i < inventory.getSize(); i++) {
-            ItemStack itemStack = inventory.getItem(i);
-            if (itemStack == null) continue;
-            if (isSearchedItem.test(itemStack)) {
-                int removeAmount = Math.min(count.get(), itemStack.getAmount());
-                count.addAndGet(-removeAmount);
-                itemStack.setAmount(itemStack.getAmount() - removeAmount);
-                if (itemStack.getAmount() <= 0) {
-                    inventory.setItem(i, null);
-                }
-                if (count.get() <= 0) {
-                    break;
-                }
-            }
-        }
+        Util.removeItems(getPlayerInventory(player), itemStack -> isSameCustomItem(itemStack, customItem), amount);
     }
 
     @Override
     public void removeVanillaItem(UUID player, MaterialName materialName, int amount) {
-        PlayerInventory inventory = getPlayerInventory(player);
         ItemStack refItem = new ItemStack(Material.valueOf(materialName.value()));
-        removeItemStack(inventory, refItem::isSimilar, amount);
-
+        Util.removeItems(getPlayerInventory(player), refItem::isSimilar, amount);
     }
 
     @Override
@@ -121,11 +94,12 @@ public class BukkitInventoryRepository implements InventoryRepository {
     }
 
     /**
-     * Donne ce qui identifie un item custom dans un inventaire : son matériau et sa qualité. Le nom affiché et
-     * la description n'en font pas partie : ils changent si le joueur renomme l'item ou si sa valeur est modifiée.
+     * Un item custom est reconnu par son matériau et sa qualité. Le nom affiché et la description n'en font pas
+     * partie : ils changent si le joueur renomme l'item ou si sa valeur est modifiée.
      */
-    private static PartialCustomItem toPartialCustomItem(CustomItem customItem) {
-        return new PartialCustomItem(customItem.material().name(), customItem.quality());
+    private boolean isSameCustomItem(ItemStack itemStack, CustomItem customItem) {
+        return isCustomItem(itemStack)
+                && getPartialCustomItem(itemStack).equals(new PartialCustomItem(customItem.material().name(), customItem.quality()));
     }
 
     private PartialCustomItem getPartialCustomItem(ItemStack itemStack) {
