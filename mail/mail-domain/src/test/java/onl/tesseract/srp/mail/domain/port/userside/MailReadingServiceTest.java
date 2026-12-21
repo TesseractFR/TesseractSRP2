@@ -93,4 +93,18 @@ class MailReadingServiceTest {
         assertThrows(MailNotOwnedException.class, () -> mailReadingService.read(RECIPIENT, mail.getId()));
         verify(mailRepository, never()).save(any());
     }
+
+    @Test
+    void countUnread_countsOnlyTheMailsNotOpenedYet() {
+        // given
+        Mail readMail = mailTo(RECIPIENT);
+        readMail.markRead();
+        when(mailRepository.findMailsByRecipient(RECIPIENT)).thenReturn(List.of(mailTo(RECIPIENT), readMail, mailTo(RECIPIENT)));
+
+        // when
+        int unreadCount = mailReadingService.countUnread(RECIPIENT);
+
+        // then
+        assertEquals(2, unreadCount);
+    }
 }

@@ -41,4 +41,11 @@ public class MailReadingService {
         }
         return mail;
     }
+
+    /** @return nombre de lettres du joueur qu'il n'a pas encore ouvertes, zéro si aucune */
+    public int countUnread(@NonNull PlayerId recipient) {
+        return (int) mailRepository.findMailsByRecipient(recipient).stream()
+                .filter(Mail::isUnread)
+                .count();
+    }
 }
