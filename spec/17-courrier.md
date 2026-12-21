@@ -1,0 +1,31 @@
+# Courrier et boîte aux lettres
+
+[← Retour à la vision globale](./main.md)
+
+## Le courrier
+
+Les joueurs s'envoient des lettres, qu'ils soient connectés ou non. Une lettre a un destinataire, un expéditeur, un sujet et un texte. Plus tard, elle pourra porter des objets.
+
+Le courrier est rangé **par joueur**, pas dans un meuble : une lettre attend son destinataire jusqu'à ce qu'il la supprime, même s'il n'a pas encore de boîte aux lettres.
+
+**Règles de la v1.**
+
+- Le sujet n'est pas vide et fait au plus 32 caractères. Le texte fait au plus 500 caractères.
+- On ne peut pas s'écrire à soi-même.
+- Une lettre arrive non lue. L'ouvrir la marque lue.
+- Seul le destinataire peut lire ou supprimer une lettre.
+- Le joueur est prévenu à la réception s'il est connecté, et à sa connexion sinon.
+
+**Courrier système.** Le serveur (hôtel des ventes, contrats, staff, events) peut aussi envoyer des lettres. Elles s'affichent avec un sceau à part.
+
+## La boîte aux lettres
+
+La boîte aux lettres est un meuble ItemsAdder.
+
+- Chaque joueur a une seule boîte, posée dans son propre campement.
+- Le propriétaire y lit son courrier. Un visiteur qui clique dessus écrit une lettre au propriétaire.
+- Casser la boîte ne perd aucune lettre : elle n'est qu'un point d'accès.
+
+## Plus tard
+
+Objets joints, capacité de la boîte, expiration des lettres, frais de port, drapeau sur la boîte quand du courrier attend, et remplacement de la boîte de retrait de l'hôtel des ventes par du courrier système.
