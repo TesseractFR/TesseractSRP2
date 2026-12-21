@@ -24,5 +24,6 @@
     <!-- Regroupe le domaine et l'adapter de la fonctionnalité. -->
     <modules>
         <module>mail-domain</module>
+        <module>mail-adapter</module>
     </modules>
 </project>
