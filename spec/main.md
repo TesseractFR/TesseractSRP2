@@ -17,6 +17,7 @@ Oct 14, 2026 · @Guillaume
 - [Events et jauge communautaire](./11-events-et-jauge.md)
 - [Ailes](./12-ailes.md)
 - [Boutiques et hôtel des ventes](./13-boutiques-et-hotel-des-ventes.md)
+- [Courrier et boîte aux lettres](./17-courrier.md)
 - [Anti-abus](./14-anti-abus.md)
 - [Architecture technique](./15-architecture-technique.md)
 - [Décisions ouvertes et TODO](./16-decisions-et-todo.md)
