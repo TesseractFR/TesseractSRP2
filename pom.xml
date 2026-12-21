@@ -22,6 +22,7 @@
         <module>commission</module>
         <module>contract</module>
         <module>market</module>
+        <module>mail</module>
         <module>plugin</module>
     </modules>
 
@@ -245,6 +246,11 @@
             <dependency>
                 <groupId>onl.tesseract.srp</groupId>
                 <artifactId>market-adapter</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>onl.tesseract.srp</groupId>
+                <artifactId>mail-domain</artifactId>
                 <version>${project.version}</version>
             </dependency>
 
