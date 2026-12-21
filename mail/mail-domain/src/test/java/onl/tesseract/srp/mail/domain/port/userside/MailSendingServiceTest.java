@@ -4,6 +4,7 @@ import onl.tesseract.srp.common.domain.model.PlayerId;
 import onl.tesseract.srp.mail.domain.model.Mail;
 import onl.tesseract.srp.mail.domain.model.MailBody;
 import onl.tesseract.srp.mail.domain.model.MailSubject;
+import onl.tesseract.srp.mail.domain.model.exception.SelfMailException;
 import onl.tesseract.srp.mail.domain.model.sender.PlayerMailSender;
 import onl.tesseract.srp.mail.domain.port.serverside.MailRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -16,9 +17,11 @@ import java.time.ZoneOffset;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -55,5 +58,12 @@ class MailSendingServiceTest {
         assertEquals(BODY, mail.getBody());
         assertEquals(NOW, mail.getSentAt());
         assertTrue(mail.isUnread());
+    }
+
+    @Test
+    void send_throwsWhenSenderIsRecipient() {
+        // when / then
+        assertThrows(SelfMailException.class, () -> mailSendingService.send(SENDER, SENDER, SUBJECT, BODY));
+        verify(mailRepository, never()).save(any());
     }
 }

@@ -7,7 +7,8 @@ package onl.tesseract.srp.mail.domain.model.exception;
 public abstract sealed class MailException extends RuntimeException
         permits InvalidMailSubjectException,
         InvalidMailBodyException,
-        MailNotFoundException {
+        MailNotFoundException,
+        SelfMailException {
 
     protected MailException(String message) {
         super(message);
