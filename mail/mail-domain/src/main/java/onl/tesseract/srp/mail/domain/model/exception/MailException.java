@@ -8,7 +8,8 @@ public abstract sealed class MailException extends RuntimeException
         permits InvalidMailSubjectException,
         InvalidMailBodyException,
         MailNotFoundException,
-        SelfMailException {
+        SelfMailException,
+        MailNotOwnedException {
 
     protected MailException(String message) {
         super(message);
