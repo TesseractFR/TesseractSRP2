@@ -1,15 +1,18 @@
 package onl.tesseract.srp.mail.domain.port.userside;
 
 import onl.tesseract.srp.common.domain.model.PlayerId;
+import onl.tesseract.srp.common.domain.port.serverside.EventPublisher;
 import onl.tesseract.srp.mail.domain.model.Mail;
 import onl.tesseract.srp.mail.domain.model.MailBody;
 import onl.tesseract.srp.mail.domain.model.MailSubject;
+import onl.tesseract.srp.mail.domain.model.event.MailReceivedEvent;
 import onl.tesseract.srp.mail.domain.model.exception.SelfMailException;
 import onl.tesseract.srp.mail.domain.model.sender.PlayerMailSender;
 import onl.tesseract.srp.mail.domain.port.serverside.MailRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import org.mockito.InOrder;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -20,6 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -34,13 +38,15 @@ class MailSendingServiceTest {
     private static final MailBody BODY = new MailBody("Ça va ?");
 
     private MailRepository mailRepository;
+    private EventPublisher eventPublisher;
     private MailSendingService mailSendingService;
 
     @BeforeEach
     void setUp() {
         mailRepository = mock(MailRepository.class);
         when(mailRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
-        mailSendingService = new MailSendingService(mailRepository, Clock.fixed(NOW, ZoneOffset.UTC));
+        eventPublisher = mock(EventPublisher.class);
+        mailSendingService = new MailSendingService(mailRepository, eventPublisher, Clock.fixed(NOW, ZoneOffset.UTC));
     }
 
     @Test
@@ -61,9 +67,21 @@ class MailSendingServiceTest {
     }
 
     @Test
+    void send_publishesMailReceivedOnceTheMailIsSaved() {
+        // when
+        Mail mail = mailSendingService.send(SENDER, RECIPIENT, SUBJECT, BODY);
+
+        // then
+        InOrder inOrder = inOrder(mailRepository, eventPublisher);
+        inOrder.verify(mailRepository).save(mail);
+        inOrder.verify(eventPublisher).publish(new MailReceivedEvent(mail));
+    }
+
+    @Test
     void send_throwsWhenSenderIsRecipient() {
         // when / then
         assertThrows(SelfMailException.class, () -> mailSendingService.send(SENDER, SENDER, SUBJECT, BODY));
         verify(mailRepository, never()).save(any());
+        verify(eventPublisher, never()).publish(any());
     }
 }
