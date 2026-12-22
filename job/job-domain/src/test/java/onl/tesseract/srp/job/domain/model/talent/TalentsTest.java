@@ -4,9 +4,11 @@ import onl.tesseract.srp.job.domain.model.Material;
 import onl.tesseract.srp.job.domain.model.progression.XPAmount;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -54,5 +56,14 @@ class TalentsTest {
     void isUnlockTalent_returnsFalseForOtherBonus() {
         // when / then
         assertFalse(TALENTS.isUnlockTalent(TITANIUM_QUALITY));
+    }
+
+    @Test
+    void findImprovementsByItem_returnsTalentsOfItemExceptItsUnlock() {
+        // when
+        List<Talent> improvements = TALENTS.findImprovementsByItem(TITANIUM_UNLOCK.item());
+
+        // then
+        assertEquals(Set.of(TITANIUM_LOOT, TITANIUM_QUALITY), Set.copyOf(improvements));
     }
 }
