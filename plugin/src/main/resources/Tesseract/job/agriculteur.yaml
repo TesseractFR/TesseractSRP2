@@ -154,6 +154,7 @@ items:
   LAINE_FINE:
     xp: 5
     sources:
+      SHEAR: [SHEEP]
       KILL: [SHEEP]
   LAIT_ENRICHI:
     xp: 5
