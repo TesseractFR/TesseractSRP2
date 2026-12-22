@@ -40,6 +40,7 @@ import org.bukkit.inventory.ItemStack;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -53,7 +54,8 @@ import static net.kyori.adventure.text.Component.text;
  * L'inventaire du haut affiche une fenêtre de six rangées sur neuf colonnes de l'arbre, centrée sur
  * la racine à l'ouverture, sur le fond ItemsAdder {@value #BACKGROUND_ID}. L'inventaire du joueur sert de
  * barre de navigation : une croix de défilement dans les quatre directions autour d'un résumé de la progression,
- * un bouton pour revenir au menu précédent et un bouton pour fermer.
+ * un bouton pour revenir au menu précédent et un bouton pour fermer. La rangée du bas liste les items du métier :
+ * un clic sur l'un d'eux centre l'arbre sur son talent de déblocage.
  */
 public class JobSkillMenu extends ItemAdderBiMenu {
     private static final Logger LOGGER = LoggerFactory.getLogger(JobSkillMenu.class);
@@ -75,6 +77,11 @@ public class JobSkillMenu extends ItemAdderBiMenu {
     private static final int SCROLL_DOWN_INDEX = 31;
     private static final int CLOSE_INDEX = 35;
 
+    private static final int PREVIOUS_ITEMS_INDEX = 0;
+    private static final int FIRST_ITEM_INDEX = 1;
+    private static final int NEXT_ITEMS_INDEX = 8;
+    private static final int VISIBLE_ITEMS = 7;
+
     private final PlayerId playerId;
     private final Job job;
     private final JobTalentTreeService jobTalentTreeService;
@@ -82,11 +89,13 @@ public class JobSkillMenu extends ItemAdderBiMenu {
     private final JobExperienceService jobExperienceService;
     private final CustomItemService customItemService;
     private final TalentDescription talentDescription;
+    private final List<Talent> unlockTalents;
 
     private TalentTree talentTree;
     private Map<CellPosition, Map<Direction, List<TalentName>>> talentsByBranch;
     private int rowOffset;
     private int columnOffset;
+    private int itemOffset;
 
     public JobSkillMenu(PlayerId playerId,
                         Job job,
@@ -105,6 +114,9 @@ public class JobSkillMenu extends ItemAdderBiMenu {
         this.customItemService = customItemService;
         this.talentDescription = new TalentDescription(playerId, job, jobPlayerProgressionService,
                 jobTalentBonusService, customItemService);
+        this.unlockTalents = job.talents().findUnlockTalents().stream()
+                .sorted(Comparator.comparing(talentDescription::nameOf))
+                .toList();
     }
 
     @Override
@@ -123,10 +135,14 @@ public class JobSkillMenu extends ItemAdderBiMenu {
         }
 
         showWindowCenteredOnRoot();
+        showItemsFrom(0);
     }
 
     private void showWindowCenteredOnRoot() {
-        CellPosition center = talentTree.findRoot().orElse(new CellPosition(0, 0));
+        showWindowCenteredOn(talentTree.findRoot().orElse(new CellPosition(0, 0)));
+    }
+
+    private void showWindowCenteredOn(CellPosition center) {
         showWindow(center.row() - VISIBLE_ROWS / 2, center.column() - VISIBLE_COLUMNS / 2);
     }
 
@@ -172,15 +188,19 @@ public class JobSkillMenu extends ItemAdderBiMenu {
 
     private void placeNavigation() {
         placeScrollButton(SCROLL_UP_INDEX, CustomMenuButton.JOB_MENU_UP_BUTTON, "Monter",
-                "Voir les talents du haut", rowOffset < maxRowOffset(), 1, 0);
+                "Voir les talents du haut", rowOffset < maxRowOffset(),
+                () -> showWindow(rowOffset + 1, columnOffset));
         placeScrollButton(SCROLL_DOWN_INDEX, CustomMenuButton.JOB_MENU_DOWN_BUTTON, "Descendre",
-                "Voir les talents du bas", rowOffset > 0, -1, 0);
+                "Voir les talents du bas", rowOffset > 0,
+                () -> showWindow(rowOffset - 1, columnOffset));
         placeScrollButton(SCROLL_LEFT_INDEX, CustomMenuButton.JOB_MENU_LEFT_BUTTON, "Aller à gauche",
-                "Voir les talents de gauche", columnOffset > 0, 0, -1);
+                "Voir les talents de gauche", columnOffset > 0,
+                () -> showWindow(rowOffset, columnOffset - 1));
         placeScrollButton(SCROLL_RIGHT_INDEX, CustomMenuButton.JOB_MENU_RIGHT_BUTTON, "Aller à droite",
-                "Voir les talents de droite", columnOffset < maxColumnOffset(), 0, 1);
+                "Voir les talents de droite", columnOffset < maxColumnOffset(),
+                () -> showWindow(rowOffset, columnOffset + 1));
 
-        addBottomButton(INFORMATION_INDEX, informationItem(), null);
+        addBottomButton(INFORMATION_INDEX, informationItem(), event -> showWindowCenteredOnRoot());
 
         addBottomButton(BACK_INDEX, new ItemBuilder(getCustomButtonItemStack(CustomMenuButton.JOB_MENU_BACK_BUTTON))
                 .name("Retour aux métiers", NamedTextColor.GOLD)
@@ -192,21 +212,45 @@ public class JobSkillMenu extends ItemAdderBiMenu {
     }
 
     /**
-     * Place une flèche de défilement, masquée quand la fenêtre est déjà au bord de l'arbre dans ce sens.
+     * Place une flèche de défilement, masquée quand il n'y a plus rien à voir dans ce sens.
      */
     private void placeScrollButton(int index,
                                    CustomMenuButton button,
                                    String name,
                                    String description,
                                    boolean enabled,
-                                   int rowStep,
-                                   int columnStep) {
+                                   Runnable scroll) {
         ItemStack item = new ItemBuilder(getCustomButtonItemStack(button))
                 .name(name, NamedTextColor.GOLD)
                 .lore(new ItemLoreBuilder().append(text(description, NamedTextColor.GRAY)).get())
                 .build()
                 .asQuantity(enabled ? 1 : 0);
-        addBottomButton(index, item, event -> showWindow(rowOffset + rowStep, columnOffset + columnStep));
+        addBottomButton(index, item, event -> scroll.run());
+    }
+
+    private void showItemsFrom(int itemOffset) {
+        int maxItemOffset = Math.max(0, unlockTalents.size() - VISIBLE_ITEMS);
+        this.itemOffset = clamp(itemOffset, maxItemOffset);
+        int lastItem = Math.min(unlockTalents.size(), this.itemOffset + VISIBLE_ITEMS);
+        for (int position = this.itemOffset; position < lastItem; position++) {
+            placeItem(unlockTalents.get(position), FIRST_ITEM_INDEX + position - this.itemOffset);
+        }
+        placeScrollButton(PREVIOUS_ITEMS_INDEX, CustomMenuButton.JOB_MENU_LEFT_BUTTON, "Items précédents",
+                "Voir les autres items du métier", this.itemOffset > 0,
+                () -> showItemsFrom(this.itemOffset - VISIBLE_ITEMS));
+        placeScrollButton(NEXT_ITEMS_INDEX, CustomMenuButton.JOB_MENU_RIGHT_BUTTON, "Items suivants",
+                "Voir les autres items du métier", this.itemOffset < maxItemOffset,
+                () -> showItemsFrom(this.itemOffset + VISIBLE_ITEMS));
+    }
+
+    private void placeItem(Talent unlockTalent, int index) {
+        TalentLevel level = jobPlayerProgressionService.getTalentLevel(playerId, job.jobName(), unlockTalent.name());
+        addBottomButton(index, new ItemBuilder(talentIcon(unlockTalent))
+                .name(talentDescription.titleOf(unlockTalent, displayState(unlockTalent, level)))
+                .lore(talentDescription.summarizeItem(unlockTalent))
+                .enchanted(level.isUnlocked())
+                .flags(ItemFlag.HIDE_ATTRIBUTES)
+                .build(), event -> talentTree.findTalent(unlockTalent.name()).ifPresent(this::showWindowCenteredOn));
     }
 
     private ItemStack informationItem() {
@@ -218,6 +262,7 @@ public class JobSkillMenu extends ItemAdderBiMenu {
         for (BranchDisplayState state : BranchDisplayState.values()) {
             lore.newline().append(text("■ ", state.color())).append(text(state.label(), NamedTextColor.GRAY));
         }
+        lore.newline(2).action().append(text(" Clique pour recentrer l'arbre", NamedTextColor.YELLOW));
 
         return new ItemBuilder(getCustomButtonItemStack(CustomMenuButton.JOB_MENU_INFORMATION_BUTTON))
                 .name(job.jobDisplayName().value(), NamedTextColor.GOLD, TextDecoration.BOLD)
@@ -312,6 +357,7 @@ public class JobSkillMenu extends ItemAdderBiMenu {
             viewer.sendMessage(text(refusalMessage(refusal), NamedTextColor.RED));
         }
         showWindow(rowOffset, columnOffset);
+        showItemsFrom(itemOffset);
     }
 
     private String purchaseMessage(Talent talent) {
