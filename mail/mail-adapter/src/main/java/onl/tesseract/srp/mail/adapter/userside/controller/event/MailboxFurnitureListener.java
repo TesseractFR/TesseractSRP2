@@ -1,23 +1,31 @@
 package onl.tesseract.srp.mail.adapter.userside.controller.event;
 
+import dev.lone.itemsadder.api.CustomFurniture;
 import dev.lone.itemsadder.api.Events.FurnitureBreakEvent;
-import dev.lone.itemsadder.api.Events.FurnitureInteractEvent;
 import dev.lone.itemsadder.api.Events.FurniturePlacedEvent;
 import dev.lone.itemsadder.api.Events.FurniturePrePlaceEvent;
 import onl.tesseract.srp.common.domain.model.PlayerId;
 import onl.tesseract.srp.mail.adapter.mapper.MailboxLocationMapper;
+import onl.tesseract.srp.mail.adapter.userside.controller.dialog.MailWriter;
 import onl.tesseract.srp.mail.adapter.userside.controller.menu.MailboxOpener;
 import onl.tesseract.srp.mail.adapter.userside.controller.message.MailMessageFormatter;
 import onl.tesseract.srp.mail.domain.model.exception.MailException;
 import onl.tesseract.srp.mail.domain.model.mailbox.Mailbox;
+import onl.tesseract.srp.mail.domain.model.mailbox.MailboxLocation;
 import onl.tesseract.srp.mail.domain.port.userside.MailboxAccessService;
 import onl.tesseract.srp.mail.domain.port.userside.MailboxPlacementService;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Cancellable;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.block.Action;
+import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.inventory.EquipmentSlot;
 import org.springframework.stereotype.Component;
+
+import java.util.Optional;
 
 /** Relie le meuble ItemsAdder à la boîte aux lettres du joueur qui le pose. */
 @Component
@@ -28,13 +36,15 @@ public class MailboxFurnitureListener implements Listener {
     private final MailboxPlacementService mailboxPlacementService;
     private final MailboxAccessService mailboxAccessService;
     private final MailboxOpener mailboxOpener;
+    private final MailWriter mailWriter;
     private final MailMessageFormatter mailMessageFormatter;
 
     public MailboxFurnitureListener(MailboxPlacementService mailboxPlacementService, MailboxAccessService mailboxAccessService,
-                                    MailboxOpener mailboxOpener, MailMessageFormatter mailMessageFormatter) {
+                                    MailboxOpener mailboxOpener, MailWriter mailWriter, MailMessageFormatter mailMessageFormatter) {
         this.mailboxPlacementService = mailboxPlacementService;
         this.mailboxAccessService = mailboxAccessService;
         this.mailboxOpener = mailboxOpener;
+        this.mailWriter = mailWriter;
         this.mailMessageFormatter = mailMessageFormatter;
     }
 
@@ -70,24 +80,39 @@ public class MailboxFurnitureListener implements Listener {
                 toPlayerId(event.getPlayer()), MailboxLocationMapper.toMailboxLocation(location)));
     }
 
-    /** Le clic gauche n'est pas annulé, pour que le propriétaire puisse casser sa boîte. */
-    @EventHandler(ignoreCancelled = true)
-    public void onFurnitureInteract(FurnitureInteractEvent event) {
-        if (!MAILBOX_FURNITURE.equals(event.getNamespacedID()) || !event.getAction().isRightClick()) {
+    /**
+     * Passe avant la protection des campements et annule le clic : elle ne voit pas le visiteur qui vient écrire et ne lui
+     * affiche pas de refus. Le clic gauche n'est pas concerné, pour que le propriétaire puisse casser sa boîte.
+     */
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onMailboxClick(PlayerInteractEvent event) {
+        if (event.getAction() != Action.RIGHT_CLICK_BLOCK) {
             return;
         }
-        event.setCancelled(true);
-        Player player = event.getPlayer();
-        mailboxAccessService.findMailboxByLocation(MailboxLocationMapper.toMailboxLocation(event.getBukkitEntity().getLocation()))
+        Optional.ofNullable(event.getClickedBlock())
+                .flatMap(block -> Optional.ofNullable(CustomFurniture.byAlreadySpawned(block)))
+                .filter(furniture -> MAILBOX_FURNITURE.equals(furniture.getNamespacedID()))
+                .ifPresent(furniture -> {
+                    event.setCancelled(true);
+                    // Le jeu envoie un clic par main : un seul ouvre la boîte.
+                    if (event.getHand() == EquipmentSlot.HAND) {
+                        openMailbox(event.getPlayer(), MailboxLocationMapper.toMailboxLocation(furniture.getEntity().getLocation()));
+                    }
+                });
+    }
+
+    private void openMailbox(Player player, MailboxLocation location) {
+        mailboxAccessService.findMailboxByLocation(location)
                 .ifPresentOrElse(mailbox -> openMailbox(player, mailbox),
                         () -> player.sendMessage(mailMessageFormatter.formatMailboxOutOfService()));
     }
 
+    /** Le propriétaire lit son courrier, un visiteur lui écrit. */
     private void openMailbox(Player player, Mailbox mailbox) {
         if (mailbox.isOwnedBy(toPlayerId(player))) {
             mailboxOpener.openOwnMailbox(player);
         } else {
-            player.sendMessage(mailMessageFormatter.formatMailboxOwner(mailbox.owner()));
+            mailWriter.writeTo(player, mailbox.owner());
         }
     }
 
