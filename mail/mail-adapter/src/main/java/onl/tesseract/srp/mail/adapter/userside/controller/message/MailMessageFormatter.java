@@ -70,6 +70,13 @@ public class MailMessageFormatter {
                 .append(text(". Elle t'attend dans ta boîte aux lettres.", NamedTextColor.GRAY));
     }
 
+    /** Rappel à la connexion d'un joueur qui a du courrier à lire. */
+    public Component formatUnreadCount(int unreadCount) {
+        return PREFIX.append(text("Tu as ", NamedTextColor.GRAY))
+                .append(text(unreadCount, NamedTextColor.YELLOW))
+                .append(text(unreadCount == 1 ? " lettre non lue." : " lettres non lues.", NamedTextColor.GRAY));
+    }
+
     public String formatSentAt(Instant sentAt) {
         return SENT_AT_FORMAT.format(sentAt);
     }
