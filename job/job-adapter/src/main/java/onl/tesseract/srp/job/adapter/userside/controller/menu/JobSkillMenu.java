@@ -3,6 +3,7 @@ package onl.tesseract.srp.job.adapter.userside.controller.menu;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.JoinConfiguration;
 import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import onl.tesseract.lib.itembuilder.ItemBuilder;
 import onl.tesseract.lib.itembuilder.ItemLoreBuilder;
@@ -56,6 +57,7 @@ public class JobSkillMenu extends ItemAdderBiMenu {
     private static final String BACKGROUND_ID = "tesseract:job_skill_menu";
     /** Décalage du nom du métier, réglé pour tomber dans la plaque du fond. */
     private static final int TITLE_OFFSET = 78;
+    private static final TextColor TITLE_COLOR = TextColor.color(0xF0C850);
 
     private static final int VISIBLE_ROWS = 6;
     private static final int VISIBLE_COLUMNS = 9;
@@ -87,7 +89,7 @@ public class JobSkillMenu extends ItemAdderBiMenu {
                         JobExperienceService jobExperienceService,
                         CustomItemService customItemService,
                         Menu previous) {
-        super(MenuSize.Six, BACKGROUND_ID, job.jobDisplayName().value(), previous, TITLE_OFFSET);
+        super(MenuSize.Six, BACKGROUND_ID, job.jobDisplayName().value(), TITLE_COLOR, previous, TITLE_OFFSET);
         this.playerId = playerId;
         this.job = job;
         this.jobTalentTreeService = jobTalentTreeService;
