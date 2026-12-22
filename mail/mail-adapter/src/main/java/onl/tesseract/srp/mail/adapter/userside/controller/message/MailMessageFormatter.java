@@ -63,6 +63,13 @@ public class MailMessageFormatter {
         return PREFIX.append(text("Cette boîte aux lettres n'est plus en service.", NamedTextColor.RED));
     }
 
+    /** Message au destinataire connecté qui reçoit une lettre. */
+    public Component formatMailReceived(MailSender sender) {
+        return PREFIX.append(text("Tu as reçu une lettre de ", NamedTextColor.GRAY))
+                .append(text(formatSender(sender), NamedTextColor.YELLOW))
+                .append(text(". Elle t'attend dans ta boîte aux lettres.", NamedTextColor.GRAY));
+    }
+
     public String formatSentAt(Instant sentAt) {
         return SENT_AT_FORMAT.format(sentAt);
     }
