@@ -1,7 +1,14 @@
 package onl.tesseract.srp.job.adapter.userside.controller.menu;
 
 import onl.tesseract.srp.common.adapter.userside.menu.CustomMenuButton;
+import onl.tesseract.srp.common.domain.model.ItemTag;
 import onl.tesseract.srp.job.domain.model.talenttree.ArrowType;
+import onl.tesseract.srp.job.domain.model.talenttree.Direction;
+
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * Item ItemsAdder qui dessine chaque type de flèche de l'arbre de talents.
@@ -32,5 +39,25 @@ public final class JobTreeArrowButton {
             case RightT -> CustomMenuButton.JOB_TREE_ARROW_RIGHT_T;
             case LeftT -> CustomMenuButton.JOB_TREE_ARROW_LEFT_T;
         };
+    }
+
+    /** Une flèche dorée garde un bras émeraude vers chaque talent accessible pas encore acheté. */
+    public static ItemTag of(ArrowType arrowType, Map<Direction, BranchDisplayState> branchStates) {
+        return new ItemTag(of(arrowType).getItemTag().value() + colorSuffix(arrowType, branchStates));
+    }
+
+    private static String colorSuffix(ArrowType arrowType, Map<Direction, BranchDisplayState> branchStates) {
+        Collection<BranchDisplayState> states = branchStates.values();
+        if (!states.contains(BranchDisplayState.BOUGHT)) {
+            return states.contains(BranchDisplayState.ACCESSIBLE) ? "_accessible" : "_locked";
+        }
+        if (!states.contains(BranchDisplayState.ACCESSIBLE)) {
+            return "";
+        }
+        return Arrays.stream(Direction.values())
+                .filter(arrowType::isOpenTo)
+                .filter(direction -> branchStates.get(direction) != BranchDisplayState.ACCESSIBLE)
+                .map(direction -> direction.name().toLowerCase())
+                .collect(Collectors.joining("_", "_bought_", ""));
     }
 }
