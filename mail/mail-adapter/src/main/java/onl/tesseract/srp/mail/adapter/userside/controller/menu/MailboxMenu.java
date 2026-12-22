@@ -46,14 +46,18 @@ public class MailboxMenu extends PagedMenu {
                 .name("Ton courrier", NamedTextColor.GOLD)
                 .lore(new ItemLoreBuilder()
                         .addField(text("Lettres"), text(getEntryCount(), NamedTextColor.WHITE))
+                        .addField(text("Non lues"), text(mailReadingService.countUnread(new PlayerId(viewer.getUniqueId())),
+                                NamedTextColor.WHITE))
                         .get())
                 .build());
         addCloseButton(buttonSlot(CLOSE_COLUMN));
     }
 
+    /** Une lettre non lue est une feuille qui brille au titre doré, une lettre lue une carte vierge au titre gris. */
     private ItemStack createMailIcon(Mail mail) {
-        return new ItemBuilder(Material.PAPER)
-                .name(mail.getSubject().value(), NamedTextColor.GOLD)
+        return new ItemBuilder(mail.isUnread() ? Material.PAPER : Material.MAP)
+                .name(mail.getSubject().value(), mail.isUnread() ? NamedTextColor.GOLD : NamedTextColor.GRAY)
+                .enchanted(mail.isUnread())
                 .lore(new ItemLoreBuilder()
                         .addField(text("De"), text(mailMessageFormatter.formatSender(mail.getSender()), NamedTextColor.WHITE))
                         .addField(text("Reçue le"), text(mailMessageFormatter.formatSentAt(mail.getSentAt()), NamedTextColor.WHITE))
