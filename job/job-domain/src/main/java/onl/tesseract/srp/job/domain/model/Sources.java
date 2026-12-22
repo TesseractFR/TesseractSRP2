@@ -20,4 +20,10 @@ public record Sources(Map<Source, List<Material>> value) {
     public List<Material> getOutputItems(Source source) {
         return value.getOrDefault(source, List.of());
     }
+
+    public List<Source> findSourcesByMaterial(Material material) {
+        return value.keySet().stream()
+                .filter(source -> getOutputItems(source).contains(material))
+                .toList();
+    }
 }

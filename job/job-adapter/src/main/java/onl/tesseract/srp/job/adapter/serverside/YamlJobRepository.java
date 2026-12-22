@@ -134,7 +134,7 @@ public class YamlJobRepository implements JobRepository {
      * Construit l'index source → items à partir des sources déclarées par chaque item.
      */
     private Sources loadSources(ConfigurationSection itemsConfig, Products products){
-        Map<Source, List<Material>> sources = new HashMap<>();
+        Map<Source, List<Material>> sources = new LinkedHashMap<>();
         if(itemsConfig == null) {
             return new Sources(sources);
         }

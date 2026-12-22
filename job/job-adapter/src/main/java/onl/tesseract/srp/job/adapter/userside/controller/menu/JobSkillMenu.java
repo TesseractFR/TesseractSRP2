@@ -1,6 +1,7 @@
 package onl.tesseract.srp.job.adapter.userside.controller.menu;
 
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.JoinConfiguration;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import onl.tesseract.lib.itembuilder.ItemBuilder;
@@ -17,6 +18,8 @@ import onl.tesseract.srp.job.domain.model.exception.JobException;
 import onl.tesseract.srp.job.domain.model.exception.NotEnoughTalentPointsException;
 import onl.tesseract.srp.job.domain.model.exception.TalentMaxLevelReachedException;
 import onl.tesseract.srp.job.domain.model.exception.TalentNotAccessibleException;
+import onl.tesseract.srp.job.domain.model.source.Source;
+import onl.tesseract.srp.job.domain.model.source.SourceType;
 import onl.tesseract.srp.job.domain.model.talent.Talent;
 import onl.tesseract.srp.job.domain.model.talent.TalentLevel;
 import onl.tesseract.srp.job.domain.model.talenttree.Arrow;
@@ -34,6 +37,7 @@ import org.bukkit.inventory.ItemStack;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.List;
 import java.util.Optional;
 
 import static net.kyori.adventure.text.Component.text;
@@ -262,6 +266,9 @@ public class JobSkillMenu extends ItemAdderBiMenu {
                     playerId, job.jobName(), talent).value()
                     + " point(s)", state == TalentDisplayState.UPGRADABLE ? NamedTextColor.GREEN : NamedTextColor.RED));
         }
+        if (job.talents().isUnlockTalent(talent)) {
+            appendSources(lore, job.sources().findSourcesByMaterial(talent.item()));
+        }
         lore.newline().newline().append(state.label(), state.color());
 
         addButton(index, new ItemBuilder(talentIcon(talent))
@@ -274,6 +281,41 @@ public class JobSkillMenu extends ItemAdderBiMenu {
                 buyTalentLevel(talent);
             }
         });
+    }
+
+    private static void appendSources(ItemLoreBuilder lore, List<Source> sources) {
+        lore.newline().append(text("Comment l'obtenir :", NamedTextColor.GRAY)).newline();
+        for (SourceType type : sources.stream().map(Source::type).distinct().toList()) {
+            List<Component> names = sources.stream()
+                    .filter(source -> source.type() == type)
+                    .map(JobSkillMenu::sourceName)
+                    .toList();
+            lore.bullet().addField(text(actionName(type)),
+                    Component.join(JoinConfiguration.commas(true), names).color(NamedTextColor.WHITE));
+        }
+        lore.append(text("Seulement en monde ressource", NamedTextColor.DARK_GRAY));
+    }
+
+    private static String actionName(SourceType type) {
+        return switch (type) {
+            case BLOCK -> "Casser";
+            case KILL -> "Tuer";
+            case SHEAR -> "Tondre";
+            case FISH -> "Pêcher";
+        };
+    }
+
+    private static Component sourceName(Source source) {
+        return switch (source.type()) {
+            case BLOCK -> translatedName("block", source);
+            case KILL, SHEAR, FISH -> translatedName("entity", source);
+        };
+    }
+
+    private static Component translatedName(String category, Source source) {
+        String name = source.name().value().toLowerCase();
+        // Sans nom de repli, la ligne serait coupée d'après la longueur de la clé
+        return Component.translatable(category + ".minecraft." + name, name.replace('_', ' '));
     }
 
     /**
