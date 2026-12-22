@@ -12,6 +12,7 @@ import onl.tesseract.srp.mail.adapter.userside.controller.message.MailMessageFor
 import onl.tesseract.srp.mail.domain.model.Mail;
 import onl.tesseract.srp.mail.domain.model.MailId;
 import onl.tesseract.srp.mail.domain.model.exception.MailException;
+import onl.tesseract.srp.mail.domain.port.userside.MailDeletionService;
 import onl.tesseract.srp.mail.domain.port.userside.MailReadingService;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -27,11 +28,14 @@ public class MailboxMenu extends PagedMenu {
     private static final int CLOSE_COLUMN = 7;
 
     private final MailReadingService mailReadingService;
+    private final MailDeletionService mailDeletionService;
     private final MailMessageFormatter mailMessageFormatter;
 
-    public MailboxMenu(MailReadingService mailReadingService, MailMessageFormatter mailMessageFormatter) {
+    public MailboxMenu(MailReadingService mailReadingService, MailDeletionService mailDeletionService,
+                       MailMessageFormatter mailMessageFormatter) {
         super(text("Boîte aux lettres"), null);
         this.mailReadingService = mailReadingService;
+        this.mailDeletionService = mailDeletionService;
         this.mailMessageFormatter = mailMessageFormatter;
     }
 
@@ -58,7 +62,7 @@ public class MailboxMenu extends PagedMenu {
     private void openMail(Player viewer, MailId mailId) {
         try {
             Mail mail = mailReadingService.read(new PlayerId(viewer.getUniqueId()), mailId);
-            new MailReadMenu(mail, mailMessageFormatter, this).open(viewer);
+            new MailReadMenu(mail, mailDeletionService, mailMessageFormatter, this).open(viewer);
         } catch (MailException refusal) {
             viewer.sendMessage(mailMessageFormatter.formatRefusal(refusal));
             refresh(viewer);
