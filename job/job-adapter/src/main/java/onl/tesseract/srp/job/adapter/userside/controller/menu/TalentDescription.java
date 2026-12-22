@@ -74,18 +74,35 @@ public final class TalentDescription {
         return lore.get();
     }
 
+    /** Résume l'avancement du joueur sur un item, pour la barre d'items. */
+    public List<Component> summarizeItem(Talent unlockTalent) {
+        ItemLoreBuilder lore = new ItemLoreBuilder();
+        appendItem(lore, unlockTalent);
+        if (levelOf(unlockTalent).isUnlocked()) {
+            appendImprovements(lore.newline(), unlockTalent);
+        }
+        return lore.newline()
+                .action()
+                .append(text(" Clique pour le voir dans l'arbre", NamedTextColor.YELLOW))
+                .get();
+    }
+
+    private void appendItem(ItemLoreBuilder lore, Talent unlockTalent) {
+        lore.append(levelOf(unlockTalent).isUnlocked()
+                ? text("✔ Débloqué", NamedTextColor.GREEN)
+                : text("✖ Bloqué", NamedTextColor.RED)).newline(2);
+        appendSources(lore, job.sources().findSourcesByMaterial(unlockTalent.item()));
+    }
+
     private void appendLockedItem(ItemLoreBuilder lore, Talent talent) {
-        lore.append(text("✖ Bloqué", NamedTextColor.RED)).newline(2);
-        appendSources(lore, job.sources().findSourcesByMaterial(talent.item()));
+        appendItem(lore, talent);
         lore.newline().append(text("Une fois débloqué :", NamedTextColor.GRAY)).newline();
         appendBonusTotal(lore, talent.bonus(), talent.getValue(levelOf(talent).next()));
     }
 
     private void appendUnlockedItem(ItemLoreBuilder lore, Talent talent) {
-        lore.append(text("✔ Débloqué", NamedTextColor.GREEN)).newline(2);
-        appendSources(lore, job.sources().findSourcesByMaterial(talent.item()));
-        lore.newline();
-        appendImprovements(lore, talent);
+        appendItem(lore, talent);
+        appendImprovements(lore.newline(), talent);
         lore.newline().append(text("Tes bonus :", NamedTextColor.GRAY)).newline();
         for (Bonus bonus : Bonus.values()) {
             appendBonusTotal(lore, bonus,
