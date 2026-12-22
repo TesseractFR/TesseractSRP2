@@ -2,7 +2,6 @@ package onl.tesseract.srp.mail.adapter.serverside.jpa;
 
 import onl.tesseract.srp.common.domain.model.PlayerId;
 import onl.tesseract.srp.common.domain.model.world.WorldName;
-import onl.tesseract.srp.mail.adapter.serverside.jpa.entity.MailboxEntity;
 import onl.tesseract.srp.mail.adapter.serverside.jpa.repository.MailboxJpaRepository;
 import onl.tesseract.srp.mail.domain.model.exception.MailboxNotFoundException;
 import onl.tesseract.srp.mail.domain.model.mailbox.Mailbox;
@@ -24,28 +23,25 @@ class MailboxRepositoryJpaAdapterTest {
     private static final MailboxLocation LOCATION = new MailboxLocation(new WorldName("elysea"), 10, 64, -10);
     private static final MailboxLocation NEW_LOCATION = new MailboxLocation(new WorldName("elysea"), 12, 64, -10);
 
+    private final MailboxMapper mailboxMapper = new MailboxMapper();
     private MailboxJpaRepository mailboxJpaRepository;
     private MailboxRepositoryJpaAdapter mailboxRepositoryJpaAdapter;
 
     @BeforeEach
     void setUp() {
         mailboxJpaRepository = mock(MailboxJpaRepository.class);
-        mailboxRepositoryJpaAdapter = new MailboxRepositoryJpaAdapter(mailboxJpaRepository);
+        mailboxRepositoryJpaAdapter = new MailboxRepositoryJpaAdapter(mailboxJpaRepository, mailboxMapper);
     }
 
     @Test
     void findMailboxByLocation_readsTheMailboxOfTheBlock() {
         // given
-        MailboxEntity entity = new MailboxEntity();
-        entity.setOwnerUuid(OWNER.value());
-        entity.setWorld("elysea");
-        entity.setX(10);
-        entity.setY(64);
-        entity.setZ(-10);
-        when(mailboxJpaRepository.findByWorldAndXAndYAndZ("elysea", 10, 64, -10)).thenReturn(Optional.of(entity));
+        Mailbox mailbox = new Mailbox(OWNER, LOCATION);
+        when(mailboxJpaRepository.findByWorldAndXAndYAndZ("elysea", 10, 64, -10))
+                .thenReturn(Optional.of(mailboxMapper.toEntity(mailbox)));
 
         // when / then
-        assertEquals(Optional.of(new Mailbox(OWNER, LOCATION)), mailboxRepositoryJpaAdapter.findMailboxByLocation(LOCATION));
+        assertEquals(Optional.of(mailbox), mailboxRepositoryJpaAdapter.findMailboxByLocation(LOCATION));
     }
 
     @Test
