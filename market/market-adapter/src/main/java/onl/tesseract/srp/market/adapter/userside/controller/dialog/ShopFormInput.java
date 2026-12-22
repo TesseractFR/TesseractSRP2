@@ -7,6 +7,7 @@ import io.papermc.paper.registry.data.dialog.input.TextDialogInput;
 import lombok.NonNull;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
+import onl.tesseract.srp.common.adapter.userside.dialog.DialogLayout;
 import onl.tesseract.srp.common.domain.model.MoneyValue;
 import onl.tesseract.srp.market.adapter.userside.controller.display.SignWood;
 import onl.tesseract.srp.market.domain.model.shop.ShopMode;

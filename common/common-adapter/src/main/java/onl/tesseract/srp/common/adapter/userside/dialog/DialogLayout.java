@@ -1,4 +1,4 @@
-package onl.tesseract.srp.market.adapter.userside.controller.dialog;
+package onl.tesseract.srp.common.adapter.userside.dialog;
 
 import io.papermc.paper.registry.data.dialog.body.DialogBody;
 import io.papermc.paper.registry.data.dialog.input.DialogInput;
@@ -15,14 +15,14 @@ import java.time.Duration;
 import java.util.List;
 
 /**
- * Mise en page commune des formulaires du marché, pour qu'ils restent lisibles sur le fond flou du jeu : un titre en
+ * Mise en page commune des formulaires, pour qu'ils restent lisibles sur le fond flou du jeu : un titre en
  * gras, l'item en en-tête avec son icône, des lignes courtes « libellé : valeur » et des champs larges. Le texte reste
  * clair (libellés gris clair, valeurs blanches ou colorées) et aucune ligne ne sert de remplissage.
  */
 public final class DialogLayout {
     /** Largeur des lignes et des champs : assez large pour qu'une ligne ne se coupe pas au milieu. */
     public static final int WIDTH = 300;
-    /** Un bouton ne sert qu'une fois, pendant cinq minutes : un double clic n'achète ni ne vend deux fois. */
+    /** Un bouton ne sert qu'une fois, pendant cinq minutes : un double clic ne lance pas l'action deux fois. */
     public static final ClickCallback.Options ONE_USE = ClickCallback.Options.builder().uses(1).lifetime(Duration.ofMinutes(5)).build();
 
     private DialogLayout() {
