@@ -21,6 +21,7 @@ import onl.tesseract.srp.job.domain.model.exception.TalentMaxLevelReachedExcepti
 import onl.tesseract.srp.job.domain.model.exception.TalentNotAccessibleException;
 import onl.tesseract.srp.job.domain.model.source.Source;
 import onl.tesseract.srp.job.domain.model.source.SourceType;
+import onl.tesseract.srp.job.domain.model.talent.Bonus;
 import onl.tesseract.srp.job.domain.model.talent.Talent;
 import onl.tesseract.srp.job.domain.model.talent.TalentLevel;
 import onl.tesseract.srp.job.domain.model.talenttree.Arrow;
@@ -274,7 +275,10 @@ public class JobSkillMenu extends ItemAdderBiMenu {
         }
         lore.newline().newline().append(state.label(), state.color());
 
-        addButton(index, new ItemBuilder(talentIcon(talent))
+        ItemStack icon = job.talents().isUnlockTalent(talent)
+                ? talentIcon(talent)
+                : getCustomButtonItemStack(bonusButton(talent.bonus()));
+        addButton(index, new ItemBuilder(icon)
                 .name(talentDisplayName(talent), state.color())
                 .lore(lore.get())
                 .enchanted(level.isGreaterThan(TalentLevel.ZERO))
@@ -284,6 +288,15 @@ public class JobSkillMenu extends ItemAdderBiMenu {
                 buyTalentLevel(talent);
             }
         });
+    }
+
+    private static CustomMenuButton bonusButton(Bonus bonus) {
+        return switch (bonus) {
+            case QUALITY -> CustomMenuButton.JOB_BONUS_QUALITY;
+            case LOOT_CHANCE -> CustomMenuButton.JOB_BONUS_LOOT_CHANCE;
+            case MONEY -> CustomMenuButton.JOB_BONUS_MONEY;
+            case XP -> CustomMenuButton.JOB_BONUS_XP;
+        };
     }
 
     private static void appendSources(ItemLoreBuilder lore, List<Source> sources) {
