@@ -11,7 +11,9 @@ import onl.tesseract.srp.mail.domain.model.exception.InvalidMailSubjectException
 import onl.tesseract.srp.mail.domain.model.exception.MailException;
 import onl.tesseract.srp.mail.domain.model.exception.MailNotFoundException;
 import onl.tesseract.srp.mail.domain.model.exception.MailNotOwnedException;
+import onl.tesseract.srp.mail.domain.model.exception.MailboxAlreadyPlacedException;
 import onl.tesseract.srp.mail.domain.model.exception.MailboxNotFoundException;
+import onl.tesseract.srp.mail.domain.model.exception.MailboxOutsideCampementException;
 import onl.tesseract.srp.mail.domain.model.exception.SelfMailException;
 import onl.tesseract.srp.mail.domain.model.sender.MailSender;
 import onl.tesseract.srp.mail.domain.model.sender.PlayerMailSender;
@@ -63,6 +65,8 @@ public class MailMessageFormatter {
             case SelfMailException ignored -> "Tu ne peux pas t'écrire à toi-même.";
             case MailNotOwnedException ignored -> "Cette lettre ne t'est pas adressée.";
             case MailboxNotFoundException ignored -> "Tu n'as pas posé de boîte aux lettres.";
+            case MailboxOutsideCampementException ignored -> "Ta boîte aux lettres se pose dans ton propre campement.";
+            case MailboxAlreadyPlacedException ignored -> "Tu as déjà une boîte aux lettres. Casse-la pour la déplacer.";
         };
         return PREFIX.append(text(reason, NamedTextColor.RED));
     }
