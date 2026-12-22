@@ -1,5 +1,6 @@
 package onl.tesseract.srp.mail.adapter.userside.controller.event;
 
+import dev.lone.itemsadder.api.Events.FurnitureBreakEvent;
 import dev.lone.itemsadder.api.Events.FurniturePlacedEvent;
 import dev.lone.itemsadder.api.Events.FurniturePrePlaceEvent;
 import onl.tesseract.srp.common.domain.model.PlayerId;
@@ -46,6 +47,17 @@ public class MailboxFurnitureListener implements Listener {
         }
         Location location = event.getBukkitEntity().getLocation();
         cancelIfRefused(event, event.getPlayer(), () -> mailboxPlacementService.place(
+                toPlayerId(event.getPlayer()), MailboxLocationMapper.toMailboxLocation(location)));
+    }
+
+    /** Casser la boîte ne perd aucune lettre : le courrier est rangé par joueur. */
+    @EventHandler(ignoreCancelled = true)
+    public void onFurnitureBreak(FurnitureBreakEvent event) {
+        if (!MAILBOX_FURNITURE.equals(event.getNamespacedID())) {
+            return;
+        }
+        Location location = event.getBukkitEntity().getLocation();
+        cancelIfRefused(event, event.getPlayer(), () -> mailboxPlacementService.remove(
                 toPlayerId(event.getPlayer()), MailboxLocationMapper.toMailboxLocation(location)));
     }
 
