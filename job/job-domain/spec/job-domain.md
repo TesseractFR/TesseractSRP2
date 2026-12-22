@@ -7,7 +7,7 @@ Modéliser les métiers, leurs sources de récolte et produits, la progression d
 ## Modèle et règles
 
 - Un `Job` regroupe un nom, un libellé d’affichage, un ensemble de talents, des sources et des produits.
-- Une `Source` est classée par `SourceType`. `Sources` associe des sources à des sorties matérielles ; `Products` représente les produits du métier.
+- Une `Source` est classée par `SourceType` : casser un bloc (`BLOCK`) ou tuer un mob (`KILL`). `Sources` associe des sources à des sorties matérielles ; `Products` représente les produits du métier.
 - `PlayerJobProgression` porte la progression et le niveau des talents d’un joueur pour un métier. Les identifiants métier et joueur sont des types dédiés (`JobName`, `PlayerID`).
 - Les talents déclarent leurs prérequis, leur niveau maximal, le coût de chaque niveau et les bonus associés. Un talent sans parent est disponible ; sinon tous ses parents doivent être au niveau supérieur à zéro.
 - `JobCatalogService.findAllJobs` charge les métiers depuis le dépôt et prépare l’index source → métier. `findJobBySource` et `findLoadedJob` cherchent dans le catalogue chargé.

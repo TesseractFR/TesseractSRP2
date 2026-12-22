@@ -1,0 +1,40 @@
+package onl.tesseract.srp.job.adapter.userside.controller.listener;
+
+import onl.tesseract.srp.common.adapter.mapper.CoordinateMapper;
+import onl.tesseract.srp.common.domain.model.PlayerId;
+import onl.tesseract.srp.job.domain.model.source.Source;
+import onl.tesseract.srp.job.domain.model.source.SourceName;
+import onl.tesseract.srp.job.domain.model.source.SourceType;
+import onl.tesseract.srp.job.domain.port.userside.JobHarvestService;
+import org.bukkit.Location;
+import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.entity.EntityDeathEvent;
+import org.springframework.stereotype.Component;
+
+import java.util.Optional;
+
+@Component
+public class JobEntityHarvestListener implements Listener {
+
+    private final JobHarvestService jobHarvestService;
+
+    public JobEntityHarvestListener(JobHarvestService jobHarvestService) {
+        this.jobHarvestService = jobHarvestService;
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onKill(EntityDeathEvent event) {
+        LivingEntity mob = event.getEntity();
+        Optional.ofNullable(mob.getKiller())
+                .ifPresent(killer -> harvest(killer, SourceType.KILL, mob.getType().name(), mob.getLocation()));
+    }
+
+    private void harvest(Player player, SourceType type, String sourceName, Location location) {
+        jobHarvestService.process(new PlayerId(player.getUniqueId()), new Source(new SourceName(sourceName), type),
+                CoordinateMapper.toCoordinate(location));
+    }
+}
