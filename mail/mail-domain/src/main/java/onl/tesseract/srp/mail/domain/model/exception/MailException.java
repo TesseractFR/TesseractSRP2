@@ -10,7 +10,9 @@ public abstract sealed class MailException extends RuntimeException
         MailNotFoundException,
         SelfMailException,
         MailNotOwnedException,
-        MailboxNotFoundException {
+        MailboxNotFoundException,
+        MailboxOutsideCampementException,
+        MailboxAlreadyPlacedException {
 
     protected MailException(String message) {
         super(message);
