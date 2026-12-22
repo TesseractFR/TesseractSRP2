@@ -7,7 +7,7 @@ Modéliser les métiers, leurs sources de récolte et produits, la progression d
 ## Modèle et règles
 
 - Un `Job` regroupe un nom, un libellé d’affichage, un ensemble de talents, des sources et des produits.
-- Une `Source` est classée par `SourceType` : casser un bloc (`BLOCK`), tuer un mob (`KILL`), tondre un animal (`SHEAR`) ou pêcher un poisson (`FISH`). `Sources` associe des sources à des sorties matérielles ; `Products` représente les produits du métier.
+- Une `Source` est classée par `SourceType` : casser un bloc (`BLOCK`), tuer un mob (`KILL`), tondre un animal (`SHEAR`), pêcher un poisson (`FISH`) ou traire un animal (`MILK`). `Sources` associe des sources à des sorties matérielles ; `Products` représente les produits du métier.
 - `PlayerJobProgression` porte la progression et le niveau des talents d’un joueur pour un métier. Les identifiants métier et joueur sont des types dédiés (`JobName`, `PlayerID`).
 - Les talents déclarent leurs prérequis, leur niveau maximal, le coût de chaque niveau et les bonus associés. Un talent sans parent est disponible ; sinon tous ses parents doivent être au niveau supérieur à zéro.
 - `JobCatalogService.findAllJobs` charge les métiers depuis le dépôt et prépare l’index source → métier. `findJobBySource` et `findLoadedJob` cherchent dans le catalogue chargé.
@@ -17,10 +17,11 @@ Modéliser les métiers, leurs sources de récolte et produits, la progression d
 - La qualité part de `POOR` et progresse tant que le tirage aléatoire est inférieur au bonus, jusqu’à `EXCEPTIONAL`.
 - Le coût d’amélioration est le coût du prochain niveau. `canBuyUpgrade` compare ce coût aux points de talent disponibles. L’arbre est fourni par `JobTalentTreeRepository`.
 - `JobExperienceService.gainExperience` ajoute l’XP, passe les niveaux atteints et enregistre la progression. Si au moins un niveau est passé, il publie un seul `JobLevelUpEvent`, avec le niveau final et les points de talent disponibles.
+- `JobMilkingService.process` ne compte qu’une traite par joueur toutes les 10 secondes.
 
 ## Interfaces et dépendances
 
-Les ports serveur couvrent la lecture des métiers, des progressions, des arbres et des objets. Les services côté utilisateur sont `JobCatalogService`, `JobTalentBonusService`, `JobHarvestService`, `JobSourcePlacementService`, `JobPlayerProgressionService` et `JobTalentTreeService`.
+Les ports serveur couvrent la lecture des métiers, des progressions, des arbres et des objets. Les services côté utilisateur sont `JobCatalogService`, `JobTalentBonusService`, `JobHarvestService`, `JobMilkingService`, `JobSourcePlacementService`, `JobPlayerProgressionService` et `JobTalentTreeService`.
 
 ## Critères d’acceptation
 

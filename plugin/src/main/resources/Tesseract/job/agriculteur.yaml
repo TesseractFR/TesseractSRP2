@@ -158,4 +158,5 @@ items:
       KILL: [SHEEP]
   LAIT_ENRICHI:
     xp: 5
-    sources: {}
+    sources:
+      MILK: [MILK_BUCKET]

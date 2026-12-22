@@ -2,7 +2,7 @@
 
 ## Périmètre
 
-L’adaptateur relie les services du domaine des métiers aux fichiers du serveur, à JPA, aux objets personnalisés et à Bukkit. `JobProvider` assemble `JobTalentTreeService`, `JobPlayerProgressionService`, `JobCatalogService`, `JobTalentBonusService`, `JobHarvestService` et `JobSourcePlacementService` avec les dépôts correspondants.
+L’adaptateur relie les services du domaine des métiers aux fichiers du serveur, à JPA, aux objets personnalisés et à Bukkit. `JobProvider` assemble `JobTalentTreeService`, `JobPlayerProgressionService`, `JobCatalogService`, `JobTalentBonusService`, `JobHarvestService`, `JobMilkingService` et `JobSourcePlacementService` avec les dépôts correspondants.
 
 ```mermaid
 flowchart LR
@@ -30,7 +30,7 @@ Chaque entrée de talent fournit sa clé/nom, `maxLevel` (défaut 1), `bonus`, `
 
 `JobBlockBreakListener` capte `BlockBreakEvent` et transmet au `JobHarvestService` une `Source` constituée du type du bloc cassé et de `SourceType.BLOCK`, avec l’UUID du joueur. Il passe après tous les autres listeners et ignore les casses annulées : un bloc protégé ne donne ni butin ni XP. Il ignore aussi une culture (`Tag.CROPS`) pas mûre, pour qu’on ne puisse pas la planter et la casser en boucle. Le traitement de récompense, incluant les tirages de loot et de qualité, est délégué au domaine.
 
-`JobEntityHarvestListener` fait de même pour un mob tué, un animal tondu et un poisson pêché. Le butin de la pêche tombe aux pieds du joueur.
+`JobEntityHarvestListener` fait de même pour un mob tué, un animal tondu et un poisson pêché. Une traite passe par `JobMilkingService`, avec `MILK_BUCKET` comme source quel que soit l’animal. Le butin de la pêche et de la traite tombe aux pieds du joueur.
 
 `JobSourcePlacementListener` capte `BlockPlaceEvent` et annule la pose refusée par `JobSourcePlacementService`, avec un message au joueur. Il laisse toujours planter une culture (`Tag.CROPS`). Poser une algue (`KELP`) transforme celle du dessous en `KELP_PLANT` : les deux doivent donc rester déclarées ensemble comme sources.
 

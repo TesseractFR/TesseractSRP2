@@ -4,5 +4,6 @@ public enum SourceType{
         BLOCK,
         KILL,
         SHEAR,
-        FISH
+        FISH,
+        MILK
     }
