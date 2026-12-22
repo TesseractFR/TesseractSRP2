@@ -1,12 +1,16 @@
 package onl.tesseract.srp.mail.adapter.userside.controller.event;
 
 import dev.lone.itemsadder.api.Events.FurnitureBreakEvent;
+import dev.lone.itemsadder.api.Events.FurnitureInteractEvent;
 import dev.lone.itemsadder.api.Events.FurniturePlacedEvent;
 import dev.lone.itemsadder.api.Events.FurniturePrePlaceEvent;
 import onl.tesseract.srp.common.domain.model.PlayerId;
 import onl.tesseract.srp.mail.adapter.mapper.MailboxLocationMapper;
+import onl.tesseract.srp.mail.adapter.userside.controller.menu.MailboxOpener;
 import onl.tesseract.srp.mail.adapter.userside.controller.message.MailMessageFormatter;
 import onl.tesseract.srp.mail.domain.model.exception.MailException;
+import onl.tesseract.srp.mail.domain.model.mailbox.Mailbox;
+import onl.tesseract.srp.mail.domain.port.userside.MailboxAccessService;
 import onl.tesseract.srp.mail.domain.port.userside.MailboxPlacementService;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
@@ -22,10 +26,15 @@ public class MailboxFurnitureListener implements Listener {
     private static final String MAILBOX_FURNITURE = "tesseract:mailbox";
 
     private final MailboxPlacementService mailboxPlacementService;
+    private final MailboxAccessService mailboxAccessService;
+    private final MailboxOpener mailboxOpener;
     private final MailMessageFormatter mailMessageFormatter;
 
-    public MailboxFurnitureListener(MailboxPlacementService mailboxPlacementService, MailMessageFormatter mailMessageFormatter) {
+    public MailboxFurnitureListener(MailboxPlacementService mailboxPlacementService, MailboxAccessService mailboxAccessService,
+                                    MailboxOpener mailboxOpener, MailMessageFormatter mailMessageFormatter) {
         this.mailboxPlacementService = mailboxPlacementService;
+        this.mailboxAccessService = mailboxAccessService;
+        this.mailboxOpener = mailboxOpener;
         this.mailMessageFormatter = mailMessageFormatter;
     }
 
@@ -59,6 +68,27 @@ public class MailboxFurnitureListener implements Listener {
         Location location = event.getBukkitEntity().getLocation();
         cancelIfRefused(event, event.getPlayer(), () -> mailboxPlacementService.remove(
                 toPlayerId(event.getPlayer()), MailboxLocationMapper.toMailboxLocation(location)));
+    }
+
+    /** Le clic gauche n'est pas annulé, pour que le propriétaire puisse casser sa boîte. */
+    @EventHandler(ignoreCancelled = true)
+    public void onFurnitureInteract(FurnitureInteractEvent event) {
+        if (!MAILBOX_FURNITURE.equals(event.getNamespacedID()) || !event.getAction().isRightClick()) {
+            return;
+        }
+        event.setCancelled(true);
+        Player player = event.getPlayer();
+        mailboxAccessService.findMailboxByLocation(MailboxLocationMapper.toMailboxLocation(event.getBukkitEntity().getLocation()))
+                .ifPresentOrElse(mailbox -> openMailbox(player, mailbox),
+                        () -> player.sendMessage(mailMessageFormatter.formatMailboxOutOfService()));
+    }
+
+    private void openMailbox(Player player, Mailbox mailbox) {
+        if (mailbox.isOwnedBy(toPlayerId(player))) {
+            mailboxOpener.openOwnMailbox(player);
+        } else {
+            player.sendMessage(mailMessageFormatter.formatMailboxOwner(mailbox.owner()));
+        }
     }
 
     private void cancelIfRefused(Cancellable event, Player player, Runnable action) {
