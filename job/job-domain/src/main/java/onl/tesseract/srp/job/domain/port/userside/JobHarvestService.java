@@ -3,6 +3,7 @@ package onl.tesseract.srp.job.domain.port.userside;
 import onl.tesseract.srp.common.domain.model.Coordinate;
 import onl.tesseract.srp.common.domain.model.PlayerId;
 import onl.tesseract.srp.common.domain.model.enums.Quality;
+import onl.tesseract.srp.common.domain.model.world.WorldName;
 import onl.tesseract.srp.job.domain.model.Job;
 import onl.tesseract.srp.job.domain.model.Material;
 import onl.tesseract.srp.job.domain.model.progression.XPAmount;
@@ -40,14 +41,14 @@ public class JobHarvestService {
      * et rapporte son XP dans son métier. Pour un métier, chaque sortie fait l'objet d'un tirage
      * de chance de butin, puis l'objet obtenu reçoit une qualité tirée selon le bonus de qualité et tombe au sol.
      * Chaque objet obtenu rapporte son XP fixe, multipliée par le bonus d'XP du joueur sur cet objet.
-     * Une source nulle, inconnue ou sans sortie est ignorée.
+     * Une source nulle, inconnue, sans sortie ou hors d'un monde ressource est ignorée.
      *
      * @param playerId   le joueur
      * @param source     la source frappée
      * @param coordinate la position où le butin tombe
      */
     public void process(PlayerId playerId, Source source, Coordinate coordinate) {
-        if (source == null) {
+        if (source == null || !JobSourcePlacementService.isResourceWorld(new WorldName(coordinate.chunkCoord().world()))) {
             return;
         }
         jobCatalogService.findJobsBySource(source).forEach(job -> harvest(playerId, source, coordinate, job));
