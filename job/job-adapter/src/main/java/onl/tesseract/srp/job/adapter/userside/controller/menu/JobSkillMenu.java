@@ -227,10 +227,11 @@ public class JobSkillMenu extends ItemAdderBiMenu {
                     .lore(new ItemLoreBuilder().get())
                     .build());
         } else if (cellType instanceof RootCell) {
-            addButton(index, new ItemBuilder(Material.DIAMOND_PICKAXE)
+            addButton(index, new ItemBuilder(getCustomButtonItemStack(CustomMenuButton.JOB_TREE_ROOT))
                     .name(job.jobDisplayName().value(), NamedTextColor.GOLD, TextDecoration.BOLD)
-                    .lore(new ItemLoreBuilder().append("Racine de l'arbre de talents", NamedTextColor.GRAY).get())
-                    .flags(ItemFlag.HIDE_ATTRIBUTES)
+                    .lore(new ItemLoreBuilder()
+                            .append(text("Chaque branche commence par un item à débloquer.", NamedTextColor.GRAY))
+                            .get())
                     .build());
         } else if (cellType instanceof SkillCell skillCell) {
             job.talents().findByName(skillCell.talent()).ifPresentOrElse(
