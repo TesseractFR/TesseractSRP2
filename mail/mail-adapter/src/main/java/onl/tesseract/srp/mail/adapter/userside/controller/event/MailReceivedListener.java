@@ -4,6 +4,7 @@ import onl.tesseract.srp.mail.adapter.userside.controller.message.MailMessageFor
 import onl.tesseract.srp.mail.domain.model.Mail;
 import onl.tesseract.srp.mail.domain.model.event.MailReceivedEvent;
 import org.bukkit.Bukkit;
+import org.bukkit.Sound;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
@@ -22,6 +23,9 @@ public class MailReceivedListener {
     public void onMailReceived(MailReceivedEvent event) {
         Mail mail = event.mail();
         Optional.ofNullable(Bukkit.getPlayer(mail.getRecipient().value()))
-                .ifPresent(recipient -> recipient.sendMessage(mailMessageFormatter.formatMailReceived(mail.getSender())));
+                .ifPresent(recipient -> {
+                    recipient.sendMessage(mailMessageFormatter.formatMailReceived(mail.getSender()));
+                    recipient.playSound(recipient.getLocation(), Sound.BLOCK_NOTE_BLOCK_BELL, 1f, 1f);
+                });
     }
 }
