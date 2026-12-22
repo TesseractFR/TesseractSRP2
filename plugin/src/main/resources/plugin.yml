@@ -40,3 +40,5 @@ commands:
     description: Commande pour les customitem
   contract:
     description: Contrats
+  scoreboard:
+    description: Affiche ou masque son scoreboard
