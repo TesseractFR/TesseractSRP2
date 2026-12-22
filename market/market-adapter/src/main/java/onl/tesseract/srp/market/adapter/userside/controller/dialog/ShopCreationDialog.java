@@ -7,6 +7,7 @@ import io.papermc.paper.registry.data.dialog.action.DialogAction;
 import io.papermc.paper.registry.data.dialog.type.DialogType;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
+import onl.tesseract.srp.common.adapter.userside.dialog.DialogLayout;
 import onl.tesseract.srp.common.domain.model.item.MaterialName;
 import onl.tesseract.srp.market.adapter.mapper.MaterialMapper;
 import onl.tesseract.srp.market.adapter.userside.controller.display.SignWood;
