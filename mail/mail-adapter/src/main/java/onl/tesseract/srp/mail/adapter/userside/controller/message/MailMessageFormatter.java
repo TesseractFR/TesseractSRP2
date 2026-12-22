@@ -1,6 +1,17 @@
 package onl.tesseract.srp.mail.adapter.userside.controller.message;
 
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextDecoration;
 import onl.tesseract.srp.common.domain.model.PlayerId;
+import onl.tesseract.srp.mail.domain.model.MailBody;
+import onl.tesseract.srp.mail.domain.model.MailSubject;
+import onl.tesseract.srp.mail.domain.model.exception.InvalidMailBodyException;
+import onl.tesseract.srp.mail.domain.model.exception.InvalidMailSubjectException;
+import onl.tesseract.srp.mail.domain.model.exception.MailException;
+import onl.tesseract.srp.mail.domain.model.exception.MailNotFoundException;
+import onl.tesseract.srp.mail.domain.model.exception.MailNotOwnedException;
+import onl.tesseract.srp.mail.domain.model.exception.SelfMailException;
 import onl.tesseract.srp.mail.domain.model.sender.MailSender;
 import onl.tesseract.srp.mail.domain.model.sender.PlayerMailSender;
 import org.bukkit.Bukkit;
@@ -9,12 +20,21 @@ import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.Optional;
+import java.util.regex.Pattern;
+
+import static net.kyori.adventure.text.Component.text;
 
 /** Formate les textes du courrier affichés aux joueurs. */
 @org.springframework.stereotype.Component
 public class MailMessageFormatter {
     private static final DateTimeFormatter SENT_AT_FORMAT =
             DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm").withZone(ZoneId.systemDefault());
+    private static final Component PREFIX = Component.empty()
+            .append(text("[", NamedTextColor.GOLD, TextDecoration.BOLD))
+            .append(text("Courrier", NamedTextColor.YELLOW))
+            .append(text("] ", NamedTextColor.GOLD, TextDecoration.BOLD));
+    /** Suite de caractères sans espace qui dépasse la largeur d'une ligne de description. */
+    private static final Pattern TOO_LONG_WORD = Pattern.compile("(\\S{35})(?=\\S)");
 
     /** @return le nom de l'expéditeur, ou « Joueur inconnu » si le serveur ne connaît pas son nom */
     public String formatSender(MailSender sender) {
@@ -26,5 +46,22 @@ public class MailMessageFormatter {
 
     public String formatSentAt(Instant sentAt) {
         return SENT_AT_FORMAT.format(sentAt);
+    }
+
+    /** Coupe les mots trop longs : les descriptions d'item ne passent à la ligne que sur les espaces. */
+    public String formatBody(MailBody body) {
+        return TOO_LONG_WORD.matcher(body.value()).replaceAll("$1 ");
+    }
+
+    /** Traduit un refus métier du courrier en message pour le joueur. */
+    public Component formatRefusal(MailException refusal) {
+        String reason = switch (refusal) {
+            case InvalidMailSubjectException ignored -> "Le sujet doit faire entre 1 et " + MailSubject.MAX_LENGTH + " caractères.";
+            case InvalidMailBodyException ignored -> "Le texte doit faire au plus " + MailBody.MAX_LENGTH + " caractères.";
+            case MailNotFoundException ignored -> "Cette lettre n'existe plus.";
+            case SelfMailException ignored -> "Tu ne peux pas t'écrire à toi-même.";
+            case MailNotOwnedException ignored -> "Cette lettre ne t'est pas adressée.";
+        };
+        return PREFIX.append(text(reason, NamedTextColor.RED));
     }
 }

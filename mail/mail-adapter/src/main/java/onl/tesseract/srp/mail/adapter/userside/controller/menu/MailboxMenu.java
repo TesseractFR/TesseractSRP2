@@ -10,6 +10,8 @@ import onl.tesseract.srp.common.adapter.userside.menu.PagedMenuEntry;
 import onl.tesseract.srp.common.domain.model.PlayerId;
 import onl.tesseract.srp.mail.adapter.userside.controller.message.MailMessageFormatter;
 import onl.tesseract.srp.mail.domain.model.Mail;
+import onl.tesseract.srp.mail.domain.model.MailId;
+import onl.tesseract.srp.mail.domain.model.exception.MailException;
 import onl.tesseract.srp.mail.domain.port.userside.MailReadingService;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -36,7 +38,7 @@ public class MailboxMenu extends PagedMenu {
     @Override
     protected List<PagedMenuEntry> createEntries(Player viewer) {
         return mailReadingService.findMailsByRecipient(new PlayerId(viewer.getUniqueId())).stream()
-                .map(mail -> new PagedMenuEntry(createMailIcon(mail), () -> { }))
+                .map(mail -> new PagedMenuEntry(createMailIcon(mail), () -> openMail(viewer, mail.getId())))
                 .toList();
     }
 
@@ -53,6 +55,16 @@ public class MailboxMenu extends PagedMenu {
         addCloseButton(buttonSlot(CLOSE_COLUMN));
     }
 
+    private void openMail(Player viewer, MailId mailId) {
+        try {
+            Mail mail = mailReadingService.read(new PlayerId(viewer.getUniqueId()), mailId);
+            new MailReadMenu(mail, mailMessageFormatter, this).open(viewer);
+        } catch (MailException refusal) {
+            viewer.sendMessage(mailMessageFormatter.formatRefusal(refusal));
+            refresh(viewer);
+        }
+    }
+
     /** Une lettre non lue est une feuille qui brille au titre doré, une lettre lue une carte vierge au titre gris. */
     private ItemStack createMailIcon(Mail mail) {
         return new ItemBuilder(mail.isUnread() ? Material.PAPER : Material.MAP)
@@ -61,6 +73,8 @@ public class MailboxMenu extends PagedMenu {
                 .lore(new ItemLoreBuilder()
                         .addField(text("De"), text(mailMessageFormatter.formatSender(mail.getSender()), NamedTextColor.WHITE))
                         .addField(text("Reçue le"), text(mailMessageFormatter.formatSentAt(mail.getSentAt()), NamedTextColor.WHITE))
+                        .newline()
+                        .action().append(text("Clique pour lire", NamedTextColor.YELLOW))
                         .get())
                 .build();
     }
