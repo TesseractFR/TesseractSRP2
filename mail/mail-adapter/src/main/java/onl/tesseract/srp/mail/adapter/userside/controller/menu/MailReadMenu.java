@@ -46,6 +46,7 @@ public class MailReadMenu extends Menu {
         addButton(DELETE_SLOT, new ItemBuilder(Material.BARRIER)
                 .name("Supprimer la lettre", NamedTextColor.RED)
                 .build(), () -> deleteMail(viewer));
+        addBackButton();
         addCloseButton();
     }
 
