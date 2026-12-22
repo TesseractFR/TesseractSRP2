@@ -1,5 +1,6 @@
 package onl.tesseract.srp.mail.adapter.userside.config;
 
+import onl.tesseract.srp.common.domain.port.serverside.EventPublisher;
 import onl.tesseract.srp.mail.domain.port.serverside.CampementPort;
 import onl.tesseract.srp.mail.domain.port.serverside.MailRepository;
 import onl.tesseract.srp.mail.domain.port.serverside.MailboxRepository;
@@ -18,8 +19,8 @@ import java.time.Clock;
 public class MailProvider {
 
     @Bean
-    public MailSendingService mailSendingService(MailRepository mailRepository) {
-        return new MailSendingService(mailRepository, Clock.systemUTC());
+    public MailSendingService mailSendingService(MailRepository mailRepository, EventPublisher eventPublisher) {
+        return new MailSendingService(mailRepository, eventPublisher, Clock.systemUTC());
     }
 
     @Bean
