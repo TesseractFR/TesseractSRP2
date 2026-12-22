@@ -154,8 +154,7 @@ items:
   LAINE_FINE:
     xp: 5
     sources:
-      ENTITY: [SHEEP]
+      KILL: [SHEEP]
   LAIT_ENRICHI:
     xp: 5
-    sources:
-      ENTITY: [COW]
+    sources: {}

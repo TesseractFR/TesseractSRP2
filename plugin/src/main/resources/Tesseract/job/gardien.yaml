@@ -146,16 +146,16 @@ items:
   FRAGMENT_DE_CERVEAU:
     xp: 5
     sources:
-      ENTITY: [ZOMBIE, HUSK, DROWNED]
+      KILL: [ZOMBIE, HUSK, DROWNED]
   OS_RENFORCE:
     xp: 5
     sources:
-      ENTITY: [SKELETON, STRAY]
+      KILL: [SKELETON, STRAY]
   RESIDU_SULFUREUX:
     xp: 5
     sources:
-      ENTITY: [CREEPER]
+      KILL: [CREEPER]
   SOIE_ARAIGNEE:
     xp: 5
     sources:
-      ENTITY: [SPIDER, CAVE_SPIDER]
+      KILL: [SPIDER, CAVE_SPIDER]

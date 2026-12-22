@@ -150,12 +150,12 @@ items:
   ECAILLE_TERNIE:
     xp: 5
     sources:
-      ENTITY: [COD, SALMON]
+      KILL: [COD, SALMON]
   POISSON_ARGENTE:
     xp: 5
     sources:
-      ENTITY: [TROPICAL_FISH, PUFFERFISH]
+      KILL: [TROPICAL_FISH, PUFFERFISH]
   TENTACULE_SECHE:
     xp: 5
     sources:
-      ENTITY: [SQUID, GLOW_SQUID]
+      KILL: [SQUID, GLOW_SQUID]

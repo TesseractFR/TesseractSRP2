@@ -146,16 +146,16 @@ items:
   CORNE_DE_VACHE:
     xp: 5
     sources:
-      ENTITY: [COW]
+      KILL: [COW]
   COUENNE:
     xp: 5
     sources:
-      ENTITY: [PIG]
+      KILL: [PIG]
   OREILLE_DE_LAPIN:
     xp: 5
     sources:
-      ENTITY: [RABBIT]
+      KILL: [RABBIT]
   PLUME_ARGENTEE:
     xp: 5
     sources:
-      ENTITY: [CHICKEN]
+      KILL: [CHICKEN]
