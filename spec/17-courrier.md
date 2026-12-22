@@ -25,6 +25,8 @@ La boîte aux lettres est un meuble ItemsAdder.
 - Chaque joueur a une seule boîte, posée dans son propre campement.
 - Le propriétaire y lit son courrier. Un visiteur qui clique dessus écrit une lettre au propriétaire.
 - `/courrier` ouvre la boîte à distance, comme un clic du joueur sur la sienne. La commande est réservée à la permission `tesseract.srp.mail`.
+- Seul le propriétaire peut casser sa boîte. Pour la déplacer, il la casse et la repose.
+- Si le campement est supprimé ou si le chunk de la boîte est abandonné, elle n'est plus en service : le joueur peut en poser une autre, et n'importe qui peut casser l'ancienne là où il a le droit de casser.
 - Casser la boîte ne perd aucune lettre : elle n'est qu'un point d'accès.
 
 ## Plus tard
