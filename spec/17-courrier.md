@@ -6,12 +6,14 @@
 
 Les joueurs s'envoient des lettres, qu'ils soient connectés ou non. Une lettre a un destinataire, un expéditeur, un sujet et un texte. Plus tard, elle pourra porter des objets.
 
-Le courrier est rangé **par joueur**, pas dans un meuble : une lettre attend son destinataire jusqu'à ce qu'il la supprime, même s'il n'a pas encore de boîte aux lettres.
+Le courrier est rangé **par joueur**, pas dans un meuble : une lettre attend son destinataire jusqu'à ce qu'il la supprime, même si sa boîte aux lettres a été cassée entre-temps.
 
 **Règles de la v1.**
 
 - Le sujet n'est pas vide et fait au plus 32 caractères. Le texte fait au plus 500 caractères.
 - On ne peut pas s'écrire à soi-même.
+- Pour écrire à un joueur, il faut cliquer sur sa boîte aux lettres, dans son campement. On ne peut écrire ni depuis sa propre boîte, ni avec `/courrier`, ni en répondant à une lettre. Un joueur sans boîte en service ne peut donc pas recevoir de lettre d'un autre joueur.
+- Si l'envoi est refusé, le formulaire revient avec le texte déjà saisi et la raison du refus.
 - Une lettre arrive non lue. L'ouvrir la marque lue.
 - Seul le destinataire peut lire ou supprimer une lettre.
 - Le joueur est prévenu à la réception s'il est connecté, et à sa connexion sinon.

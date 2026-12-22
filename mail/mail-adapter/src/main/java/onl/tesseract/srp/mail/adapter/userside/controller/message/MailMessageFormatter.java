@@ -64,13 +64,6 @@ public class MailMessageFormatter {
                 .append(text(".", NamedTextColor.GRAY));
     }
 
-    /** Message au visiteur qui clique sur la boîte d'un autre joueur. */
-    public Component formatMailboxOwner(PlayerId owner) {
-        return PREFIX.append(text("C'est la boîte aux lettres de ", NamedTextColor.GRAY))
-                .append(text(formatPlayerName(owner), NamedTextColor.YELLOW))
-                .append(text(".", NamedTextColor.GRAY));
-    }
-
     /** Message au joueur qui clique sur une boîte restée hors du campement de son propriétaire. */
     public Component formatMailboxOutOfService() {
         return PREFIX.append(text("Cette boîte aux lettres n'est plus en service.", NamedTextColor.RED));
