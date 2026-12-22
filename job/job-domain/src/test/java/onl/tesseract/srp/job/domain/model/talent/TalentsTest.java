@@ -59,6 +59,12 @@ class TalentsTest {
     }
 
     @Test
+    void findUnlockTalents_returnsOneTalentPerItem() {
+        // when / then
+        assertEquals(Set.of(TITANIUM_UNLOCK, SILVER_UNLOCK), Set.copyOf(TALENTS.findUnlockTalents()));
+    }
+
+    @Test
     void findImprovementsByItem_returnsTalentsOfItemExceptItsUnlock() {
         // when
         List<Talent> improvements = TALENTS.findImprovementsByItem(TITANIUM_UNLOCK.item());

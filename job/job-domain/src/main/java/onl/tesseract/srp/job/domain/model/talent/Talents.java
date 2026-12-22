@@ -42,6 +42,10 @@ public record Talents(Map<TalentName, Talent> value){
                         .noneMatch(parent -> parent.item().equals(talent.item()));
     }
 
+    public List<Talent> findUnlockTalents() {
+        return value.values().stream().filter(this::isUnlockTalent).toList();
+    }
+
     /** Donne les talents qui portent sur un item, sauf celui qui le débloque. */
     public List<Talent> findImprovementsByItem(Material item) {
         return value.values().stream()
