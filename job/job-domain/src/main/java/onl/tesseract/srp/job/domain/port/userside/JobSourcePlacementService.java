@@ -24,7 +24,7 @@ public class JobSourcePlacementService {
         return !isResourceWorld(worldName) || jobCatalogService.findJobsBySource(source).isEmpty();
     }
 
-    private static boolean isResourceWorld(WorldName worldName) {
+    static boolean isResourceWorld(WorldName worldName) {
         return SrpWorld.findByWorldName(worldName).filter(SrpWorld::isResourceWorld).isPresent();
     }
 }

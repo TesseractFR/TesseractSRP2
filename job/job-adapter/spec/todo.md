@@ -7,7 +7,6 @@
 - [ ] Décider si les fichiers métier et arbres doivent être rechargés à chaud : ils sont aujourd’hui lus une seule fois.
 - [ ] Valider les fichiers YAML (champs requis, enum `Bonus`, matériaux, nombre de prix/valeurs par niveau) avant de construire les modèles.
 - [ ] Vérifier la conversion et la persistance JPA des clés composées de progression ainsi que les champs de mission.
-- [ ] Vérifier si le listener de casse doit ignorer les mondes/blocs non concernés avant d’appeler le domaine.
 
 ## Interface
 

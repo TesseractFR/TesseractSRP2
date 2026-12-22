@@ -158,6 +158,19 @@ class JobHarvestServiceTest {
     }
 
     @Test
+    void process_givesNothingOutsideResourceWorld() {
+        // given
+        givenBonus(TITANIUM, Bonus.LOOT_CHANCE, 1.0);
+
+        // when
+        service.process(PLAYER, IRON_ORE, new Coordinate(1.5, 64, 2.5, new ChunkCoord(0, 0, "elysea")));
+
+        // then
+        verify(jobRewardPort, never()).dropItem(any(), any(), any());
+        verify(jobExperienceService, never()).gainExperience(any(), any(), any());
+    }
+
+    @Test
     void process_ignoresUnknownSource() {
         // when
         service.process(PLAYER, new Source(new SourceName("STONE"), SourceType.BLOCK), COORDINATE);
