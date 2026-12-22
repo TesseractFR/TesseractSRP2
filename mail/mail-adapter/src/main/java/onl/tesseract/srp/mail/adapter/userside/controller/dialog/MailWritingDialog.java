@@ -1,0 +1,46 @@
+package onl.tesseract.srp.mail.adapter.userside.controller.dialog;
+
+import io.papermc.paper.dialog.Dialog;
+import io.papermc.paper.registry.data.dialog.ActionButton;
+import io.papermc.paper.registry.data.dialog.DialogBase;
+import io.papermc.paper.registry.data.dialog.action.DialogAction;
+import io.papermc.paper.registry.data.dialog.body.DialogBody;
+import io.papermc.paper.registry.data.dialog.type.DialogType;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.event.ClickCallback;
+import net.kyori.adventure.text.format.NamedTextColor;
+import onl.tesseract.srp.common.adapter.userside.dialog.DialogLayout;
+
+import java.time.Duration;
+import java.util.List;
+import java.util.function.Consumer;
+
+/** Formulaire d'écriture d'une lettre. Le destinataire est le propriétaire de la boîte cliquée. */
+public final class MailWritingDialog {
+    /** « Envoyer » ne sert qu'une fois, et reste valable longtemps : écrire une lettre peut prendre du temps. */
+    private static final ClickCallback.Options SEND_OPTIONS =
+            ClickCallback.Options.builder().uses(1).lifetime(Duration.ofHours(2)).build();
+
+    private MailWritingDialog() {
+    }
+
+    /**
+     * @param recipientName nom affiché du destinataire, qui ne peut pas être changé
+     * @param input         valeurs déjà remplies
+     * @param notice        ligne au-dessus des champs : une consigne, ou la raison du dernier refus
+     * @param onSend        reçoit la lettre saisie
+     */
+    public static Dialog build(String recipientName, MailFormInput input, Component notice, Consumer<MailFormInput> onSend) {
+        Component header = DialogLayout.labeled("Destinataire", Component.text(recipientName, NamedTextColor.WHITE))
+                .appendNewline().appendNewline().append(notice);
+        ActionButton send = ActionButton.builder(Component.text("Envoyer", NamedTextColor.GREEN))
+                .action(DialogAction.customClick((response, audience) -> onSend.accept(MailFormInput.read(response)), SEND_OPTIONS))
+                .build();
+        return Dialog.create(factory -> factory.empty()
+                .base(DialogBase.builder(DialogLayout.title("Écrire une lettre", NamedTextColor.GOLD))
+                        .body(List.of(DialogBody.plainMessage(header, DialogLayout.WIDTH)))
+                        .inputs(List.of(input.subjectField(), input.bodyField()))
+                        .build())
+                .type(DialogType.confirmation(send, ActionButton.builder(Component.text("Annuler")).build())));
+    }
+}

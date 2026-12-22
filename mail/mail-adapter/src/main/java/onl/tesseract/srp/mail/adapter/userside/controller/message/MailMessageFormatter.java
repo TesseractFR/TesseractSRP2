@@ -47,8 +47,21 @@ public class MailMessageFormatter {
         };
     }
 
-    private static String formatPlayerName(PlayerId player) {
+    /** @return le nom du joueur, ou « Joueur inconnu » si le serveur ne le connaît pas */
+    public String formatPlayerName(PlayerId player) {
         return Optional.ofNullable(Bukkit.getOfflinePlayer(player.value()).getName()).orElse("Joueur inconnu");
+    }
+
+    /** Consigne du formulaire d'écriture. */
+    public Component formatWritingInstruction() {
+        return text("Le sujet est obligatoire, le texte peut rester vide.", NamedTextColor.GRAY);
+    }
+
+    /** Message à l'expéditeur dont la lettre est partie. */
+    public Component formatMailSent(PlayerId recipient) {
+        return PREFIX.append(text("Ta lettre est envoyée à ", NamedTextColor.GRAY))
+                .append(text(formatPlayerName(recipient), NamedTextColor.YELLOW))
+                .append(text(".", NamedTextColor.GRAY));
     }
 
     /** Message au visiteur qui clique sur la boîte d'un autre joueur. */
@@ -72,8 +85,13 @@ public class MailMessageFormatter {
         return TOO_LONG_WORD.matcher(body.value()).replaceAll("$1 ");
     }
 
-    /** Traduit un refus métier du courrier en message pour le joueur. */
+    /** Traduit un refus métier du courrier en message dans le tchat du joueur. */
     public Component formatRefusal(MailException refusal) {
+        return PREFIX.append(formatRefusalReason(refusal));
+    }
+
+    /** @return la raison d'un refus métier du courrier, sans le préfixe du tchat, pour l'afficher dans un formulaire */
+    public Component formatRefusalReason(MailException refusal) {
         String reason = switch (refusal) {
             case InvalidMailSubjectException ignored -> "Le sujet doit faire entre 1 et " + MailSubject.MAX_LENGTH + " caractères.";
             case InvalidMailBodyException ignored -> "Le texte doit faire au plus " + MailBody.MAX_LENGTH + " caractères.";
@@ -85,6 +103,6 @@ public class MailMessageFormatter {
             case MailboxAlreadyPlacedException ignored -> "Tu as déjà une boîte aux lettres. Casse-la pour la déplacer.";
             case MailboxNotOwnedException ignored -> "Seul son propriétaire peut casser cette boîte aux lettres.";
         };
-        return PREFIX.append(text(reason, NamedTextColor.RED));
+        return text(reason, NamedTextColor.RED);
     }
 }
