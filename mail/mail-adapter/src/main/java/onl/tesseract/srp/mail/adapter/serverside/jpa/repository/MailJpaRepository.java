@@ -9,5 +9,5 @@ import java.util.UUID;
 
 @Repository
 public interface MailJpaRepository extends JpaRepository<MailEntity, UUID> {
-    List<MailEntity> findByRecipientUuidOrderBySentAtDesc(UUID recipientUuid);
+    List<MailEntity> findByRecipientUuid(UUID recipientUuid);
 }
