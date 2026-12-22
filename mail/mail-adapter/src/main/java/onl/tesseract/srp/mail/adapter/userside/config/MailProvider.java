@@ -1,9 +1,13 @@
 package onl.tesseract.srp.mail.adapter.userside.config;
 
+import onl.tesseract.srp.mail.domain.port.serverside.CampementPort;
 import onl.tesseract.srp.mail.domain.port.serverside.MailRepository;
+import onl.tesseract.srp.mail.domain.port.serverside.MailboxRepository;
 import onl.tesseract.srp.mail.domain.port.userside.MailDeletionService;
 import onl.tesseract.srp.mail.domain.port.userside.MailReadingService;
 import onl.tesseract.srp.mail.domain.port.userside.MailSendingService;
+import onl.tesseract.srp.mail.domain.port.userside.MailboxAccessService;
+import onl.tesseract.srp.mail.domain.port.userside.MailboxPlacementService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -26,5 +30,16 @@ public class MailProvider {
     @Bean
     public MailDeletionService mailDeletionService(MailRepository mailRepository) {
         return new MailDeletionService(mailRepository);
+    }
+
+    @Bean
+    public MailboxAccessService mailboxAccessService(MailboxRepository mailboxRepository, CampementPort campementPort) {
+        return new MailboxAccessService(mailboxRepository, campementPort);
+    }
+
+    @Bean
+    public MailboxPlacementService mailboxPlacementService(MailboxRepository mailboxRepository,
+                                                           MailboxAccessService mailboxAccessService, CampementPort campementPort) {
+        return new MailboxPlacementService(mailboxRepository, mailboxAccessService, campementPort);
     }
 }
