@@ -4,7 +4,6 @@ import onl.tesseract.srp.common.adapter.serverside.cache.AggregateCache;
 import onl.tesseract.srp.common.adapter.serverside.cache.UniqueIndex;
 import onl.tesseract.srp.common.adapter.serverside.jpa.CachedRepositoryJpaAdapter;
 import onl.tesseract.srp.common.domain.model.PlayerId;
-import onl.tesseract.srp.common.domain.model.world.WorldName;
 import onl.tesseract.srp.mail.adapter.serverside.jpa.entity.MailboxEntity;
 import onl.tesseract.srp.mail.adapter.serverside.jpa.repository.MailboxJpaRepository;
 import onl.tesseract.srp.mail.domain.model.exception.MailboxNotFoundException;
@@ -26,20 +25,22 @@ public class MailboxRepositoryJpaAdapter extends CachedRepositoryJpaAdapter<Mail
             mailbox -> List.of(mailbox.location()));
 
     private final MailboxJpaRepository mailboxJpaRepository;
+    private final MailboxMapper mailboxMapper;
 
-    public MailboxRepositoryJpaAdapter(MailboxJpaRepository mailboxJpaRepository) {
+    public MailboxRepositoryJpaAdapter(MailboxJpaRepository mailboxJpaRepository, MailboxMapper mailboxMapper) {
         super(mailboxJpaRepository, AggregateCache.<PlayerId, Mailbox>builder("mailbox")
                 .identifiedBy(Mailbox::owner)
                 .uniqueIndex(BY_LOCATION)
                 .build());
         this.mailboxJpaRepository = mailboxJpaRepository;
+        this.mailboxMapper = mailboxMapper;
     }
 
     @Override
     public Optional<Mailbox> findMailboxByLocation(MailboxLocation location) {
         return getCache().findByIndex(BY_LOCATION, location, block -> mailboxJpaRepository
                 .findByWorldAndXAndYAndZ(block.world().value(), block.x(), block.y(), block.z())
-                .map(this::toDomain));
+                .map(mailboxMapper::toDomain));
     }
 
     @Override
@@ -54,18 +55,11 @@ public class MailboxRepositoryJpaAdapter extends CachedRepositoryJpaAdapter<Mail
 
     @Override
     protected Mailbox toDomain(MailboxEntity entity) {
-        return new Mailbox(new PlayerId(entity.getOwnerUuid()),
-                new MailboxLocation(new WorldName(entity.getWorld()), entity.getX(), entity.getY(), entity.getZ()));
+        return mailboxMapper.toDomain(entity);
     }
 
     @Override
     protected MailboxEntity toEntity(Mailbox mailbox) {
-        MailboxEntity entity = new MailboxEntity();
-        entity.setOwnerUuid(mailbox.owner().value());
-        entity.setWorld(mailbox.location().world().value());
-        entity.setX(mailbox.location().x());
-        entity.setY(mailbox.location().y());
-        entity.setZ(mailbox.location().z());
-        return entity;
+        return mailboxMapper.toEntity(mailbox);
     }
 }
