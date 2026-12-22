@@ -1,7 +1,5 @@
 package onl.tesseract.srp.job.adapter.userside.controller.menu;
 
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.JoinConfiguration;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.format.TextDecoration;
@@ -19,8 +17,6 @@ import onl.tesseract.srp.job.domain.model.exception.JobException;
 import onl.tesseract.srp.job.domain.model.exception.NotEnoughTalentPointsException;
 import onl.tesseract.srp.job.domain.model.exception.TalentMaxLevelReachedException;
 import onl.tesseract.srp.job.domain.model.exception.TalentNotAccessibleException;
-import onl.tesseract.srp.job.domain.model.source.Source;
-import onl.tesseract.srp.job.domain.model.source.SourceType;
 import onl.tesseract.srp.job.domain.model.talent.Bonus;
 import onl.tesseract.srp.job.domain.model.talent.Talent;
 import onl.tesseract.srp.job.domain.model.talent.TalentLevel;
@@ -31,6 +27,7 @@ import onl.tesseract.srp.job.domain.model.talenttree.SkillCell;
 import onl.tesseract.srp.job.domain.model.talenttree.TalentTree;
 import onl.tesseract.srp.job.domain.port.userside.JobExperienceService;
 import onl.tesseract.srp.job.domain.port.userside.JobPlayerProgressionService;
+import onl.tesseract.srp.job.domain.port.userside.JobTalentBonusService;
 import onl.tesseract.srp.job.domain.port.userside.JobTalentTreeService;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -39,7 +36,6 @@ import org.bukkit.inventory.ItemStack;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.util.List;
 import java.util.Optional;
 
 import static net.kyori.adventure.text.Component.text;
@@ -78,6 +74,7 @@ public class JobSkillMenu extends ItemAdderBiMenu {
     private final JobPlayerProgressionService jobPlayerProgressionService;
     private final JobExperienceService jobExperienceService;
     private final CustomItemService customItemService;
+    private final TalentDescription talentDescription;
 
     private TalentTree talentTree;
     private int rowOffset;
@@ -88,6 +85,7 @@ public class JobSkillMenu extends ItemAdderBiMenu {
                         JobTalentTreeService jobTalentTreeService,
                         JobPlayerProgressionService jobPlayerProgressionService,
                         JobExperienceService jobExperienceService,
+                        JobTalentBonusService jobTalentBonusService,
                         CustomItemService customItemService,
                         Menu previous) {
         super(MenuSize.Six, BACKGROUND_ID, job.jobDisplayName().value(), TITLE_COLOR, previous, TITLE_OFFSET);
@@ -97,6 +95,8 @@ public class JobSkillMenu extends ItemAdderBiMenu {
         this.jobPlayerProgressionService = jobPlayerProgressionService;
         this.jobExperienceService = jobExperienceService;
         this.customItemService = customItemService;
+        this.talentDescription = new TalentDescription(playerId, job, jobPlayerProgressionService,
+                jobTalentBonusService, customItemService);
     }
 
     @Override
@@ -211,11 +211,7 @@ public class JobSkillMenu extends ItemAdderBiMenu {
     private ItemStack informationItem() {
         ItemLoreBuilder lore = JobProgressDescription.describe(
                         jobExperienceService.getExperienceProgress(playerId, job.jobName()),
-                        jobPlayerProgressionService.getAvailableTalentPoints(playerId, job.jobName()))
-                .newline();
-        for (TalentDisplayState state : TalentDisplayState.values()) {
-            lore.append(text("■ ", state.color())).append(text(state.label(), NamedTextColor.GRAY)).newline();
-        }
+                        jobPlayerProgressionService.getAvailableTalentPoints(playerId, job.jobName()));
 
         return new ItemBuilder(getCustomButtonItemStack(CustomMenuButton.JOB_MENU_INFORMATION_BUTTON))
                 .name(job.jobDisplayName().value(), NamedTextColor.GOLD, TextDecoration.BOLD)
@@ -253,34 +249,12 @@ public class JobSkillMenu extends ItemAdderBiMenu {
         TalentLevel level = jobPlayerProgressionService.getTalentLevel(playerId, job.jobName(), talent.name());
         TalentDisplayState state = displayState(talent, level);
 
-        ItemLoreBuilder lore = new ItemLoreBuilder()
-                .newline()
-                .append(JobBonusDescription.of(talent.bonus()), NamedTextColor.GRAY)
-                .newline()
-                .newline()
-                .addField(text("Niveau"), text(level.value() + " / " + talent.maxLevel().value(), NamedTextColor.WHITE));
-        if (level.isUnlocked()) {
-            lore.newline().addField(text("Bonus actuel"),
-                    text(JobBonusDescription.percentageOf(talent.getValue(level)), NamedTextColor.AQUA));
-        }
-        if (state != TalentDisplayState.MAXED) {
-            lore.newline().addField(text("Niveau suivant"),
-                    text(JobBonusDescription.percentageOf(talent.getValue(level.next())), NamedTextColor.AQUA));
-            lore.newline().addField(text("Coût"), text(jobPlayerProgressionService.getTalentCost(
-                    playerId, job.jobName(), talent).value()
-                    + " point(s)", state == TalentDisplayState.UPGRADABLE ? NamedTextColor.GREEN : NamedTextColor.RED));
-        }
-        if (job.talents().isUnlockTalent(talent)) {
-            appendSources(lore, job.sources().findSourcesByMaterial(talent.item()));
-        }
-        lore.newline().newline().append(state.label(), state.color());
-
         ItemStack icon = job.talents().isUnlockTalent(talent)
                 ? talentIcon(talent)
                 : getCustomButtonItemStack(bonusButton(talent.bonus()));
         addButton(index, new ItemBuilder(icon)
-                .name(talentDisplayName(talent), state.color())
-                .lore(lore.get())
+                .name(talentDescription.titleOf(talent, state))
+                .lore(talentDescription.describe(talent, state))
                 .enchanted(level.isGreaterThan(TalentLevel.ZERO))
                 .flags(ItemFlag.HIDE_ATTRIBUTES)
                 .build(), event -> {
@@ -299,54 +273,25 @@ public class JobSkillMenu extends ItemAdderBiMenu {
         };
     }
 
-    private static void appendSources(ItemLoreBuilder lore, List<Source> sources) {
-        lore.newline().append(text("Comment l'obtenir :", NamedTextColor.GRAY)).newline();
-        for (SourceType type : sources.stream().map(Source::type).distinct().toList()) {
-            List<Component> names = sources.stream()
-                    .filter(source -> source.type() == type)
-                    .map(JobSkillMenu::sourceName)
-                    .toList();
-            lore.bullet().addField(text(actionName(type)),
-                    Component.join(JoinConfiguration.commas(true), names).color(NamedTextColor.WHITE));
-        }
-        lore.append(text("Seulement en monde ressource", NamedTextColor.DARK_GRAY));
-    }
-
-    private static String actionName(SourceType type) {
-        return switch (type) {
-            case BLOCK -> "Casser";
-            case KILL -> "Tuer";
-            case SHEAR -> "Tondre";
-            case FISH -> "Pêcher";
-        };
-    }
-
-    private static Component sourceName(Source source) {
-        return switch (source.type()) {
-            case BLOCK -> translatedName("block", source);
-            case KILL, SHEAR, FISH -> translatedName("entity", source);
-        };
-    }
-
-    private static Component translatedName(String category, Source source) {
-        String name = source.name().value().toLowerCase();
-        // Sans nom de repli, la ligne serait coupée d'après la longueur de la clé
-        return Component.translatable(category + ".minecraft." + name, name.replace('_', ' '));
-    }
-
     /**
      * Achète le niveau suivant du talent, prévient le joueur du résultat et redessine la fenêtre.
      */
     private void buyTalentLevel(Talent talent) {
         try {
             jobPlayerProgressionService.buyTalentLevel(playerId, job.jobName(), talent);
-            viewer.sendMessage(text("Talent « " + talentDisplayName(talent) + " » amélioré au niveau "
-                    + jobPlayerProgressionService.getTalentLevel(playerId, job.jobName(), talent.name()).value() + ".",
-                    NamedTextColor.GREEN));
+            viewer.sendMessage(text(purchaseMessage(talent), NamedTextColor.GREEN));
         } catch (JobException refusal) {
             viewer.sendMessage(text(refusalMessage(refusal), NamedTextColor.RED));
         }
         showWindow(rowOffset, columnOffset);
+    }
+
+    private String purchaseMessage(Talent talent) {
+        String talentName = talentDescription.nameOf(talent);
+        return job.talents().isUnlockTalent(talent)
+                ? "« " + talentName + " » débloqué."
+                : "« " + talentName + " » amélioré au niveau "
+                        + jobPlayerProgressionService.getTalentLevel(playerId, job.jobName(), talent.name()).value() + ".";
     }
 
     private static String refusalMessage(JobException refusal) {
@@ -369,19 +314,6 @@ public class JobSkillMenu extends ItemAdderBiMenu {
         return jobPlayerProgressionService.canBuyTalentLevel(playerId, job.jobName(), talent)
                 ? TalentDisplayState.UPGRADABLE
                 : TalentDisplayState.TOO_EXPENSIVE;
-    }
-
-    /**
-     * Donne le nom du talent présenté au joueur, par exemple « Blé Doré : Déblocage » ou « Blé Doré : Qualité ».
-     */
-    private String talentDisplayName(Talent talent) {
-        MaterialName item = new MaterialName(talent.item().value());
-        String itemName = Optional.ofNullable(customItemService.getCustomMaterial(item))
-                .map(material -> material.displayName().value())
-                .orElse(item.value());
-        return itemName + " : " + (job.talents().isUnlockTalent(talent)
-                ? "Déblocage"
-                : JobBonusDescription.nameOf(talent.bonus()));
     }
 
     /**

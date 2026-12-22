@@ -15,6 +15,7 @@ import onl.tesseract.srp.job.domain.model.talent.TalentPoints;
 import onl.tesseract.srp.job.domain.port.userside.JobCatalogService;
 import onl.tesseract.srp.job.domain.port.userside.JobExperienceService;
 import onl.tesseract.srp.job.domain.port.userside.JobPlayerProgressionService;
+import onl.tesseract.srp.job.domain.port.userside.JobTalentBonusService;
 import onl.tesseract.srp.job.domain.port.userside.JobTalentTreeService;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemFlag;
@@ -47,6 +48,7 @@ public class JobSelectionMenu extends ItemAdderBiMenu {
     private final JobTalentTreeService jobTalentTreeService;
     private final JobPlayerProgressionService jobPlayerProgressionService;
     private final JobExperienceService jobExperienceService;
+    private final JobTalentBonusService jobTalentBonusService;
     private final CustomItemService customItemService;
 
     public JobSelectionMenu(PlayerId playerId,
@@ -54,6 +56,7 @@ public class JobSelectionMenu extends ItemAdderBiMenu {
                             JobTalentTreeService jobTalentTreeService,
                             JobPlayerProgressionService jobPlayerProgressionService,
                             JobExperienceService jobExperienceService,
+                            JobTalentBonusService jobTalentBonusService,
                             CustomItemService customItemService) {
         super(MenuSize.Six, BACKGROUND_ID, "", null, 0);
         this.playerId = playerId;
@@ -61,6 +64,7 @@ public class JobSelectionMenu extends ItemAdderBiMenu {
         this.jobTalentTreeService = jobTalentTreeService;
         this.jobPlayerProgressionService = jobPlayerProgressionService;
         this.jobExperienceService = jobExperienceService;
+        this.jobTalentBonusService = jobTalentBonusService;
         this.customItemService = customItemService;
     }
 
@@ -100,7 +104,7 @@ public class JobSelectionMenu extends ItemAdderBiMenu {
 
     private void openTalentTree(Job job, Player viewer) {
         new JobSkillMenu(playerId, job, jobTalentTreeService, jobPlayerProgressionService, jobExperienceService,
-                customItemService, this).open(viewer);
+                jobTalentBonusService, customItemService, this).open(viewer);
     }
 
     private void placeInformation() {

@@ -1,5 +1,6 @@
 package onl.tesseract.srp.job.adapter.userside.controller.menu;
 
+import net.kyori.adventure.text.format.NamedTextColor;
 import onl.tesseract.srp.job.domain.model.talent.Bonus;
 import onl.tesseract.srp.job.domain.model.talent.TalentBonusValue;
 
@@ -32,6 +33,15 @@ public final class JobBonusDescription {
         };
     }
 
+    public static NamedTextColor colorOf(Bonus bonus) {
+        return switch (bonus) {
+            case QUALITY -> NamedTextColor.AQUA;
+            case LOOT_CHANCE -> NamedTextColor.GREEN;
+            case MONEY -> NamedTextColor.GOLD;
+            case XP -> NamedTextColor.YELLOW;
+        };
+    }
+
     /**
      * Donne la valeur d'un bonus en pourcentage, par exemple « +2,5 % ».
      *
@@ -39,7 +49,16 @@ public final class JobBonusDescription {
      * @return le pourcentage affiché au joueur
      */
     public static String percentageOf(TalentBonusValue bonusValue) {
-        return "+" + new DecimalFormat("0.##", DecimalFormatSymbols.getInstance(Locale.FRENCH))
+        return "+" + formatPercentage(bonusValue);
+    }
+
+    /** La chance de butin est une chance complète, sans « + » : les autres bonus s'ajoutent à une valeur de base. */
+    public static String totalOf(Bonus bonus, TalentBonusValue bonusValue) {
+        return bonus == Bonus.LOOT_CHANCE ? formatPercentage(bonusValue) : percentageOf(bonusValue);
+    }
+
+    private static String formatPercentage(TalentBonusValue bonusValue) {
+        return new DecimalFormat("0.##", DecimalFormatSymbols.getInstance(Locale.FRENCH))
                 .format(bonusValue.value() * 100) + " %";
     }
 
@@ -51,10 +70,10 @@ public final class JobBonusDescription {
      */
     public static String of(Bonus bonus) {
         return switch (bonus) {
-            case QUALITY -> "Augmente la chance de qualité";
-            case LOOT_CHANCE -> "Augmente la chance de butin";
-            case MONEY -> "Augmente la quantité d'argent gagnée";
-            case XP -> "Augmente l'XP gagnée";
+            case QUALITY -> "Tu obtiens cet item en meilleure qualité.";
+            case LOOT_CHANCE -> "Tu obtiens cet item plus souvent.";
+            case MONEY -> "Cet item rapporte plus d'argent en contrat.";
+            case XP -> "Cet item rapporte plus d'XP de métier.";
         };
     }
 }
