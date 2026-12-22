@@ -15,6 +15,7 @@ import org.junit.jupiter.api.Test;
 import java.util.Optional;
 import java.util.UUID;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
@@ -54,7 +55,10 @@ class MailboxPlacementServiceTest {
     @Test
     void place_throwsOutsideTheCampementOfThePlayer() {
         // when / then
-        assertThrows(MailboxOutsideCampementException.class, () -> mailboxPlacementService.place(OWNER, OLD_LOCATION));
+        MailboxOutsideCampementException refusal = assertThrows(MailboxOutsideCampementException.class,
+                () -> mailboxPlacementService.place(OWNER, OLD_LOCATION));
+        assertEquals(OWNER, refusal.getPlayer());
+        assertEquals(OLD_LOCATION, refusal.getLocation());
         verify(mailboxRepository, never()).save(any());
     }
 
@@ -65,7 +69,9 @@ class MailboxPlacementServiceTest {
         when(campementPort.isInOwnCampement(OWNER, OLD_LOCATION.chunkCoord())).thenReturn(true);
 
         // when / then
-        assertThrows(MailboxAlreadyPlacedException.class, () -> mailboxPlacementService.place(OWNER, LOCATION));
+        MailboxAlreadyPlacedException refusal = assertThrows(MailboxAlreadyPlacedException.class,
+                () -> mailboxPlacementService.place(OWNER, LOCATION));
+        assertEquals(new Mailbox(OWNER, OLD_LOCATION), refusal.getExistingMailbox());
         verify(mailboxRepository, never()).save(any());
     }
 
@@ -112,7 +118,19 @@ class MailboxPlacementServiceTest {
         when(mailboxRepository.findMailboxByLocation(LOCATION)).thenReturn(Optional.of(new Mailbox(OWNER, LOCATION)));
 
         // when / then
-        assertThrows(MailboxNotOwnedException.class, () -> mailboxPlacementService.remove(OTHER_PLAYER, LOCATION));
+        MailboxNotOwnedException refusal = assertThrows(MailboxNotOwnedException.class,
+                () -> mailboxPlacementService.remove(OTHER_PLAYER, LOCATION));
+        assertEquals(OTHER_PLAYER, refusal.getPlayer());
+        assertEquals(new Mailbox(OWNER, LOCATION), refusal.getMailbox());
+        verify(mailboxRepository, never()).deleteById(any());
+    }
+
+    @Test
+    void remove_doesNothingWhenNoMailboxIsRegisteredOnTheBlock() {
+        // when
+        mailboxPlacementService.remove(OWNER, LOCATION);
+
+        // then
         verify(mailboxRepository, never()).deleteById(any());
     }
 

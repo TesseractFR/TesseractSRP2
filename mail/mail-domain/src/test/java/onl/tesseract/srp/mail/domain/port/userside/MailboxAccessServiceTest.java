@@ -53,6 +53,15 @@ class MailboxAccessServiceTest {
     }
 
     @Test
+    void findMailboxByOwner_returnsTheMailboxInTheCampementOfThePlayer() {
+        // given
+        when(campementPort.isInOwnCampement(OWNER, LOCATION.chunkCoord())).thenReturn(true);
+
+        // when / then
+        assertEquals(Optional.of(MAILBOX), mailboxAccessService.findMailboxByOwner(OWNER));
+    }
+
+    @Test
     void findMailboxByOwner_ignoresAMailboxThatLeftTheCampementOfItsOwner() {
         // given
         when(campementPort.isInOwnCampement(OWNER, LOCATION.chunkCoord())).thenReturn(false);
