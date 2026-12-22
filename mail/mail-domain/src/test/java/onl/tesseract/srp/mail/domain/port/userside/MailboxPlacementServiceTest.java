@@ -3,6 +3,7 @@ package onl.tesseract.srp.mail.domain.port.userside;
 import onl.tesseract.srp.common.domain.model.PlayerId;
 import onl.tesseract.srp.common.domain.model.world.WorldName;
 import onl.tesseract.srp.mail.domain.model.exception.MailboxAlreadyPlacedException;
+import onl.tesseract.srp.mail.domain.model.exception.MailboxNotOwnedException;
 import onl.tesseract.srp.mail.domain.model.exception.MailboxOutsideCampementException;
 import onl.tesseract.srp.mail.domain.model.mailbox.Mailbox;
 import onl.tesseract.srp.mail.domain.model.mailbox.MailboxLocation;
@@ -91,5 +92,39 @@ class MailboxPlacementServiceTest {
         // then
         verify(mailboxRepository).deleteById(OTHER_PLAYER);
         verify(mailboxRepository).save(new Mailbox(OWNER, LOCATION));
+    }
+
+    @Test
+    void remove_deletesTheMailboxOfThePlayer() {
+        // given
+        when(mailboxRepository.findMailboxByLocation(LOCATION)).thenReturn(Optional.of(new Mailbox(OWNER, LOCATION)));
+
+        // when
+        mailboxPlacementService.remove(OWNER, LOCATION);
+
+        // then
+        verify(mailboxRepository).deleteById(OWNER);
+    }
+
+    @Test
+    void remove_throwsWhenTheMailboxBelongsToAnotherPlayer() {
+        // given
+        when(mailboxRepository.findMailboxByLocation(LOCATION)).thenReturn(Optional.of(new Mailbox(OWNER, LOCATION)));
+
+        // when / then
+        assertThrows(MailboxNotOwnedException.class, () -> mailboxPlacementService.remove(OTHER_PLAYER, LOCATION));
+        verify(mailboxRepository, never()).deleteById(any());
+    }
+
+    @Test
+    void remove_letsAnyoneDeleteAMailboxThatLeftTheCampementOfItsOwner() {
+        // given
+        when(mailboxRepository.findMailboxByLocation(OLD_LOCATION)).thenReturn(Optional.of(new Mailbox(OWNER, OLD_LOCATION)));
+
+        // when
+        mailboxPlacementService.remove(OTHER_PLAYER, OLD_LOCATION);
+
+        // then
+        verify(mailboxRepository).deleteById(OWNER);
     }
 }
