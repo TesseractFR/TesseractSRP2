@@ -20,6 +20,9 @@ commands:
   rank:
     permission: rank
     description: Ouvre le menu des grades
+  courrier:
+    permission: tesseract.srp.mail
+    description: Ouvre sa boîte aux lettres à distance
   missions:
     description: Ouvre le menu des job missions
   missions2:
