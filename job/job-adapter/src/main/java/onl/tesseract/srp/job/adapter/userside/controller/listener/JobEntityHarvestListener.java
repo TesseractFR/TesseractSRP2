@@ -8,12 +8,14 @@ import onl.tesseract.srp.job.domain.model.source.SourceType;
 import onl.tesseract.srp.job.domain.port.userside.JobHarvestService;
 import org.bukkit.Location;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.Item;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDeathEvent;
+import org.bukkit.event.player.PlayerFishEvent;
 import org.bukkit.event.player.PlayerShearEntityEvent;
 import org.springframework.stereotype.Component;
 
@@ -39,6 +41,15 @@ public class JobEntityHarvestListener implements Listener {
     public void onShear(PlayerShearEntityEvent event) {
         Entity animal = event.getEntity();
         harvest(event.getPlayer(), SourceType.SHEAR, animal.getType().name(), animal.getLocation());
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onFish(PlayerFishEvent event) {
+        // CAUGHT_ENTITY est aussi déclenché par un objet au sol ramené avec la canne
+        if (event.getState() == PlayerFishEvent.State.CAUGHT_FISH && event.getCaught() instanceof Item caught) {
+            Player player = event.getPlayer();
+            harvest(player, SourceType.FISH, caught.getItemStack().getType().name(), player.getLocation());
+        }
     }
 
     private void harvest(Player player, SourceType type, String sourceName, Location location) {
