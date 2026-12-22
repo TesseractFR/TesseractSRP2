@@ -1,27 +1,63 @@
 package onl.tesseract.srp.mail.adapter.userside.controller.menu;
 
+import net.kyori.adventure.text.format.NamedTextColor;
+import onl.tesseract.lib.itembuilder.ItemBuilder;
+import onl.tesseract.lib.itembuilder.ItemLoreBuilder;
+import onl.tesseract.srp.common.adapter.userside.menu.CustomMenuButton;
+import onl.tesseract.srp.common.adapter.userside.menu.CustomMenuButtonItems;
 import onl.tesseract.srp.common.adapter.userside.menu.PagedMenu;
 import onl.tesseract.srp.common.adapter.userside.menu.PagedMenuEntry;
+import onl.tesseract.srp.common.domain.model.PlayerId;
+import onl.tesseract.srp.mail.adapter.userside.controller.message.MailMessageFormatter;
+import onl.tesseract.srp.mail.domain.model.Mail;
+import onl.tesseract.srp.mail.domain.port.userside.MailReadingService;
+import org.bukkit.Material;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
 
 import java.util.List;
 
 import static net.kyori.adventure.text.Component.text;
 
-/** Boîte aux lettres du joueur, qui liste son courrier. */
+/** Boîte aux lettres du joueur, qui liste son courrier du plus récent au plus ancien. */
 public class MailboxMenu extends PagedMenu {
+    private static final int INFORMATION_COLUMN = 4;
+    private static final int CLOSE_COLUMN = 7;
 
-    public MailboxMenu() {
+    private final MailReadingService mailReadingService;
+    private final MailMessageFormatter mailMessageFormatter;
+
+    public MailboxMenu(MailReadingService mailReadingService, MailMessageFormatter mailMessageFormatter) {
         super(text("Boîte aux lettres"), null);
+        this.mailReadingService = mailReadingService;
+        this.mailMessageFormatter = mailMessageFormatter;
     }
 
     @Override
     protected List<PagedMenuEntry> createEntries(Player viewer) {
-        return List.of();
+        return mailReadingService.findMailsByRecipient(new PlayerId(viewer.getUniqueId())).stream()
+                .map(mail -> new PagedMenuEntry(createMailIcon(mail), () -> { }))
+                .toList();
     }
 
     @Override
     protected void placeButtonRow(Player viewer) {
-        addCloseButton(buttonSlot(7));
+        addButton(buttonSlot(INFORMATION_COLUMN), new ItemBuilder(CustomMenuButtonItems.toItemStack(CustomMenuButton.MENU_INFORMATION_BUTTON))
+                .name("Ton courrier", NamedTextColor.GOLD)
+                .lore(new ItemLoreBuilder()
+                        .addField(text("Lettres"), text(getEntryCount(), NamedTextColor.WHITE))
+                        .get())
+                .build());
+        addCloseButton(buttonSlot(CLOSE_COLUMN));
+    }
+
+    private ItemStack createMailIcon(Mail mail) {
+        return new ItemBuilder(Material.PAPER)
+                .name(mail.getSubject().value(), NamedTextColor.GOLD)
+                .lore(new ItemLoreBuilder()
+                        .addField(text("De"), text(mailMessageFormatter.formatSender(mail.getSender()), NamedTextColor.WHITE))
+                        .addField(text("Reçue le"), text(mailMessageFormatter.formatSentAt(mail.getSentAt()), NamedTextColor.WHITE))
+                        .get())
+                .build();
     }
 }
