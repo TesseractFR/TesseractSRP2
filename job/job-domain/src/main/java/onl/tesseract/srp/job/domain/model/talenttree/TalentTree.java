@@ -13,9 +13,17 @@ public record TalentTree(
 ) {
 
     public Optional<CellPosition> findRoot() {
+        return findCell(new RootCell());
+    }
+
+    public Optional<CellPosition> findTalent(TalentName talentName) {
+        return findCell(new SkillCell(talentName));
+    }
+
+    private Optional<CellPosition> findCell(CellType cell) {
         for (int row = 0; row < matrix.length; row++) {
             for (int column = 0; column < matrix[row].length; column++) {
-                if (matrix[row][column] instanceof RootCell) {
+                if (matrix[row][column].equals(cell)) {
                     return Optional.of(new CellPosition(row, column));
                 }
             }

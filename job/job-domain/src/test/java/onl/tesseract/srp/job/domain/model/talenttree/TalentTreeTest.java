@@ -48,6 +48,18 @@ class TalentTreeTest {
     }
 
     @Test
+    void findTalent_givesTalentPosition() {
+        // when / then
+        assertEquals(Optional.of(new CellPosition(2, 4)), TREE.findTalent(QUALITY));
+    }
+
+    @Test
+    void findTalent_isEmptyWhenTalentIsNotDrawn() {
+        // when / then
+        assertEquals(Optional.empty(), TREE.findTalent(new TalentName("OTHER")));
+    }
+
+    @Test
     void findTalentsByBranch_stopsAtFirstTalent() {
         // when
         Map<Direction, List<TalentName>> talents = TREE.findTalentsByBranch().get(new CellPosition(1, 1));
