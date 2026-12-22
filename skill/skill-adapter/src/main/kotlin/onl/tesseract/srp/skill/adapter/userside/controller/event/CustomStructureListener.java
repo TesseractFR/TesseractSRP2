@@ -80,6 +80,8 @@ public class CustomStructureListener implements Listener {
             return;
         }
 
-        event.setCancelled(onClick(event.getPlayer(), furniture));
+        if (onClick(event.getPlayer(), furniture)) {
+            event.setCancelled(true);
+        }
     }
 }
