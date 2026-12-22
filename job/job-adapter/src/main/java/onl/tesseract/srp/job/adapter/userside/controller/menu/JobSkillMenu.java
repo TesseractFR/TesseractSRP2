@@ -8,6 +8,7 @@ import onl.tesseract.lib.itembuilder.ItemLoreBuilder;
 import onl.tesseract.lib.menu.Menu;
 import onl.tesseract.lib.menu.MenuSize;
 import onl.tesseract.srp.common.adapter.userside.menu.CustomMenuButton;
+import onl.tesseract.srp.common.adapter.userside.menu.CustomMenuButtonItems;
 import onl.tesseract.srp.common.adapter.userside.menu.ItemAdderBiMenu;
 import onl.tesseract.srp.common.domain.model.PlayerId;
 import onl.tesseract.srp.common.domain.model.item.MaterialName;
@@ -20,8 +21,11 @@ import onl.tesseract.srp.job.domain.model.exception.TalentNotAccessibleException
 import onl.tesseract.srp.job.domain.model.talent.Bonus;
 import onl.tesseract.srp.job.domain.model.talent.Talent;
 import onl.tesseract.srp.job.domain.model.talent.TalentLevel;
+import onl.tesseract.srp.job.domain.model.talent.TalentName;
 import onl.tesseract.srp.job.domain.model.talenttree.Arrow;
+import onl.tesseract.srp.job.domain.model.talenttree.CellPosition;
 import onl.tesseract.srp.job.domain.model.talenttree.CellType;
+import onl.tesseract.srp.job.domain.model.talenttree.Direction;
 import onl.tesseract.srp.job.domain.model.talenttree.RootCell;
 import onl.tesseract.srp.job.domain.model.talenttree.SkillCell;
 import onl.tesseract.srp.job.domain.model.talenttree.TalentTree;
@@ -36,6 +40,9 @@ import org.bukkit.inventory.ItemStack;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import static net.kyori.adventure.text.Component.text;
@@ -77,6 +84,7 @@ public class JobSkillMenu extends ItemAdderBiMenu {
     private final TalentDescription talentDescription;
 
     private TalentTree talentTree;
+    private Map<CellPosition, Map<Direction, List<TalentName>>> talentsByBranch;
     private int rowOffset;
     private int columnOffset;
 
@@ -103,6 +111,7 @@ public class JobSkillMenu extends ItemAdderBiMenu {
     public void placeButtons(Player viewer) {
         try {
             talentTree = jobTalentTreeService.getTalentTree(job.jobName());
+            talentsByBranch = talentTree.findTalentsByBranch();
         } catch (Exception exception) {
             LOGGER.error("Failed to open skill menu for job {}", job, exception);
             viewer.sendMessage(text(
@@ -117,16 +126,8 @@ public class JobSkillMenu extends ItemAdderBiMenu {
     }
 
     private void showWindowCenteredOnRoot() {
-        CellType[][] matrix = talentTree.matrix();
-        for (int row = 0; row < matrix.length; row++) {
-            for (int column = 0; column < matrix[row].length; column++) {
-                if (matrix[row][column] instanceof RootCell) {
-                    showWindow(row - VISIBLE_ROWS / 2, column - VISIBLE_COLUMNS / 2);
-                    return;
-                }
-            }
-        }
-        showWindow(0, 0);
+        CellPosition center = talentTree.findRoot().orElse(new CellPosition(0, 0));
+        showWindow(center.row() - VISIBLE_ROWS / 2, center.column() - VISIBLE_COLUMNS / 2);
     }
 
     private void showWindow(int rowOffset, int columnOffset) {
@@ -141,7 +142,7 @@ public class JobSkillMenu extends ItemAdderBiMenu {
             for (int column = this.columnOffset; column < lastColumn; column++) {
                 int index = (column - this.columnOffset)
                         + ((VISIBLE_ROWS - 1 - (row - this.rowOffset)) * VISIBLE_COLUMNS);
-                placeCell(matrix[row][column], index);
+                placeCell(matrix[row][column], new CellPosition(row, column), index);
             }
         }
 
@@ -211,7 +212,12 @@ public class JobSkillMenu extends ItemAdderBiMenu {
     private ItemStack informationItem() {
         ItemLoreBuilder lore = JobProgressDescription.describe(
                         jobExperienceService.getExperienceProgress(playerId, job.jobName()),
-                        jobPlayerProgressionService.getAvailableTalentPoints(playerId, job.jobName()));
+                        jobPlayerProgressionService.getAvailableTalentPoints(playerId, job.jobName()))
+                .newline()
+                .append(text("Couleur des branches :", NamedTextColor.GRAY));
+        for (BranchDisplayState state : BranchDisplayState.values()) {
+            lore.newline().append(text("■ ", state.color())).append(text(state.label(), NamedTextColor.GRAY));
+        }
 
         return new ItemBuilder(getCustomButtonItemStack(CustomMenuButton.JOB_MENU_INFORMATION_BUTTON))
                 .name(job.jobDisplayName().value(), NamedTextColor.GOLD, TextDecoration.BOLD)
@@ -219,9 +225,10 @@ public class JobSkillMenu extends ItemAdderBiMenu {
                 .build();
     }
 
-    private void placeCell(CellType cellType, int index) {
+    private void placeCell(CellType cellType, CellPosition position, int index) {
         if (cellType instanceof Arrow arrow) {
-            addButton(index, new ItemBuilder(getCustomButtonItemStack(JobTreeArrowButton.of(arrow.type())))
+            addButton(index, new ItemBuilder(CustomMenuButtonItems.toItemStack(
+                    JobTreeArrowButton.of(arrow.type(), branchStates(position))))
                     .name(" ")
                     .lore(new ItemLoreBuilder().get())
                     .build());
@@ -238,6 +245,27 @@ public class JobSkillMenu extends ItemAdderBiMenu {
                     () -> placeMissingTalent(skillCell, index)
             );
         }
+    }
+
+    private Map<Direction, BranchDisplayState> branchStates(CellPosition arrowPosition) {
+        Map<Direction, BranchDisplayState> states = new EnumMap<>(Direction.class);
+        talentsByBranch.getOrDefault(arrowPosition, Map.of())
+                .forEach((direction, talentNames) -> states.put(direction, branchState(talentNames)));
+        return states;
+    }
+
+    private BranchDisplayState branchState(List<TalentName> talentNames) {
+        List<Talent> talents = talentNames.stream()
+                .flatMap(talentName -> job.talents().findByName(talentName).stream())
+                .toList();
+        if (talents.stream().anyMatch(talent -> jobPlayerProgressionService
+                .getTalentLevel(playerId, job.jobName(), talent.name()).isUnlocked())) {
+            return BranchDisplayState.BOUGHT;
+        }
+        return talents.stream().anyMatch(talent -> jobPlayerProgressionService
+                .isTalentAccessible(playerId, job.jobName(), talent))
+                ? BranchDisplayState.ACCESSIBLE
+                : BranchDisplayState.LOCKED;
     }
 
     private void placeMissingTalent(SkillCell skillCell, int index) {
