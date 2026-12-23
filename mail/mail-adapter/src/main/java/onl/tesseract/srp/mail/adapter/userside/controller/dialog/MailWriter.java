@@ -8,9 +8,7 @@ import onl.tesseract.srp.mail.adapter.userside.controller.message.MailMessageFor
 import onl.tesseract.srp.mail.domain.model.MailBody;
 import onl.tesseract.srp.mail.domain.model.MailSubject;
 import onl.tesseract.srp.mail.domain.model.exception.MailException;
-import onl.tesseract.srp.mail.domain.model.sender.SystemMailSource;
 import onl.tesseract.srp.mail.domain.port.userside.MailSendingService;
-import onl.tesseract.srp.mail.domain.port.userside.SystemMailService;
 import org.bukkit.entity.Player;
 
 import java.util.function.BiConsumer;
@@ -19,12 +17,10 @@ import java.util.function.BiConsumer;
 @org.springframework.stereotype.Component
 public class MailWriter {
     private final MailSendingService mailSendingService;
-    private final SystemMailService systemMailService;
     private final MailMessageFormatter mailMessageFormatter;
 
-    public MailWriter(MailSendingService mailSendingService, SystemMailService systemMailService, MailMessageFormatter mailMessageFormatter) {
+    public MailWriter(MailSendingService mailSendingService, MailMessageFormatter mailMessageFormatter) {
         this.mailSendingService = mailSendingService;
-        this.systemMailService = systemMailService;
         this.mailMessageFormatter = mailMessageFormatter;
     }
 
@@ -32,24 +28,27 @@ public class MailWriter {
     public void writeTo(Player writer, PlayerId recipient) {
         PlayerId sender = new PlayerId(writer.getUniqueId());
         MailAttachmentSelection selection = new MailAttachmentSelection();
-        Writing writing = new Writing(writer, recipient, true, selection,
+        Writing writing = new Writing(writer, recipient, selection,
                 (subject, body) -> mailSendingService.send(sender, recipient, subject, body, selection.toSnapshots()));
         showForm(writing, MailFormInput.EMPTY, mailMessageFormatter.formatWritingInstruction());
     }
 
-    /** Ouvre le formulaire d'une lettre du staff à ce joueur. Elle part au nom du serveur, pas du membre du staff. */
+    /**
+     * Ouvre le formulaire d'une lettre du staff à ce joueur. Elle part au nom du serveur, pas du membre du staff, mais ses
+     * objets viennent de l'inventaire de celui qui écrit.
+     */
     public void writeAsStaff(Player writer, PlayerId recipient) {
-        Writing writing = new Writing(writer, recipient, false, new MailAttachmentSelection(),
-                (subject, body) -> systemMailService.send(recipient, SystemMailSource.STAFF, subject, body));
+        PlayerId staffMember = new PlayerId(writer.getUniqueId());
+        MailAttachmentSelection selection = new MailAttachmentSelection();
+        Writing writing = new Writing(writer, recipient, selection,
+                (subject, body) -> mailSendingService.sendAsStaff(staffMember, recipient, subject, body, selection.toSnapshots()));
         showForm(writing, MailFormInput.EMPTY, mailMessageFormatter.formatWritingInstruction());
     }
 
     private void showForm(Writing writing, MailFormInput form, Component notice) {
         String recipientName = mailMessageFormatter.formatPlayerName(writing.recipient());
-        writing.writer().showDialog(writing.canAttachItems()
-                ? MailWritingDialog.buildWithAttachments(recipientName, form, notice, writing.selection().size(),
-                        input -> send(writing, input), input -> chooseAttachments(writing, input))
-                : MailWritingDialog.build(recipientName, form, notice, input -> send(writing, input)));
+        writing.writer().showDialog(MailWritingDialog.build(recipientName, form, notice, writing.selection().size(),
+                input -> send(writing, input), input -> chooseAttachments(writing, input)));
     }
 
     private void chooseAttachments(Writing writing, MailFormInput input) {
@@ -69,7 +68,7 @@ public class MailWriter {
     }
 
     /** Lettre en cours d'écriture, avec ce qui ne change pas d'un affichage du formulaire à l'autre. */
-    private record Writing(Player writer, PlayerId recipient, boolean canAttachItems, MailAttachmentSelection selection,
+    private record Writing(Player writer, PlayerId recipient, MailAttachmentSelection selection,
                            BiConsumer<MailSubject, MailBody> sending) {
     }
 }

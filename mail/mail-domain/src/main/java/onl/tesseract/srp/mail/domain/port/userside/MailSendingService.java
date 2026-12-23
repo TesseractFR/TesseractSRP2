@@ -12,7 +12,10 @@ import onl.tesseract.srp.mail.domain.model.exception.AttachedItemsMissingExcepti
 import onl.tesseract.srp.mail.domain.model.exception.ItemNotSendableException;
 import onl.tesseract.srp.mail.domain.model.exception.SelfMailException;
 import onl.tesseract.srp.mail.domain.model.exception.TooManyAttachmentsException;
+import onl.tesseract.srp.mail.domain.model.sender.MailSender;
 import onl.tesseract.srp.mail.domain.model.sender.PlayerMailSender;
+import onl.tesseract.srp.mail.domain.model.sender.SystemMailSender;
+import onl.tesseract.srp.mail.domain.model.sender.SystemMailSource;
 import onl.tesseract.srp.mail.domain.port.serverside.MailInventoryPort;
 import onl.tesseract.srp.mail.domain.port.serverside.MailRepository;
 import onl.tesseract.srp.mail.domain.port.serverside.SendableItemPort;
@@ -20,7 +23,10 @@ import onl.tesseract.srp.mail.domain.port.serverside.SendableItemPort;
 import java.time.Clock;
 import java.util.List;
 
-/** Envoie une lettre d'un joueur à un autre. Le destinataire n'a pas besoin d'être connecté : la lettre l'attend. */
+/**
+ * Envoie une lettre écrite par un joueur, en son nom ou au nom du serveur s'il est du staff. Le destinataire n'a pas besoin
+ * d'être connecté : la lettre l'attend.
+ */
 public class MailSendingService {
     private final MailRepository mailRepository;
     private final MailInventoryPort mailInventoryPort;
@@ -54,17 +60,38 @@ public class MailSendingService {
         if (sender.equals(recipient)) {
             throw new SelfMailException(sender);
         }
-        Mail mail = Mail.create(recipient, new PlayerMailSender(sender), subject, body, clock.instant(), items);
-        checkSendable(sender, items);
-        mailInventoryPort.take(sender, items);
-        saveOrGiveBack(mail, sender, items);
-        eventPublisher.publish(new MailReceivedEvent(mail));
-        return mail;
+        return takeItemsAndSend(sender, new PlayerMailSender(sender), recipient, subject, body, items);
+    }
+
+    /**
+     * Envoie une lettre écrite par un membre du staff, signée par le serveur. Les objets suivent les mêmes règles qu'entre
+     * joueurs : ils sont pris dans l'inventaire de celui qui écrit. Il peut s'écrire à lui-même.
+     *
+     * @param writer membre du staff qui écrit, dont le nom n'apparaît pas dans la lettre
+     * @param items  objets à joindre, liste vide si aucun
+     * @return la lettre envoyée
+     * @throws TooManyAttachmentsException   s'il y a plus de {@link Mail#MAX_ATTACHMENTS} objets
+     * @throws ItemNotSendableException      si un des objets est interdit dans le courrier
+     * @throws AttachedItemsMissingException si un des objets n'est plus dans l'inventaire
+     */
+    public Mail sendAsStaff(@NonNull PlayerId writer, @NonNull PlayerId recipient, @NonNull MailSubject subject,
+                            @NonNull MailBody body, @NonNull List<ItemSnapshot> items) {
+        return takeItemsAndSend(writer, new SystemMailSender(SystemMailSource.STAFF), recipient, subject, body, items);
     }
 
     /** @return {@code true} si le joueur peut joindre cet objet à une lettre */
     public boolean canSend(@NonNull ItemSnapshot item) {
         return sendableItemPort.isSendable(item);
+    }
+
+    private Mail takeItemsAndSend(PlayerId writer, MailSender signature, PlayerId recipient, MailSubject subject, MailBody body,
+                                  List<ItemSnapshot> items) {
+        Mail mail = Mail.create(recipient, signature, subject, body, clock.instant(), items);
+        checkSendable(writer, items);
+        mailInventoryPort.take(writer, items);
+        saveOrGiveBack(mail, writer, items);
+        eventPublisher.publish(new MailReceivedEvent(mail));
+        return mail;
     }
 
     private void checkSendable(PlayerId sender, List<ItemSnapshot> items) {
