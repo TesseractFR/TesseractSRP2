@@ -12,7 +12,7 @@ import onl.tesseract.lib.persistantcontainer.NamedspacedKeyProvider;
 import onl.tesseract.lib.profile.PlayerProfileService;
 import onl.tesseract.lib.service.ServiceContainer;
 import onl.tesseract.lib.task.TaskScheduler;
-import onl.tesseract.srp.controller.hud.BoostCountElytraHud;
+import onl.tesseract.srp.controller.hud.BoostGaugeElytraHud;
 import org.bukkit.plugin.Plugin;
 import org.springframework.beans.factory.SmartInitializingSingleton;
 import org.springframework.context.annotation.Bean;
@@ -78,7 +78,7 @@ public class SrpServiceBeans {
 
     /** Remplace l'affichage par défaut des ailes, enregistré par la lib au démarrage de TesseractCore. */
     @Bean
-    public SmartInitializingSingleton registerElytraHud(BoostCountElytraHud elytraHud) {
+    public SmartInitializingSingleton registerElytraHud(BoostGaugeElytraHud elytraHud) {
         return () -> ServiceContainer.getInstance().registerService(ElytraHud.class, elytraHud);
     }
 }

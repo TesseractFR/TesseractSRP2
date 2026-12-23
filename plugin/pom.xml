@@ -298,6 +298,14 @@
             <scope>provided</scope>
         </dependency>
 
+        <!-- ItemsAdder -->
+        <dependency>
+            <groupId>beer.devs</groupId>
+            <artifactId>itemsadder-api</artifactId>
+            <version>4.0.17</version>
+            <scope>provided</scope>
+        </dependency>
+
         <!-- Tesseract Core -->
         <dependency>
             <groupId>onl.tesseract</groupId>
