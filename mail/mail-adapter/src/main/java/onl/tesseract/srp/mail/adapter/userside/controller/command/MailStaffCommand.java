@@ -2,7 +2,7 @@ package onl.tesseract.srp.mail.adapter.userside.controller.command;
 
 import onl.tesseract.commandBuilder.annotation.Argument;
 import onl.tesseract.commandBuilder.annotation.Command;
-import onl.tesseract.lib.command.argument.OfflineUUIDPlayerArg;
+import onl.tesseract.lib.command.argument.OfflinePlayerArg;
 import onl.tesseract.srp.common.domain.model.PlayerId;
 import onl.tesseract.srp.mail.adapter.userside.controller.dialog.MailWriter;
 import org.bukkit.entity.Player;
@@ -19,7 +19,7 @@ public class MailStaffCommand {
     }
 
     @Command(name = "envoyer", description = "Écrire une lettre à un joueur au nom du serveur", playerOnly = true)
-    public void send(@Argument("joueur") OfflineUUIDPlayerArg playerArg, Player sender) {
+    public void send(@Argument("joueur") OfflinePlayerArg playerArg, Player sender) {
         mailWriter.writeAsStaff(sender, new PlayerId(playerArg.get().getUniqueId()));
     }
 }
