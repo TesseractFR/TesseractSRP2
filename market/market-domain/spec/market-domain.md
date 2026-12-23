@@ -20,7 +20,7 @@ Le domaine ne dépend que de `common-domain` (`PlayerId`, `MaterialName`, `Quali
 onl.tesseract.srp.market.domain
 ├── model
 │   ├── shop        shops de campement et de ville
-│   ├── auction     hôtel des ventes et boîte de retrait
+│   ├── auction     hôtel des ventes
 │   └── exception   refus métier, sous la racine scellée MarketException
 └── port
     ├── userside    un service par cas d'usage
@@ -65,41 +65,42 @@ Le marché des producteurs : les joueurs y vendent les items custom et les parch
 ### Modèle
 
 - Une `AuctionListing` porte son identifiant (`ListingId`), son vendeur, l'objet vendu, son prix et sa date d'expiration. L'objet vendu est soit un lot d'items custom (matériau, qualité, quantité), soit un parchemin de contrat (identifiant du contrat).
-- La boîte de retrait d'un joueur, faite de `RetrievalItem`, garde les objets qui ne peuvent pas aller dans son inventaire : invendus, annonces retirées, achats faits avec un inventaire plein.
+- Les objets qui ne peuvent pas aller dans l'inventaire d'un joueur (invendus, annonces retirées, achats faits avec un inventaire plein) partent dans sa boîte aux lettres.
 
 ### Règles
 
 - **Mise en vente** (`AuctionListingService.createListing`) : l'objet quitte l'inventaire du vendeur et reste attaché à l'annonce. Refusée si l'objet n'est ni un item custom ni un parchemin, si un lot compte moins d'un item, si le prix est nul, si le vendeur a atteint son nombre d'annonces (fixé par grade dans la configuration), ou s'il n'a pas l'objet dans son inventaire dans la quantité annoncée. La durée d'une annonce vient de la configuration (par exemple 3 jours).
 - **Quota d'annonces** (`AuctionListingService.getQuota`) : les annonces en cours du vendeur et le nombre que son grade autorise (`ListingQuota`). Comme pour les shops, le marché désigne le grade par son nom (`PlayerGrade`, le même que pour les shops) et la configuration donne la limite de chacun (`ListingLimit`) ; un grade absent de la configuration n'a droit à aucune annonce. Le quota est atteint quand les annonces en cours égalent ou dépassent la limite ; les menus l'affichent.
 - **Parchemins** : le prix est plafonné à une part de la récompense du contrat (configuration, 70 % proposé). Un parchemin dont le contrat a expiré ou n'existe plus ne peut pas être mis en vente. Le plafond est affiché au vendeur avant qu'il saisisse son prix (`AuctionListingService.getScrollMaxPrice`). Un parchemin est un simple item qui porte l'identifiant de son contrat : il n'appartient à personne et change de main librement.
-- **Achat** (`AuctionPurchaseService.buy`) : refusé si l'annonce n'existe plus, si l'acheteur est le vendeur, s'il n'a pas l'argent, ou si le parchemin n'est plus valide (l'annonce est alors retirée). L'acheteur paie le prix ; le vendeur touche le prix moins la taxe, même hors ligne ; la taxe est retirée du jeu. L'objet va dans l'inventaire de l'acheteur, ou dans sa boîte de retrait s'il manque de place.
+- **Achat** (`AuctionPurchaseService.buy`) : refusé si l'annonce n'existe plus, si l'acheteur est le vendeur, s'il n'a pas l'argent, ou si le parchemin n'est plus valide (l'annonce est alors retirée). L'acheteur paie le prix ; le vendeur touche le prix moins la taxe, même hors ligne ; la taxe est retirée du jeu. L'objet va dans l'inventaire de l'acheteur, ou dans sa boîte aux lettres s'il manque de place.
 - **Taxe progressive par tranches** : comme un impôt, chaque tranche de prix a son taux, appliqué à la part du prix qui tombe dans cette tranche. Une vente un peu plus chère ne paie donc jamais beaucoup plus d'un coup. Les tranches et les taux viennent de la configuration. La taxe est la même pour tous les grades ; un grade plus élevé donne plus d'annonces, pas moins de taxe.
-- **Retrait et expiration** : le vendeur retire sa propre annonce quand il veut (`AuctionListingWithdrawalService.withdraw`, `ListingNotOwnedException` pour l'annonce d'un autre), et l'objet part dans sa boîte de retrait. Une tâche régulière (`AuctionListingPurgeService.purgeEndedListings`) rend aussi dans la boîte de retrait les objets des annonces expirées, et supprime les annonces de parchemins dont le contrat n'est plus valide : un tel parchemin ne vaut plus rien, il n'est pas rendu.
+- **Retrait et expiration** : le vendeur retire sa propre annonce quand il veut (`AuctionListingWithdrawalService.withdraw`, `ListingNotOwnedException` pour l'annonce d'un autre), et l'objet part dans sa boîte aux lettres. Une tâche régulière (`AuctionListingPurgeService.purgeEndedListings`) rend aussi dans la boîte aux lettres les objets des annonces expirées, et supprime les annonces de parchemins dont le contrat n'est plus valide : un tel parchemin ne vaut plus rien, il n'est pas rendu.
 - **Taxe annoncée** (`AuctionTaxService.computeTaxedSale`) : avant de confirmer une mise en vente, le vendeur voit la taxe et la somme qu'il touchera. Le prix, la taxe et le gain forment un `TaxedSale`, le même que celui de l'achat : le gain du vendeur n'est calculé qu'à un endroit.
-- **Boîte de retrait** (`RetrievalBoxService`) : le joueur récupère ses objets quand il a la place, un par un ou tous ceux qui rentrent. Il ne retire que les siens (`RetrievalItemNotOwnedException`). Un parchemin dont le contrat a expiré ne vaut plus rien et ne peut plus être recréé : il disparaît de la boîte au lieu d'être rendu, comme partout ailleurs.
+- **Boîte aux lettres** (`MailboxPort`) : le marché y dépose les objets, même pour un joueur hors ligne. Leur récupération relève du module courrier.
 - **Consultation** (`AuctionBrowsingService.findOngoingListings`) : les annonces qui n'ont pas expiré, items custom et parchemins ; l'hôtel des ventes les filtre et les trie ensuite, selon le choix du joueur.
 - **Objets vendables** (`AuctionListingService.findSellableLotsBySeller` et `findSellableScrollsBySeller`) : les items custom de l'inventaire du vendeur, un lot par matériau et qualité, et ses parchemins dont le contrat est encore valide.
 
 ## Intégrité du modèle
 
 - Tous les montants sont des `MoneyValue` : prix, totaux, taxes, gains, et les montants des ports et des refus. Ils ne débordent jamais ; un montant qui dépasse un solde est simplement impayable.
-- Les value objects sont des `record` dont le constructeur vérifie tout : `@NonNull` sur chaque objet, identifiants (`ShopId`, `ListingId`, `RetrievalItemId`, `ContractId`) au moins égaux à 1, monde d'un coffre renseigné, taux d'une tranche entre 0 et 100 %, taxe au plus égale au prix, prix d'une annonce strictement positif, au moins un item par transaction.
+- Les value objects sont des `record` dont le constructeur vérifie tout : `@NonNull` sur chaque objet, identifiants (`ShopId`, `ListingId`, `ContractId`) au moins égaux à 1, monde d'un coffre renseigné, taux d'une tranche entre 0 et 100 %, taxe au plus égale au prix, prix d'une annonce strictement positif, au moins un item par transaction.
 - Une valeur qui vient directement de la saisie d'un joueur et que le modèle refuse lève l'exception métier, pour que l'adapter l'affiche : `CustomItemLot` (`InvalidLotQuantityException`), `AuctionListingDraft` et `TaxedSale` (`InvalidListingPriceException`, prix nul) et le calcul de prix de `Shop` (`InvalidTradeQuantityException`). Les services ne répètent pas ces contrôles. Les autres invariants lèvent une `IllegalArgumentException` : ce sont des erreurs de programmation.
 - `Shop` ne change que par `changeTerms`.
 
 ## Refus métier
 
-Tous les refus sont des exceptions métier qui héritent de la classe scellée `MarketException` : item interdit dans ce lieu, coffre déjà shop, emplacement hors du campement ou de la ville, limite de shops ou d'annonces atteinte, quantité ou prix invalide ou au-dessus du plafond, stock ou place insuffisants, prix du shop changé, fonds insuffisants, commerce avec soi-même, annonce disparue, annonce ou objet de boîte de retrait d'un autre joueur, parchemin invalide. Le domaine n'envoie aucun message : les adapters userside les traduisent pour le joueur.
+Tous les refus sont des exceptions métier qui héritent de la classe scellée `MarketException` : item interdit dans ce lieu, coffre déjà shop, emplacement hors du campement ou de la ville, limite de shops ou d'annonces atteinte, quantité ou prix invalide ou au-dessus du plafond, stock ou place insuffisants, prix du shop changé, fonds insuffisants, commerce avec soi-même, annonce disparue, annonce d'un autre joueur, parchemin invalide. Le domaine n'envoie aucun message : les adapters userside les traduisent pour le joueur.
 
 ## Interfaces et dépendances
 
-Services côté utilisateur, un par cas d'usage : `ShopCreationService`, `ShopManagementService` (modifier et supprimer), `ShopTradeService`, `ShopDirectoryService`, `ShopAccessService` (qui gère un shop), `AuctionListingService`, `AuctionListingWithdrawalService`, `AuctionListingPurgeService`, `AuctionPurchaseService`, `AuctionBrowsingService`, `AuctionTaxService`, `RetrievalBoxService`, et `ContractScrollValidityService`, partagé par les services qui détectent un parchemin périmé.
+Services côté utilisateur, un par cas d'usage : `ShopCreationService`, `ShopManagementService` (modifier et supprimer), `ShopTradeService`, `ShopDirectoryService`, `ShopAccessService` (qui gère un shop), `AuctionListingService`, `AuctionListingWithdrawalService`, `AuctionListingPurgeService`, `AuctionPurchaseService`, `AuctionBrowsingService`, `AuctionTaxService`, et `ContractScrollValidityService`, partagé par les services qui détectent un parchemin périmé.
 
 Ports côté serveur :
 
 | Port | Rôle |
 |---|---|
-| `ShopRepository`, `AuctionListingRepository`, `RetrievalBoxRepository` | Persistance des shops, des annonces et des boîtes de retrait |
+| `ShopRepository`, `AuctionListingRepository` | Persistance des shops et des annonces |
+| `MailboxPort` | Déposer un objet dans la boîte aux lettres d'un joueur, connecté ou non |
 | `ShopStockPort` | Lire, retirer et déposer des items dans le coffre d'un shop, connaître sa place libre |
 | `PlayerInventoryPort` | Lire, retirer et donner des items vanilla au joueur, connaître sa place libre (shops) |
 | `AuctionInventoryPort` | Savoir si le joueur a l'objet et la place pour le recevoir, le lui retirer et le lui donner |
@@ -130,8 +131,8 @@ Dépendances vers les autres modules. Le module n'utilise que ce qui existe sur 
 5. Personne ne commerce avec son propre shop.
 6. Une annonce n'est pas créée au-delà du nombre autorisé par le grade ; un parchemin n'est pas mis en vente au-dessus du plafond ni s'il est invalide.
 7. À l'achat d'une annonce, le vendeur touche le prix moins la taxe, calculée tranche par tranche ; la taxe ne revient à personne.
-8. Un objet qui ne rentre pas dans l'inventaire va dans la boîte de retrait, jamais au sol.
-9. Une annonce expirée ou retirée rend l'objet dans la boîte de retrait du vendeur ; une annonce de parchemin expiré disparaît.
+8. Un objet qui ne rentre pas dans l'inventaire va dans la boîte aux lettres, jamais au sol.
+9. Une annonce expirée ou retirée rend l'objet dans la boîte aux lettres du vendeur ; une annonce de parchemin expiré disparaît.
 
 ## Hors de cette spec
 
