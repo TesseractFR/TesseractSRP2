@@ -114,4 +114,9 @@ public class Mail {
         attachments.remove(attachment);
         return attachment.item();
     }
+
+    /** Remet dans la lettre un objet que le destinataire n'a finalement pas reçu. */
+    public void putBackAttachment(@NonNull MailAttachment attachment) {
+        attachments.add(attachment);
+    }
 }

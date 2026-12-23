@@ -74,7 +74,7 @@ class MailAttachmentClaimServiceTest {
     }
 
     @Test
-    void claim_givesNothingWhenTheMailCannotBeSaved() {
+    void claim_keepsTheItemInTheMailWhenTheMailCannotBeSaved() {
         // given
         Mail mail = storedMail(SWORD);
         MailAttachmentId attachmentId = mail.getAttachments().getFirst().id();
@@ -83,6 +83,7 @@ class MailAttachmentClaimServiceTest {
 
         // when / then
         assertThrows(IllegalStateException.class, () -> mailAttachmentClaimService.claim(RECIPIENT, mail.getId(), attachmentId));
+        assertEquals(SWORD, mail.getAttachment(attachmentId).item());
         verify(mailInventoryPort, never()).give(any(), any());
     }
 
