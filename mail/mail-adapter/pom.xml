@@ -61,6 +61,19 @@
             <version>${project.version}</version>
             <scope>provided</scope>
         </dependency>
+        <!-- Reconnaissance des parchemins de contrat, interdits dans le courrier -->
+        <dependency>
+            <groupId>onl.tesseract.srp</groupId>
+            <artifactId>contract-domain</artifactId>
+            <version>${project.version}</version>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>onl.tesseract.srp</groupId>
+            <artifactId>contract-adapter</artifactId>
+            <version>${project.version}</version>
+            <scope>provided</scope>
+        </dependency>
         <dependency>
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
