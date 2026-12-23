@@ -1,5 +1,6 @@
 package onl.tesseract.srp.mail.adapter.userside.controller.menu;
 
+import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import onl.tesseract.lib.Tick;
 import onl.tesseract.lib.itembuilder.ItemBuilder;
@@ -22,9 +23,11 @@ import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.EnumSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.IntFunction;
 
 import static net.kyori.adventure.text.Component.text;
 
@@ -42,15 +45,21 @@ public class MailAttachmentMenu extends Menu {
     private final MailAttachmentSelection selection;
     private final MailSendingService mailSendingService;
     private final MailMessageFormatter mailMessageFormatter;
+    private final IntFunction<List<Component>> postageLines;
     private final Runnable onReturn;
 
-    /** @param onReturn ramène le joueur à la lettre qu'il écrit */
+    /**
+     * @param postageLines donne les lignes de frais de port à afficher pour un nombre d'objets joints, aucune si c'est gratuit
+     * @param onReturn     ramène le joueur à la lettre qu'il écrit
+     */
     public MailAttachmentMenu(MailAttachmentSelection selection, MailSendingService mailSendingService,
-                              MailMessageFormatter mailMessageFormatter, Runnable onReturn) {
+                              MailMessageFormatter mailMessageFormatter, IntFunction<List<Component>> postageLines,
+                              Runnable onReturn) {
         super(MenuSize.Three, text("Objets à joindre"), null);
         this.selection = selection;
         this.mailSendingService = mailSendingService;
         this.mailMessageFormatter = mailMessageFormatter;
+        this.postageLines = postageLines;
         this.onReturn = onReturn;
     }
 
@@ -68,6 +77,7 @@ public class MailAttachmentMenu extends Menu {
                 .name("Objets joints : " + selection.size() + " / " + Mail.MAX_ATTACHMENTS, NamedTextColor.GOLD)
                 .lore(new ItemLoreBuilder()
                         .append(text("Clique sur un objet de ton inventaire pour le joindre, ou pour le retirer.", NamedTextColor.GRAY))
+                        .appendLines(postageLines.apply(selection.size()))
                         .get())
                 .build());
         addButton(CONFIRM_SLOT, new ItemBuilder(Material.LIME_DYE)
