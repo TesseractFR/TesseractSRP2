@@ -14,6 +14,7 @@ import onl.tesseract.srp.mail.domain.model.MailId;
 import onl.tesseract.srp.mail.domain.model.exception.MailException;
 import onl.tesseract.srp.mail.domain.port.userside.MailAttachmentClaimService;
 import onl.tesseract.srp.mail.domain.port.userside.MailDeletionService;
+import onl.tesseract.srp.mail.domain.port.userside.MailExpirationService;
 import onl.tesseract.srp.mail.domain.port.userside.MailReadingService;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -32,14 +33,17 @@ public class MailboxMenu extends PagedMenu {
     private final MailReadingService mailReadingService;
     private final MailDeletionService mailDeletionService;
     private final MailAttachmentClaimService mailAttachmentClaimService;
+    private final MailExpirationService mailExpirationService;
     private final MailMessageFormatter mailMessageFormatter;
 
     public MailboxMenu(MailReadingService mailReadingService, MailDeletionService mailDeletionService,
-                       MailAttachmentClaimService mailAttachmentClaimService, MailMessageFormatter mailMessageFormatter) {
+                       MailAttachmentClaimService mailAttachmentClaimService, MailExpirationService mailExpirationService,
+                       MailMessageFormatter mailMessageFormatter) {
         super(text("Boîte aux lettres"), null);
         this.mailReadingService = mailReadingService;
         this.mailDeletionService = mailDeletionService;
         this.mailAttachmentClaimService = mailAttachmentClaimService;
+        this.mailExpirationService = mailExpirationService;
         this.mailMessageFormatter = mailMessageFormatter;
     }
 
@@ -88,7 +92,8 @@ public class MailboxMenu extends PagedMenu {
     private void openMail(Player viewer, MailId mailId) {
         try {
             Mail mail = mailReadingService.read(new PlayerId(viewer.getUniqueId()), mailId);
-            new MailReadMenu(mail, mailDeletionService, mailAttachmentClaimService, mailMessageFormatter, this).open(viewer);
+            new MailReadMenu(mail, mailExpirationService.getExpirationDate(mail), mailDeletionService, mailAttachmentClaimService,
+                    mailMessageFormatter, this).open(viewer);
         } catch (MailException refusal) {
             viewer.sendMessage(mailMessageFormatter.formatRefusal(refusal));
             refresh(viewer);

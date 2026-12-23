@@ -19,6 +19,8 @@ import onl.tesseract.srp.mail.domain.port.userside.MailDeletionService;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 
+import java.time.Instant;
+
 import static net.kyori.adventure.text.Component.text;
 
 /** Lettre ouverte : son expéditeur, sa date, son texte, puis une ligne d'objets à récupérer si elle en porte. */
@@ -30,16 +32,19 @@ public class MailReadMenu extends Menu {
     private static final int CLAIM_ALL_COLUMN = 6;
     private static final int COLUMN_COUNT = 9;
 
+    private final Instant expirationDate;
     private final MailDeletionService mailDeletionService;
     private final MailAttachmentClaimService mailAttachmentClaimService;
     private final MailMessageFormatter mailMessageFormatter;
     private Mail mail;
 
-    public MailReadMenu(Mail mail, MailDeletionService mailDeletionService,
+    /** @param expirationDate moment où la lettre sera supprimée avec les objets qu'elle porte encore */
+    public MailReadMenu(Mail mail, Instant expirationDate, MailDeletionService mailDeletionService,
                         MailAttachmentClaimService mailAttachmentClaimService, MailMessageFormatter mailMessageFormatter,
                         MailboxMenu mailboxMenu) {
         super(mail.hasUnclaimedAttachments() ? MenuSize.Four : MenuSize.Three, text("Lettre"), mailboxMenu);
         this.mail = mail;
+        this.expirationDate = expirationDate;
         this.mailDeletionService = mailDeletionService;
         this.mailAttachmentClaimService = mailAttachmentClaimService;
         this.mailMessageFormatter = mailMessageFormatter;
@@ -49,12 +54,7 @@ public class MailReadMenu extends Menu {
     public void placeButtons(Player viewer) {
         addButton(LETTER_SLOT, new ItemBuilder(CustomMenuButtonItems.toItemStack(CustomMenuButton.MAIL_OPENED_ENVELOPE))
                 .name(mail.getSubject().value(), NamedTextColor.GOLD)
-                .lore(new ItemLoreBuilder()
-                        .addField(text("De"), text(mailMessageFormatter.formatSender(mail.getSender()), NamedTextColor.WHITE))
-                        .addField(text("Reçue le"), text(mailMessageFormatter.formatSentAt(mail.getSentAt()), NamedTextColor.WHITE))
-                        .newline()
-                        .append(text(mailMessageFormatter.formatBody(mail.getBody()), NamedTextColor.WHITE))
-                        .get())
+                .lore(createLetterLore().get())
                 .build());
         addButton(lastRowSlot(DELETE_COLUMN), new ItemBuilder(Material.BARRIER)
                 .name("Supprimer la lettre", NamedTextColor.RED)
@@ -64,6 +64,17 @@ public class MailReadMenu extends Menu {
         if (mail.hasUnclaimedAttachments()) {
             placeAttachments(viewer);
         }
+    }
+
+    private ItemLoreBuilder createLetterLore() {
+        ItemLoreBuilder lore = new ItemLoreBuilder()
+                .addField(text("De"), text(mailMessageFormatter.formatSender(mail.getSender()), NamedTextColor.WHITE))
+                .addField(text("Reçue le"), text(mailMessageFormatter.formatSentAt(mail.getSentAt()), NamedTextColor.WHITE))
+                .addField(text("Expire le"), text(mailMessageFormatter.formatExpirationDate(expirationDate), NamedTextColor.WHITE));
+        if (mail.hasUnclaimedAttachments()) {
+            lore.append(text("Les objets non récupérés seront détruits à cette date.", NamedTextColor.RED)).newline();
+        }
+        return lore.newline().append(text(mailMessageFormatter.formatBody(mail.getBody()), NamedTextColor.WHITE));
     }
 
     /** Les objets s'affichent tels quels : leur description est celle que le joueur verra dans son inventaire. */

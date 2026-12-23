@@ -40,7 +40,7 @@ import static net.kyori.adventure.text.Component.text;
 /** Formate les textes du courrier affichés aux joueurs. */
 @org.springframework.stereotype.Component
 public class MailMessageFormatter {
-    private static final DateTimeFormatter SENT_AT_FORMAT =
+    private static final DateTimeFormatter DATE_FORMAT =
             DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm").withZone(ZoneId.systemDefault());
     private static final Component PREFIX = Component.empty()
             .append(text("[", NamedTextColor.GOLD, TextDecoration.BOLD))
@@ -110,7 +110,11 @@ public class MailMessageFormatter {
     }
 
     public String formatSentAt(Instant sentAt) {
-        return SENT_AT_FORMAT.format(sentAt);
+        return DATE_FORMAT.format(sentAt);
+    }
+
+    public String formatExpirationDate(Instant expirationDate) {
+        return DATE_FORMAT.format(expirationDate);
     }
 
     /** Coupe les mots trop longs : les descriptions d'item ne passent à la ligne que sur les espaces. */

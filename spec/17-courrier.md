@@ -6,7 +6,7 @@
 
 Les joueurs s'envoient des lettres, qu'ils soient connectés ou non. Une lettre a un destinataire, un expéditeur, un sujet et un texte. Elle peut aussi porter des objets.
 
-Le courrier est rangé **par joueur**, pas dans un meuble : une lettre attend son destinataire jusqu'à ce qu'il la supprime, même si sa boîte aux lettres a été cassée entre-temps.
+Le courrier est rangé **par joueur**, pas dans un meuble : une lettre attend son destinataire jusqu'à ce qu'il la supprime ou qu'elle expire, même si sa boîte aux lettres a été cassée entre-temps.
 
 **Règles de la v1.**
 
@@ -16,7 +16,9 @@ Le courrier est rangé **par joueur**, pas dans un meuble : une lettre attend so
 - Si l'envoi est refusé, le formulaire revient avec le texte déjà saisi et la raison du refus.
 - Une lettre arrive non lue. L'ouvrir la marque lue.
 - Seul le destinataire peut lire ou supprimer une lettre.
-- Une lettre qui contient encore des objets ne peut pas être supprimée.
+- Une lettre qui contient encore des objets ne peut pas être supprimée par le joueur.
+- Une lettre expire 90 jours après son envoi (`lifetime-days` dans `mail/mail.yml`), lue ou non, qu'elle vienne d'un joueur ou du serveur. Elle est alors supprimée, et les objets qui n'ont pas été récupérés sont détruits. Le menu de lecture affiche la date et prévient s'il reste des objets. La suppression passe toutes les heures.
+- La boîte n'a pas de limite de capacité.
 - Le joueur est prévenu à la réception s'il est connecté, et à sa connexion sinon.
 
 **Objets joints.**
@@ -41,4 +43,4 @@ La boîte aux lettres est un meuble ItemsAdder.
 
 ## Plus tard
 
-Capacité de la boîte, expiration des lettres, frais de port, drapeau sur la boîte quand du courrier attend, et remplacement de la boîte de retrait de l'hôtel des ventes par du courrier système.
+Frais de port, drapeau sur la boîte quand du courrier attend, et remplacement de la boîte de retrait de l'hôtel des ventes par du courrier système.
