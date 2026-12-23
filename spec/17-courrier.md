@@ -18,7 +18,7 @@ Le courrier est rangé **par joueur**, pas dans un meuble : une lettre attend so
 - Seul le destinataire peut lire ou supprimer une lettre.
 - Le joueur est prévenu à la réception s'il est connecté, et à sa connexion sinon.
 
-**Courrier système.** Le serveur (hôtel des ventes, contrats, staff, events) peut aussi envoyer des lettres. Elles s'affichent avec un sceau à part.
+**Courrier système.** Le serveur (hôtel des ventes, contrats, staff, events) peut aussi envoyer des lettres. Elles s'affichent avec une icône à part, un livre, et arrivent même si le joueur n'a pas posé de boîte. Le staff écrit à un joueur avec `/staffSrp courrier envoyer <joueur>` : la lettre est signée « l'équipe du serveur ».
 
 ## La boîte aux lettres
 
