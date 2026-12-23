@@ -4,12 +4,14 @@ import onl.tesseract.srp.common.domain.model.PlayerId;
 import onl.tesseract.srp.mail.domain.model.Mail;
 import onl.tesseract.srp.mail.domain.model.MailBody;
 import onl.tesseract.srp.mail.domain.model.MailSubject;
+import onl.tesseract.srp.mail.domain.model.attachment.ItemSnapshot;
 import onl.tesseract.srp.mail.domain.model.sender.PlayerMailSender;
 import onl.tesseract.srp.mail.domain.model.sender.SystemMailSender;
 import onl.tesseract.srp.mail.domain.model.sender.SystemMailSource;
 import org.junit.jupiter.api.Test;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -52,5 +54,18 @@ class MailMapperTest {
 
         // then
         assertEquals(mail.getSender(), restoredMail.getSender());
+    }
+
+    @Test
+    void toDomain_restoresTheAttachmentsInOrder() {
+        // given
+        Mail mail = Mail.create(RECIPIENT, new PlayerMailSender(SENDER), new MailSubject("Cadeau"), new MailBody(""),
+                Instant.parse("2026-12-23T12:00:00Z"), List.of(new ItemSnapshot(new byte[]{1}), new ItemSnapshot(new byte[]{2})));
+
+        // when
+        Mail restoredMail = mailMapper.toDomain(mailMapper.toEntity(mail));
+
+        // then
+        assertEquals(mail.getAttachments(), restoredMail.getAttachments());
     }
 }

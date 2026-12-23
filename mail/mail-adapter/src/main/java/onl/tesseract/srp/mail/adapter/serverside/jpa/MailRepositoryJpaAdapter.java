@@ -17,7 +17,7 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Persiste les lettres dans la table {@code t_mails}, avec un cache par identifiant et par destinataire.
+ * Persiste les lettres dans les tables {@code t_mails} et {@code t_mail_attachments}, avec un cache par identifiant et par destinataire.
  * Les lettres en cache sont partagées : toute modification doit être suivie d'un {@link #save}.
  */
 @Component
