@@ -28,7 +28,6 @@ public abstract sealed class MarketException extends RuntimeException
         InvalidLotQuantityException,
         NotEnoughItemsToListException,
         InvalidContractScrollException,
-        ScrollPriceAboveCapException,
         ListingLimitReachedException,
         ListingNotFoundException,
         ListingNotOwnedException,

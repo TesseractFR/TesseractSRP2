@@ -14,7 +14,6 @@ import onl.tesseract.srp.market.domain.model.exception.InvalidListingPriceExcept
 import onl.tesseract.srp.market.domain.model.exception.ListingLimitReachedException;
 import onl.tesseract.srp.market.domain.model.exception.NotEnoughItemsToListException;
 import onl.tesseract.srp.market.domain.model.exception.NotSellableAtAuctionException;
-import onl.tesseract.srp.market.domain.model.exception.ScrollPriceAboveCapException;
 import onl.tesseract.srp.market.domain.port.serverside.CustomItemPort;
 import onl.tesseract.srp.market.domain.port.serverside.PlayerRankPort;
 import onl.tesseract.srp.market.domain.port.serverside.auction.AuctionConfigRepository;
@@ -23,14 +22,11 @@ import onl.tesseract.srp.market.domain.port.serverside.auction.AuctionListingRep
 import onl.tesseract.srp.market.domain.port.serverside.auction.ContractScrollPort;
 import onl.tesseract.srp.market.domain.port.serverside.auction.ListingLimitConfigPort;
 
-import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.time.Clock;
 import java.util.List;
 
 /** Met en vente les objets à l'hôtel des ventes, et donne au vendeur ses annonces, son quota et ce qu'il peut vendre. */
 public class AuctionListingService {
-    private static final BigDecimal ONE_HUNDRED = BigDecimal.valueOf(100);
     private final AuctionListingRepository auctionListingRepository;
     private final AuctionInventoryPort auctionInventoryPort;
     private final CustomItemPort customItemPort;
@@ -63,7 +59,6 @@ public class AuctionListingService {
      * @throws InvalidListingPriceException si le prix est nul
      * @throws NotSellableAtAuctionException si l'item n'est pas custom
      * @throws InvalidContractScrollException si le contrat du parchemin a expiré ou n'existe plus
-     * @throws ScrollPriceAboveCapException si le prix d'un parchemin dépasse son plafond
      * @throws ListingLimitReachedException si le vendeur a atteint son nombre d'annonces
      * @throws NotEnoughItemsToListException si le vendeur n'a pas l'objet dans son inventaire
      */
@@ -73,7 +68,7 @@ public class AuctionListingService {
                 clock.instant().plus(auctionConfigRepository.getListingDuration()));
         switch (item) {
             case CustomItemLot lot -> requireCustomItem(lot);
-            case ContractScroll scroll -> requirePriceUnderCap(scroll, price);
+            case ContractScroll scroll -> requireValidScroll(scroll);
         }
         ListingQuota quota = getQuota(seller);
         if (quota.isReached()) {
@@ -108,28 +103,15 @@ public class AuctionListingService {
         return auctionInventoryPort.findContractScrollsByPlayer(seller);
     }
 
-    /**
-     * @return le prix maximal du parchemin, une part de la récompense de son contrat, arrondie à l'unité inférieure
-     * @throws InvalidContractScrollException si le contrat a expiré ou n'existe plus
-     */
-    public MoneyValue getScrollMaxPrice(ContractScroll scroll) {
-        MoneyValue reward = contractScrollPort.findReward(scroll.contractId())
-                .orElseThrow(() -> new InvalidContractScrollException(scroll.contractId()));
-        return new MoneyValue(reward.value()
-                .multiply(BigDecimal.valueOf(auctionConfigRepository.getScrollMaxPricePercent()))
-                .divide(ONE_HUNDRED, 0, RoundingMode.FLOOR));
-    }
-
     private void requireCustomItem(CustomItemLot lot) {
         if (!customItemPort.isCustomMaterial(lot.material())) {
             throw new NotSellableAtAuctionException(lot.material());
         }
     }
 
-    private void requirePriceUnderCap(ContractScroll scroll, MoneyValue price) {
-        MoneyValue maxPrice = getScrollMaxPrice(scroll);
-        if (price.value().compareTo(maxPrice.value()) > 0) {
-            throw new ScrollPriceAboveCapException(scroll.contractId(), maxPrice);
+    private void requireValidScroll(ContractScroll scroll) {
+        if (!contractScrollPort.isValid(scroll.contractId())) {
+            throw new InvalidContractScrollException(scroll.contractId());
         }
     }
 }

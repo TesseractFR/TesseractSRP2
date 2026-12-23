@@ -11,7 +11,4 @@ public interface AuctionConfigRepository {
 
     /** @return taxe prélevée sur le vendeur à la vente */
     AuctionTax getTax();
-
-    /** @return plafond du prix d'un parchemin, en pourcentage de la récompense de son contrat */
-    int getScrollMaxPricePercent();
 }
