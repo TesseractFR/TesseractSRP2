@@ -26,6 +26,7 @@ import static net.kyori.adventure.text.Component.text;
 
 /** Boîte aux lettres du joueur, qui liste son courrier du plus récent au plus ancien. */
 public class MailboxMenu extends PagedMenu {
+    private static final String BACKGROUND_ID = "tesseract:mailbox_menu";
     private static final int CLAIM_ALL_COLUMN = 2;
     private static final int INFORMATION_COLUMN = 4;
     private static final int CLOSE_COLUMN = 7;
@@ -39,7 +40,7 @@ public class MailboxMenu extends PagedMenu {
     public MailboxMenu(MailReadingService mailReadingService, MailDeletionService mailDeletionService,
                        MailAttachmentClaimService mailAttachmentClaimService, MailExpirationService mailExpirationService,
                        MailMessageFormatter mailMessageFormatter) {
-        super(text("Boîte aux lettres"), null);
+        super(MailMenuTitle.create(BACKGROUND_ID, "Boîte aux lettres"), null);
         this.mailReadingService = mailReadingService;
         this.mailDeletionService = mailDeletionService;
         this.mailAttachmentClaimService = mailAttachmentClaimService;
