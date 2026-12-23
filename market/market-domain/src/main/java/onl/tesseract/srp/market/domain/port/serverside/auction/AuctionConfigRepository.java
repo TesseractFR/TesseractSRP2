@@ -1,5 +1,6 @@
 package onl.tesseract.srp.market.domain.port.serverside.auction;
 
+import onl.tesseract.srp.market.domain.model.auction.AuctionDeposit;
 import onl.tesseract.srp.market.domain.model.auction.AuctionTax;
 
 import java.time.Duration;
@@ -11,4 +12,7 @@ public interface AuctionConfigRepository {
 
     /** @return taxe prélevée sur le vendeur à la vente */
     AuctionTax getTax();
+
+    /** @return coût de dépôt payé par le vendeur à la mise en vente */
+    AuctionDeposit getDeposit();
 }

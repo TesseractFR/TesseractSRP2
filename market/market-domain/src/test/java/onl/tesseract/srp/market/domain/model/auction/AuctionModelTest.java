@@ -98,4 +98,31 @@ class AuctionModelTest {
         // when / then
         assertThrows(IllegalArgumentException.class, () -> new AuctionPurchase(LISTING, taxedSale, false));
     }
+
+    @Test
+    void countStacks_roundsUpToTheLastIncompleteStack() {
+        // given
+        CustomItemLot lot = new CustomItemLot(new MaterialName("TITANE"), Quality.GOOD, new ItemQuantity(65));
+
+        // when / then
+        assertEquals(2, lot.countStacks(64));
+    }
+
+    @Test
+    void countStacks_countsOneStackPerItemForAnUnstackableItem() {
+        // given
+        CustomItemLot lot = new CustomItemLot(new MaterialName("EPEE"), Quality.GOOD, new ItemQuantity(3));
+
+        // when / then
+        assertEquals(3, lot.countStacks(1));
+    }
+
+    @Test
+    void computeFor_paysThePriceOfEachStack() {
+        // given
+        AuctionDeposit deposit = new AuctionDeposit(MoneyValue.of(10));
+
+        // when / then
+        assertEquals(MoneyValue.of(30), deposit.computeFor(3));
+    }
 }
