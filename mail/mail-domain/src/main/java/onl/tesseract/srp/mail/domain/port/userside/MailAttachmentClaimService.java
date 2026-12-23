@@ -4,7 +4,6 @@ import lombok.NonNull;
 import onl.tesseract.srp.common.domain.model.PlayerId;
 import onl.tesseract.srp.mail.domain.model.Mail;
 import onl.tesseract.srp.mail.domain.model.MailId;
-import onl.tesseract.srp.mail.domain.model.attachment.ItemSnapshot;
 import onl.tesseract.srp.mail.domain.model.attachment.MailAttachment;
 import onl.tesseract.srp.mail.domain.model.attachment.MailAttachmentId;
 import onl.tesseract.srp.mail.domain.model.exception.MailAttachmentNotFoundException;
@@ -85,8 +84,18 @@ public class MailAttachmentClaimService {
     }
 
     private void give(PlayerId player, Mail mail, MailAttachment attachment) {
-        ItemSnapshot item = mail.removeAttachment(attachment.id());
-        mailRepository.save(mail);
-        mailInventoryPort.give(player, item);
+        mail.removeAttachment(attachment.id());
+        saveOrPutBack(mail, attachment);
+        mailInventoryPort.give(player, attachment.item());
+    }
+
+    /** La lettre en cache est partagée : sans l'objet, le prochain enregistrement l'effacerait aussi de la base. */
+    private void saveOrPutBack(Mail mail, MailAttachment attachment) {
+        try {
+            mailRepository.save(mail);
+        } catch (RuntimeException saveFailure) {
+            mail.putBackAttachment(attachment);
+            throw saveFailure;
+        }
     }
 }
