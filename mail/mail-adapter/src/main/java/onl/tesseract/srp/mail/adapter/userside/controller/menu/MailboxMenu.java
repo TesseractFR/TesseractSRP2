@@ -12,8 +12,10 @@ import onl.tesseract.srp.mail.adapter.userside.controller.message.MailMessageFor
 import onl.tesseract.srp.mail.domain.model.Mail;
 import onl.tesseract.srp.mail.domain.model.MailId;
 import onl.tesseract.srp.mail.domain.model.exception.MailException;
+import onl.tesseract.srp.mail.domain.port.userside.MailAttachmentClaimService;
 import onl.tesseract.srp.mail.domain.port.userside.MailDeletionService;
 import onl.tesseract.srp.mail.domain.port.userside.MailReadingService;
+import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
@@ -23,18 +25,21 @@ import static net.kyori.adventure.text.Component.text;
 
 /** Boîte aux lettres du joueur, qui liste son courrier du plus récent au plus ancien. */
 public class MailboxMenu extends PagedMenu {
+    private static final int CLAIM_ALL_COLUMN = 2;
     private static final int INFORMATION_COLUMN = 4;
     private static final int CLOSE_COLUMN = 7;
 
     private final MailReadingService mailReadingService;
     private final MailDeletionService mailDeletionService;
+    private final MailAttachmentClaimService mailAttachmentClaimService;
     private final MailMessageFormatter mailMessageFormatter;
 
     public MailboxMenu(MailReadingService mailReadingService, MailDeletionService mailDeletionService,
-                       MailMessageFormatter mailMessageFormatter) {
+                       MailAttachmentClaimService mailAttachmentClaimService, MailMessageFormatter mailMessageFormatter) {
         super(text("Boîte aux lettres"), null);
         this.mailReadingService = mailReadingService;
         this.mailDeletionService = mailDeletionService;
+        this.mailAttachmentClaimService = mailAttachmentClaimService;
         this.mailMessageFormatter = mailMessageFormatter;
     }
 
@@ -56,12 +61,34 @@ public class MailboxMenu extends PagedMenu {
                         .get())
                 .build());
         addCloseButton(buttonSlot(CLOSE_COLUMN));
+        placeClaimAllButton(viewer);
+    }
+
+    /** Le bouton n'apparaît que s'il y a des objets à récupérer. */
+    private void placeClaimAllButton(Player viewer) {
+        int attachmentCount = mailReadingService.countUnclaimedAttachments(new PlayerId(viewer.getUniqueId()));
+        if (attachmentCount == 0) {
+            return;
+        }
+        addButton(buttonSlot(CLAIM_ALL_COLUMN), new ItemBuilder(Material.HOPPER)
+                .name("Tout récupérer", NamedTextColor.GREEN)
+                .lore(new ItemLoreBuilder()
+                        .addField(text("Objets dans tes lettres"), text(attachmentCount, NamedTextColor.WHITE))
+                        .get())
+                .build(), () -> claimAll(viewer));
+    }
+
+    private void claimAll(Player viewer) {
+        PlayerId player = new PlayerId(viewer.getUniqueId());
+        int claimedCount = mailAttachmentClaimService.claimAll(player);
+        viewer.sendMessage(mailMessageFormatter.formatClaimedItems(claimedCount, mailReadingService.countUnclaimedAttachments(player)));
+        refresh(viewer);
     }
 
     private void openMail(Player viewer, MailId mailId) {
         try {
             Mail mail = mailReadingService.read(new PlayerId(viewer.getUniqueId()), mailId);
-            new MailReadMenu(mail, mailDeletionService, mailMessageFormatter, this).open(viewer);
+            new MailReadMenu(mail, mailDeletionService, mailAttachmentClaimService, mailMessageFormatter, this).open(viewer);
         } catch (MailException refusal) {
             viewer.sendMessage(mailMessageFormatter.formatRefusal(refusal));
             refresh(viewer);
@@ -76,6 +103,7 @@ public class MailboxMenu extends PagedMenu {
                 .lore(new ItemLoreBuilder()
                         .addField(text("De"), text(mailMessageFormatter.formatSender(mail.getSender()), NamedTextColor.WHITE))
                         .addField(text("Reçue le"), text(mailMessageFormatter.formatSentAt(mail.getSentAt()), NamedTextColor.WHITE))
+                        .addField(text("Objets"), text(mail.getAttachments().size(), NamedTextColor.WHITE))
                         .newline()
                         .action().append(text("Clique pour lire", NamedTextColor.YELLOW))
                         .get())
