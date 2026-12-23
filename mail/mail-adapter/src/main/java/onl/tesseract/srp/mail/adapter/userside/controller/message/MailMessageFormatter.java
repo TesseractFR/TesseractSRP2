@@ -18,6 +18,8 @@ import onl.tesseract.srp.mail.domain.model.exception.MailboxOutsideCampementExce
 import onl.tesseract.srp.mail.domain.model.exception.SelfMailException;
 import onl.tesseract.srp.mail.domain.model.sender.MailSender;
 import onl.tesseract.srp.mail.domain.model.sender.PlayerMailSender;
+import onl.tesseract.srp.mail.domain.model.sender.SystemMailSender;
+import onl.tesseract.srp.mail.domain.model.sender.SystemMailSource;
 import org.bukkit.Bukkit;
 
 import java.time.Instant;
@@ -44,6 +46,13 @@ public class MailMessageFormatter {
     public String formatSender(MailSender sender) {
         return switch (sender) {
             case PlayerMailSender(PlayerId player) -> formatPlayerName(player);
+            case SystemMailSender(SystemMailSource source) -> formatSource(source);
+        };
+    }
+
+    private static String formatSource(SystemMailSource source) {
+        return switch (source) {
+            case STAFF -> "l'équipe du serveur";
         };
     }
 

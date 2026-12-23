@@ -9,6 +9,7 @@ import onl.tesseract.srp.mail.domain.port.userside.MailReadingService;
 import onl.tesseract.srp.mail.domain.port.userside.MailSendingService;
 import onl.tesseract.srp.mail.domain.port.userside.MailboxAccessService;
 import onl.tesseract.srp.mail.domain.port.userside.MailboxPlacementService;
+import onl.tesseract.srp.mail.domain.port.userside.SystemMailService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -21,6 +22,11 @@ public class MailProvider {
     @Bean
     public MailSendingService mailSendingService(MailRepository mailRepository, EventPublisher eventPublisher) {
         return new MailSendingService(mailRepository, eventPublisher, Clock.systemUTC());
+    }
+
+    @Bean
+    public SystemMailService systemMailService(MailRepository mailRepository, EventPublisher eventPublisher) {
+        return new SystemMailService(mailRepository, eventPublisher, Clock.systemUTC());
     }
 
     @Bean
