@@ -1,24 +1,28 @@
 package onl.tesseract.srp.mail.adapter.userside.config;
 
 import onl.tesseract.srp.common.domain.port.serverside.EventPublisher;
+import onl.tesseract.srp.mail.adapter.userside.controller.task.MailExpirationTask;
 import onl.tesseract.srp.mail.domain.port.serverside.CampementPort;
+import onl.tesseract.srp.mail.domain.port.serverside.MailConfigRepository;
 import onl.tesseract.srp.mail.domain.port.serverside.MailInventoryPort;
 import onl.tesseract.srp.mail.domain.port.serverside.MailRepository;
 import onl.tesseract.srp.mail.domain.port.serverside.MailboxRepository;
 import onl.tesseract.srp.mail.domain.port.serverside.SendableItemPort;
 import onl.tesseract.srp.mail.domain.port.userside.MailAttachmentClaimService;
 import onl.tesseract.srp.mail.domain.port.userside.MailDeletionService;
+import onl.tesseract.srp.mail.domain.port.userside.MailExpirationService;
 import onl.tesseract.srp.mail.domain.port.userside.MailReadingService;
 import onl.tesseract.srp.mail.domain.port.userside.MailSendingService;
 import onl.tesseract.srp.mail.domain.port.userside.MailboxAccessService;
 import onl.tesseract.srp.mail.domain.port.userside.MailboxPlacementService;
 import onl.tesseract.srp.mail.domain.port.userside.SystemMailService;
+import org.springframework.beans.factory.SmartInitializingSingleton;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import java.time.Clock;
 
-/** Déclare les services du courrier, qui n'ont aucune annotation Spring. */
+/** Déclare les services du courrier, qui n'ont aucune annotation Spring, et démarre la suppression des lettres expirées. */
 @Configuration
 public class MailProvider {
 
@@ -46,6 +50,16 @@ public class MailProvider {
     @Bean
     public MailDeletionService mailDeletionService(MailRepository mailRepository) {
         return new MailDeletionService(mailRepository);
+    }
+
+    @Bean
+    public MailExpirationService mailExpirationService(MailRepository mailRepository, MailConfigRepository mailConfigRepository) {
+        return new MailExpirationService(mailRepository, mailConfigRepository, Clock.systemUTC());
+    }
+
+    @Bean
+    public SmartInitializingSingleton mailStartup(MailExpirationTask mailExpirationTask) {
+        return mailExpirationTask::start;
     }
 
     @Bean

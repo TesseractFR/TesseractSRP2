@@ -1,0 +1,3 @@
+# Durée de vie d'une lettre après son envoi, en jours, au moins 1. Passé ce délai, elle est supprimée avec les objets que le
+# destinataire n'a pas récupérés. Une modification demande un redémarrage et s'applique aussi aux lettres déjà envoyées.
+lifetime-days: 90
