@@ -21,3 +21,11 @@ La section `auction` de `market.yml` donne la durée des annonces, leur nombre p
 ## Inventaire
 
 `BukkitAuctionInventoryPort` lit et modifie l'inventaire par `CustomItemService` pour les lots et par `ContractScrollService` pour les parchemins. Un lot n'est donné que s'il tient dans les cases vides : une pile entamée peut être d'une autre qualité.
+
+## Interface
+
+| Commande | Effet |
+|---|---|
+| `/hdv sell` | Choisir un item custom de l'inventaire à mettre en vente |
+
+**Mise en vente** : le menu montre un lot par item et qualité, trié par nom. Un clic ouvre un formulaire de quantité et de prix, puis une confirmation avec le dépôt, la taxe et la somme que le vendeur touchera. Un refus du domaine s'affiche dans le chat et ne met rien en vente.
