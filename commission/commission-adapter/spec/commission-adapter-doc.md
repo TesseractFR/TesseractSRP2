@@ -9,13 +9,15 @@ Rôle du module : implémenter les ports `serverside` du domaine avec le serveur
 ```
 onl.tesseract.srp.commission.adapter
 └── serverside                                        implémentations des ports du domaine
-    └── jpa
-        ├── JpaCommissionBoardRepository              → CommissionBoardRepository
-        ├── JpaCommissionRepository                   → CommissionRepository
-        ├── CommissionBoardMapper, CommissionMapper   conversion domaine ↔ entités
-        ├── entity/CommissionBoardEntity, CommissionEntity, CommissionDeliveredItemCountEntity
-        └── repository/CommissionBoardJpaRepository, CommissionJpaRepository,
-            CommissionDeliveredItemCountJpaRepository   (Spring Data)
+    ├── jpa
+    │   ├── CommissionBoardRepositoryJpaAdapter       → CommissionBoardRepository
+    │   ├── CommissionRepositoryJpaAdapter            → CommissionRepository
+    │   ├── CommissionBoardMapper, CommissionMapper   conversion domaine ↔ entités
+    │   ├── entity/CommissionBoardEntity, CommissionEntity, CommissionDeliveredItemCountEntity
+    │   └── repository/CommissionBoardJpaRepository, CommissionJpaRepository,
+    │       CommissionDeliveredItemCountJpaRepository   (Spring Data)
+    ├── yaml/YamlCommissionConfigRepository           → CommissionConfigRepository et CommissionCatalogConfig
+    └── catalog/SkillCustomItemCommissionCatalogRepository   → CommissionCatalogRepository
 ```
 
 ## Persistance (JPA)
@@ -61,11 +63,11 @@ Les tables sont créées automatiquement. Il n'y a pas de colonne d'état : une 
 
 `CommissionDeliveredItemCountJpaRepository` : clé `CommissionDeliveredItemCountKey`, `sumItemCount` et `deleteByBoardId`.
 
-### `JpaCommissionBoardRepository` (→ `CommissionBoardRepository`)
+### `CommissionBoardRepositoryJpaAdapter` (→ `CommissionBoardRepository`)
 
 Toutes les méthodes sont `@Transactional` (lecture seule pour les lectures). `getById` lève `CommissionBoardNotFoundException` si le tableau n'existe pas ; `findSpawnBoard` et `findByGuild` renvoient directement un `SpawnCommissionBoard` ou un `GuildCommissionBoard`. `save` relit l'entité et y recopie les changements, sans toucher au compteur de commissions terminées, que seule la livraison incrémente. `deleteByGuild` supprime d'abord les commissions et les compteurs du tableau, puis le tableau, dans la même transaction.
 
-### `JpaCommissionRepository` (→ `CommissionRepository`)
+### `CommissionRepositoryJpaAdapter` (→ `CommissionRepository`)
 
 `getById` lève `CommissionNotAvailableException` si la commission n'existe plus. `findCommissionsByBoard` les renvoie par id croissant. Les quantités passent d'entiers en base à des `ItemQuantity` dans le domaine.
 
@@ -78,4 +80,4 @@ Une panne de base annule toute la transaction. Les gains du livreur et de la gui
 
 ## Points d'attention connus
 
-- **Non testé en jeu ni sur une vraie base** : le module n'a aucun test propre.
+- **Persistance non testée sur une vraie base** : elle n'a aucun test propre.

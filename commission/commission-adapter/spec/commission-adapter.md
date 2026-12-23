@@ -10,6 +10,8 @@
 flowchart TD
     S[Services du domaine] --> JPA[Dépôts JPA]
     JPA --> DB[(t_commission_boards, t_commissions, t_commission_delivered_items)]
+    S --> CFG[Configuration : commissions.yml]
+    S --> CAT[Catalogue : commissions.yml, SkillService, CustomItemService]
 ```
 
 ## Organisation
@@ -17,7 +19,9 @@ flowchart TD
 ```text
 onl.tesseract.srp.commission.adapter
 └── serverside
-    └── jpa/JpaCommissionBoardRepository, JpaCommissionRepository, mappers, entity, repository
+    ├── jpa/CommissionBoardRepositoryJpaAdapter, CommissionRepositoryJpaAdapter, mappers, entity, repository
+    ├── yaml/YamlCommissionConfigRepository, CommissionConfig
+    └── catalog/SkillCustomItemCommissionCatalogRepository
 ```
 
 Le module est déclaré dans le `pom.xml` racine et dans les dépendances du plugin.
@@ -33,7 +37,7 @@ Il n’y a aucune relation JPA vers un autre module : les joueurs et les guildes
 | `id` | Clé |
 | `guild_id` | UUID, vide pour le spawn, unique |
 | `board_tier`, `max_harvest_tier`, `max_craft_tier`, `harvest_slots`, `craft_slots`, `money_bonus_level` | Niveaux d’amélioration |
-| `usage_tax_percent` | Pourcentage entier choisi par la guilde ; à la création, `default-usage-tax-rate` de la configuration |
+| `usage_tax_percent` | Pourcentage entier choisi par la guilde ; à la création, `default-usage-tax-percent` de la configuration |
 | `completed_commission_count` | Commissions terminées sur ce tableau, incrémenté dans la transaction de la livraison |
 
 **`t_commissions`** :
@@ -56,6 +60,17 @@ Le détail de qui a livré quoi n’est pas stocké ici : il relève du journal 
 - **Création :** un tableau est créé en base à son premier accès, ce qui couvre aussi les guildes déjà existantes.
 - **Suppression d’une guilde :** `CommissionBoardService.deleteGuildBoard` supprime le tableau en base, avec ses commissions et ses compteurs, mais rien ne l’appelle encore : territory ne publie pas d’événement à la suppression d’une guilde.
 
+## Configuration
+
+`commissions.yml` règle les taux, les emplacements du spawn, les tirages par rareté et par qualité, les items de récolte et les paliers d’amélioration ; chaque clé y est commentée. Il est lu une fois au démarrage : une valeur invalide ou une clé obligatoire oubliée empêche le serveur de démarrer, au lieu de faire échouer un clic plus tard.
+
+## Catalogue
+
+- **Récolte :** les items de `harvest-tiers`, avec leur tier.
+- **Artisanat :** le résultat des recettes de toutes les compétences ; un item fabriqué par plusieurs recettes prend le tier le plus bas.
+- **Item sans prix :** il est ignoré, avec un warning.
+
 ## Critères d’acceptation
 
 1. Après un redémarrage, tableaux, commissions et progressions sont identiques.
+2. Un item sans prix ne bloque pas la génération des commissions, et une configuration invalide empêche le démarrage.
