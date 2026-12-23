@@ -13,7 +13,13 @@ public abstract sealed class MailException extends RuntimeException
         MailboxNotFoundException,
         MailboxOutsideCampementException,
         MailboxAlreadyPlacedException,
-        MailboxNotOwnedException {
+        MailboxNotOwnedException,
+        TooManyAttachmentsException,
+        ItemNotSendableException,
+        AttachedItemsMissingException,
+        MailAttachmentNotFoundException,
+        NotEnoughInventorySpaceException,
+        MailHasUnclaimedAttachmentsException {
 
     protected MailException(String message) {
         super(message);
