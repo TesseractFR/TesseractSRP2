@@ -15,45 +15,78 @@ import org.mockito.ArgumentCaptor;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-class BoostCountElytraHudTest {
+class BoostGaugeElytraHudTest {
+
+    private static final String FLIGHT_DATA = "Vitesse: 32 | Alt: 142 | Distance: 864";
 
     private final World world = mock(World.class);
     private final Player player = mock(Player.class);
-    private final BoostCountElytraHud hud = new BoostCountElytraHud();
+    private final ElytraBoostGauge boostGauge = mock(ElytraBoostGauge.class);
+    private final VanillaTextWidthCalculator textWidthCalculator = new VanillaTextWidthCalculator();
+    private final BoostGaugeElytraHud hud = new BoostGaugeElytraHud(boostGauge, textWidthCalculator);
 
     @Test
-    void display_showsFlightDataAndBoostCountWhileGliding() {
+    void display_showsGaugeThenFlightDataWhileGliding() {
+        ElytraHudState state = new ElytraHudState(true, 23, 50, 0.5, true);
         givenPlayerFlying();
+        givenGauge(state, textWidthCalculator.calculateWidth(FLIGHT_DATA));
 
-        hud.display(player, new ElytraHudState(true, 23, 50, 0.5, true));
+        hud.display(player, state);
 
-        assertEquals("Vitesse: 32 | Alt: 142 | Distance: 864 | Boosts : 23/50", plainText(shownActionBar()));
+        assertEquals("[jauge]" + FLIGHT_DATA, plainText(shownActionBar()));
     }
 
     @Test
     void display_colorsEachValueWhileGliding() {
+        ElytraHudState state = new ElytraHudState(true, 23, 50, 0.5, true);
         givenPlayerFlying();
+        givenGauge(state, textWidthCalculator.calculateWidth(FLIGHT_DATA));
 
-        hud.display(player, new ElytraHudState(true, 23, 50, 0.5, true));
+        hud.display(player, state);
 
         Map<String, TextColor> colors = colorsByText(shownActionBar());
         assertEquals(NamedTextColor.AQUA, colors.get("32"));
         assertEquals(NamedTextColor.GREEN, colors.get("142"));
         assertEquals(NamedTextColor.YELLOW, colors.get("864"));
-        assertEquals(NamedTextColor.LIGHT_PURPLE, colors.get("23/50"));
     }
 
     @Test
-    void display_showsOnlyBoostCountOnTheGround() {
+    void display_showsOnlyTheGaugeOnTheGround() {
+        ElytraHudState state = new ElytraHudState(false, 23, 50, 0.5, true);
+        givenGauge(state, 0);
+
+        hud.display(player, state);
+
+        assertEquals("[jauge]", plainText(shownActionBar()));
+    }
+
+    @Test
+    void display_showsBoostCountAsTextWhileGlidingWithoutImages() {
+        givenPlayerFlying();
+
+        hud.display(player, new ElytraHudState(true, 23, 50, 0.5, true));
+
+        Component actionBar = shownActionBar();
+        assertEquals(FLIGHT_DATA + " | Boosts : 23/50", plainText(actionBar));
+        assertEquals(NamedTextColor.LIGHT_PURPLE, colorsByText(actionBar).get("23/50"));
+    }
+
+    @Test
+    void display_showsBoostCountAsTextOnTheGroundWithoutImages() {
         hud.display(player, new ElytraHudState(false, 23, 50, 0.5, true));
 
         assertEquals("Boosts : 23/50", plainText(shownActionBar()));
+    }
+
+    private void givenGauge(ElytraHudState state, int textWidth) {
+        when(boostGauge.createGauge(state, textWidth)).thenReturn(Optional.of(Component.text("[jauge]")));
     }
 
     private void givenPlayerFlying() {
