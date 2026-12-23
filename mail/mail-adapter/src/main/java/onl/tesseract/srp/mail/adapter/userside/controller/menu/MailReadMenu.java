@@ -25,6 +25,8 @@ import static net.kyori.adventure.text.Component.text;
 
 /** Lettre ouverte : son expéditeur, sa date, son texte, puis une ligne d'objets à récupérer si elle en porte. */
 public class MailReadMenu extends Menu {
+    private static final String BACKGROUND_ID = "tesseract:mail_read_menu";
+    private static final String ATTACHMENTS_BACKGROUND_ID = "tesseract:mail_read_attachments_menu";
     private static final int LETTER_SLOT = 13;
     private static final int FIRST_ATTACHMENT_SLOT = 18;
     /** Colonnes des boutons sur la dernière ligne, qui dépend de la présence d'objets. */
@@ -42,7 +44,9 @@ public class MailReadMenu extends Menu {
     public MailReadMenu(Mail mail, Instant expirationDate, MailDeletionService mailDeletionService,
                         MailAttachmentClaimService mailAttachmentClaimService, MailMessageFormatter mailMessageFormatter,
                         MailboxMenu mailboxMenu) {
-        super(mail.hasUnclaimedAttachments() ? MenuSize.Four : MenuSize.Three, text("Lettre"), mailboxMenu);
+        super(mail.hasUnclaimedAttachments() ? MenuSize.Four : MenuSize.Three,
+                MailMenuTitle.create(mail.hasUnclaimedAttachments() ? ATTACHMENTS_BACKGROUND_ID : BACKGROUND_ID, "Lettre"),
+                mailboxMenu);
         this.mail = mail;
         this.expirationDate = expirationDate;
         this.mailDeletionService = mailDeletionService;
