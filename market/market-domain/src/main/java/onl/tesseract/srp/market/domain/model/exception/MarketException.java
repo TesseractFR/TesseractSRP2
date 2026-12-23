@@ -32,10 +32,7 @@ public abstract sealed class MarketException extends RuntimeException
         ListingLimitReachedException,
         ListingNotFoundException,
         ListingNotOwnedException,
-        OwnListingPurchaseException,
-        RetrievalItemNotFoundException,
-        RetrievalItemNotOwnedException,
-        NotEnoughRetrievalSpaceException {
+        OwnListingPurchaseException {
 
     protected MarketException(String message) {
         super(message);

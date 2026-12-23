@@ -28,7 +28,6 @@ class AuctionModelTest {
     void constructor_throwsForAnIdentifierBelowOne() {
         // when / then : la base attribue les identifiants à partir de 1
         assertThrows(IllegalArgumentException.class, () -> new ListingId(0));
-        assertThrows(IllegalArgumentException.class, () -> new RetrievalItemId(0));
         assertThrows(IllegalArgumentException.class, () -> new ContractId(0));
     }
 
