@@ -28,25 +28,17 @@ public final class MailWritingDialog {
     }
 
     /**
-     * Formulaire d'une lettre sans objet.
-     *
-     * @param recipientName nom affiché du destinataire, qui ne peut pas être changé
-     * @param input         valeurs déjà remplies
-     * @param notice        ligne au-dessus des champs : une consigne, ou la raison du dernier refus
-     * @param onSend        reçoit la lettre saisie
-     */
-    public static Dialog build(String recipientName, MailFormInput input, Component notice, Consumer<MailFormInput> onSend) {
-        return create(recipientName, input, notice, DialogType.confirmation(createSendButton(onSend), createCancelButton()));
-    }
-
-    /**
      * Formulaire d'une lettre qui peut porter des objets.
      *
+     * @param recipientName   nom affiché du destinataire, qui ne peut pas être changé
+     * @param input           valeurs déjà remplies
+     * @param notice          ligne au-dessus des champs : une consigne, ou la raison du dernier refus
      * @param attachmentCount nombre d'objets déjà joints
+     * @param onSend          reçoit la lettre saisie
      * @param onAttach        reçoit la lettre saisie quand le joueur veut choisir les objets à joindre
      */
-    public static Dialog buildWithAttachments(String recipientName, MailFormInput input, Component notice, int attachmentCount,
-                                              Consumer<MailFormInput> onSend, Consumer<MailFormInput> onAttach) {
+    public static Dialog build(String recipientName, MailFormInput input, Component notice, int attachmentCount,
+                               Consumer<MailFormInput> onSend, Consumer<MailFormInput> onAttach) {
         Component attachLabel = Component.text("Objets joints : " + attachmentCount + " / " + Mail.MAX_ATTACHMENTS, NamedTextColor.AQUA);
         return create(recipientName, input, notice,
                 DialogType.multiAction(List.of(createSendButton(onSend), createInputButton(attachLabel, onAttach)))
