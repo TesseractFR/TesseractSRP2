@@ -4,6 +4,7 @@ import lombok.NonNull;
 import onl.tesseract.srp.common.domain.model.PlayerId;
 import onl.tesseract.srp.mail.domain.model.Mail;
 import onl.tesseract.srp.mail.domain.model.MailId;
+import onl.tesseract.srp.mail.domain.model.exception.MailHasUnclaimedAttachmentsException;
 import onl.tesseract.srp.mail.domain.model.exception.MailNotFoundException;
 import onl.tesseract.srp.mail.domain.model.exception.MailNotOwnedException;
 import onl.tesseract.srp.mail.domain.port.serverside.MailRepository;
@@ -21,11 +22,13 @@ public class MailDeletionService {
      *
      * @throws MailNotFoundException si la lettre n'existe plus
      * @throws MailNotOwnedException si la lettre est adressée à un autre joueur
+     * @throws MailHasUnclaimedAttachmentsException s'il reste des objets à récupérer : ils seraient perdus
      */
     public void delete(@NonNull PlayerId player, @NonNull MailId mailId) {
         Mail mail = mailRepository.getById(mailId);
-        if (!mail.isAddressedTo(player)) {
-            throw new MailNotOwnedException(player, mailId);
+        mail.checkAddressedTo(player);
+        if (mail.hasUnclaimedAttachments()) {
+            throw new MailHasUnclaimedAttachmentsException(mailId);
         }
         mailRepository.deleteById(mailId);
     }

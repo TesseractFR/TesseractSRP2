@@ -4,6 +4,8 @@ import onl.tesseract.srp.common.domain.model.PlayerId;
 import onl.tesseract.srp.mail.domain.model.Mail;
 import onl.tesseract.srp.mail.domain.model.MailBody;
 import onl.tesseract.srp.mail.domain.model.MailSubject;
+import onl.tesseract.srp.mail.domain.model.attachment.ItemSnapshot;
+import onl.tesseract.srp.mail.domain.model.exception.MailHasUnclaimedAttachmentsException;
 import onl.tesseract.srp.mail.domain.model.exception.MailNotOwnedException;
 import onl.tesseract.srp.mail.domain.model.sender.PlayerMailSender;
 import onl.tesseract.srp.mail.domain.port.serverside.MailRepository;
@@ -11,6 +13,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -60,6 +63,18 @@ class MailDeletionServiceTest {
 
         // when / then
         assertThrows(MailNotOwnedException.class, () -> mailDeletionService.delete(RECIPIENT, mail.getId()));
+        verify(mailRepository, never()).deleteById(any());
+    }
+
+    @Test
+    void delete_throwsWhenTheMailStillHasItems() {
+        // given
+        Mail mail = Mail.create(RECIPIENT, new PlayerMailSender(SENDER), new MailSubject("Cadeau"), new MailBody(""),
+                Instant.parse("2026-12-21T18:00:00Z"), List.of(new ItemSnapshot(new byte[]{1})));
+        when(mailRepository.getById(mail.getId())).thenReturn(mail);
+
+        // when / then
+        assertThrows(MailHasUnclaimedAttachmentsException.class, () -> mailDeletionService.delete(RECIPIENT, mail.getId()));
         verify(mailRepository, never()).deleteById(any());
     }
 }

@@ -32,9 +32,7 @@ public class MailReadingService {
      */
     public Mail read(@NonNull PlayerId reader, @NonNull MailId mailId) {
         Mail mail = mailRepository.getById(mailId);
-        if (!mail.isAddressedTo(reader)) {
-            throw new MailNotOwnedException(reader, mailId);
-        }
+        mail.checkAddressedTo(reader);
         if (mail.isUnread()) {
             mail.markRead();
             mailRepository.save(mail);
@@ -47,5 +45,12 @@ public class MailReadingService {
         return (int) mailRepository.findMailsByRecipient(recipient).stream()
                 .filter(Mail::isUnread)
                 .count();
+    }
+
+    /** @return nombre d'objets que le joueur n'a pas encore récupérés dans ses lettres, zéro si aucun */
+    public int countUnclaimedAttachments(@NonNull PlayerId recipient) {
+        return mailRepository.findMailsByRecipient(recipient).stream()
+                .mapToInt(mail -> mail.getAttachments().size())
+                .sum();
     }
 }
