@@ -21,6 +21,7 @@ import onl.tesseract.srp.mail.domain.model.exception.MailboxNotFoundException;
 import onl.tesseract.srp.mail.domain.model.exception.MailboxNotOwnedException;
 import onl.tesseract.srp.mail.domain.model.exception.MailboxOutsideCampementException;
 import onl.tesseract.srp.mail.domain.model.exception.NotEnoughInventorySpaceException;
+import onl.tesseract.srp.mail.domain.model.exception.NotEnoughMoneyForPostageException;
 import onl.tesseract.srp.mail.domain.model.exception.SelfMailException;
 import onl.tesseract.srp.mail.domain.model.exception.TooManyAttachmentsException;
 import onl.tesseract.srp.mail.domain.model.sender.MailSender;
@@ -145,6 +146,8 @@ public class MailMessageFormatter {
             case AttachedItemsMissingException ignored -> "Un des objets joints n'est plus dans ton inventaire. Choisis-les de nouveau.";
             case MailAttachmentNotFoundException ignored -> "Tu as déjà récupéré cet objet.";
             case NotEnoughInventorySpaceException ignored -> "Ton inventaire n'a pas la place pour cet objet.";
+            case NotEnoughMoneyForPostageException notEnoughMoney ->
+                    "Tu n'as pas assez de lys : les frais de port sont de " + notEnoughMoney.getPostage().value() + " lys.";
             case MailHasUnclaimedAttachmentsException ignored -> "Récupère d'abord les objets de cette lettre.";
         };
         return text(reason, NamedTextColor.RED);

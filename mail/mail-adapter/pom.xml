@@ -61,6 +61,13 @@
             <version>${project.version}</version>
             <scope>provided</scope>
         </dependency>
+        <!-- Paiement des frais de port -->
+        <dependency>
+            <groupId>onl.tesseract.srp</groupId>
+            <artifactId>player-domain</artifactId>
+            <version>${project.version}</version>
+            <scope>provided</scope>
+        </dependency>
         <!-- Reconnaissance des parchemins de contrat, interdits dans le courrier -->
         <dependency>
             <groupId>onl.tesseract.srp</groupId>

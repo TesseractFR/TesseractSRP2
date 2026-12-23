@@ -19,7 +19,8 @@ public abstract sealed class MailException extends RuntimeException
         AttachedItemsMissingException,
         MailAttachmentNotFoundException,
         NotEnoughInventorySpaceException,
-        MailHasUnclaimedAttachmentsException {
+        MailHasUnclaimedAttachmentsException,
+        NotEnoughMoneyForPostageException {
 
     protected MailException(String message) {
         super(message);

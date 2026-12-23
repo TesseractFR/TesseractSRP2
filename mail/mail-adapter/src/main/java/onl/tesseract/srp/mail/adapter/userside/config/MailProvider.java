@@ -7,10 +7,12 @@ import onl.tesseract.srp.mail.domain.port.serverside.MailConfigRepository;
 import onl.tesseract.srp.mail.domain.port.serverside.MailInventoryPort;
 import onl.tesseract.srp.mail.domain.port.serverside.MailRepository;
 import onl.tesseract.srp.mail.domain.port.serverside.MailboxRepository;
+import onl.tesseract.srp.mail.domain.port.serverside.PostagePaymentPort;
 import onl.tesseract.srp.mail.domain.port.serverside.SendableItemPort;
 import onl.tesseract.srp.mail.domain.port.userside.MailAttachmentClaimService;
 import onl.tesseract.srp.mail.domain.port.userside.MailDeletionService;
 import onl.tesseract.srp.mail.domain.port.userside.MailExpirationService;
+import onl.tesseract.srp.mail.domain.port.userside.MailPostageService;
 import onl.tesseract.srp.mail.domain.port.userside.MailReadingService;
 import onl.tesseract.srp.mail.domain.port.userside.MailSendingService;
 import onl.tesseract.srp.mail.domain.port.userside.MailboxAccessService;
@@ -28,8 +30,15 @@ public class MailProvider {
 
     @Bean
     public MailSendingService mailSendingService(MailRepository mailRepository, MailInventoryPort mailInventoryPort,
-                                                 SendableItemPort sendableItemPort, EventPublisher eventPublisher) {
-        return new MailSendingService(mailRepository, mailInventoryPort, sendableItemPort, eventPublisher, Clock.systemUTC());
+                                                 SendableItemPort sendableItemPort, MailPostageService mailPostageService,
+                                                 EventPublisher eventPublisher) {
+        return new MailSendingService(mailRepository, mailInventoryPort, sendableItemPort, mailPostageService, eventPublisher,
+                Clock.systemUTC());
+    }
+
+    @Bean
+    public MailPostageService mailPostageService(MailConfigRepository mailConfigRepository, PostagePaymentPort postagePaymentPort) {
+        return new MailPostageService(mailConfigRepository, postagePaymentPort);
     }
 
     @Bean

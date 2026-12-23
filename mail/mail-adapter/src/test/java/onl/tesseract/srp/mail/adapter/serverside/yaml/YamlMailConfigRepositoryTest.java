@@ -1,5 +1,6 @@
 package onl.tesseract.srp.mail.adapter.serverside.yaml;
 
+import onl.tesseract.srp.common.domain.model.MoneyValue;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -24,7 +25,22 @@ class YamlMailConfigRepositoryTest {
         MailConfig mailConfig = YamlMailConfigRepository.read(new YamlConfiguration());
 
         // then
-        assertEquals(Duration.ofDays(90), mailConfig.mailLifetime());
+        assertEquals(new MailConfig(Duration.ofDays(90), MoneyValue.of(10)), mailConfig);
+    }
+
+    @Test
+    void read_readsThePostagePerAttachment() {
+        // when / then
+        assertEquals(MoneyValue.of(25), YamlMailConfigRepository.read(yamlWith("postage-per-attachment", 25)).postagePerAttachment());
+    }
+
+    @Test
+    void read_throwsWhenThePostageIsNegative() {
+        // given
+        YamlConfiguration yaml = yamlWith("postage-per-attachment", -1);
+
+        // when / then
+        assertThrows(IllegalArgumentException.class, () -> YamlMailConfigRepository.read(yaml));
     }
 
     @Test

@@ -1,5 +1,6 @@
 package onl.tesseract.srp.mail.domain.port.userside;
 
+import onl.tesseract.srp.common.domain.model.MoneyValue;
 import onl.tesseract.srp.common.domain.model.PlayerId;
 import onl.tesseract.srp.common.domain.port.serverside.EventPublisher;
 import onl.tesseract.srp.mail.domain.model.Mail;
@@ -10,13 +11,16 @@ import onl.tesseract.srp.mail.domain.model.attachment.MailAttachment;
 import onl.tesseract.srp.mail.domain.model.event.MailReceivedEvent;
 import onl.tesseract.srp.mail.domain.model.exception.AttachedItemsMissingException;
 import onl.tesseract.srp.mail.domain.model.exception.ItemNotSendableException;
+import onl.tesseract.srp.mail.domain.model.exception.NotEnoughMoneyForPostageException;
 import onl.tesseract.srp.mail.domain.model.exception.SelfMailException;
 import onl.tesseract.srp.mail.domain.model.exception.TooManyAttachmentsException;
 import onl.tesseract.srp.mail.domain.model.sender.PlayerMailSender;
 import onl.tesseract.srp.mail.domain.model.sender.SystemMailSender;
 import onl.tesseract.srp.mail.domain.model.sender.SystemMailSource;
+import onl.tesseract.srp.mail.domain.port.serverside.MailConfigRepository;
 import onl.tesseract.srp.mail.domain.port.serverside.MailInventoryPort;
 import onl.tesseract.srp.mail.domain.port.serverside.MailRepository;
+import onl.tesseract.srp.mail.domain.port.serverside.PostagePaymentPort;
 import onl.tesseract.srp.mail.domain.port.serverside.SendableItemPort;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -56,6 +60,8 @@ class MailSendingServiceTest {
     private MailRepository mailRepository;
     private MailInventoryPort mailInventoryPort;
     private SendableItemPort sendableItemPort;
+    private MailConfigRepository mailConfigRepository;
+    private PostagePaymentPort postagePaymentPort;
     private EventPublisher eventPublisher;
     private MailSendingService mailSendingService;
 
@@ -67,9 +73,12 @@ class MailSendingServiceTest {
         when(mailInventoryPort.hasItems(any(), any())).thenReturn(true);
         sendableItemPort = mock(SendableItemPort.class);
         when(sendableItemPort.isSendable(any())).thenReturn(true);
+        mailConfigRepository = mock(MailConfigRepository.class);
+        when(mailConfigRepository.getPostagePerAttachment()).thenReturn(MoneyValue.of(10));
+        postagePaymentPort = mock(PostagePaymentPort.class);
         eventPublisher = mock(EventPublisher.class);
-        mailSendingService = new MailSendingService(mailRepository, mailInventoryPort, sendableItemPort, eventPublisher,
-                Clock.fixed(NOW, ZoneOffset.UTC));
+        mailSendingService = new MailSendingService(mailRepository, mailInventoryPort, sendableItemPort,
+                new MailPostageService(mailConfigRepository, postagePaymentPort), eventPublisher, Clock.fixed(NOW, ZoneOffset.UTC));
     }
 
     @Test
@@ -124,7 +133,7 @@ class MailSendingServiceTest {
     }
 
     @Test
-    void send_givesTheItemsBackWhenTheMailCannotBeSaved() {
+    void send_givesTheItemsAndThePostageBackWhenTheMailCannotBeSaved() {
         // given
         List<ItemSnapshot> items = List.of(SWORD, BREAD);
         doThrow(new IllegalStateException("base en panne")).when(mailRepository).save(any());
@@ -133,6 +142,7 @@ class MailSendingServiceTest {
         assertThrows(IllegalStateException.class, () -> mailSendingService.send(SENDER, RECIPIENT, SUBJECT, BODY, items));
         verify(mailInventoryPort).give(SENDER, SWORD);
         verify(mailInventoryPort).give(SENDER, BREAD);
+        verify(postagePaymentPort).refund(SENDER, MoneyValue.of(20));
         verify(eventPublisher, never()).publish(any());
     }
 
@@ -156,8 +166,71 @@ class MailSendingServiceTest {
 
         // when / then
         assertThrows(AttachedItemsMissingException.class, () -> mailSendingService.send(SENDER, RECIPIENT, SUBJECT, BODY, items));
+        verify(postagePaymentPort, never()).withdraw(any(), any());
         verify(mailInventoryPort, never()).take(any(), any());
         verify(mailRepository, never()).save(any());
+    }
+
+    @Test
+    void send_chargesThePostageOfEachItemBeforeTakingThem() {
+        // given
+        List<ItemSnapshot> items = List.of(SWORD, BREAD, BREAD);
+
+        // when
+        mailSendingService.send(SENDER, RECIPIENT, SUBJECT, BODY, items);
+
+        // then
+        InOrder inOrder = inOrder(postagePaymentPort, mailInventoryPort);
+        inOrder.verify(postagePaymentPort).withdraw(SENDER, MoneyValue.of(30));
+        inOrder.verify(mailInventoryPort).take(SENDER, items);
+        verify(postagePaymentPort, never()).refund(any(), any());
+    }
+
+    @Test
+    void send_takesNothingWhenTheSenderCannotPayThePostage() {
+        // given
+        List<ItemSnapshot> items = List.of(SWORD);
+        MoneyValue postage = MoneyValue.of(10);
+        doThrow(new NotEnoughMoneyForPostageException(SENDER, postage)).when(postagePaymentPort).withdraw(SENDER, postage);
+
+        // when / then
+        assertThrows(NotEnoughMoneyForPostageException.class, () -> mailSendingService.send(SENDER, RECIPIENT, SUBJECT, BODY, items));
+        verify(mailInventoryPort, never()).take(any(), any());
+        verify(mailRepository, never()).save(any());
+        verify(postagePaymentPort, never()).refund(any(), any());
+    }
+
+    @Test
+    void send_refundsThePostageWhenTheItemsCannotBeTaken() {
+        // given
+        List<ItemSnapshot> items = List.of(SWORD);
+        doThrow(new IllegalStateException("joueur déconnecté")).when(mailInventoryPort).take(SENDER, items);
+
+        // when / then
+        assertThrows(IllegalStateException.class, () -> mailSendingService.send(SENDER, RECIPIENT, SUBJECT, BODY, items));
+        verify(postagePaymentPort).refund(SENDER, MoneyValue.of(10));
+        verify(mailRepository, never()).save(any());
+    }
+
+    @Test
+    void send_isFreeWithoutItems() {
+        // when
+        mailSendingService.send(SENDER, RECIPIENT, SUBJECT, BODY, List.of());
+
+        // then
+        verify(postagePaymentPort, never()).withdraw(any(), any());
+    }
+
+    @Test
+    void send_isFreeWhenThePostageIsZero() {
+        // given
+        when(mailConfigRepository.getPostagePerAttachment()).thenReturn(MoneyValue.of(0));
+
+        // when
+        mailSendingService.send(SENDER, RECIPIENT, SUBJECT, BODY, List.of(SWORD));
+
+        // then
+        verify(postagePaymentPort, never()).withdraw(any(), any());
     }
 
     @Test
@@ -186,6 +259,20 @@ class MailSendingServiceTest {
         inOrder.verify(mailInventoryPort).take(SENDER, items);
         inOrder.verify(mailRepository).save(mail);
         inOrder.verify(eventPublisher).publish(new MailReceivedEvent(mail));
+        verify(postagePaymentPort, never()).withdraw(any(), any());
+    }
+
+    @Test
+    void sendAsStaff_givesTheItemsBackWithoutRefundWhenTheMailCannotBeSaved() {
+        // given
+        List<ItemSnapshot> items = List.of(SWORD);
+        doThrow(new IllegalStateException("base en panne")).when(mailRepository).save(any());
+
+        // when / then
+        assertThrows(IllegalStateException.class,
+                () -> mailSendingService.sendAsStaff(SENDER, RECIPIENT, SUBJECT, BODY, items));
+        verify(mailInventoryPort).give(SENDER, SWORD);
+        verify(postagePaymentPort, never()).refund(any(), any());
     }
 
     @Test
