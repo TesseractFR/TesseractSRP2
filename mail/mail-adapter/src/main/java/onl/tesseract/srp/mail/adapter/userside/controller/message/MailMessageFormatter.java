@@ -4,18 +4,25 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import onl.tesseract.srp.common.domain.model.PlayerId;
+import onl.tesseract.srp.mail.domain.model.Mail;
 import onl.tesseract.srp.mail.domain.model.MailBody;
 import onl.tesseract.srp.mail.domain.model.MailSubject;
+import onl.tesseract.srp.mail.domain.model.exception.AttachedItemsMissingException;
 import onl.tesseract.srp.mail.domain.model.exception.InvalidMailBodyException;
 import onl.tesseract.srp.mail.domain.model.exception.InvalidMailSubjectException;
+import onl.tesseract.srp.mail.domain.model.exception.ItemNotSendableException;
+import onl.tesseract.srp.mail.domain.model.exception.MailAttachmentNotFoundException;
 import onl.tesseract.srp.mail.domain.model.exception.MailException;
+import onl.tesseract.srp.mail.domain.model.exception.MailHasUnclaimedAttachmentsException;
 import onl.tesseract.srp.mail.domain.model.exception.MailNotFoundException;
 import onl.tesseract.srp.mail.domain.model.exception.MailNotOwnedException;
 import onl.tesseract.srp.mail.domain.model.exception.MailboxAlreadyPlacedException;
 import onl.tesseract.srp.mail.domain.model.exception.MailboxNotFoundException;
 import onl.tesseract.srp.mail.domain.model.exception.MailboxNotOwnedException;
 import onl.tesseract.srp.mail.domain.model.exception.MailboxOutsideCampementException;
+import onl.tesseract.srp.mail.domain.model.exception.NotEnoughInventorySpaceException;
 import onl.tesseract.srp.mail.domain.model.exception.SelfMailException;
+import onl.tesseract.srp.mail.domain.model.exception.TooManyAttachmentsException;
 import onl.tesseract.srp.mail.domain.model.sender.MailSender;
 import onl.tesseract.srp.mail.domain.model.sender.PlayerMailSender;
 import onl.tesseract.srp.mail.domain.model.sender.SystemMailSender;
@@ -92,6 +99,16 @@ public class MailMessageFormatter {
                 .append(text(unreadCount == 1 ? " lettre non lue." : " lettres non lues.", NamedTextColor.GRAY));
     }
 
+    /** Bilan d'une récupération groupée. Les objets qui restent n'avaient pas la place. */
+    public Component formatClaimedItems(int claimedCount, int remainingCount) {
+        Component claimed = PREFIX.append(text("Objets récupérés : ", NamedTextColor.GRAY))
+                .append(text(claimedCount, NamedTextColor.YELLOW))
+                .append(text(".", NamedTextColor.GRAY));
+        return remainingCount == 0
+                ? claimed
+                : claimed.append(text(" Ton inventaire est plein, il en reste " + remainingCount + ".", NamedTextColor.RED));
+    }
+
     public String formatSentAt(Instant sentAt) {
         return SENT_AT_FORMAT.format(sentAt);
     }
@@ -118,6 +135,13 @@ public class MailMessageFormatter {
             case MailboxOutsideCampementException ignored -> "Ta boîte aux lettres se pose dans ton propre campement.";
             case MailboxAlreadyPlacedException ignored -> "Tu as déjà une boîte aux lettres. Casse-la pour la déplacer.";
             case MailboxNotOwnedException ignored -> "Seul son propriétaire peut casser cette boîte aux lettres.";
+            case TooManyAttachmentsException ignored -> "Une lettre porte au plus " + Mail.MAX_ATTACHMENTS + " objets.";
+            case ItemNotSendableException ignored ->
+                    "Cet objet ne s'envoie pas par courrier : les parchemins de contrat et les contenants remplis sont interdits.";
+            case AttachedItemsMissingException ignored -> "Un des objets joints n'est plus dans ton inventaire. Choisis-les de nouveau.";
+            case MailAttachmentNotFoundException ignored -> "Tu as déjà récupéré cet objet.";
+            case NotEnoughInventorySpaceException ignored -> "Ton inventaire n'a pas la place pour cet objet.";
+            case MailHasUnclaimedAttachmentsException ignored -> "Récupère d'abord les objets de cette lettre.";
         };
         return text(reason, NamedTextColor.RED);
     }
