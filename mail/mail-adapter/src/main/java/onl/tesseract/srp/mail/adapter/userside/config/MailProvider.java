@@ -5,6 +5,7 @@ import onl.tesseract.srp.mail.domain.port.serverside.CampementPort;
 import onl.tesseract.srp.mail.domain.port.serverside.MailInventoryPort;
 import onl.tesseract.srp.mail.domain.port.serverside.MailRepository;
 import onl.tesseract.srp.mail.domain.port.serverside.MailboxRepository;
+import onl.tesseract.srp.mail.domain.port.serverside.SendableItemPort;
 import onl.tesseract.srp.mail.domain.port.userside.MailAttachmentClaimService;
 import onl.tesseract.srp.mail.domain.port.userside.MailDeletionService;
 import onl.tesseract.srp.mail.domain.port.userside.MailReadingService;
@@ -22,8 +23,9 @@ import java.time.Clock;
 public class MailProvider {
 
     @Bean
-    public MailSendingService mailSendingService(MailRepository mailRepository, EventPublisher eventPublisher) {
-        return new MailSendingService(mailRepository, eventPublisher, Clock.systemUTC());
+    public MailSendingService mailSendingService(MailRepository mailRepository, MailInventoryPort mailInventoryPort,
+                                                 SendableItemPort sendableItemPort, EventPublisher eventPublisher) {
+        return new MailSendingService(mailRepository, mailInventoryPort, sendableItemPort, eventPublisher, Clock.systemUTC());
     }
 
     @Bean
