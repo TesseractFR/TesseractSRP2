@@ -59,11 +59,11 @@ public class AuctionPurchaseService {
             throw new OwnListingPurchaseException(buyer, listingId);
         }
         contractScrollValidityService.findInvalidContract(listing.item()).ifPresent(contractId -> {
-            auctionListingRepository.delete(listingId);
+            auctionListingRepository.deleteById(listingId);
             throw new InvalidContractScrollException(contractId);
         });
         playerMoneyPort.withdraw(buyer, listing.price());
-        auctionListingRepository.delete(listingId);
+        auctionListingRepository.deleteById(listingId);
         boolean deliveredToMailbox = !auctionInventoryPort.hasSpaceFor(buyer, listing.item());
         if (deliveredToMailbox) {
             mailboxPort.deposit(buyer, listing.item());

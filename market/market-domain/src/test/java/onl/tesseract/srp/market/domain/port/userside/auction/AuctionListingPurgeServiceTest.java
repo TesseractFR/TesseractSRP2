@@ -65,7 +65,7 @@ class AuctionListingPurgeServiceTest {
         auctionListingPurgeService.purgeEndedListings();
 
         // then
-        verify(auctionListingRepository).delete(LISTING_ID);
+        verify(auctionListingRepository).deleteById(LISTING_ID);
         verify(mailboxPort).deposit(SELLER, TITANIUM_LOT);
     }
 
@@ -78,7 +78,7 @@ class AuctionListingPurgeServiceTest {
         auctionListingPurgeService.purgeEndedListings();
 
         // then
-        verify(auctionListingRepository).delete(LISTING_ID);
+        verify(auctionListingRepository).deleteById(LISTING_ID);
         verify(mailboxPort).deposit(SELLER, SCROLL);
     }
 
@@ -92,7 +92,7 @@ class AuctionListingPurgeServiceTest {
         auctionListingPurgeService.purgeEndedListings();
 
         // then
-        verify(auctionListingRepository).delete(LISTING_ID);
+        verify(auctionListingRepository).deleteById(LISTING_ID);
         verify(mailboxPort, never()).deposit(any(), any());
     }
 
@@ -105,6 +105,6 @@ class AuctionListingPurgeServiceTest {
         auctionListingPurgeService.purgeEndedListings();
 
         // then
-        verify(auctionListingRepository, never()).delete(any());
+        verify(auctionListingRepository, never()).deleteById(any());
     }
 }
