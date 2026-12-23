@@ -5,6 +5,8 @@ import onl.tesseract.srp.common.domain.port.serverside.EventPublisher;
 import onl.tesseract.srp.mail.domain.model.Mail;
 import onl.tesseract.srp.mail.domain.model.MailBody;
 import onl.tesseract.srp.mail.domain.model.MailSubject;
+import onl.tesseract.srp.mail.domain.model.attachment.ItemSnapshot;
+import onl.tesseract.srp.mail.domain.model.attachment.MailAttachment;
 import onl.tesseract.srp.mail.domain.model.event.MailReceivedEvent;
 import onl.tesseract.srp.mail.domain.model.sender.SystemMailSender;
 import onl.tesseract.srp.mail.domain.model.sender.SystemMailSource;
@@ -16,6 +18,7 @@ import org.mockito.InOrder;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -67,5 +70,17 @@ class SystemMailServiceTest {
         InOrder inOrder = inOrder(mailRepository, eventPublisher);
         inOrder.verify(mailRepository).save(mail);
         inOrder.verify(eventPublisher).publish(new MailReceivedEvent(mail));
+    }
+
+    @Test
+    void send_attachesTheGivenItems() {
+        // given
+        ItemSnapshot reward = new ItemSnapshot(new byte[]{1});
+
+        // when
+        Mail mail = systemMailService.send(RECIPIENT, SystemMailSource.STAFF, SUBJECT, BODY, List.of(reward));
+
+        // then
+        assertEquals(List.of(reward), mail.getAttachments().stream().map(MailAttachment::item).toList());
     }
 }
