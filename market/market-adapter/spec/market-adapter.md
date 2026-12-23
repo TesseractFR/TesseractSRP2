@@ -13,3 +13,11 @@ Hibernate crée la table `t_market_listings` au démarrage, avec une ligne par a
 `item_kind` dit si l'objet est un lot d'items custom (`material`, `quality`, `quantity`) ou un parchemin (`contract_id`).
 
 Les annonces d'un vendeur sont servies par le cache commun ; la liste de toutes les annonces est relue en base.
+
+## Configuration
+
+La section `auction` de `market.yml` donne la durée des annonces, leur nombre par grade, le dépôt par stack et le taux de la taxe. Elle est lue une fois au démarrage ; une clé absente ou une valeur invalide empêche le démarrage.
+
+## Inventaire
+
+`BukkitAuctionInventoryPort` lit et modifie l'inventaire par `CustomItemService` pour les lots et par `ContractScrollService` pour les parchemins. Un lot n'est donné que s'il tient dans les cases vides : une pile entamée peut être d'une autre qualité.
