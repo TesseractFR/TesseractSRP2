@@ -9,7 +9,7 @@ public interface AuctionConfigRepository {
     /** @return durée d'une annonce avant son expiration */
     Duration getListingDuration();
 
-    /** @return taxe progressive prélevée sur le vendeur */
+    /** @return taxe prélevée sur le vendeur à la vente */
     AuctionTax getTax();
 
     /** @return plafond du prix d'un parchemin, en pourcentage de la récompense de son contrat */

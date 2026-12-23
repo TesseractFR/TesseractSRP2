@@ -9,7 +9,6 @@ import onl.tesseract.srp.market.domain.model.auction.AuctionItem;
 import onl.tesseract.srp.market.domain.model.auction.AuctionListing;
 import onl.tesseract.srp.market.domain.model.auction.AuctionPurchase;
 import onl.tesseract.srp.market.domain.model.auction.AuctionTax;
-import onl.tesseract.srp.market.domain.model.auction.AuctionTaxBracket;
 import onl.tesseract.srp.market.domain.model.auction.ContractId;
 import onl.tesseract.srp.market.domain.model.auction.ContractScroll;
 import onl.tesseract.srp.market.domain.model.auction.CustomItemLot;
@@ -30,7 +29,6 @@ import org.junit.jupiter.api.Test;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
-import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -69,7 +67,7 @@ class AuctionPurchaseServiceTest {
         auctionPurchaseService = new AuctionPurchaseService(auctionListingRepository, mailboxPort, auctionInventoryPort,
                 playerMoneyPort, new ContractScrollValidityService(contractScrollPort), auctionConfigRepository, Clock.fixed(NOW, ZoneOffset.UTC));
 
-        when(auctionConfigRepository.getTax()).thenReturn(new AuctionTax(List.of(new AuctionTaxBracket(MoneyValue.of(0), 10))));
+        when(auctionConfigRepository.getTax()).thenReturn(new AuctionTax(10));
         when(auctionInventoryPort.hasSpaceFor(any(), any())).thenReturn(true);
     }
 

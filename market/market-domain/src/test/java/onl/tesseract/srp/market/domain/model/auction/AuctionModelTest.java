@@ -66,15 +66,6 @@ class AuctionModelTest {
     }
 
     @Test
-    void constructor_throwsForATaxRateAboveOneHundredPercent() {
-        // given
-        MoneyValue amount = MoneyValue.of(0);
-
-        // when / then
-        assertThrows(IllegalArgumentException.class, () -> new AuctionTaxBracket(amount, 101));
-    }
-
-    @Test
     void constructor_throwsWhenTheTaxExceedsThePrice() {
         // given
         MoneyValue price = MoneyValue.of(100);
