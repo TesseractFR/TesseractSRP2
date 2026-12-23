@@ -13,8 +13,10 @@ import onl.tesseract.srp.market.domain.model.exception.InvalidContractScrollExce
 import onl.tesseract.srp.market.domain.model.exception.InvalidListingPriceException;
 import onl.tesseract.srp.market.domain.model.exception.ListingLimitReachedException;
 import onl.tesseract.srp.market.domain.model.exception.NotEnoughItemsToListException;
+import onl.tesseract.srp.market.domain.model.exception.NotEnoughPlayerMoneyException;
 import onl.tesseract.srp.market.domain.model.exception.NotSellableAtAuctionException;
 import onl.tesseract.srp.market.domain.port.serverside.CustomItemPort;
+import onl.tesseract.srp.market.domain.port.serverside.PlayerMoneyPort;
 import onl.tesseract.srp.market.domain.port.serverside.PlayerRankPort;
 import onl.tesseract.srp.market.domain.port.serverside.auction.AuctionConfigRepository;
 import onl.tesseract.srp.market.domain.port.serverside.auction.AuctionInventoryPort;
@@ -27,8 +29,11 @@ import java.util.List;
 
 /** Met en vente les objets à l'hôtel des ventes, et donne au vendeur ses annonces, son quota et ce qu'il peut vendre. */
 public class AuctionListingService {
+    /** Un parchemin se vend seul : il occupe un stack. */
+    private static final int SCROLL_STACK_COUNT = 1;
     private final AuctionListingRepository auctionListingRepository;
     private final AuctionInventoryPort auctionInventoryPort;
+    private final PlayerMoneyPort playerMoneyPort;
     private final CustomItemPort customItemPort;
     private final ContractScrollPort contractScrollPort;
     private final PlayerRankPort playerRankPort;
@@ -37,12 +42,13 @@ public class AuctionListingService {
     private final Clock clock;
 
     public AuctionListingService(AuctionListingRepository auctionListingRepository,
-                                 AuctionInventoryPort auctionInventoryPort, CustomItemPort customItemPort,
-                                 ContractScrollPort contractScrollPort, PlayerRankPort playerRankPort,
+                                 AuctionInventoryPort auctionInventoryPort, PlayerMoneyPort playerMoneyPort,
+                                 CustomItemPort customItemPort, ContractScrollPort contractScrollPort, PlayerRankPort playerRankPort,
                                  ListingLimitConfigPort listingLimitConfigPort, AuctionConfigRepository auctionConfigRepository,
                                  Clock clock) {
         this.auctionListingRepository = auctionListingRepository;
         this.auctionInventoryPort = auctionInventoryPort;
+        this.playerMoneyPort = playerMoneyPort;
         this.customItemPort = customItemPort;
         this.contractScrollPort = contractScrollPort;
         this.playerRankPort = playerRankPort;
@@ -52,8 +58,8 @@ public class AuctionListingService {
     }
 
     /**
-     * Met l'objet en vente : il quitte l'inventaire du vendeur et reste attaché à l'annonce jusqu'à sa vente,
-     * son retrait ou son expiration.
+     * Met l'objet en vente : le vendeur paie le dépôt, et l'objet quitte son inventaire pour rester attaché à
+     * l'annonce jusqu'à sa vente, son retrait ou son expiration.
      *
      * @return l'annonce créée
      * @throws InvalidListingPriceException si le prix est nul
@@ -61,6 +67,7 @@ public class AuctionListingService {
      * @throws InvalidContractScrollException si le contrat du parchemin a expiré ou n'existe plus
      * @throws ListingLimitReachedException si le vendeur a atteint son nombre d'annonces
      * @throws NotEnoughItemsToListException si le vendeur n'a pas l'objet dans son inventaire
+     * @throws NotEnoughPlayerMoneyException si le vendeur ne peut pas payer le dépôt : l'objet reste dans son inventaire
      */
     public AuctionListing createListing(PlayerId seller, AuctionItem item, MoneyValue price) {
         // L'annonce est construite avant de toucher à l'inventaire : un prix refusé ne retire rien au vendeur.
@@ -77,8 +84,18 @@ public class AuctionListingService {
         if (!auctionInventoryPort.hasItem(seller, item)) {
             throw new NotEnoughItemsToListException(seller, item);
         }
+        playerMoneyPort.withdraw(seller, getDeposit(item));
         auctionInventoryPort.remove(seller, item);
         return auctionListingRepository.create(draft);
+    }
+
+    /** @return le dépôt à payer pour mettre l'objet en vente, selon le nombre de stacks qu'il occupe */
+    public MoneyValue getDeposit(AuctionItem item) {
+        int stackCount = switch (item) {
+            case CustomItemLot lot -> lot.countStacks(auctionInventoryPort.getMaxStackSize(lot.material()));
+            case ContractScroll _ -> SCROLL_STACK_COUNT;
+        };
+        return auctionConfigRepository.getDeposit().computeFor(stackCount);
     }
 
     /** @return les annonces en cours du vendeur et le nombre que son grade autorise, aucune si son grade n'est pas configuré */
