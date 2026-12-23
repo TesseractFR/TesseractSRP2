@@ -11,6 +11,7 @@ import org.bukkit.entity.Entity;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Sheep;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -33,6 +34,9 @@ public class JobEntityHarvestListener implements Listener {
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onKill(EntityDeathEvent event) {
         LivingEntity mob = event.getEntity();
+        if (mob instanceof Sheep sheep && sheep.isSheared()) {
+            return;
+        }
         Optional.ofNullable(mob.getKiller())
                 .ifPresent(killer -> harvest(killer, SourceType.KILL, mob.getType().name(), mob.getLocation()));
     }
