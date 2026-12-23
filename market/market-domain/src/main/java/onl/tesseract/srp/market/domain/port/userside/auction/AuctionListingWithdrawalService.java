@@ -29,7 +29,7 @@ public class AuctionListingWithdrawalService {
         if (!listing.seller().equals(seller)) {
             throw new ListingNotOwnedException(seller, listingId);
         }
-        auctionListingRepository.delete(listingId);
+        auctionListingRepository.deleteById(listingId);
         mailboxPort.deposit(seller, listing.item());
     }
 }
