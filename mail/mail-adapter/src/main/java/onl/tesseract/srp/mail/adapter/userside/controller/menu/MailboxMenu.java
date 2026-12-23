@@ -12,8 +12,6 @@ import onl.tesseract.srp.mail.adapter.userside.controller.message.MailMessageFor
 import onl.tesseract.srp.mail.domain.model.Mail;
 import onl.tesseract.srp.mail.domain.model.MailId;
 import onl.tesseract.srp.mail.domain.model.exception.MailException;
-import onl.tesseract.srp.mail.domain.model.sender.PlayerMailSender;
-import onl.tesseract.srp.mail.domain.model.sender.SystemMailSender;
 import onl.tesseract.srp.mail.domain.port.userside.MailDeletionService;
 import onl.tesseract.srp.mail.domain.port.userside.MailReadingService;
 import org.bukkit.Material;
@@ -71,9 +69,9 @@ public class MailboxMenu extends PagedMenu {
         }
     }
 
-    /** Une lettre non lue brille et porte un titre doré, une lettre lue porte un titre gris. */
+    /** Une lettre non lue est une feuille qui brille au titre doré, une lettre lue une carte vierge au titre gris. */
     private ItemStack createMailIcon(Mail mail) {
-        return new ItemBuilder(getMailMaterial(mail))
+        return new ItemBuilder(mail.isUnread() ? Material.PAPER : Material.MAP)
                 .name(mail.getSubject().value(), mail.isUnread() ? NamedTextColor.GOLD : NamedTextColor.GRAY)
                 .enchanted(mail.isUnread())
                 .lore(new ItemLoreBuilder()
@@ -83,13 +81,5 @@ public class MailboxMenu extends PagedMenu {
                         .action().append(text("Clique pour lire", NamedTextColor.YELLOW))
                         .get())
                 .build();
-    }
-
-    /** Le courrier du serveur est un livre. La lettre d'un joueur est une feuille, puis une carte vierge une fois lue. */
-    private static Material getMailMaterial(Mail mail) {
-        return switch (mail.getSender()) {
-            case SystemMailSender ignored -> Material.BOOK;
-            case PlayerMailSender ignored -> mail.isUnread() ? Material.PAPER : Material.MAP;
-        };
     }
 }
