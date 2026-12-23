@@ -6,29 +6,40 @@ import onl.tesseract.lib.itembuilder.ItemLoreBuilder;
 import onl.tesseract.lib.menu.Menu;
 import onl.tesseract.lib.menu.MenuSize;
 import onl.tesseract.srp.common.domain.model.PlayerId;
+import onl.tesseract.srp.mail.adapter.mapper.ItemSnapshotMapper;
 import onl.tesseract.srp.mail.adapter.userside.controller.message.MailMessageFormatter;
 import onl.tesseract.srp.mail.domain.model.Mail;
+import onl.tesseract.srp.mail.domain.model.attachment.MailAttachment;
+import onl.tesseract.srp.mail.domain.model.attachment.MailAttachmentId;
 import onl.tesseract.srp.mail.domain.model.exception.MailException;
+import onl.tesseract.srp.mail.domain.port.userside.MailAttachmentClaimService;
 import onl.tesseract.srp.mail.domain.port.userside.MailDeletionService;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 
 import static net.kyori.adventure.text.Component.text;
 
-/** Lettre ouverte : son expéditeur, sa date et son texte. */
+/** Lettre ouverte : son expéditeur, sa date, son texte, puis une ligne d'objets à récupérer si elle en porte. */
 public class MailReadMenu extends Menu {
     private static final int LETTER_SLOT = 13;
-    private static final int DELETE_SLOT = 22;
+    private static final int FIRST_ATTACHMENT_SLOT = 18;
+    /** Colonnes des boutons sur la dernière ligne, qui dépend de la présence d'objets. */
+    private static final int DELETE_COLUMN = 4;
+    private static final int CLAIM_ALL_COLUMN = 6;
+    private static final int COLUMN_COUNT = 9;
 
-    private final Mail mail;
     private final MailDeletionService mailDeletionService;
+    private final MailAttachmentClaimService mailAttachmentClaimService;
     private final MailMessageFormatter mailMessageFormatter;
+    private Mail mail;
 
-    public MailReadMenu(Mail mail, MailDeletionService mailDeletionService, MailMessageFormatter mailMessageFormatter,
+    public MailReadMenu(Mail mail, MailDeletionService mailDeletionService,
+                        MailAttachmentClaimService mailAttachmentClaimService, MailMessageFormatter mailMessageFormatter,
                         MailboxMenu mailboxMenu) {
-        super(MenuSize.Three, text("Lettre"), mailboxMenu);
+        super(mail.hasUnclaimedAttachments() ? MenuSize.Four : MenuSize.Three, text("Lettre"), mailboxMenu);
         this.mail = mail;
         this.mailDeletionService = mailDeletionService;
+        this.mailAttachmentClaimService = mailAttachmentClaimService;
         this.mailMessageFormatter = mailMessageFormatter;
     }
 
@@ -43,19 +54,62 @@ public class MailReadMenu extends Menu {
                         .append(text(mailMessageFormatter.formatBody(mail.getBody()), NamedTextColor.WHITE))
                         .get())
                 .build());
-        addButton(DELETE_SLOT, new ItemBuilder(Material.BARRIER)
+        addButton(lastRowSlot(DELETE_COLUMN), new ItemBuilder(Material.BARRIER)
                 .name("Supprimer la lettre", NamedTextColor.RED)
                 .build(), () -> deleteMail(viewer));
         addBackButton();
         addCloseButton();
+        if (mail.hasUnclaimedAttachments()) {
+            placeAttachments(viewer);
+        }
     }
 
-    private void deleteMail(Player viewer) {
+    /** Les objets s'affichent tels quels : leur description est celle que le joueur verra dans son inventaire. */
+    private void placeAttachments(Player viewer) {
+        int slot = FIRST_ATTACHMENT_SLOT;
+        for (MailAttachment attachment : mail.getAttachments()) {
+            addButton(slot++, ItemSnapshotMapper.toItemStack(attachment.item()), () -> claim(viewer, attachment.id()));
+        }
+        addButton(lastRowSlot(CLAIM_ALL_COLUMN), new ItemBuilder(Material.HOPPER)
+                .name("Tout récupérer", NamedTextColor.GREEN)
+                .lore(new ItemLoreBuilder()
+                        .append(text("Tu peux aussi cliquer sur un objet pour ne récupérer que lui.", NamedTextColor.GRAY))
+                        .get())
+                .build(), () -> claimAll(viewer));
+    }
+
+    private int lastRowSlot(int column) {
+        return getSize() - COLUMN_COUNT + column;
+    }
+
+    private void claim(Player viewer, MailAttachmentId attachmentId) {
         try {
-            mailDeletionService.delete(new PlayerId(viewer.getUniqueId()), mail.getId());
+            mail = mailAttachmentClaimService.claim(new PlayerId(viewer.getUniqueId()), mail.getId(), attachmentId);
+            refresh(viewer);
         } catch (MailException refusal) {
             viewer.sendMessage(mailMessageFormatter.formatRefusal(refusal));
         }
-        getPrevious().open(viewer);
+    }
+
+    private void claimAll(Player viewer) {
+        int attachmentCount = mail.getAttachments().size();
+        try {
+            mail = mailAttachmentClaimService.claimAll(new PlayerId(viewer.getUniqueId()), mail.getId());
+            int remainingCount = mail.getAttachments().size();
+            viewer.sendMessage(mailMessageFormatter.formatClaimedItems(attachmentCount - remainingCount, remainingCount));
+            refresh(viewer);
+        } catch (MailException refusal) {
+            viewer.sendMessage(mailMessageFormatter.formatRefusal(refusal));
+        }
+    }
+
+    /** Après un refus, la lettre reste ouverte : le joueur doit souvent d'abord récupérer ses objets. */
+    private void deleteMail(Player viewer) {
+        try {
+            mailDeletionService.delete(new PlayerId(viewer.getUniqueId()), mail.getId());
+            getPrevious().open(viewer);
+        } catch (MailException refusal) {
+            viewer.sendMessage(mailMessageFormatter.formatRefusal(refusal));
+        }
     }
 }

@@ -2,8 +2,10 @@ package onl.tesseract.srp.mail.adapter.userside.config;
 
 import onl.tesseract.srp.common.domain.port.serverside.EventPublisher;
 import onl.tesseract.srp.mail.domain.port.serverside.CampementPort;
+import onl.tesseract.srp.mail.domain.port.serverside.MailInventoryPort;
 import onl.tesseract.srp.mail.domain.port.serverside.MailRepository;
 import onl.tesseract.srp.mail.domain.port.serverside.MailboxRepository;
+import onl.tesseract.srp.mail.domain.port.userside.MailAttachmentClaimService;
 import onl.tesseract.srp.mail.domain.port.userside.MailDeletionService;
 import onl.tesseract.srp.mail.domain.port.userside.MailReadingService;
 import onl.tesseract.srp.mail.domain.port.userside.MailSendingService;
@@ -22,6 +24,11 @@ public class MailProvider {
     @Bean
     public MailSendingService mailSendingService(MailRepository mailRepository, EventPublisher eventPublisher) {
         return new MailSendingService(mailRepository, eventPublisher, Clock.systemUTC());
+    }
+
+    @Bean
+    public MailAttachmentClaimService mailAttachmentClaimService(MailRepository mailRepository, MailInventoryPort mailInventoryPort) {
+        return new MailAttachmentClaimService(mailRepository, mailInventoryPort);
     }
 
     @Bean
