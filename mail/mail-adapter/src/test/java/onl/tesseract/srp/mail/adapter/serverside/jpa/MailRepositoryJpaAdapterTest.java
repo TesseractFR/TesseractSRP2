@@ -72,6 +72,29 @@ class MailRepositoryJpaAdapterTest {
     }
 
     @Test
+    void findMailIdsSentBefore_returnsTheIdsFoundInTheDatabase() {
+        // given
+        Instant instant = Instant.parse("2026-12-21T00:00:00Z");
+        when(mailJpaRepository.findIdsSentBefore(instant)).thenReturn(List.of(OLD_MAIL.getId().value()));
+
+        // when / then
+        assertEquals(List.of(OLD_MAIL.getId()), mailRepositoryJpaAdapter.findMailIdsSentBefore(instant));
+    }
+
+    @Test
+    void getById_throwsOnceACachedMailIsDeleted() {
+        // given
+        findMailIds();
+        MailId deletedId = OLD_MAIL.getId();
+
+        // when
+        mailRepositoryJpaAdapter.deleteById(deletedId);
+
+        // then
+        assertThrows(MailNotFoundException.class, () -> mailRepositoryJpaAdapter.getById(deletedId));
+    }
+
+    @Test
     void getById_throwsWhenTheMailDoesNotExist() {
         // given
         MailId unknownId = MailId.generate();
