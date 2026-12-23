@@ -14,7 +14,6 @@ import onl.tesseract.srp.mail.domain.model.MailId;
 import onl.tesseract.srp.mail.domain.model.exception.MailException;
 import onl.tesseract.srp.mail.domain.port.userside.MailDeletionService;
 import onl.tesseract.srp.mail.domain.port.userside.MailReadingService;
-import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
@@ -69,11 +68,11 @@ public class MailboxMenu extends PagedMenu {
         }
     }
 
-    /** Une lettre non lue est une feuille qui brille au titre doré, une lettre lue une carte vierge au titre gris. */
+    /** Une lettre non lue est une enveloppe fermée au titre doré, une lettre lue une enveloppe ouverte au titre gris. */
     private ItemStack createMailIcon(Mail mail) {
-        return new ItemBuilder(mail.isUnread() ? Material.PAPER : Material.MAP)
+        return new ItemBuilder(CustomMenuButtonItems.toItemStack(mail.isUnread()
+                ? CustomMenuButton.MAIL_CLOSED_ENVELOPE : CustomMenuButton.MAIL_OPENED_ENVELOPE))
                 .name(mail.getSubject().value(), mail.isUnread() ? NamedTextColor.GOLD : NamedTextColor.GRAY)
-                .enchanted(mail.isUnread())
                 .lore(new ItemLoreBuilder()
                         .addField(text("De"), text(mailMessageFormatter.formatSender(mail.getSender()), NamedTextColor.WHITE))
                         .addField(text("Reçue le"), text(mailMessageFormatter.formatSentAt(mail.getSentAt()), NamedTextColor.WHITE))
