@@ -174,10 +174,7 @@ public class MarketMessageFormatter {
             case ListingLimitReachedException limit -> "Tu as déjà tes " + limit.getMaxListings() + " annonces.";
             case ListingNotFoundException _ -> "Cette annonce n'existe plus.";
             case OwnListingPurchaseException _ -> "Tu ne peux pas acheter ta propre annonce.";
-            case RetrievalItemNotFoundException _ -> "Cet objet n'est plus dans ta boîte de retrait.";
-            case RetrievalItemNotOwnedException _ -> "Cet objet n'est pas dans ta boîte de retrait.";
             case ListingNotOwnedException _ -> "Cette annonce n'est pas la tienne.";
-            case NotEnoughRetrievalSpaceException _ -> "Ton inventaire n'a pas assez de place.";
         });
     }
 
