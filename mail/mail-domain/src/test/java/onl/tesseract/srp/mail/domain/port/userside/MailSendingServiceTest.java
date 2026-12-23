@@ -13,6 +13,8 @@ import onl.tesseract.srp.mail.domain.model.exception.ItemNotSendableException;
 import onl.tesseract.srp.mail.domain.model.exception.SelfMailException;
 import onl.tesseract.srp.mail.domain.model.exception.TooManyAttachmentsException;
 import onl.tesseract.srp.mail.domain.model.sender.PlayerMailSender;
+import onl.tesseract.srp.mail.domain.model.sender.SystemMailSender;
+import onl.tesseract.srp.mail.domain.model.sender.SystemMailSource;
 import onl.tesseract.srp.mail.domain.port.serverside.MailInventoryPort;
 import onl.tesseract.srp.mail.domain.port.serverside.MailRepository;
 import onl.tesseract.srp.mail.domain.port.serverside.SendableItemPort;
@@ -166,6 +168,46 @@ class MailSendingServiceTest {
         // when / then
         assertThrows(TooManyAttachmentsException.class, () -> mailSendingService.send(SENDER, RECIPIENT, SUBJECT, BODY, items));
         verify(mailInventoryPort, never()).take(any(), any());
+    }
+
+    @Test
+    void sendAsStaff_signsAsTheServerAndTakesTheItemsFromTheWriter() {
+        // given
+        List<ItemSnapshot> items = List.of(SWORD, BREAD);
+
+        // when
+        Mail mail = mailSendingService.sendAsStaff(SENDER, RECIPIENT, SUBJECT, BODY, items);
+
+        // then
+        assertTrue(mail.isAddressedTo(RECIPIENT));
+        assertEquals(new SystemMailSender(SystemMailSource.STAFF), mail.getSender());
+        assertEquals(items, mail.getAttachments().stream().map(MailAttachment::item).toList());
+        InOrder inOrder = inOrder(mailInventoryPort, mailRepository, eventPublisher);
+        inOrder.verify(mailInventoryPort).take(SENDER, items);
+        inOrder.verify(mailRepository).save(mail);
+        inOrder.verify(eventPublisher).publish(new MailReceivedEvent(mail));
+    }
+
+    @Test
+    void sendAsStaff_takesNothingWhenAnItemIsNotSendable() {
+        // given
+        List<ItemSnapshot> items = List.of(BREAD);
+        when(sendableItemPort.isSendable(BREAD)).thenReturn(false);
+
+        // when / then
+        assertThrows(ItemNotSendableException.class,
+                () -> mailSendingService.sendAsStaff(SENDER, RECIPIENT, SUBJECT, BODY, items));
+        verify(mailInventoryPort, never()).take(any(), any());
+        verify(mailRepository, never()).save(any());
+    }
+
+    @Test
+    void sendAsStaff_letsTheWriterWriteToThemselves() {
+        // when
+        Mail mail = mailSendingService.sendAsStaff(SENDER, SENDER, SUBJECT, BODY, List.of());
+
+        // then
+        verify(mailRepository).save(mail);
     }
 
     @Test

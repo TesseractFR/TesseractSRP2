@@ -26,7 +26,7 @@ Le courrier est rangé **par joueur**, pas dans un meuble : une lettre attend so
 - Sont interdits les parchemins de contrat, qui expirent, et les contenants remplis (boîtes de Shulker, sacs).
 - Le destinataire récupère les objets un par un ou tous à la fois, dans la lettre ou depuis la liste du courrier. Ce qui ne rentre pas dans son inventaire reste dans la lettre.
 
-**Courrier système.** Le serveur (hôtel des ventes, contrats, staff, events) peut aussi envoyer des lettres. Elles arrivent même si le joueur n'a pas posé de boîte. Le staff écrit à un joueur avec `/staffSrp courrier envoyer <joueur>` : la lettre est signée « l'équipe du serveur » et ne porte pas d'objet.
+**Courrier système.** Le serveur (hôtel des ventes, contrats, staff, events) peut aussi envoyer des lettres. Elles arrivent même si le joueur n'a pas posé de boîte. Le staff écrit à un joueur avec `/staffSrp courrier envoyer <joueur>` : la lettre est signée « l'équipe du serveur ». Elle peut porter des objets, avec les mêmes règles qu'entre joueurs : ils sont pris dans l'inventaire du membre du staff.
 
 ## La boîte aux lettres
 
