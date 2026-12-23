@@ -9,6 +9,8 @@ import onl.tesseract.srp.common.domain.model.PlayerId;
 import onl.tesseract.srp.common.domain.model.item.ItemQuantity;
 import onl.tesseract.srp.common.domain.model.item.MaterialName;
 import onl.tesseract.srp.market.adapter.mapper.MaterialMapper;
+import onl.tesseract.srp.market.domain.model.auction.AuctionListing;
+import onl.tesseract.srp.market.domain.model.auction.ListingQuota;
 import onl.tesseract.srp.market.domain.model.exception.*;
 import onl.tesseract.srp.market.domain.model.shop.Shop;
 import onl.tesseract.srp.market.domain.model.shop.ShopLocation;
@@ -18,6 +20,8 @@ import onl.tesseract.srp.market.domain.model.shop.ShopTrade;
 import java.time.Duration;
 import java.util.List;
 
+import static onl.tesseract.srp.market.adapter.userside.controller.message.MarketChatFormats.AUCTION_CHAT_ERROR;
+import static onl.tesseract.srp.market.adapter.userside.controller.message.MarketChatFormats.AUCTION_CHAT_SUCCESS;
 import static onl.tesseract.srp.market.adapter.userside.controller.message.MarketChatFormats.SHOP_CHAT_ERROR;
 import static onl.tesseract.srp.market.adapter.userside.controller.message.MarketChatFormats.SHOP_CHAT_FORMAT;
 import static onl.tesseract.srp.market.adapter.userside.controller.message.MarketChatFormats.SHOP_CHAT_SUCCESS;
@@ -35,6 +39,7 @@ public class MarketMessageFormatter {
     private static final SignPalette DARK_WOOD = new SignPalette(TextColor.color(0xD9C9B0), TextColor.color(0x8BE09C),
             TextColor.color(0x9CC8FF), TextColor.color(0xFFD27A), TextColor.color(0xFF9090), NamedTextColor.WHITE);
     private static final String OWNER_CANNOT_AFFORD = "Le propriétaire du shop n'a plus les fonds pour racheter.";
+    private static final String INVALID_NUMBER = "Saisis un nombre entier positif ou nul.";
     /** Relie l'objet échangé à son prix : « 16 Titane pour 200 lys ». */
     private static final Component FOR_SEPARATOR = Component.text(" pour ");
 
@@ -116,7 +121,7 @@ public class MarketMessageFormatter {
     }
 
     public Component formatInvalidNumber() {
-        return error("Saisis un nombre entier positif ou nul.");
+        return error(INVALID_NUMBER);
     }
 
     public Component formatShopBroken() {
@@ -144,8 +149,38 @@ public class MarketMessageFormatter {
         return amount.value() + " lys";
     }
 
+    /** @return les annonces du vendeur sur sa limite, « 3 / 5 », en rouge quand la limite est atteinte */
+    public Component formatListingQuota(ListingQuota quota) {
+        return Component.text(quota.activeListings() + " / " + quota.maxListings(),
+                quota.isReached() ? NamedTextColor.RED : NamedTextColor.WHITE);
+    }
+
+    public Component formatListingCreated(Component itemName, AuctionListing listing, MoneyValue deposit) {
+        return AUCTION_CHAT_SUCCESS.append(Component.text("Mis en vente : ")).append(itemName)
+                .append(FOR_SEPARATOR).append(formatPrice(listing.price()))
+                .append(Component.text(". Dépôt payé : ")).append(formatPrice(deposit))
+                .append(Component.text("."));
+    }
+
+    public Component formatNoCustomItemToSell() {
+        return auctionError("Tu n'as aucun item custom à mettre en vente.");
+    }
+
+    public Component formatInvalidListingNumber() {
+        return auctionError(INVALID_NUMBER);
+    }
+
     public Component formatRefusal(MarketException refusal) {
-        return error(switch (refusal) {
+        return error(describeRefusal(refusal));
+    }
+
+    /** Le même refus qu'en shop, sous le préfixe de l'hôtel des ventes. */
+    public Component formatAuctionRefusal(MarketException refusal) {
+        return auctionError(describeRefusal(refusal));
+    }
+
+    private String describeRefusal(MarketException refusal) {
+        return switch (refusal) {
             case CustomItemNotAllowedInShopException _ -> "Les items custom se vendent à l'hôtel des ventes, pas en shop.";
             case ShopInWildernessException _ -> "Un shop ne se crée pas dans la nature : pose-le dans ton campement ou sur le territoire de ta guilde.";
             case ShopInForeignCampementException _ -> "Ce campement n'est pas le tien : tu ne peux pas y créer de shop.";
@@ -174,7 +209,7 @@ public class MarketMessageFormatter {
             case ListingNotFoundException _ -> "Cette annonce n'existe plus.";
             case OwnListingPurchaseException _ -> "Tu ne peux pas acheter ta propre annonce.";
             case ListingNotOwnedException _ -> "Cette annonce n'est pas la tienne.";
-        });
+        };
     }
 
     /** Au rachat, c'est le propriétaire du shop qui paie : le manque d'argent n'est pas toujours celui du client. */
@@ -190,5 +225,9 @@ public class MarketMessageFormatter {
 
     private static Component error(String text) {
         return SHOP_CHAT_ERROR.append(Component.text(text));
+    }
+
+    private static Component auctionError(String text) {
+        return AUCTION_CHAT_ERROR.append(Component.text(text));
     }
 }
