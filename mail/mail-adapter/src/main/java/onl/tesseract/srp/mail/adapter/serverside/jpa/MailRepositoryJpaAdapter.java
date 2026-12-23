@@ -12,6 +12,7 @@ import onl.tesseract.srp.mail.domain.model.exception.MailNotFoundException;
 import onl.tesseract.srp.mail.domain.port.serverside.MailRepository;
 import org.springframework.stereotype.Component;
 
+import java.time.Instant;
 import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
@@ -53,6 +54,11 @@ public class MailRepositoryJpaAdapter extends CachedRepositoryJpaAdapter<Mail, M
                 .stream()
                 .sorted(Comparator.comparing(Mail::getSentAt).reversed())
                 .toList();
+    }
+
+    @Override
+    public List<MailId> findMailIdsSentBefore(Instant instant) {
+        return mailJpaRepository.findIdsSentBefore(instant).stream().map(MailId::new).toList();
     }
 
     @Override

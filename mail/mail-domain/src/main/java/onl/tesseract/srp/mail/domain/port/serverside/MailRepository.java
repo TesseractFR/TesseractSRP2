@@ -6,6 +6,7 @@ import onl.tesseract.srp.mail.domain.model.Mail;
 import onl.tesseract.srp.mail.domain.model.MailId;
 import onl.tesseract.srp.mail.domain.model.exception.MailNotFoundException;
 
+import java.time.Instant;
 import java.util.List;
 
 /**
@@ -15,4 +16,7 @@ import java.util.List;
 public interface MailRepository extends Repository<Mail, MailId> {
     /** @return les lettres adressées au joueur, de la plus récente à la plus ancienne, liste vide si aucune */
     List<Mail> findMailsByRecipient(PlayerId recipient);
+
+    /** @return les identifiants des lettres envoyées strictement avant cet instant, liste vide si aucune */
+    List<MailId> findMailIdsSentBefore(Instant instant);
 }
