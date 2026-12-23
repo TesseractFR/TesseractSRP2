@@ -9,6 +9,8 @@ import onl.tesseract.lib.menu.Menu;
 import onl.tesseract.lib.menu.MenuSize;
 import onl.tesseract.lib.service.ServiceContainer;
 import onl.tesseract.lib.task.TaskScheduler;
+import onl.tesseract.srp.common.adapter.userside.menu.CustomMenuButton;
+import onl.tesseract.srp.common.adapter.userside.menu.CustomMenuButtonItems;
 import onl.tesseract.srp.mail.adapter.mapper.ItemSnapshotMapper;
 import onl.tesseract.srp.mail.adapter.userside.controller.message.MailMessageFormatter;
 import onl.tesseract.srp.mail.domain.model.Mail;
@@ -36,6 +38,7 @@ import static net.kyori.adventure.text.Component.text;
  * bouge. Fermer le menu, avec le bouton ou la touche Échap, ramène à la lettre en cours d'écriture.
  */
 public class MailAttachmentMenu extends Menu {
+    private static final String BACKGROUND_ID = "tesseract:mail_attachment_menu";
     private static final int INFORMATION_SLOT = 13;
     private static final int CONFIRM_SLOT = 22;
     /** Les autres fermetures (mort, déconnexion, autre menu) abandonnent la lettre. */
@@ -55,7 +58,7 @@ public class MailAttachmentMenu extends Menu {
     public MailAttachmentMenu(MailAttachmentSelection selection, MailSendingService mailSendingService,
                               MailMessageFormatter mailMessageFormatter, IntFunction<List<Component>> postageLines,
                               Runnable onReturn) {
-        super(MenuSize.Three, text("Objets à joindre"), null);
+        super(MenuSize.Three, MailMenuTitle.create(BACKGROUND_ID, "Objets à joindre"), null);
         this.selection = selection;
         this.mailSendingService = mailSendingService;
         this.mailMessageFormatter = mailMessageFormatter;
@@ -73,7 +76,7 @@ public class MailAttachmentMenu extends Menu {
                 refresh(viewer);
             });
         }
-        addButton(INFORMATION_SLOT, new ItemBuilder(Material.PAPER)
+        addButton(INFORMATION_SLOT, new ItemBuilder(CustomMenuButtonItems.toItemStack(CustomMenuButton.MAIL_OPENED_ENVELOPE))
                 .name("Objets joints : " + selection.size() + " / " + Mail.MAX_ATTACHMENTS, NamedTextColor.GOLD)
                 .lore(new ItemLoreBuilder()
                         .append(text("Clique sur un objet de ton inventaire pour le joindre, ou pour le retirer.", NamedTextColor.GRAY))
