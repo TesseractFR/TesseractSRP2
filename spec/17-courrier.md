@@ -4,7 +4,7 @@
 
 ## Le courrier
 
-Les joueurs s'envoient des lettres, qu'ils soient connectés ou non. Une lettre a un destinataire, un expéditeur, un sujet et un texte. Plus tard, elle pourra porter des objets.
+Les joueurs s'envoient des lettres, qu'ils soient connectés ou non. Une lettre a un destinataire, un expéditeur, un sujet et un texte. Elle peut aussi porter des objets.
 
 Le courrier est rangé **par joueur**, pas dans un meuble : une lettre attend son destinataire jusqu'à ce qu'il la supprime, même si sa boîte aux lettres a été cassée entre-temps.
 
@@ -16,9 +16,17 @@ Le courrier est rangé **par joueur**, pas dans un meuble : une lettre attend so
 - Si l'envoi est refusé, le formulaire revient avec le texte déjà saisi et la raison du refus.
 - Une lettre arrive non lue. L'ouvrir la marque lue.
 - Seul le destinataire peut lire ou supprimer une lettre.
+- Une lettre qui contient encore des objets ne peut pas être supprimée.
 - Le joueur est prévenu à la réception s'il est connecté, et à sa connexion sinon.
 
-**Courrier système.** Le serveur (hôtel des ventes, contrats, staff, events) peut aussi envoyer des lettres. Elles arrivent même si le joueur n'a pas posé de boîte. Le staff écrit à un joueur avec `/staffSrp courrier envoyer <joueur>` : la lettre est signée « l'équipe du serveur ».
+**Objets joints.**
+
+- Une lettre porte au plus 9 objets (9 piles). « Objets joints » dans le formulaire ouvre l'inventaire : un clic sur une pile la joint, un second clic la retire.
+- Les objets restent dans l'inventaire de l'expéditeur jusqu'à l'envoi : abandonner la lettre ne fait rien perdre. Si un objet a disparu entre-temps, l'envoi est refusé.
+- Sont interdits les parchemins de contrat, qui expirent, et les contenants remplis (boîtes de Shulker, sacs).
+- Le destinataire récupère les objets un par un ou tous à la fois, dans la lettre ou depuis la liste du courrier. Ce qui ne rentre pas dans son inventaire reste dans la lettre.
+
+**Courrier système.** Le serveur (hôtel des ventes, contrats, staff, events) peut aussi envoyer des lettres. Elles arrivent même si le joueur n'a pas posé de boîte. Le staff écrit à un joueur avec `/staffSrp courrier envoyer <joueur>` : la lettre est signée « l'équipe du serveur » et ne porte pas d'objet.
 
 ## La boîte aux lettres
 
@@ -33,4 +41,4 @@ La boîte aux lettres est un meuble ItemsAdder.
 
 ## Plus tard
 
-Objets joints, capacité de la boîte, expiration des lettres, frais de port, drapeau sur la boîte quand du courrier attend, et remplacement de la boîte de retrait de l'hôtel des ventes par du courrier système.
+Capacité de la boîte, expiration des lettres, frais de port, drapeau sur la boîte quand du courrier attend, et remplacement de la boîte de retrait de l'hôtel des ventes par du courrier système.
