@@ -40,6 +40,8 @@ commands:
     description: Commande pour les customitem
   contract:
     description: Contrats
+  hdv:
+    description: Ouvre l'hôtel des ventes
   scoreboard:
     description: Affiche ou masque son scoreboard
   shops:
