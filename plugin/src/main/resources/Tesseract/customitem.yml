@@ -19,9 +19,9 @@ laine_fine:
   item_tag: "tesseract:laine_fine"
   rarity: "COMMON"
 
-lait_enrichi:
-  display_name: "Lait Enrichi"
-  item_tag: "tesseract:lait_enrichi"
+pulpe_sucree:
+  display_name: "Pulpe Sucrée"
+  item_tag: "tesseract:pulpe_sucree"
   rarity: "COMMON"
 
 # Bûcheron

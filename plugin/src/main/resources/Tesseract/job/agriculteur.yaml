@@ -107,41 +107,41 @@ talents:
     values: [0.01, 0.02, 0.03, 0.04, 0.05]
     prices: [1, 2, 3, 4, 5]
     item: LAINE_FINE
-  AGRICULTEUR_LAIT_ENRICHI_UNLOCK:
+  AGRICULTEUR_PULPE_SUCREE_UNLOCK:
     maxLevel: 1
     bonus: LOOT_CHANCE
     parents: []
     values: [0.025]
     prices: [1]
-    item: LAIT_ENRICHI
-  AGRICULTEUR_LAIT_ENRICHI_LOOT_CHANCE_1:
+    item: PULPE_SUCREE
+  AGRICULTEUR_PULPE_SUCREE_LOOT_CHANCE_1:
     maxLevel: 5
     bonus: LOOT_CHANCE
-    parents: [AGRICULTEUR_LAIT_ENRICHI_UNLOCK]
+    parents: [AGRICULTEUR_PULPE_SUCREE_UNLOCK]
     values: [0.01, 0.02, 0.03, 0.04, 0.05]
     prices: [1, 2, 3, 4, 5]
-    item: LAIT_ENRICHI
-  AGRICULTEUR_LAIT_ENRICHI_QUALITY_1:
+    item: PULPE_SUCREE
+  AGRICULTEUR_PULPE_SUCREE_QUALITY_1:
     maxLevel: 5
     bonus: QUALITY
-    parents: [AGRICULTEUR_LAIT_ENRICHI_UNLOCK]
+    parents: [AGRICULTEUR_PULPE_SUCREE_UNLOCK]
     values: [0.01, 0.02, 0.03, 0.04, 0.05]
     prices: [1, 2, 3, 4, 5]
-    item: LAIT_ENRICHI
-  AGRICULTEUR_LAIT_ENRICHI_XP_1:
+    item: PULPE_SUCREE
+  AGRICULTEUR_PULPE_SUCREE_XP_1:
     maxLevel: 5
     bonus: XP
-    parents: [AGRICULTEUR_LAIT_ENRICHI_UNLOCK]
+    parents: [AGRICULTEUR_PULPE_SUCREE_UNLOCK]
     values: [0.01, 0.02, 0.03, 0.04, 0.05]
     prices: [1, 2, 3, 4, 5]
-    item: LAIT_ENRICHI
-  AGRICULTEUR_LAIT_ENRICHI_MONEY_1:
+    item: PULPE_SUCREE
+  AGRICULTEUR_PULPE_SUCREE_MONEY_1:
     maxLevel: 5
     bonus: MONEY
-    parents: [AGRICULTEUR_LAIT_ENRICHI_UNLOCK]
+    parents: [AGRICULTEUR_PULPE_SUCREE_UNLOCK]
     values: [0.01, 0.02, 0.03, 0.04, 0.05]
     prices: [1, 2, 3, 4, 5]
-    item: LAIT_ENRICHI
+    item: PULPE_SUCREE
 items:
   BLE_DORE:
     xp: 5
@@ -156,6 +156,7 @@ items:
     sources:
       SHEAR: [SHEEP]
       KILL: [SHEEP]
-  LAIT_ENRICHI:
+  PULPE_SUCREE:
     xp: 5
-    sources: {}
+    sources:
+      BLOCK: [MELON, PUMPKIN]
