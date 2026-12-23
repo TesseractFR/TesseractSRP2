@@ -12,6 +12,7 @@ import lombok.NoArgsConstructor;
 import onl.tesseract.srp.mail.domain.model.MailBody;
 import onl.tesseract.srp.mail.domain.model.MailStatus;
 import onl.tesseract.srp.mail.domain.model.MailSubject;
+import onl.tesseract.srp.mail.domain.model.sender.SystemMailSource;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
@@ -33,10 +34,19 @@ public class MailEntity {
     @Column(name = "recipient_uuid", nullable = false, length = 36)
     private UUID recipientUuid;
 
-    /** Accepte {@code null} pour le futur courrier système : {@code hbm2ddl} ne retire pas un NOT NULL déjà posé. */
+    /** Joueur qui a écrit la lettre, {@code null} pour un courrier système. */
     @JdbcTypeCode(SqlTypes.VARCHAR)
     @Column(name = "sender_player_uuid", length = 36)
     private UUID senderPlayerUuid;
+
+    /**
+     * Origine d'un courrier système, {@code null} pour la lettre d'un joueur. Stockée en texte et non en ENUM MySQL :
+     * {@code hbm2ddl} n'ajouterait pas les futures origines à la colonne.
+     */
+    @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR)
+    @Column(name = "system_source", length = 32)
+    private SystemMailSource systemSource;
 
     @Column(nullable = false, length = MailSubject.MAX_LENGTH)
     private String subject;
