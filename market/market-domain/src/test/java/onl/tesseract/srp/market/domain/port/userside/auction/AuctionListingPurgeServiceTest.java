@@ -13,7 +13,7 @@ import onl.tesseract.srp.market.domain.model.auction.ContractId;
 import onl.tesseract.srp.market.domain.model.auction.ContractScroll;
 import onl.tesseract.srp.market.domain.port.serverside.auction.AuctionListingRepository;
 import onl.tesseract.srp.market.domain.port.serverside.auction.ContractScrollPort;
-import onl.tesseract.srp.market.domain.port.serverside.auction.RetrievalBoxRepository;
+import onl.tesseract.srp.market.domain.port.serverside.auction.MailboxPort;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -38,16 +38,16 @@ class AuctionListingPurgeServiceTest {
     private static final ContractScroll SCROLL = new ContractScroll(new ContractId(42));
 
     private AuctionListingRepository auctionListingRepository;
-    private RetrievalBoxRepository retrievalBoxRepository;
+    private MailboxPort mailboxPort;
     private ContractScrollPort contractScrollPort;
     private AuctionListingPurgeService auctionListingPurgeService;
 
     @BeforeEach
     void setUp() {
         auctionListingRepository = mock(AuctionListingRepository.class);
-        retrievalBoxRepository = mock(RetrievalBoxRepository.class);
+        mailboxPort = mock(MailboxPort.class);
         contractScrollPort = mock(ContractScrollPort.class);
-        auctionListingPurgeService = new AuctionListingPurgeService(auctionListingRepository, retrievalBoxRepository, new ContractScrollValidityService(contractScrollPort),
+        auctionListingPurgeService = new AuctionListingPurgeService(auctionListingRepository, mailboxPort, new ContractScrollValidityService(contractScrollPort),
                 Clock.fixed(NOW, ZoneOffset.UTC));
         when(contractScrollPort.isValid(new ContractId(42))).thenReturn(true);
     }
@@ -66,7 +66,7 @@ class AuctionListingPurgeServiceTest {
 
         // then
         verify(auctionListingRepository).delete(LISTING_ID);
-        verify(retrievalBoxRepository).add(SELLER, TITANIUM_LOT);
+        verify(mailboxPort).deposit(SELLER, TITANIUM_LOT);
     }
 
     @Test
@@ -79,7 +79,7 @@ class AuctionListingPurgeServiceTest {
 
         // then
         verify(auctionListingRepository).delete(LISTING_ID);
-        verify(retrievalBoxRepository).add(SELLER, SCROLL);
+        verify(mailboxPort).deposit(SELLER, SCROLL);
     }
 
     @Test
@@ -93,7 +93,7 @@ class AuctionListingPurgeServiceTest {
 
         // then
         verify(auctionListingRepository).delete(LISTING_ID);
-        verify(retrievalBoxRepository, never()).add(any(), any());
+        verify(mailboxPort, never()).deposit(any(), any());
     }
 
     @Test
