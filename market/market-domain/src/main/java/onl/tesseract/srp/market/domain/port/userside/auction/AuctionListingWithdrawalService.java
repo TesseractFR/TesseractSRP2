@@ -6,20 +6,20 @@ import onl.tesseract.srp.market.domain.model.auction.ListingId;
 import onl.tesseract.srp.market.domain.model.exception.ListingNotFoundException;
 import onl.tesseract.srp.market.domain.model.exception.ListingNotOwnedException;
 import onl.tesseract.srp.market.domain.port.serverside.auction.AuctionListingRepository;
-import onl.tesseract.srp.market.domain.port.serverside.auction.RetrievalBoxRepository;
+import onl.tesseract.srp.market.domain.port.serverside.auction.MailboxPort;
 
-/** Laisse un vendeur retirer son annonce : l'objet part dans sa boîte de retrait. */
+/** Laisse un vendeur retirer son annonce : l'objet part dans sa boîte aux lettres. */
 public class AuctionListingWithdrawalService {
     private final AuctionListingRepository auctionListingRepository;
-    private final RetrievalBoxRepository retrievalBoxRepository;
+    private final MailboxPort mailboxPort;
 
-    public AuctionListingWithdrawalService(AuctionListingRepository auctionListingRepository, RetrievalBoxRepository retrievalBoxRepository) {
+    public AuctionListingWithdrawalService(AuctionListingRepository auctionListingRepository, MailboxPort mailboxPort) {
         this.auctionListingRepository = auctionListingRepository;
-        this.retrievalBoxRepository = retrievalBoxRepository;
+        this.mailboxPort = mailboxPort;
     }
 
     /**
-     * Retire l'annonce du vendeur : l'objet part dans sa boîte de retrait.
+     * Retire l'annonce du vendeur : l'objet part dans sa boîte aux lettres.
      *
      * @throws ListingNotFoundException si l'annonce n'existe plus
      * @throws ListingNotOwnedException si l'annonce est celle d'un autre vendeur
@@ -30,6 +30,6 @@ public class AuctionListingWithdrawalService {
             throw new ListingNotOwnedException(seller, listingId);
         }
         auctionListingRepository.delete(listingId);
-        retrievalBoxRepository.add(seller, listing.item());
+        mailboxPort.deposit(seller, listing.item());
     }
 }

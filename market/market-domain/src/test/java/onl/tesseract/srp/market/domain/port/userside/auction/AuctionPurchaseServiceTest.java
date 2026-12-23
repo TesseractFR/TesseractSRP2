@@ -23,7 +23,7 @@ import onl.tesseract.srp.market.domain.port.serverside.auction.AuctionConfigRepo
 import onl.tesseract.srp.market.domain.port.serverside.auction.AuctionInventoryPort;
 import onl.tesseract.srp.market.domain.port.serverside.auction.AuctionListingRepository;
 import onl.tesseract.srp.market.domain.port.serverside.auction.ContractScrollPort;
-import onl.tesseract.srp.market.domain.port.serverside.auction.RetrievalBoxRepository;
+import onl.tesseract.srp.market.domain.port.serverside.auction.MailboxPort;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -52,7 +52,7 @@ class AuctionPurchaseServiceTest {
     private static final ListingId LISTING_ID = new ListingId(7);
 
     private AuctionListingRepository auctionListingRepository;
-    private RetrievalBoxRepository retrievalBoxRepository;
+    private MailboxPort mailboxPort;
     private AuctionInventoryPort auctionInventoryPort;
     private PlayerMoneyPort playerMoneyPort;
     private ContractScrollPort contractScrollPort;
@@ -61,12 +61,12 @@ class AuctionPurchaseServiceTest {
     @BeforeEach
     void setUp() {
         auctionListingRepository = mock(AuctionListingRepository.class);
-        retrievalBoxRepository = mock(RetrievalBoxRepository.class);
+        mailboxPort = mock(MailboxPort.class);
         auctionInventoryPort = mock(AuctionInventoryPort.class);
         playerMoneyPort = mock(PlayerMoneyPort.class);
         contractScrollPort = mock(ContractScrollPort.class);
         AuctionConfigRepository auctionConfigRepository = mock(AuctionConfigRepository.class);
-        auctionPurchaseService = new AuctionPurchaseService(auctionListingRepository, retrievalBoxRepository, auctionInventoryPort,
+        auctionPurchaseService = new AuctionPurchaseService(auctionListingRepository, mailboxPort, auctionInventoryPort,
                 playerMoneyPort, new ContractScrollValidityService(contractScrollPort), auctionConfigRepository, Clock.fixed(NOW, ZoneOffset.UTC));
 
         when(auctionConfigRepository.getTax()).thenReturn(new AuctionTax(List.of(new AuctionTaxBracket(MoneyValue.of(0), 10))));
@@ -95,7 +95,7 @@ class AuctionPurchaseServiceTest {
     }
 
     @Test
-    void buy_sendsTheItemToTheRetrievalBoxWhenTheInventoryIsFull() {
+    void buy_sendsTheItemToTheMailboxWhenTheInventoryIsFull() {
         // given
         givenListing(TITANIUM_LOT, NOW.plusSeconds(60));
         when(auctionInventoryPort.hasSpaceFor(BUYER, TITANIUM_LOT)).thenReturn(false);
@@ -104,9 +104,9 @@ class AuctionPurchaseServiceTest {
         AuctionPurchase purchase = auctionPurchaseService.buy(BUYER, LISTING_ID);
 
         // then
-        verify(retrievalBoxRepository).add(BUYER, TITANIUM_LOT);
+        verify(mailboxPort).deposit(BUYER, TITANIUM_LOT);
         verify(auctionInventoryPort, never()).give(any(), any());
-        assertTrue(purchase.deliveredToRetrievalBox());
+        assertTrue(purchase.deliveredToMailbox());
     }
 
     @Test

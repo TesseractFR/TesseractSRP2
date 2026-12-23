@@ -11,7 +11,7 @@ import onl.tesseract.srp.market.domain.model.auction.CustomItemLot;
 import onl.tesseract.srp.market.domain.model.auction.ListingId;
 import onl.tesseract.srp.market.domain.model.exception.ListingNotOwnedException;
 import onl.tesseract.srp.market.domain.port.serverside.auction.AuctionListingRepository;
-import onl.tesseract.srp.market.domain.port.serverside.auction.RetrievalBoxRepository;
+import onl.tesseract.srp.market.domain.port.serverside.auction.MailboxPort;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -34,14 +34,14 @@ class AuctionListingWithdrawalServiceTest {
     private static final PlayerId OTHER = new PlayerId(UUID.fromString("00000000-0000-0000-0000-000000000002"));
 
     private AuctionListingRepository auctionListingRepository;
-    private RetrievalBoxRepository retrievalBoxRepository;
+    private MailboxPort mailboxPort;
     private AuctionListingWithdrawalService auctionListingWithdrawalService;
 
     @BeforeEach
     void setUp() {
         auctionListingRepository = mock(AuctionListingRepository.class);
-        retrievalBoxRepository = mock(RetrievalBoxRepository.class);
-        auctionListingWithdrawalService = new AuctionListingWithdrawalService(auctionListingRepository, retrievalBoxRepository);
+        mailboxPort = mock(MailboxPort.class);
+        auctionListingWithdrawalService = new AuctionListingWithdrawalService(auctionListingRepository, mailboxPort);
         when(auctionListingRepository.getById(LISTING_ID)).thenReturn(listing(TITANIUM_LOT, NOW.plusSeconds(60)));
     }
 
@@ -50,13 +50,13 @@ class AuctionListingWithdrawalServiceTest {
     }
 
     @Test
-    void withdraw_movesTheItemToTheRetrievalBoxOfTheSeller() {
+    void withdraw_movesTheItemToTheMailboxOfTheSeller() {
         // when
         auctionListingWithdrawalService.withdraw(SELLER, LISTING_ID);
 
         // then
         verify(auctionListingRepository).delete(LISTING_ID);
-        verify(retrievalBoxRepository).add(SELLER, TITANIUM_LOT);
+        verify(mailboxPort).deposit(SELLER, TITANIUM_LOT);
     }
 
     @Test

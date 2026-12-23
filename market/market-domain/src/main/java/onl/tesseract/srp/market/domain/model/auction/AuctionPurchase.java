@@ -6,9 +6,9 @@ import lombok.NonNull;
  * Achat d'une annonce, pour en informer l'acheteur et le vendeur.
  *
  * @param sale                    prix de l'annonce, taxe et gain du vendeur
- * @param deliveredToRetrievalBox {@code true} si l'objet est allé dans la boîte de retrait, faute de place dans l'inventaire
+ * @param deliveredToMailbox {@code true} si l'objet est allé dans la boîte aux lettres, faute de place dans l'inventaire
  */
-public record AuctionPurchase(@NonNull AuctionListing listing, @NonNull TaxedSale sale, boolean deliveredToRetrievalBox) {
+public record AuctionPurchase(@NonNull AuctionListing listing, @NonNull TaxedSale sale, boolean deliveredToMailbox) {
 
     /** Vérifie que la vente porte sur le prix de l'annonce. */
     public AuctionPurchase {
