@@ -5,10 +5,17 @@ import onl.tesseract.srp.common.domain.port.serverside.EventPublisher;
 import onl.tesseract.srp.mail.domain.model.Mail;
 import onl.tesseract.srp.mail.domain.model.MailBody;
 import onl.tesseract.srp.mail.domain.model.MailSubject;
+import onl.tesseract.srp.mail.domain.model.attachment.ItemSnapshot;
+import onl.tesseract.srp.mail.domain.model.attachment.MailAttachment;
 import onl.tesseract.srp.mail.domain.model.event.MailReceivedEvent;
+import onl.tesseract.srp.mail.domain.model.exception.AttachedItemsMissingException;
+import onl.tesseract.srp.mail.domain.model.exception.ItemNotSendableException;
 import onl.tesseract.srp.mail.domain.model.exception.SelfMailException;
+import onl.tesseract.srp.mail.domain.model.exception.TooManyAttachmentsException;
 import onl.tesseract.srp.mail.domain.model.sender.PlayerMailSender;
+import onl.tesseract.srp.mail.domain.port.serverside.MailInventoryPort;
 import onl.tesseract.srp.mail.domain.port.serverside.MailRepository;
+import onl.tesseract.srp.mail.domain.port.serverside.SendableItemPort;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -17,12 +24,16 @@ import org.mockito.InOrder;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.Collections;
+import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -37,7 +48,12 @@ class MailSendingServiceTest {
     private static final MailSubject SUBJECT = new MailSubject("Bonjour");
     private static final MailBody BODY = new MailBody("Ça va ?");
 
+    private static final ItemSnapshot SWORD = new ItemSnapshot(new byte[]{1});
+    private static final ItemSnapshot BREAD = new ItemSnapshot(new byte[]{2});
+
     private MailRepository mailRepository;
+    private MailInventoryPort mailInventoryPort;
+    private SendableItemPort sendableItemPort;
     private EventPublisher eventPublisher;
     private MailSendingService mailSendingService;
 
@@ -45,14 +61,19 @@ class MailSendingServiceTest {
     void setUp() {
         mailRepository = mock(MailRepository.class);
         when(mailRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+        mailInventoryPort = mock(MailInventoryPort.class);
+        when(mailInventoryPort.hasItems(any(), any())).thenReturn(true);
+        sendableItemPort = mock(SendableItemPort.class);
+        when(sendableItemPort.isSendable(any())).thenReturn(true);
         eventPublisher = mock(EventPublisher.class);
-        mailSendingService = new MailSendingService(mailRepository, eventPublisher, Clock.fixed(NOW, ZoneOffset.UTC));
+        mailSendingService = new MailSendingService(mailRepository, mailInventoryPort, sendableItemPort, eventPublisher,
+                Clock.fixed(NOW, ZoneOffset.UTC));
     }
 
     @Test
     void send_savesAnUnreadMailForTheRecipient() {
         // when
-        mailSendingService.send(SENDER, RECIPIENT, SUBJECT, BODY);
+        mailSendingService.send(SENDER, RECIPIENT, SUBJECT, BODY, List.of());
 
         // then
         ArgumentCaptor<Mail> savedMail = ArgumentCaptor.forClass(Mail.class);
@@ -69,7 +90,7 @@ class MailSendingServiceTest {
     @Test
     void send_publishesMailReceivedOnceTheMailIsSaved() {
         // when
-        Mail mail = mailSendingService.send(SENDER, RECIPIENT, SUBJECT, BODY);
+        Mail mail = mailSendingService.send(SENDER, RECIPIENT, SUBJECT, BODY, List.of());
 
         // then
         InOrder inOrder = inOrder(mailRepository, eventPublisher);
@@ -80,8 +101,80 @@ class MailSendingServiceTest {
     @Test
     void send_throwsWhenSenderIsRecipient() {
         // when / then
-        assertThrows(SelfMailException.class, () -> mailSendingService.send(SENDER, SENDER, SUBJECT, BODY));
+        assertThrows(SelfMailException.class, () -> mailSendingService.send(SENDER, SENDER, SUBJECT, BODY, List.of()));
         verify(mailRepository, never()).save(any());
         verify(eventPublisher, never()).publish(any());
+    }
+
+    @Test
+    void send_takesTheItemsFromTheSenderBeforeSavingTheMail() {
+        // given
+        List<ItemSnapshot> items = List.of(SWORD, BREAD);
+
+        // when
+        Mail mail = mailSendingService.send(SENDER, RECIPIENT, SUBJECT, BODY, items);
+
+        // then
+        assertEquals(items, mail.getAttachments().stream().map(MailAttachment::item).toList());
+        InOrder inOrder = inOrder(mailInventoryPort, mailRepository);
+        inOrder.verify(mailInventoryPort).take(SENDER, items);
+        inOrder.verify(mailRepository).save(mail);
+    }
+
+    @Test
+    void send_givesTheItemsBackWhenTheMailCannotBeSaved() {
+        // given
+        List<ItemSnapshot> items = List.of(SWORD, BREAD);
+        doThrow(new IllegalStateException("base en panne")).when(mailRepository).save(any());
+
+        // when / then
+        assertThrows(IllegalStateException.class, () -> mailSendingService.send(SENDER, RECIPIENT, SUBJECT, BODY, items));
+        verify(mailInventoryPort).give(SENDER, SWORD);
+        verify(mailInventoryPort).give(SENDER, BREAD);
+        verify(eventPublisher, never()).publish(any());
+    }
+
+    @Test
+    void send_takesNothingWhenAnItemIsNotSendable() {
+        // given
+        List<ItemSnapshot> items = List.of(SWORD, BREAD);
+        when(sendableItemPort.isSendable(BREAD)).thenReturn(false);
+
+        // when / then
+        assertThrows(ItemNotSendableException.class, () -> mailSendingService.send(SENDER, RECIPIENT, SUBJECT, BODY, items));
+        verify(mailInventoryPort, never()).take(any(), any());
+        verify(mailRepository, never()).save(any());
+    }
+
+    @Test
+    void send_takesNothingWhenTheSenderNoLongerHasTheItems() {
+        // given
+        List<ItemSnapshot> items = List.of(SWORD);
+        when(mailInventoryPort.hasItems(SENDER, items)).thenReturn(false);
+
+        // when / then
+        assertThrows(AttachedItemsMissingException.class, () -> mailSendingService.send(SENDER, RECIPIENT, SUBJECT, BODY, items));
+        verify(mailInventoryPort, never()).take(any(), any());
+        verify(mailRepository, never()).save(any());
+    }
+
+    @Test
+    void send_takesNothingWhenThereAreTooManyItems() {
+        // given
+        List<ItemSnapshot> items = Collections.nCopies(Mail.MAX_ATTACHMENTS + 1, SWORD);
+
+        // when / then
+        assertThrows(TooManyAttachmentsException.class, () -> mailSendingService.send(SENDER, RECIPIENT, SUBJECT, BODY, items));
+        verify(mailInventoryPort, never()).take(any(), any());
+    }
+
+    @Test
+    void canSend_followsTheForbiddenItems() {
+        // given
+        when(sendableItemPort.isSendable(BREAD)).thenReturn(false);
+
+        // when / then
+        assertTrue(mailSendingService.canSend(SWORD));
+        assertFalse(mailSendingService.canSend(BREAD));
     }
 }
