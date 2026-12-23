@@ -3,6 +3,7 @@ package onl.tesseract.srp.mail.adapter.userside.controller.message;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
+import onl.tesseract.srp.common.domain.model.MoneyValue;
 import onl.tesseract.srp.common.domain.model.PlayerId;
 import onl.tesseract.srp.mail.domain.model.Mail;
 import onl.tesseract.srp.mail.domain.model.MailBody;
@@ -33,6 +34,7 @@ import org.bukkit.Bukkit;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.util.List;
 import java.util.Optional;
 import java.util.regex.Pattern;
 
@@ -72,6 +74,22 @@ public class MailMessageFormatter {
     /** Consigne du formulaire d'écriture. */
     public Component formatWritingInstruction() {
         return text("Le sujet est obligatoire, le texte peut rester vide.", NamedTextColor.GRAY);
+    }
+
+    /**
+     * Frais de port de la lettre en cours d'écriture.
+     *
+     * @param postage              frais des objets déjà joints
+     * @param postagePerAttachment frais de chaque objet
+     * @return une ligne, ou une liste vide si l'envoi d'objets est gratuit
+     */
+    public List<Component> formatPostageLines(MoneyValue postage, MoneyValue postagePerAttachment) {
+        if (postagePerAttachment.value().signum() == 0) {
+            return List.of();
+        }
+        return List.of(text("Frais de port : ", NamedTextColor.GRAY)
+                .append(text(postage.value() + " lys", NamedTextColor.GOLD))
+                .append(text(" (" + postagePerAttachment.value() + " lys par objet joint)", NamedTextColor.GRAY)));
     }
 
     /** Message à l'expéditeur dont la lettre est partie. */

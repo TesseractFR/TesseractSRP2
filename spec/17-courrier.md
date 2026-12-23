@@ -26,9 +26,11 @@ Le courrier est rangé **par joueur**, pas dans un meuble : une lettre attend so
 - Une lettre porte au plus 9 objets (9 piles). « Objets joints » dans le formulaire ouvre l'inventaire : un clic sur une pile la joint, un second clic la retire.
 - Les objets restent dans l'inventaire de l'expéditeur jusqu'à l'envoi : abandonner la lettre ne fait rien perdre. Si un objet a disparu entre-temps, l'envoi est refusé.
 - Sont interdits les parchemins de contrat, qui expirent, et les contenants remplis (boîtes de Shulker, sacs).
+- L'expéditeur paie des frais de port pour chaque pile jointe : 10 lys par défaut, `postage-per-attachment` dans `mail/mail.yml`. Le formulaire et le menu de choix des objets affichent le total. S'il n'a pas assez de lys, l'envoi est refusé et rien n'est pris. Une lettre sans objet est gratuite.
+- Si l'envoi échoue, l'expéditeur récupère ses objets et ses lys.
 - Le destinataire récupère les objets un par un ou tous à la fois, dans la lettre ou depuis la liste du courrier. Ce qui ne rentre pas dans son inventaire reste dans la lettre.
 
-**Courrier système.** Le serveur (hôtel des ventes, contrats, staff, events) peut aussi envoyer des lettres. Elles arrivent même si le joueur n'a pas posé de boîte. Le staff écrit à un joueur avec `/staffSrp mail send <joueur>` : la lettre est signée « l'équipe du serveur ». Elle peut porter des objets, avec les mêmes règles qu'entre joueurs : ils sont pris dans l'inventaire du membre du staff.
+**Courrier système.** Le serveur (hôtel des ventes, contrats, staff, events) peut aussi envoyer des lettres. Elles arrivent même si le joueur n'a pas posé de boîte. Le staff écrit à un joueur avec `/staffSrp mail send <joueur>` : la lettre est signée « l'équipe du serveur ». Elle peut porter des objets, avec les mêmes règles qu'entre joueurs : ils sont pris dans l'inventaire du membre du staff. Elle ne coûte pas de frais de port.
 
 ## La boîte aux lettres
 
@@ -43,4 +45,4 @@ La boîte aux lettres est un meuble ItemsAdder.
 
 ## Plus tard
 
-Frais de port, drapeau sur la boîte quand du courrier attend, et remplacement de la boîte de retrait de l'hôtel des ventes par du courrier système.
+Drapeau sur la boîte quand du courrier attend, et remplacement de la boîte de retrait de l'hôtel des ventes par du courrier système.
