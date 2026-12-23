@@ -10,7 +10,7 @@ import org.springframework.stereotype.Component;
 
 /** Permet au staff d'écrire à un joueur, connecté ou non, au nom du serveur. */
 @Component
-@Command(name = "courrier", playerOnly = true)
+@Command(name = "mail", playerOnly = true)
 public class MailStaffCommand {
     private final MailWriter mailWriter;
 
@@ -18,7 +18,7 @@ public class MailStaffCommand {
         this.mailWriter = mailWriter;
     }
 
-    @Command(name = "envoyer", description = "Écrire une lettre à un joueur au nom du serveur", playerOnly = true)
+    @Command(name = "send", description = "Écrire une lettre à un joueur au nom du serveur", playerOnly = true)
     public void send(@Argument("joueur") OfflinePlayerArg playerArg, Player sender) {
         mailWriter.writeAsStaff(sender, new PlayerId(playerArg.get().getUniqueId()));
     }
