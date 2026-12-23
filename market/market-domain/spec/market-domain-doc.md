@@ -13,22 +13,22 @@ onl.tesseract.srp.market.domain
 │   │                 ShopOwner (scellée) : PlayerShopOwner, GuildShopOwner ; GuildId, TerritoryType,
 │   │                 GuildRank, ShopLimit
 │   ├── auction/      AuctionListing, AuctionListingDraft, ListingId, ListingQuota, AuctionPurchase,
-│   │                 AuctionTax, AuctionTaxBracket, TaxedSale, RetrievalItem, RetrievalItemId,
+│   │                 AuctionTax, AuctionTaxBracket, TaxedSale,
 │   │                 AuctionItem (scellée) : CustomItemLot, ContractScroll ; ContractId,
 │   │                 ListingLimit
-│   └── exception/    MarketException (scellée) et ses 31 sous-classes
+│   └── exception/    MarketException (scellée) et ses 28 sous-classes
 └── port/
     ├── serverside/   PlayerMoneyPort, PlayerInventoryPort, CustomItemPort, PlayerRankPort
     │   ├── shop/     ShopRepository, ShopStockPort, TerritoryPort, GuildBankPort,
     │   │             GuildShopPermissionPort, GuildRankPort, ShopLimitConfigPort
-    │   └── auction/  AuctionListingRepository, RetrievalBoxRepository, AuctionInventoryPort,
+    │   └── auction/  AuctionListingRepository, MailboxPort, AuctionInventoryPort,
     │                 ContractScrollPort, ListingLimitConfigPort,
     │                 AuctionConfigRepository
     └── userside/
         ├── shop/     ShopCreationService, ShopManagementService, ShopTradeService,
         │             ShopDirectoryService, ShopAccessService
         └── auction/  AuctionListingService, AuctionListingWithdrawalService, AuctionListingPurgeService,
-                      AuctionPurchaseService, AuctionBrowsingService, AuctionTaxService, RetrievalBoxService,
+                      AuctionPurchaseService, AuctionBrowsingService, AuctionTaxService,
                       ContractScrollValidityService
 ```
 
@@ -53,7 +53,7 @@ flowchart LR
     LIS --> LLIM[ListingLimitConfigPort]
     PUR[AuctionPurchaseService] --> AREPO
     PUR --> MONEY
-    PUR --> BOX[RetrievalBoxRepository]
+    PUR --> BOX[MailboxPort]
     PUR --> VAL[ContractScrollValidityService]
     VAL --> SCR
     WIT[AuctionListingWithdrawalService] --> AREPO
@@ -61,8 +61,6 @@ flowchart LR
     PRG[AuctionListingPurgeService] --> AREPO
     PRG --> BOX
     PRG --> VAL
-    RET[RetrievalBoxService] --> BOX
-    RET --> VAL
     TAX[AuctionTaxService] --> CFG[AuctionConfigRepository]
 ```
 
@@ -74,7 +72,7 @@ Les value objects sont des `record` validés dans leur constructeur. Un champ `@
 
 | Type | Contenu | Validation |
 |---|---|---|
-| `ShopId`, `ListingId`, `RetrievalItemId` | `long value`, attribué par la base | au moins 1 |
+| `ShopId`, `ListingId` | `long value`, attribué par la base | au moins 1 |
 | `ContractId` | `long value`, identifiant du contrat dans le module contrat | au moins 1 |
 | `GuildId` | `UUID value` | non nul |
 | `PlayerShopOwner`, `GuildShopOwner` | le joueur ou la guilde propriétaire | non nul |
@@ -89,8 +87,7 @@ Les value objects sont des `record` validés dans leur constructeur. Un champ `@
 | `AuctionTaxBracket` | prix de départ de la tranche, taux | taux de 0 à 100 % |
 | `AuctionTax` | tranches | non vide, la première à 0, prix de départ croissants |
 | `TaxedSale` | prix et taxe ; `getSellerEarnings` = prix − taxe | taxe au plus égale au prix |
-| `AuctionPurchase` | annonce, `TaxedSale`, livraison dans la boîte de retrait | la vente est au prix de l'annonce |
-| `RetrievalItem` | identifiant, propriétaire, objet | non nuls |
+| `AuctionPurchase` | annonce, `TaxedSale`, livraison dans la boîte aux lettres | la vente est au prix de l'annonce |
 | `ListingQuota` | annonces en cours et limite du grade ; `isReached` | aucun nombre négatif |
 | `ListingLimit` | nombre d'annonces autorisées ; `NONE` pour un grade absent de la configuration | pas négatif |
 | `PlayerGrade` | nom du grade d'un joueur, pour ses shops et ses annonces | nom non blanc |
@@ -115,13 +112,12 @@ L'agrégat porte son identifiant, son propriétaire, sa position, son matériau 
 | `ShopDirectoryService` | `getById`, `findShopByLocation`, `findShopsGroupByMaterial` | `getById` : shop introuvable |
 | `ShopAccessService` | `canManage` : le propriétaire au campement, un gestionnaire de la guilde en ville | |
 | `AuctionListingService` | `createListing`, `findSellableLotsBySeller` et `findSellableScrollsBySeller` (les lots d'items custom et les parchemins valides de l'inventaire), `getScrollMaxPrice`, `getQuota`, `findListingsBySeller` | prix nul, item vanilla, parchemin invalide ou au-dessus du plafond, quota atteint, objet absent de l'inventaire |
-| `AuctionListingWithdrawalService` | `withdraw` : l'objet part dans la boîte de retrait du vendeur | annonce introuvable ou d'un autre vendeur |
-| `AuctionListingPurgeService` | `purgeEndedListings` : rend les invendus dans la boîte de retrait, supprime les annonces de parchemins périmés | |
+| `AuctionListingWithdrawalService` | `withdraw` : l'objet part dans la boîte aux lettres du vendeur | annonce introuvable ou d'un autre vendeur |
+| `AuctionListingPurgeService` | `purgeEndedListings` : rend les invendus dans la boîte aux lettres, supprime les annonces de parchemins périmés | |
 | `ContractScrollValidityService` | `findInvalidContract` : le contrat d'un parchemin périmé, vide pour un lot ou un parchemin valide | |
 | `AuctionPurchaseService` | `buy` | annonce introuvable ou expirée, achat de sa propre annonce, parchemin invalide (l'annonce est supprimée), argent insuffisant |
 | `AuctionTaxService` | `computeTaxedSale(prix)` : le `TaxedSale` annoncé au vendeur avant de confirmer | |
 | `AuctionBrowsingService` | `findOngoingListings` : les annonces qui n'ont pas expiré, items custom et parchemins | |
-| `RetrievalBoxService` | `findItemsByOwner`, `retrieve`, `retrieveAll` (ce qui rentre) ; un parchemin expiré est retiré de la boîte sans être rendu | objet introuvable ou d'un autre joueur, parchemin expiré, inventaire plein |
 
 Le paiement, le coffre et l'inventaire ne sont pas dans une même transaction : tout s'exécute sur le thread principal, et chaque service vérifie tout avant le premier mouvement. Le débit vient en premier : un débit refusé lève l'exception du port (`NotEnoughPlayerMoneyException`, `NotEnoughGuildMoneyException`) et arrête l'opération sans rien déplacer.
 
@@ -131,7 +127,7 @@ Chaque port porte sa Javadoc : valeur renvoyée quand rien n'est trouvé, et eff
 
 ## 5. Exceptions
 
-`MarketException` est scellée ; ses 31 sous-classes sont dans `model/exception` et portent les données du refus (identifiants, quantités, montants en `MoneyValue`). Le domaine ne formate aucun message pour le joueur.
+`MarketException` est scellée ; ses 28 sous-classes sont dans `model/exception` et portent les données du refus (identifiants, quantités, montants en `MoneyValue`). Le domaine ne formate aucun message pour le joueur.
 
 ## 6. Tests
 
