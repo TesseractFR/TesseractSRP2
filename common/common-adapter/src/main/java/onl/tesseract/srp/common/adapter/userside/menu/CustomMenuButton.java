@@ -22,6 +22,8 @@ public enum CustomMenuButton {
     MENU_STRUCTURE_INFO_BUTTON("menu_structure_info_button"),
     MENU_INFORMATION_BUTTON("menu_information_button"),
     MENU_CONTRACT_SCROLL_BUTTON("contract_scroll"),
+    MAIL_CLOSED_ENVELOPE("mail_closed_envelope"),
+    MAIL_OPENED_ENVELOPE("mail_opened_envelope"),
     JOB_MENU_UP_BUTTON("job_menu_up_button"),
     JOB_MENU_DOWN_BUTTON("job_menu_down_button"),
     JOB_MENU_LEFT_BUTTON("job_menu_left_button"),

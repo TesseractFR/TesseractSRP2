@@ -5,6 +5,8 @@ import onl.tesseract.lib.itembuilder.ItemBuilder;
 import onl.tesseract.lib.itembuilder.ItemLoreBuilder;
 import onl.tesseract.lib.menu.Menu;
 import onl.tesseract.lib.menu.MenuSize;
+import onl.tesseract.srp.common.adapter.userside.menu.CustomMenuButton;
+import onl.tesseract.srp.common.adapter.userside.menu.CustomMenuButtonItems;
 import onl.tesseract.srp.common.domain.model.PlayerId;
 import onl.tesseract.srp.mail.adapter.userside.controller.message.MailMessageFormatter;
 import onl.tesseract.srp.mail.domain.model.Mail;
@@ -34,7 +36,7 @@ public class MailReadMenu extends Menu {
 
     @Override
     public void placeButtons(Player viewer) {
-        addButton(LETTER_SLOT, new ItemBuilder(Material.PAPER)
+        addButton(LETTER_SLOT, new ItemBuilder(CustomMenuButtonItems.toItemStack(CustomMenuButton.MAIL_OPENED_ENVELOPE))
                 .name(mail.getSubject().value(), NamedTextColor.GOLD)
                 .lore(new ItemLoreBuilder()
                         .addField(text("De"), text(mailMessageFormatter.formatSender(mail.getSender()), NamedTextColor.WHITE))
