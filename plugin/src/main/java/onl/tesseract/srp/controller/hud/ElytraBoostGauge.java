@@ -10,15 +10,19 @@ import onl.tesseract.lib.event.equipment.invocable.ElytraHudState;
 
 import java.util.Optional;
 
-/** Jauge des boosts d'élytres : dix éclairs au-dessus de la barre de nourriture, suivis du nombre de boosts. */
+/**
+ * Jauge des boosts d'élytres : dix éclairs au-dessus de la barre de nourriture, suivis du nombre de boosts.
+ * L'éclair en recharge passe du rouge au vert.
+ */
 @Slf4j
 @org.springframework.stereotype.Component
 @RequiredArgsConstructor
 public class ElytraBoostGauge {
 
-    /** Dix éclairs, allumés par moitié. */
-    private static final int FULL_LEVEL = 20;
     private static final String GAUGE_IMAGE_PREFIX = "tesseract:elytra_boost_gauge_";
+    /** Jauge dont l'éclair en recharge est laissé vide, pour y poser l'éclair coloré. */
+    private static final String CHARGING_GAUGE_IMAGE_PREFIX = "tesseract:elytra_boost_gauge_charging_";
+    private static final String CHARGING_BOLT_IMAGE = "tesseract:elytra_boost_charging_bolt";
     private static final String DIGIT_IMAGE_PREFIX = "tesseract:elytra_boost_digit_";
 
     private final FontImagePort fontImagePort;
@@ -33,24 +37,31 @@ public class ElytraBoostGauge {
     public Optional<Component> createGauge(@NonNull ElytraHudState state, int textWidth) {
         String count = String.valueOf(Math.max(0, state.charges()));
         ElytraBoostGaugeLayout layout = new ElytraBoostGaugeLayout(textWidth, count.length());
-        return findImage(GAUGE_IMAGE_PREFIX + calculateLevel(state.charges(), state.maxCharges()))
-                .flatMap(gauge -> findCountImages(count)
-                        .map(digits -> fontImagePort.createShift(layout.shiftToGauge()) + gauge
-                                + fontImagePort.createShift(layout.shiftToCount()) + digits
-                                + fontImagePort.createShift(layout.shiftBackToText())))
-                // L'ombre est déjà dessinée dans les images
-                .map(line -> Component.text(line, NamedTextColor.WHITE).shadowColor(ShadowColor.none()));
+        return createBolts(ElytraBoostGaugeFill.of(state), layout)
+                .flatMap(bolts -> findCountImages(count)
+                        .map(digits -> Component.text()
+                                // L'ombre est déjà dessinée dans les images
+                                .color(NamedTextColor.WHITE).shadowColor(ShadowColor.none())
+                                .append(createShift(layout.shiftToGauge()), bolts,
+                                        createShift(layout.shiftToCount()), Component.text(digits),
+                                        createShift(layout.shiftBackToText()))
+                                .build()));
     }
 
-    /** Une jauge n'est vide que sans boost, et pleine qu'avec tous les boosts. */
-    int calculateLevel(int charges, int maxCharges) {
-        if (charges <= 0) {
-            return 0;
+    private Optional<Component> createBolts(ElytraBoostGaugeFill fill, ElytraBoostGaugeLayout layout) {
+        if (fill.isFull()) {
+            return findImage(GAUGE_IMAGE_PREFIX + fill.fullBolts()).map(Component::text);
         }
-        if (charges >= maxCharges) {
-            return FULL_LEVEL;
-        }
-        return Math.min(FULL_LEVEL - 1, Math.ceilDiv(FULL_LEVEL * charges, maxCharges));
+        return findImage(CHARGING_GAUGE_IMAGE_PREFIX + fill.fullBolts())
+                .flatMap(gauge -> findImage(CHARGING_BOLT_IMAGE)
+                        .map(bolt -> Component.textOfChildren(Component.text(gauge),
+                                createShift(layout.shiftToChargingBolt(fill.fullBolts())),
+                                Component.text(bolt, fill.chargingColor()),
+                                createShift(layout.shiftBackToGaugeEnd(fill.fullBolts())))));
+    }
+
+    private Component createShift(int pixels) {
+        return Component.text(fontImagePort.createShift(pixels));
     }
 
     private Optional<String> findCountImages(String count) {
