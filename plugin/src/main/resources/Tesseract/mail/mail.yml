@@ -1,3 +1,7 @@
 # Durée de vie d'une lettre après son envoi, en jours, au moins 1. Passé ce délai, elle est supprimée avec les objets que le
 # destinataire n'a pas récupérés. Une modification demande un redémarrage et s'applique aussi aux lettres déjà envoyées.
 lifetime-days: 90
+
+# Frais de port, en lys, de chaque pile d'objets jointe à la lettre d'un joueur. 0 pour un envoi gratuit. Une lettre sans objet
+# et une lettre du staff sont toujours gratuites.
+postage-per-attachment: 10
