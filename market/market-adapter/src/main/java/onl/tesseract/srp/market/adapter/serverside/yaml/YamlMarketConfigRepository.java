@@ -45,12 +45,7 @@ public class YamlMarketConfigRepository implements ShopLimitConfigPort, ListingL
     private final MarketConfig marketConfig;
 
     public YamlMarketConfigRepository() {
-        this(readYaml());
-    }
-
-    /** Lit une configuration déjà ouverte, pour les tests. */
-    YamlMarketConfigRepository(ConfigurationSection yaml) {
-        this.marketConfig = load(yaml);
+        this.marketConfig = load(readYaml());
     }
 
     @Override
@@ -96,7 +91,7 @@ public class YamlMarketConfigRepository implements ShopLimitConfigPort, ListingL
         }
     }
 
-    private static MarketConfig load(ConfigurationSection yaml) {
+    static MarketConfig load(ConfigurationSection yaml) {
         return new MarketConfig(
                 readLimits(yaml, "shops.max-by-grade", PlayerRank.class, PlayerGrade::new, ShopLimit::new),
                 readLimits(yaml, "shops.max-by-guild-rank",
