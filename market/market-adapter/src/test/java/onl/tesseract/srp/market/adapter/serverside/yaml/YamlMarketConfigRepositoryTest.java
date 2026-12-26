@@ -14,7 +14,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 import java.io.File;
 import java.time.Duration;
-import java.util.Optional;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -42,34 +42,33 @@ class YamlMarketConfigRepositoryTest {
     }
 
     @Test
-    void constructor_acceptsTheConfigurationDeliveredWithThePlugin() {
+    void load_acceptsTheConfigurationDeliveredWithThePlugin() {
         // given
         YamlConfiguration deliveredConfig = YamlConfiguration.loadConfiguration(DELIVERED_CONFIG);
 
         // when / then
-        assertDoesNotThrow(() -> new YamlMarketConfigRepository(deliveredConfig));
+        assertDoesNotThrow(() -> YamlMarketConfigRepository.load(deliveredConfig));
     }
 
     @Test
-    void constructor_readsTheAuctionValues() {
+    void load_readsTheAuctionValues() {
         // when
-        YamlMarketConfigRepository repository = new YamlMarketConfigRepository(yaml);
+        MarketConfig marketConfig = YamlMarketConfigRepository.load(yaml);
 
         // then
-        assertEquals(Duration.ofDays(3), repository.getListingDuration());
-        assertEquals(new AuctionDeposit(MoneyValue.of(10)), repository.getDeposit());
-        assertEquals(new AuctionTax(5), repository.getTax());
-        assertEquals(Optional.of(new ListingLimit(3)), repository.findListingLimit(new PlayerGrade("Explorateur")));
-        assertEquals(Optional.empty(), repository.findListingLimit(new PlayerGrade("Survivant")));
+        assertEquals(Duration.ofDays(3), marketConfig.listingDuration());
+        assertEquals(new AuctionDeposit(MoneyValue.of(10)), marketConfig.auctionDeposit());
+        assertEquals(new AuctionTax(5), marketConfig.auctionTax());
+        assertEquals(Map.of(new PlayerGrade("Explorateur"), new ListingLimit(3)), marketConfig.listingLimitsByGrade());
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"listing-duration-hours", "max-listings-by-grade", "deposit-per-stack", "tax-percent"})
-    void constructor_refusesAMissingAuctionValue(String key) {
+    void load_refusesAMissingAuctionValue(String key) {
         // given
         yaml.set("auction." + key, null);
 
         // when / then
-        assertThrows(IllegalArgumentException.class, () -> new YamlMarketConfigRepository(yaml));
+        assertThrows(IllegalArgumentException.class, () -> YamlMarketConfigRepository.load(yaml));
     }
 }
