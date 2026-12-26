@@ -13,10 +13,10 @@ onl.tesseract.srp.market.domain
 │   │                 ShopOwner (scellée) : PlayerShopOwner, GuildShopOwner ; GuildId, TerritoryType,
 │   │                 GuildRank, ShopLimit
 │   ├── auction/      AuctionListing, AuctionListingDraft, ListingId, ListingQuota, AuctionPurchase,
-│   │                 AuctionTax, AuctionTaxBracket, TaxedSale,
+│   │                 AuctionTax, AuctionDeposit, TaxedSale,
 │   │                 AuctionItem (scellée) : CustomItemLot, ContractScroll ; ContractId,
 │   │                 ListingLimit
-│   └── exception/    MarketException (scellée) et ses 28 sous-classes
+│   └── exception/    MarketException (scellée) et ses 27 sous-classes
 └── port/
     ├── serverside/   PlayerMoneyPort, PlayerInventoryPort, CustomItemPort, PlayerRankPort
     │   ├── shop/     ShopRepository, ShopStockPort, TerritoryPort, GuildBankPort,
@@ -48,6 +48,7 @@ flowchart LR
     TRA --> BANK[GuildBankPort]
     LIS[AuctionListingService] --> AREPO[AuctionListingRepository]
     LIS --> INV[AuctionInventoryPort]
+    LIS --> MONEY
     LIS --> SCR[ContractScrollPort]
     LIS --> PRANK
     LIS --> LLIM[ListingLimitConfigPort]
@@ -81,11 +82,11 @@ Les value objects sont des `record` validés dans leur constructeur. Un champ `@
 | `ShopTradeCapacity` | ce que le shop et le joueur peuvent échanger ; `getMaxQuantity` | aucune quantité négative |
 | `ShopDraft` | propriétaire, position, matériau, conditions | non nuls |
 | `ShopTrade` | shop, matériau, nombre d'items, total payé ou touché | au moins un item |
-| `CustomItemLot` | matériau, qualité, quantité | au moins 1 item, sinon `InvalidLotQuantityException` |
+| `CustomItemLot` | matériau, qualité, quantité ; `countStacks(taille de stack)`, arrondi au stack supérieur | au moins 1 item, sinon `InvalidLotQuantityException` |
 | `ContractScroll` | `ContractId` | non nul |
 | `AuctionListing`, `AuctionListingDraft` | vendeur, objet, prix, expiration (et identifiant pour l'annonce) | prix strictement positif |
-| `AuctionTaxBracket` | prix de départ de la tranche, taux | taux de 0 à 100 % |
-| `AuctionTax` | tranches | non vide, la première à 0, prix de départ croissants |
+| `AuctionTax` | taux ; `computeTaxOn` arrondit à l'unité inférieure, `applyTo` donne le `TaxedSale` | taux de 0 à 100 % |
+| `AuctionDeposit` | montant par stack ; `computeFor(stacks)` | non nul |
 | `TaxedSale` | prix et taxe ; `getSellerEarnings` = prix − taxe | taxe au plus égale au prix |
 | `AuctionPurchase` | annonce, `TaxedSale`, livraison dans la boîte aux lettres | la vente est au prix de l'annonce |
 | `ListingQuota` | annonces en cours et limite du grade ; `isReached` | aucun nombre négatif |
@@ -98,10 +99,6 @@ Les value objects sont des `record` validés dans leur constructeur. Un champ `@
 
 L'agrégat porte son identifiant, son propriétaire, sa position, son matériau et ses conditions. Seules les conditions changent, par `changeTerms` : le prix, ou le mode quand le propriétaire bascule son shop. `computeTotal(quantité)` multiplie le prix unitaire par la quantité et lève `InvalidTradeQuantityException` pour une quantité nulle ; le total est un `MoneyValue`, qui ne déborde pas.
 
-### `AuctionTax`
-
-`computeTaxOn(price)` additionne, tranche par tranche, la part du prix comprise entre le départ de la tranche et celui de la suivante, multipliée par son taux, puis arrondit le total à l'unité inférieure. `applyTo(price)` renvoie le `TaxedSale` correspondant.
-
 ## 3. Services
 
 | Service | Méthodes | Refus |
@@ -111,7 +108,7 @@ L'agrégat porte son identifiant, son propriétaire, sa position, son matériau 
 | `ShopTradeService` | `getAvailableQuantity` (stock ou place libre, pour la pancarte), `getTradeCapacity`, `buy`, `sell` (au prix unitaire vu par le client) | shop introuvable, prix changé depuis l'ouverture, opération non proposée, commerce avec son propre shop, quantité nulle, stock, place ou fonds insuffisants |
 | `ShopDirectoryService` | `getById`, `findShopByLocation`, `findShopsGroupByMaterial` | `getById` : shop introuvable |
 | `ShopAccessService` | `canManage` : le propriétaire au campement, un gestionnaire de la guilde en ville | |
-| `AuctionListingService` | `createListing`, `findSellableLotsBySeller` et `findSellableScrollsBySeller` (les lots d'items custom et les parchemins valides de l'inventaire), `getScrollMaxPrice`, `getQuota`, `findListingsBySeller` | prix nul, item vanilla, parchemin invalide ou au-dessus du plafond, quota atteint, objet absent de l'inventaire |
+| `AuctionListingService` | `createListing` (le vendeur paie le dépôt), `getDeposit`, `findSellableLotsBySeller` et `findSellableScrollsBySeller` (les lots d'items custom et les parchemins valides de l'inventaire), `getQuota`, `findListingsBySeller` | prix nul, item vanilla, parchemin invalide, quota atteint, objet absent de l'inventaire, dépôt impayable |
 | `AuctionListingWithdrawalService` | `withdraw` : l'objet part dans la boîte aux lettres du vendeur | annonce introuvable ou d'un autre vendeur |
 | `AuctionListingPurgeService` | `purgeEndedListings` : rend les invendus dans la boîte aux lettres, supprime les annonces de parchemins périmés | |
 | `ContractScrollValidityService` | `findInvalidContract` : le contrat d'un parchemin périmé, vide pour un lot ou un parchemin valide | |
@@ -127,7 +124,7 @@ Chaque port porte sa Javadoc : valeur renvoyée quand rien n'est trouvé, et eff
 
 ## 5. Exceptions
 
-`MarketException` est scellée ; ses 28 sous-classes sont dans `model/exception` et portent les données du refus (identifiants, quantités, montants en `MoneyValue`). Le domaine ne formate aucun message pour le joueur.
+`MarketException` est scellée ; ses 27 sous-classes sont dans `model/exception` et portent les données du refus (identifiants, quantités, montants en `MoneyValue`). Le domaine ne formate aucun message pour le joueur.
 
 ## 6. Tests
 

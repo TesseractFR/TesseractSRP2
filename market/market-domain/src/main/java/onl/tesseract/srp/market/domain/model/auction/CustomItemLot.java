@@ -19,4 +19,9 @@ public record CustomItemLot(@NonNull MaterialName material, @NonNull Quality qua
             throw new InvalidLotQuantityException(quantity);
         }
     }
+
+    /** @return le nombre de stacks qu'occupe le lot, le dernier pouvant être incomplet */
+    public int countStacks(int maxStackSize) {
+        return (quantity.value() + maxStackSize - 1) / maxStackSize;
+    }
 }
