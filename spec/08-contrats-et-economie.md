@@ -17,9 +17,9 @@ Les contrats et les commissions sont la seule source d'argent du jeu. Tout le re
 - La difficulté suit la **progression du joueur dans le métier et l'item** concernés (talents débloqués, chance de loot), pas son grade. Elle est figée à l'achat.
 - On livre le parchemin et les items demandés au **PNJ du métier concerné** (**un PNJ par métier**), **en une seule fois** (tout ou rien, la quantité est bornée par la place d'inventaire). On touche **toute la récompense** en lys, sans XP : l'XP de métier se gagne à la récolte (`06`).
 - Celui qui livre touche la récompense, même s'il n'a pas acheté le parchemin.
-- Le parchemin porte une **date d'expiration** (3 jours proposés), ce qui évite d'accumuler du stock. Non livré, il est gardé, perdu, ou **revendu à l'hôtel des ventes** avec un **prix encadré** (plafond en pourcentage de la récompense, à fixer). Un parchemin expiré est supprimé automatiquement, y compris de l'hôtel des ventes.
+- Le parchemin porte une **date d'expiration** (3 jours proposés), ce qui évite d'accumuler du stock. Non livré, il est gardé, perdu, ou **revendu à l'hôtel des ventes** à un **prix libre**, fixé par le vendeur. Un parchemin expiré est supprimé automatiquement, y compris de l'hôtel des ventes.
 - Un contrat indique un métier (dont le PNJ est le client), un type, un item, une quantité, une qualité minimale et une récompense en lys. Un parchemin de découverte accompagne les débutants. Certains contrats demandent des qualités faibles pour écouler les items de rebut.
-- Les valeurs de départ (tickets par jour et par grade, durée du parchemin, plafond de prix) restent provisoires.
+- Les valeurs de départ (tickets par jour et par grade, durée du parchemin) restent provisoires.
 
 **Commissions (tableaux de guilde).**
 
