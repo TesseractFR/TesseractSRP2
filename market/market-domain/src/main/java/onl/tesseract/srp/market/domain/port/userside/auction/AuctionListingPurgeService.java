@@ -30,9 +30,9 @@ public class AuctionListingPurgeService {
         Instant now = clock.instant();
         for (AuctionListing listing : auctionListingRepository.findAll()) {
             if (contractScrollValidityService.findInvalidContract(listing.item()).isPresent()) {
-                auctionListingRepository.delete(listing.id());
+                auctionListingRepository.deleteById(listing.id());
             } else if (listing.isExpiredAt(now)) {
-                auctionListingRepository.delete(listing.id());
+                auctionListingRepository.deleteById(listing.id());
                 mailboxPort.deposit(listing.seller(), listing.item());
             }
         }

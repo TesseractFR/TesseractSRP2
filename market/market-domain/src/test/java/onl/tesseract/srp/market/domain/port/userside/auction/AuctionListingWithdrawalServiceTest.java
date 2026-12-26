@@ -55,7 +55,7 @@ class AuctionListingWithdrawalServiceTest {
         auctionListingWithdrawalService.withdraw(SELLER, LISTING_ID);
 
         // then
-        verify(auctionListingRepository).delete(LISTING_ID);
+        verify(auctionListingRepository).deleteById(LISTING_ID);
         verify(mailboxPort).deposit(SELLER, TITANIUM_LOT);
     }
 
@@ -63,6 +63,6 @@ class AuctionListingWithdrawalServiceTest {
     void withdraw_throwsForAnotherPlayer() {
         // when / then
         assertThrows(ListingNotOwnedException.class, () -> auctionListingWithdrawalService.withdraw(OTHER, LISTING_ID));
-        verify(auctionListingRepository, never()).delete(any());
+        verify(auctionListingRepository, never()).deleteById(any());
     }
 }

@@ -88,7 +88,7 @@ class AuctionPurchaseServiceTest {
 
         // then
         verify(playerMoneyPort).withdraw(BUYER, MoneyValue.of(200));
-        verify(auctionListingRepository).delete(LISTING_ID);
+        verify(auctionListingRepository).deleteById(LISTING_ID);
         verify(auctionInventoryPort).give(BUYER, TITANIUM_LOT);
         verify(playerMoneyPort).deposit(SELLER, MoneyValue.of(180));
         assertEquals(MoneyValue.of(20), purchase.sale().tax());
@@ -117,7 +117,7 @@ class AuctionPurchaseServiceTest {
 
         // when / then
         assertThrows(NotEnoughPlayerMoneyException.class, () -> auctionPurchaseService.buy(BUYER, LISTING_ID));
-        verify(auctionListingRepository, never()).delete(any());
+        verify(auctionListingRepository, never()).deleteById(any());
         verify(auctionInventoryPort, never()).give(any(), any());
     }
 
@@ -151,7 +151,7 @@ class AuctionPurchaseServiceTest {
 
         // then
         verify(playerMoneyPort).withdraw(BUYER, MoneyValue.of(200));
-        verify(auctionListingRepository).delete(LISTING_ID);
+        verify(auctionListingRepository).deleteById(LISTING_ID);
         verify(auctionInventoryPort).give(BUYER, scroll);
     }
 
@@ -162,7 +162,7 @@ class AuctionPurchaseServiceTest {
 
         // when / then
         assertThrows(InvalidContractScrollException.class, () -> auctionPurchaseService.buy(BUYER, LISTING_ID));
-        verify(auctionListingRepository).delete(LISTING_ID);
+        verify(auctionListingRepository).deleteById(LISTING_ID);
         verify(playerMoneyPort, never()).withdraw(any(), any());
     }
 }
