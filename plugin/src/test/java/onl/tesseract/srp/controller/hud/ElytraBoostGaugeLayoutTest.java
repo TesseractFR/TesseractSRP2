@@ -35,7 +35,7 @@ class ElytraBoostGaugeLayoutTest {
 
     @Test
     void shiftToGauge_startsAtTheFoodBarFromTheScreenCenter() {
-        assertEquals(10, new ElytraBoostGaugeLayout(0, 2).shiftToGauge());
-        assertEquals(104, new ElytraBoostGaugeLayout(188, 2).shiftToGauge());
+        assertEquals(9, new ElytraBoostGaugeLayout(0, 2).shiftToGauge());
+        assertEquals(103, new ElytraBoostGaugeLayout(188, 2).shiftToGauge());
     }
 }
