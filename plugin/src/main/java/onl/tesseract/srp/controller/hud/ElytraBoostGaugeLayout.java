@@ -18,7 +18,7 @@ record ElytraBoostGaugeLayout(int textWidth, int digitCount) {
     /** Largeur occupée par chaque éclair dans l'image de la jauge. */
     private static final int BOLT_WIDTH = 8;
     /** Écart entre le centre de l'écran et le bord gauche de la barre de nourriture. */
-    private static final int FOOD_BAR_OFFSET = 10;
+    private static final int FOOD_BAR_OFFSET = 9;
     private static final int COUNT_MARGIN = 4;
 
     int shiftToGauge() {

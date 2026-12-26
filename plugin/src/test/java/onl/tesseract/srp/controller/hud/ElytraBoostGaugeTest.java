@@ -36,14 +36,14 @@ class ElytraBoostGaugeTest {
     void createGauge_placesTheChargingBoltInItsHoleThenTheCountThenComesBackToTheText() {
         Component gauge = boostGauge.createGauge(boosts(23), 188).orElseThrow();
 
-        assertEquals("<104>[gauge_charging_4]<-40>[charging_bolt]<33><4>[digit_2][digit_3]<-203>", plainText(gauge));
+        assertEquals("<103>[gauge_charging_4]<-40>[charging_bolt]<33><4>[digit_2][digit_3]<-202>", plainText(gauge));
     }
 
     @Test
     void createGauge_hasNoChargingBoltWithAllBoosts() {
         Component gauge = boostGauge.createGauge(boosts(50), 188).orElseThrow();
 
-        assertEquals("<104>[gauge_10]<4>[digit_5][digit_0]<-203>", plainText(gauge));
+        assertEquals("<103>[gauge_10]<4>[digit_5][digit_0]<-202>", plainText(gauge));
     }
 
     @Test
