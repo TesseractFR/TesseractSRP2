@@ -114,7 +114,7 @@ Ports côté serveur :
 | `ShopLimitConfigPort` | Nombre de shops autorisés pour un grade ou un rang, lu dans la configuration |
 | `ListingLimitConfigPort` | Nombre d'annonces autorisées pour un grade, lu dans la configuration |
 | `CustomItemPort` | Dire si un matériau est un item custom |
-| `ContractScrollPort` | Dire si un parchemin est valide, et donner la récompense de son contrat |
+| `ContractScrollPort` | Dire si le contrat d'un parchemin existe et n'a pas expiré |
 | `AuctionConfigRepository` | Durée des annonces, taux de la taxe, dépôt par stack |
 
 Dépendances vers les autres modules. Le module n'utilise que ce qui existe sur master : quand une fonctionnalité manque dans un autre module, l'adapter prend une valeur par défaut et porte un `TODO` qui nomme ce qu'il faudra relier.
