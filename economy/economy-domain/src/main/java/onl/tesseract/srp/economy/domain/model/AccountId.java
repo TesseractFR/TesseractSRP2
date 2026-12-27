@@ -6,4 +6,9 @@ import java.util.UUID;
 
 /** Identifiant d'un compte. */
 public record AccountId(@NonNull UUID value) {
+
+    /** @return un nouvel identifiant, différent de tous les autres */
+    public static AccountId generate() {
+        return new AccountId(UUID.randomUUID());
+    }
 }
