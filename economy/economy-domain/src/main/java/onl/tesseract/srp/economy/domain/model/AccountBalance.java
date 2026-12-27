@@ -8,6 +8,10 @@ import java.math.BigDecimal;
 /** Solde d'un compte en lys, qui peut être négatif. */
 public record AccountBalance(@NonNull BigDecimal value) {
 
+    public static AccountBalance zero() {
+        return new AccountBalance(BigDecimal.ZERO);
+    }
+
     public AccountBalance add(@NonNull MoneyValue amount) {
         return new AccountBalance(value.add(amount.value()));
     }

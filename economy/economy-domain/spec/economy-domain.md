@@ -12,3 +12,13 @@
 - Un compte peut ajouter de l'argent à son solde (`deposit`) et en retirer (`withdraw`). Le montant est un `MoneyValue`, donc jamais négatif.
 - Un retrait n'est jamais refusé : le solde peut devenir négatif.
 - `deposit` et `withdraw` modifient directement le solde du compte.
+- Un `Account` ne sort jamais du module : les autres modules ne manipulent que des `AccountId`. Seul l'adapter de persistance de l'économie lit et enregistre un `Account`.
+- L'économie ne connaît pas les titulaires : le joueur ou la guilde garde l'identifiant de son compte.
+
+## Services
+
+- `AccountCreationService.createAccount()` crée un compte avec un solde de zéro, l'enregistre et renvoie son `AccountId`.
+
+## Ports
+
+- `AccountRepository` lit et enregistre les comptes.
