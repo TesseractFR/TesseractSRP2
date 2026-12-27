@@ -1,7 +1,7 @@
 package onl.tesseract.srp.customItem.adapter.serverside;
 
+import onl.tesseract.lib.util.InventoryUtil;
 import onl.tesseract.lib.util.Pair;
-import onl.tesseract.lib.util.Util;
 import onl.tesseract.srp.common.domain.model.PlayerId;
 import onl.tesseract.srp.common.domain.model.enums.Quality;
 import onl.tesseract.srp.common.domain.model.item.ItemQuantity;
@@ -39,7 +39,7 @@ public class BukkitInventoryRepository implements InventoryRepository {
 
     @Override
     public int getCustomQuantity(UUID player, CustomItem customItem) {
-        return Util.countItems(getPlayerInventory(player), itemStack -> isSameCustomItem(itemStack, customItem));
+        return InventoryUtil.countItems(getPlayerInventory(player), itemStack -> isSameCustomItem(itemStack, customItem));
     }
 
     @Override
@@ -58,13 +58,13 @@ public class BukkitInventoryRepository implements InventoryRepository {
 
     @Override
     public void removeCustomItem(UUID player, CustomItem customItem, int amount) {
-        Util.removeItems(getPlayerInventory(player), itemStack -> isSameCustomItem(itemStack, customItem), amount);
+        InventoryUtil.removeItems(getPlayerInventory(player), itemStack -> isSameCustomItem(itemStack, customItem), amount);
     }
 
     @Override
     public void removeVanillaItem(UUID player, MaterialName materialName, int amount) {
         ItemStack refItem = new ItemStack(Material.valueOf(materialName.value()));
-        Util.removeItems(getPlayerInventory(player), refItem::isSimilar, amount);
+        InventoryUtil.removeItems(getPlayerInventory(player), refItem::isSimilar, amount);
     }
 
     @Override
