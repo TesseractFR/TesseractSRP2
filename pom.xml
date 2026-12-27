@@ -13,6 +13,7 @@
 
     <modules>
         <module>common</module>
+        <module>economy</module>
         <module>player</module>
         <module>customItem</module>
         <module>teleportation</module>
