@@ -18,7 +18,14 @@
 ## Services
 
 - `AccountCreationService.createAccount()` crée un compte avec un solde de zéro, l'enregistre et renvoie son `AccountId`.
+- `AccountTransactionService` agit sur les comptes, à partir de leur `AccountId` :
+  - `transfer` : déplace de l'argent d'un compte à un autre ;
+  - `credit` : ajout par le système ;
+  - `debit` : retrait par le système ;
+  - `getBalance` : consultation du solde.
+- Un transfert d'un compte vers lui-même est refusé (`SameAccountTransferException`).
+- Un compte inconnu est refusé (`AccountNotFoundException`), et rien n'est modifié.
 
 ## Ports
 
-- `AccountRepository` lit et enregistre les comptes.
+- `AccountRepository` lit et enregistre les comptes. `saveTransfer` enregistre les deux comptes d'un transfert en une seule opération : si l'un échoue, aucun n'est enregistré.
