@@ -186,6 +186,14 @@
         </dependency>
         <dependency>
             <groupId>onl.tesseract.srp</groupId>
+            <artifactId>economy-domain</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>onl.tesseract.srp</groupId>
+            <artifactId>economy-adapter</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>onl.tesseract.srp</groupId>
             <artifactId>territory-adapter</artifactId>
             <version>${revision}</version>
         </dependency>
