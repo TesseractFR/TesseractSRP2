@@ -17,7 +17,7 @@
 
 ## Transactions
 
-Une `Transaction` est la trace d'un mouvement d'argent. Pour l'instant, seul le modèle existe : aucune transaction n'est créée ni enregistrée.
+Une `Transaction` est la trace d'un mouvement d'argent. `AccountTransactionService` en enregistre une à chaque mouvement.
 
 - Elle a une source, une destination, un montant, un motif, un sous-motif, un détail et une date.
 - La source et la destination sont des `AccountId`. `AccountId.SERVER`, dont l'UUID est à zéro, désigne le serveur pour un ajout ou un débit système. Le serveur n'a pas de compte.
@@ -33,9 +33,14 @@ Une `Transaction` est la trace d'un mouvement d'argent. Pour l'instant, seul le 
   - `credit` : ajout par le système ;
   - `debit` : retrait par le système ;
   - `getBalance` : consultation du solde.
+- `transfer`, `credit` et `debit` demandent un motif, un sous-motif et un détail, et font deux enregistrements : l'argent, puis la `Transaction` dans l'historique.
+  - Si la transaction est invalide, rien n'est enregistré.
+  - Si l'enregistrement de l'argent échoue, l'historique n'est pas écrit.
+  - Si l'enregistrement de l'historique échoue, l'exception est levée mais l'argent reste déplacé, sans trace.
 - Un transfert d'un compte vers lui-même est refusé (`SameAccountTransferException`).
 - Un compte inconnu est refusé (`AccountNotFoundException`), et rien n'est modifié.
 
 ## Ports
 
 - `AccountRepository` lit et enregistre les comptes. `saveTransfer` enregistre les deux comptes d'un transfert en une seule opération : si l'un échoue, aucun n'est enregistré.
+- `TransactionRepository` ajoute une transaction à l'historique.
