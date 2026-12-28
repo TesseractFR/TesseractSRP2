@@ -49,12 +49,7 @@ public class YamlCommissionConfigRepository implements CommissionConfigRepositor
     private final CommissionConfig commissionConfig;
 
     public YamlCommissionConfigRepository() {
-        this(readYaml());
-    }
-
-    /** Lit une configuration déjà ouverte, pour les tests. */
-    YamlCommissionConfigRepository(ConfigurationSection yaml) {
-        this.commissionConfig = load(yaml);
+        this.commissionConfig = load(readYaml());
     }
 
     @Override
@@ -125,7 +120,7 @@ public class YamlCommissionConfigRepository implements CommissionConfigRepositor
         }
     }
 
-    private static CommissionConfig load(ConfigurationSection yaml) {
+    static CommissionConfig load(ConfigurationSection yaml) {
         Map<MaterialName, Integer> harvestTiers = new HashMap<>();
         readSection(yaml, "harvest-tiers", ConfigurationSection::getInt)
                 .forEach((material, tier) -> harvestTiers.put(new MaterialName(material), tier));

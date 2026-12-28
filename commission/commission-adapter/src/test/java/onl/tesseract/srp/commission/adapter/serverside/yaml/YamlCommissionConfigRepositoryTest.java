@@ -59,116 +59,116 @@ class YamlCommissionConfigRepositoryTest {
     }
 
     @Test
-    void constructor_acceptsTheConfigurationDeliveredWithThePlugin() {
+    void load_acceptsTheConfigurationDeliveredWithThePlugin() {
         // given
         YamlConfiguration deliveredConfig = YamlConfiguration.loadConfiguration(DELIVERED_CONFIG);
 
         // when / then
-        assertDoesNotThrow(() -> new YamlCommissionConfigRepository(deliveredConfig));
+        assertDoesNotThrow(() -> YamlCommissionConfigRepository.load(deliveredConfig));
     }
 
     @Test
-    void constructor_readsTheConfiguredValues() {
+    void load_readsTheConfiguredValues() {
         // when
-        YamlCommissionConfigRepository repository = new YamlCommissionConfigRepository(yaml);
+        CommissionConfig commissionConfig = YamlCommissionConfigRepository.load(yaml);
 
         // then
-        assertEquals(0.5, repository.getSpawnRewardRate());
-        assertEquals(0.1, repository.getGuildXpPerLys());
-        assertEquals(6, repository.getSpawnSlotsPerType());
-        assertEquals(new UsageTaxRate(25), repository.getDefaultUsageTaxRate());
-        assertEquals(35, repository.getQualityWeights().getWeightOf(Quality.NORMAL));
-        assertEquals(new QuantityRate(0.6), repository.getQuantityRate(Quality.GOOD));
-        assertEquals(0.02, repository.getMoneyBonusRate(1));
-        assertEquals(100, repository.getRarityWeight(Rarity.COMMON));
-        assertEquals(new CommissionRarityQuantity(60, 50), repository.getRarityQuantity(Rarity.RARE));
-        assertEquals(Map.of(new MaterialName("TITANE"), 2), repository.findAllHarvestTiers());
+        assertEquals(0.5, commissionConfig.spawnRewardRate());
+        assertEquals(0.1, commissionConfig.guildXpPerLys());
+        assertEquals(6, commissionConfig.spawnSlotsPerType());
+        assertEquals(new UsageTaxRate(25), commissionConfig.defaultUsageTaxRate());
+        assertEquals(35, commissionConfig.qualityWeights().getWeightOf(Quality.NORMAL));
+        assertEquals(new QuantityRate(0.6), commissionConfig.getQuantityRate(Quality.GOOD));
+        assertEquals(0.02, commissionConfig.getMoneyBonusRate(1));
+        assertEquals(100, commissionConfig.getRarityWeight(Rarity.COMMON));
+        assertEquals(new CommissionRarityQuantity(60, 50), commissionConfig.getRarityQuantity(Rarity.RARE));
+        assertEquals(Map.of(new MaterialName("TITANE"), 2), commissionConfig.harvestTiers());
     }
 
     @Test
-    void constructor_usesNeutralValuesForMissingEntries() {
+    void load_usesNeutralValuesForMissingEntries() {
         // when
-        YamlCommissionConfigRepository repository = new YamlCommissionConfigRepository(yaml);
+        CommissionConfig commissionConfig = YamlCommissionConfigRepository.load(yaml);
 
         // then
-        assertEquals(QuantityRate.NEUTRAL, repository.getQuantityRate(Quality.POOR));
-        assertEquals(0, repository.getMoneyBonusRate(0));
-        assertEquals(0, repository.getRarityWeight(Rarity.EPIC));
-        assertEquals(CommissionRarityQuantity.DEFAULT, repository.getRarityQuantity(Rarity.EPIC));
+        assertEquals(QuantityRate.NEUTRAL, commissionConfig.getQuantityRate(Quality.POOR));
+        assertEquals(0, commissionConfig.getMoneyBonusRate(0));
+        assertEquals(0, commissionConfig.getRarityWeight(Rarity.EPIC));
+        assertEquals(CommissionRarityQuantity.DEFAULT, commissionConfig.getRarityQuantity(Rarity.EPIC));
     }
 
     @Test
     void findUpgradeStep_returnsTheCostAndConditionsOfTheLevel() {
         // given
-        YamlCommissionConfigRepository repository = new YamlCommissionConfigRepository(yaml);
+        CommissionConfig commissionConfig = YamlCommissionConfigRepository.load(yaml);
         CommissionBoardDeliveryRequirement harvestDeliveries =
                 new CommissionBoardDeliveryRequirement(CommissionType.HARVEST, Quality.GOOD, new ItemQuantity(200));
 
         // when / then
         assertEquals(Optional.of(new CommissionBoardUpgradeStep(MoneyValue.of(10_000), 1, List.of(harvestDeliveries))),
-                repository.findUpgradeStep(CommissionBoardUpgradeType.BOARD_TIER, 2));
+                commissionConfig.findUpgradeStep(CommissionBoardUpgradeType.BOARD_TIER, 2));
         assertEquals(Optional.of(new CommissionBoardUpgradeStep(MoneyValue.of(20_000), 2, List.of())),
-                repository.findUpgradeStep(CommissionBoardUpgradeType.HARVEST_SLOTS, 3));
+                commissionConfig.findUpgradeStep(CommissionBoardUpgradeType.HARVEST_SLOTS, 3));
     }
 
     @ParameterizedTest
     @EnumSource(CommissionBoardUpgradeType.class)
     void findUpgradeStep_findsEveryUpgradeOfTheDeliveredConfiguration(CommissionBoardUpgradeType upgradeType) {
         // given
-        YamlCommissionConfigRepository repository = new YamlCommissionConfigRepository(YamlConfiguration.loadConfiguration(DELIVERED_CONFIG));
+        CommissionConfig commissionConfig = YamlCommissionConfigRepository.load(YamlConfiguration.loadConfiguration(DELIVERED_CONFIG));
         int firstLevelToReach = upgradeType == CommissionBoardUpgradeType.MONEY_BONUS ? 1 : 2;
 
         // when / then
-        assertDoesNotThrow(() -> repository.findUpgradeStep(upgradeType, firstLevelToReach).orElseThrow());
+        assertDoesNotThrow(() -> commissionConfig.findUpgradeStep(upgradeType, firstLevelToReach).orElseThrow());
     }
 
     @Test
     void findUpgradeStep_returnsEmptyBeyondTheMaximumLevel() {
         // given
-        YamlCommissionConfigRepository repository = new YamlCommissionConfigRepository(yaml);
+        CommissionConfig commissionConfig = YamlCommissionConfigRepository.load(yaml);
 
         // when / then
-        assertEquals(Optional.empty(), repository.findUpgradeStep(CommissionBoardUpgradeType.BOARD_TIER, 3));
-        assertEquals(Optional.empty(), repository.findUpgradeStep(CommissionBoardUpgradeType.CRAFT_SLOTS, 2));
+        assertEquals(Optional.empty(), commissionConfig.findUpgradeStep(CommissionBoardUpgradeType.BOARD_TIER, 3));
+        assertEquals(Optional.empty(), commissionConfig.findUpgradeStep(CommissionBoardUpgradeType.CRAFT_SLOTS, 2));
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"spawn-reward-rate", "spawn-slots-per-type", "default-usage-tax-percent", "quality-weights",
             "quantity-by-rarity.RARE.quantity", "upgrades.board-tier.2.cost", "upgrades.board-tier.2.deliveries.HARVEST.quality",
             "upgrades.money-bonus.1.value"})
-    void constructor_refusesAMissingRequiredKey(String key) {
+    void load_refusesAMissingRequiredKey(String key) {
         // given
         yaml.set(key, null);
 
         // when / then
-        assertThrows(IllegalArgumentException.class, () -> new YamlCommissionConfigRepository(yaml));
+        assertThrows(IllegalArgumentException.class, () -> YamlCommissionConfigRepository.load(yaml));
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"rarity-weights.COMON", "quantity-rate-by-quality.GREAT"})
-    void constructor_refusesAnUnknownRarityOrQuality(String key) {
+    void load_refusesAnUnknownRarityOrQuality(String key) {
         // given
         yaml.set(key, 1.0);
 
         // when / then
-        assertThrows(IllegalArgumentException.class, () -> new YamlCommissionConfigRepository(yaml));
+        assertThrows(IllegalArgumentException.class, () -> YamlCommissionConfigRepository.load(yaml));
     }
 
     @Test
-    void constructor_refusesMoreSlotsThanTheMenuShows() {
+    void load_refusesMoreSlotsThanTheMenuShows() {
         // given
         yaml.set("upgrades.craft-slots.7.cost", 1000);
 
         // when / then
-        assertThrows(IllegalArgumentException.class, () -> new YamlCommissionConfigRepository(yaml));
+        assertThrows(IllegalArgumentException.class, () -> YamlCommissionConfigRepository.load(yaml));
     }
 
     @Test
-    void constructor_refusesAHarvestTierBelowOne() {
+    void load_refusesAHarvestTierBelowOne() {
         // given
         yaml.set("harvest-tiers.TITANE", 0);
 
         // when / then
-        assertThrows(IllegalArgumentException.class, () -> new YamlCommissionConfigRepository(yaml));
+        assertThrows(IllegalArgumentException.class, () -> YamlCommissionConfigRepository.load(yaml));
     }
 }
