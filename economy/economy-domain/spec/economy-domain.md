@@ -15,6 +15,16 @@
 - Un `Account` ne sort jamais du module : les autres modules ne manipulent que des `AccountId`. Seul l'adapter de persistance de l'économie lit et enregistre un `Account`.
 - L'économie ne connaît pas les titulaires : le joueur ou la guilde garde l'identifiant de son compte.
 
+## Transactions
+
+Une `Transaction` est la trace d'un mouvement d'argent. Pour l'instant, seul le modèle existe : aucune transaction n'est créée ni enregistrée.
+
+- Elle a une source, une destination, un montant, un motif, un sous-motif, un détail et une date.
+- La source et la destination sont des `AccountId`. `AccountId.SERVER`, dont l'UUID est à zéro, désigne le serveur pour un ajout ou un débit système. Le serveur n'a pas de compte.
+- La source et la destination doivent être différentes.
+- Le motif (`TransactionReason`) et le sous-motif (`TransactionSubReason`) sont des textes non vides. L'économie n'en connaît pas la liste : chaque module fournit les siens.
+- Le détail peut être vide.
+
 ## Services
 
 - `AccountCreationService.createAccount()` crée un compte avec un solde de zéro, l'enregistre et renvoie son `AccountId`.
