@@ -93,7 +93,7 @@ Les value objects sont des `record` validés dans leur constructeur. Un champ `@
 | `ListingLimit` | nombre d'annonces autorisées ; `NONE` pour un grade absent de la configuration | pas négatif |
 | `PlayerGrade` | nom du grade d'un joueur, pour ses shops et ses annonces | nom non blanc |
 | `GuildRank` | nom du rang d'une guilde, pour ses shops | nom non blanc |
-| `ShopLimit` | nombre de shops autorisés ; `NONE` pour un grade ou un rang absent de la configuration ; `isAboveThan` | pas négatif |
+| `ShopLimit` | nombre de shops autorisés ; `NONE` pour un grade ou un rang absent de la configuration | pas négatif |
 
 ### `Shop`
 
@@ -104,6 +104,7 @@ L'agrégat porte son identifiant, son propriétaire, sa position, son matériau 
 | Service | Méthodes | Refus |
 |---|---|---|
 | `ShopCreationService` | `createShop(joueur, position, matériau, conditions)` : le propriétaire découle de la position (son campement, ou une ville dont il gère les shops) ; la limite est celle du grade ou du rang configuré, aucune sinon | item custom, coffre déjà shop, position interdite, limite atteinte |
+| `ShopQuotaService` | `getQuota(propriétaire)` : shops déjà créés et shops autorisés par le grade ou le rang | |
 | `ShopManagementService` | `changeTerms`, `deleteShop` | shop introuvable, joueur qui ne le gère pas |
 | `ShopTradeService` | `getAvailableQuantity` (stock ou place libre, pour la pancarte), `getTradeCapacity`, `buy`, `sell` (au prix unitaire vu par le client) | shop introuvable, prix changé depuis l'ouverture, opération non proposée, commerce avec son propre shop, quantité nulle, stock, place ou fonds insuffisants |
 | `ShopDirectoryService` | `getById`, `findShopByLocation`, `findShopsGroupByMaterial` | `getById` : shop introuvable |

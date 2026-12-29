@@ -73,8 +73,8 @@ class ShopCreationServiceTest {
         guildRankPort = mock(GuildRankPort.class);
         shopLimitConfigPort = mock(ShopLimitConfigPort.class);
         customItemPort = mock(CustomItemPort.class);
-        shopCreationService = new ShopCreationService(shopRepository, territoryPort, guildShopPermissionPort, playerRankPort, guildRankPort,
-                shopLimitConfigPort, customItemPort);
+        shopCreationService = new ShopCreationService(shopRepository, territoryPort, guildShopPermissionPort,
+                new ShopQuotaService(shopRepository, playerRankPort, guildRankPort, shopLimitConfigPort), customItemPort);
 
         when(shopRepository.findByLocation(LOCATION)).thenReturn(Optional.empty());
         when(territoryPort.findTerritoryType(any())).thenReturn(Optional.empty());
