@@ -21,3 +21,11 @@ La section `auction` de `market.yml` donne la durée des annonces, leur nombre p
 ## Inventaire
 
 `BukkitAuctionInventoryPort` lit et modifie l'inventaire par `CustomItemService` pour les lots et par `ContractScrollService` pour les parchemins. Un lot n'est donné que s'il tient dans les cases vides : une pile entamée peut être d'une autre qualité.
+
+## Interface
+
+| Commande | Effet |
+|---|---|
+| `/hdv` | Ouvrir l'hôtel des ventes |
+
+**Hôtel des ventes** : les annonces en cours, de la plus récente à la plus ancienne, avec l'objet, le prix, le vendeur et le temps restant. Un parchemin est affiché comme dans l'inventaire.
