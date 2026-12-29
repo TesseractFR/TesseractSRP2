@@ -18,6 +18,6 @@ public class GuildShopsMenu extends ShopsMenu {
 
     @Override
     protected String getShopCountLabel() {
-        return "Shops de la guilde";
+        return "Shops de ta guilde";
     }
 }
