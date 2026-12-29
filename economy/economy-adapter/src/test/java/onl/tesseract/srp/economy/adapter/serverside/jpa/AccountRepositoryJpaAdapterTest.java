@@ -5,7 +5,7 @@ import onl.tesseract.srp.economy.adapter.serverside.jpa.entity.AccountEntity;
 import onl.tesseract.srp.economy.adapter.serverside.jpa.repository.AccountJpaRepository;
 import onl.tesseract.srp.economy.domain.model.Account;
 import onl.tesseract.srp.economy.domain.model.AccountBalance;
-import onl.tesseract.srp.economy.domain.model.AccountId;
+import onl.tesseract.srp.common.domain.model.AccountId;
 import onl.tesseract.srp.economy.domain.model.exception.AccountNotFoundException;
 import org.junit.jupiter.api.Test;
 import org.springframework.transaction.CannotCreateTransactionException;

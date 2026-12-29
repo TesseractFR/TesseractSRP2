@@ -2,7 +2,7 @@ package onl.tesseract.srp.economy.adapter.serverside.jpa;
 
 import onl.tesseract.srp.common.domain.model.MoneyValue;
 import onl.tesseract.srp.economy.adapter.serverside.jpa.repository.TransactionJpaRepository;
-import onl.tesseract.srp.economy.domain.model.AccountId;
+import onl.tesseract.srp.common.domain.model.AccountId;
 import onl.tesseract.srp.economy.domain.model.transaction.Transaction;
 import onl.tesseract.srp.economy.domain.model.transaction.TransactionReason;
 import onl.tesseract.srp.economy.domain.model.transaction.TransactionSubReason;

@@ -2,6 +2,7 @@ package onl.tesseract.srp.economy.domain.model;
 
 import lombok.Getter;
 import lombok.NonNull;
+import onl.tesseract.srp.common.domain.model.AccountId;
 import onl.tesseract.srp.common.domain.model.MoneyValue;
 
 /** Compte et son solde. */
