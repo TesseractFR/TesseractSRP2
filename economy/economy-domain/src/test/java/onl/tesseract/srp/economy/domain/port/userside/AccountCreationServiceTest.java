@@ -2,7 +2,7 @@ package onl.tesseract.srp.economy.domain.port.userside;
 
 import onl.tesseract.srp.economy.domain.model.Account;
 import onl.tesseract.srp.economy.domain.model.AccountBalance;
-import onl.tesseract.srp.economy.domain.model.AccountId;
+import onl.tesseract.srp.common.domain.model.AccountId;
 import onl.tesseract.srp.economy.domain.port.serverside.AccountRepository;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;

@@ -6,7 +6,7 @@ import onl.tesseract.srp.common.adapter.serverside.jpa.CachedRepositoryJpaAdapte
 import onl.tesseract.srp.economy.adapter.serverside.jpa.entity.AccountEntity;
 import onl.tesseract.srp.economy.adapter.serverside.jpa.repository.AccountJpaRepository;
 import onl.tesseract.srp.economy.domain.model.Account;
-import onl.tesseract.srp.economy.domain.model.AccountId;
+import onl.tesseract.srp.common.domain.model.AccountId;
 import onl.tesseract.srp.economy.domain.model.exception.AccountNotFoundException;
 import onl.tesseract.srp.economy.domain.port.serverside.AccountRepository;
 import org.springframework.stereotype.Component;

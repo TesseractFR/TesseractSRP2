@@ -3,7 +3,7 @@ package onl.tesseract.srp.economy.domain.port.userside;
 import onl.tesseract.srp.common.domain.model.MoneyValue;
 import onl.tesseract.srp.economy.domain.model.Account;
 import onl.tesseract.srp.economy.domain.model.AccountBalance;
-import onl.tesseract.srp.economy.domain.model.AccountId;
+import onl.tesseract.srp.common.domain.model.AccountId;
 import onl.tesseract.srp.economy.domain.model.exception.AccountNotFoundException;
 import onl.tesseract.srp.economy.domain.model.exception.SameAccountTransferException;
 import onl.tesseract.srp.economy.domain.model.transaction.Transaction;

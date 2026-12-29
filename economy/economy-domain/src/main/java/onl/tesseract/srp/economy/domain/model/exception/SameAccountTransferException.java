@@ -1,7 +1,7 @@
 package onl.tesseract.srp.economy.domain.model.exception;
 
 import lombok.Getter;
-import onl.tesseract.srp.economy.domain.model.AccountId;
+import onl.tesseract.srp.common.domain.model.AccountId;
 
 /** Un compte ne peut pas transférer de l'argent vers lui-même. */
 @Getter

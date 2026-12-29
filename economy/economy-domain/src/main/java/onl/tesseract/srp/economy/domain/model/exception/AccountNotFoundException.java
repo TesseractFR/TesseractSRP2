@@ -1,7 +1,7 @@
 package onl.tesseract.srp.economy.domain.model.exception;
 
 import lombok.Getter;
-import onl.tesseract.srp.economy.domain.model.AccountId;
+import onl.tesseract.srp.common.domain.model.AccountId;
 
 /** Le compte n'existe pas. */
 @Getter

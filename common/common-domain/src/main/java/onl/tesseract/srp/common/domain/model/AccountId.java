@@ -1,4 +1,4 @@
-package onl.tesseract.srp.economy.domain.model;
+package onl.tesseract.srp.common.domain.model;
 
 import lombok.NonNull;
 

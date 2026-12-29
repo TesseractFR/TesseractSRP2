@@ -2,7 +2,7 @@ package onl.tesseract.srp.economy.domain.port.serverside;
 
 import onl.tesseract.srp.common.domain.port.serverside.Repository;
 import onl.tesseract.srp.economy.domain.model.Account;
-import onl.tesseract.srp.economy.domain.model.AccountId;
+import onl.tesseract.srp.common.domain.model.AccountId;
 import onl.tesseract.srp.economy.domain.model.exception.AccountNotFoundException;
 
 /** Port de persistance des comptes. {@link #getById} lève {@link AccountNotFoundException} si le compte n'existe pas. */

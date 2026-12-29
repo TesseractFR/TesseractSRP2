@@ -1,5 +1,6 @@
 package onl.tesseract.srp.economy.domain.model;
 
+import onl.tesseract.srp.common.domain.model.AccountId;
 import onl.tesseract.srp.common.domain.model.MoneyValue;
 import org.junit.jupiter.api.Test;
 

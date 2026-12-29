@@ -1,7 +1,7 @@
 package onl.tesseract.srp.economy.domain.model.transaction;
 
 import onl.tesseract.srp.common.domain.model.MoneyValue;
-import onl.tesseract.srp.economy.domain.model.AccountId;
+import onl.tesseract.srp.common.domain.model.AccountId;
 import org.junit.jupiter.api.Test;
 
 import java.time.Instant;
