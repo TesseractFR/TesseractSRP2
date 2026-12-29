@@ -18,6 +18,6 @@ public class CampementShopsMenu extends ShopsMenu {
 
     @Override
     protected String getShopCountLabel() {
-        return "Tes shops";
+        return "Shops de ton campement";
     }
 }

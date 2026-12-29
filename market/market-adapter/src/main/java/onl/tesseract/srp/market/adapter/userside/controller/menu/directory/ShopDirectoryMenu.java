@@ -90,23 +90,21 @@ public class ShopDirectoryMenu extends PagedMenu {
 
     private void placeCampementShopsButton(Player viewer) {
         ShopOwner owner = new PlayerShopOwner(new PlayerId(viewer.getUniqueId()));
-        ItemLoreBuilder lore = new ItemLoreBuilder()
-                .bullet().append(text("Ceux de ton campement", NamedTextColor.GRAY)).newline();
-        ItemStack icon = createOwnerShopsIcon(Material.PLAYER_HEAD, "Tes shops", owner, lore);
+        ItemStack icon = createOwnerShopsIcon(Material.PLAYER_HEAD, "Shops de ton campement", owner);
         icon.editMeta(SkullMeta.class, meta -> meta.setPlayerProfile(viewer.getPlayerProfile()));
         addButton(buttonSlot(CAMPEMENT_COLUMN), icon, () -> shopsMenuFactory.create(owner, this).open(viewer));
     }
 
     private void placeGuildShopsButton(Player viewer, Guild guild) {
         ShopOwner owner = new GuildShopOwner(new GuildId(guild.getId()));
-        addButton(buttonSlot(GUILD_COLUMN), createOwnerShopsIcon(Material.BLUE_BANNER, "Shops de ta guilde " + guild.getName(), owner,
-                new ItemLoreBuilder()), () -> shopsMenuFactory.create(owner, this).open(viewer));
+        addButton(buttonSlot(GUILD_COLUMN), createOwnerShopsIcon(Material.BLUE_BANNER, "Shops de ta guilde " + guild.getName(), owner),
+                () -> shopsMenuFactory.create(owner, this).open(viewer));
     }
 
-    /** @return l'icône qui ouvre les shops du propriétaire, avec leur nombre sur sa limite à la suite de {@code lore} */
-    private ItemStack createOwnerShopsIcon(Material material, String title, ShopOwner owner, ItemLoreBuilder lore) {
+    /** @return l'icône qui ouvre les shops du propriétaire, avec leur nombre sur sa limite */
+    private ItemStack createOwnerShopsIcon(Material material, String title, ShopOwner owner) {
         ShopQuota quota = shopQuotaService.getQuota(owner);
-        return MarketMenuIcons.createIcon(new ItemStack(material), text(title, NamedTextColor.GOLD), lore
+        return MarketMenuIcons.createIcon(new ItemStack(material), text(title, NamedTextColor.GOLD), new ItemLoreBuilder()
                 .addField(text("Shops"), text(quota.ownedShops() + " / " + quota.maxShops(), NamedTextColor.WHITE))
                 .newline()
                 .action().append(text("Clique pour voir la liste", NamedTextColor.YELLOW)).newline()
