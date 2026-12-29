@@ -150,7 +150,7 @@ public class YamlCommissionConfigRepository implements CommissionConfigRepositor
         return values;
     }
 
-    /** Lit une rareté sous la forme {@code { quantity: 300, variance: 50 }}. */
+    /** Lit la quantité de base et la variance d'une rareté. */
     private static CommissionRarityQuantity readRarityQuantity(ConfigurationSection section, String rarityName) {
         return new CommissionRarityQuantity(section.getInt(rarityName + ".quantity"), section.getDouble(rarityName + ".variance"));
     }
@@ -174,7 +174,7 @@ public class YamlCommissionConfigRepository implements CommissionConfigRepositor
                 List.copyOf(readSection(upgradeSection, level + ".deliveries", YamlCommissionConfigRepository::readDeliveryRequirement).values()));
     }
 
-    /** Lit une condition de livraison sous la forme {@code HARVEST: { quality: GOOD, count: 100 }}. */
+    /** Lit une condition de livraison : la qualité minimale et le nombre d'items à livrer pour ce type. */
     private static CommissionBoardDeliveryRequirement readDeliveryRequirement(ConfigurationSection deliveries, String typeName) {
         checkKeyIsSet(deliveries, typeName + ".quality");
         return new CommissionBoardDeliveryRequirement(CommissionType.valueOf(typeName),
