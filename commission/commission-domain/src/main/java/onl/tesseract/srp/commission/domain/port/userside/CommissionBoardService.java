@@ -97,6 +97,11 @@ public class CommissionBoardService {
         return commissionConfigRepository.getSpawnRewardRate();
     }
 
+    /** @return taux du bonus d'argent à ce niveau d'amélioration, pour l'afficher aux joueurs */
+    public double getMoneyBonusRate(int moneyBonusLevel) {
+        return commissionConfigRepository.getMoneyBonusRate(moneyBonusLevel);
+    }
+
     /**
      * Lit le catalogue une seule fois par type de commission, quel que soit le nombre de commissions.
      *

@@ -18,7 +18,7 @@ import onl.tesseract.srp.commission.domain.model.exception.NotEnoughBankMoneyExc
 import onl.tesseract.srp.commission.domain.model.exception.NotEnoughDeliveredItemsException;
 import onl.tesseract.srp.commission.domain.model.exception.CommissionBoardUpgradeMaxLevelReachedException;
 import onl.tesseract.srp.commission.domain.port.serverside.CommissionBoardRepository;
-import onl.tesseract.srp.commission.domain.port.serverside.CommissionConfigRepository;
+import onl.tesseract.srp.commission.domain.port.serverside.CommissionBoardUpgradeRepository;
 import onl.tesseract.srp.commission.domain.port.serverside.CommissionRepository;
 import onl.tesseract.srp.commission.domain.port.serverside.GuildBankPort;
 import onl.tesseract.srp.commission.domain.port.serverside.GuildMembershipPort;
@@ -55,7 +55,7 @@ class CommissionBoardUpgradeServiceTest {
     private static final CommissionBoardDeliveryRequirement GOOD_HARVEST = new CommissionBoardDeliveryRequirement(CommissionType.HARVEST, Quality.GOOD, new ItemQuantity(100));
 
     private CommissionBoardRepository commissionBoardRepository;
-    private CommissionConfigRepository commissionConfigRepository;
+    private CommissionBoardUpgradeRepository commissionBoardUpgradeRepository;
     private CommissionRepository commissionRepository;
     private GuildBankPort guildBankPort;
     private CommissionBoardService commissionBoardService;
@@ -67,22 +67,22 @@ class CommissionBoardUpgradeServiceTest {
     @BeforeEach
     void setUp() {
         commissionBoardRepository = mock(CommissionBoardRepository.class);
-        commissionConfigRepository = mock(CommissionConfigRepository.class);
+        commissionBoardUpgradeRepository = mock(CommissionBoardUpgradeRepository.class);
         commissionRepository = mock(CommissionRepository.class);
         guildBankPort = mock(GuildBankPort.class);
         commissionBoardService = mock(CommissionBoardService.class);
         guildMembershipPort = mock(GuildMembershipPort.class);
         commissionBoardRefillService = mock(CommissionBoardRefillService.class);
         CommissionBoardAccessService commissionBoardAccessService = new CommissionBoardAccessService(guildMembershipPort);
-        commissionBoardUpgradeService = new CommissionBoardUpgradeService(commissionBoardRepository, commissionConfigRepository,
+        commissionBoardUpgradeService = new CommissionBoardUpgradeService(commissionBoardRepository, commissionBoardUpgradeRepository,
                 commissionRepository, guildBankPort, commissionBoardService, commissionBoardAccessService, commissionBoardRefillService);
         guildBoard = new GuildCommissionBoard(GUILD_BOARD_ID, GUILD_ID, CommissionBoardLevels.GUILD_BOARD_START, USAGE_TAX_RATE);
 
         when(commissionBoardService.getById(GUILD_BOARD_ID)).thenReturn(guildBoard);
         when(guildMembershipPort.canManageBoard(GUILD_ID, MANAGER)).thenReturn(true);
-        when(commissionConfigRepository.findUpgradeStep(CommissionBoardUpgradeType.HARVEST_SLOTS, 2))
+        when(commissionBoardUpgradeRepository.findUpgradeStep(CommissionBoardUpgradeType.HARVEST_SLOTS, 2))
                 .thenReturn(Optional.of(new CommissionBoardUpgradeStep(MoneyValue.of(1000), 1, List.of())));
-        when(commissionConfigRepository.findUpgradeStep(CommissionBoardUpgradeType.BOARD_TIER, 2))
+        when(commissionBoardUpgradeRepository.findUpgradeStep(CommissionBoardUpgradeType.BOARD_TIER, 2))
                 .thenReturn(Optional.of(new CommissionBoardUpgradeStep(MoneyValue.of(1000), 1, List.of(GOOD_HARVEST))));
         when(guildBankPort.getBankBalance(GUILD_ID)).thenReturn(MoneyValue.of(1000));
     }
@@ -121,7 +121,7 @@ class CommissionBoardUpgradeServiceTest {
     @Test
     void upgradeBoard_throwsAtTheMaximumLevel() {
         // given
-        when(commissionConfigRepository.findUpgradeStep(CommissionBoardUpgradeType.HARVEST_SLOTS, 2)).thenReturn(Optional.empty());
+        when(commissionBoardUpgradeRepository.findUpgradeStep(CommissionBoardUpgradeType.HARVEST_SLOTS, 2)).thenReturn(Optional.empty());
 
         // when / then
         assertThrows(CommissionBoardUpgradeMaxLevelReachedException.class,
@@ -131,7 +131,7 @@ class CommissionBoardUpgradeServiceTest {
     @Test
     void upgradeBoard_throwsAndKeepsTheBankWhenTheBoardTierIsTooLow() {
         // given
-        when(commissionConfigRepository.findUpgradeStep(CommissionBoardUpgradeType.HARVEST_SLOTS, 2))
+        when(commissionBoardUpgradeRepository.findUpgradeStep(CommissionBoardUpgradeType.HARVEST_SLOTS, 2))
                 .thenReturn(Optional.of(new CommissionBoardUpgradeStep(MoneyValue.of(1000), 2, List.of())));
 
         // when / then
@@ -195,7 +195,7 @@ class CommissionBoardUpgradeServiceTest {
     @Test
     void getMaxLevelAtBoardTier_stopsAtTheFirstStepThatNeedsAHigherBoardTier() {
         // given : le palier 2 est accessible au tier 1, le palier 3 demande le tier 2
-        when(commissionConfigRepository.findUpgradeStep(CommissionBoardUpgradeType.HARVEST_SLOTS, 3))
+        when(commissionBoardUpgradeRepository.findUpgradeStep(CommissionBoardUpgradeType.HARVEST_SLOTS, 3))
                 .thenReturn(Optional.of(new CommissionBoardUpgradeStep(MoneyValue.of(2000), 2, List.of())));
 
         // when
