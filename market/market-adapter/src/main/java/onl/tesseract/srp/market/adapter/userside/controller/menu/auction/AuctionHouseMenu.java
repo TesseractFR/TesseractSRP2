@@ -29,7 +29,7 @@ public class AuctionHouseMenu extends PagedMenu {
     private static final String TEXTURE_ID = "tesseract:auction_house_menu";
     /** Le titre d'un coffre commence à 8 pixels du bord gauche du menu. */
     private static final int TEXTURE_OFFSET = -8;
-    private static final int INFORMATION_COLUMN = 1;
+    private static final int INFORMATION_COLUMN = 4;
     /** La base attribue les identifiants dans l'ordre de création : le plus grand est l'annonce la plus récente. */
     private static final Comparator<AuctionListing> MOST_RECENT_FIRST =
             Comparator.comparingLong((AuctionListing listing) -> listing.id().value()).reversed();
