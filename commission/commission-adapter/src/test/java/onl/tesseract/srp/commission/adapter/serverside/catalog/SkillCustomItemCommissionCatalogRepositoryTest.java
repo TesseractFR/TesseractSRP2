@@ -2,6 +2,7 @@ package onl.tesseract.srp.commission.adapter.serverside.catalog;
 
 import onl.tesseract.srp.commission.adapter.serverside.yaml.CommissionCatalogConfig;
 import onl.tesseract.srp.commission.adapter.serverside.yaml.CommissionRarityQuantity;
+import onl.tesseract.srp.commission.adapter.serverside.yaml.YamlCommissionCatalogConfigRepository;
 import onl.tesseract.srp.commission.domain.model.commission.CommissionCatalogItem;
 import onl.tesseract.srp.commission.domain.model.commission.CommissionType;
 import onl.tesseract.srp.common.domain.model.ItemTag;
@@ -51,7 +52,9 @@ class SkillCustomItemCommissionCatalogRepositoryTest {
         skillService = mock();
         customItemService = mock();
         commissionCatalogConfig = mock();
-        catalogRepository = new SkillCustomItemCommissionCatalogRepository(skillService, customItemService, commissionCatalogConfig);
+        YamlCommissionCatalogConfigRepository catalogConfigRepository = mock();
+        when(catalogConfigRepository.getCatalogConfig()).thenReturn(commissionCatalogConfig);
+        catalogRepository = new SkillCustomItemCommissionCatalogRepository(skillService, customItemService, catalogConfigRepository);
         when(customItemService.hasMoneyValue(TITANIUM)).thenReturn(true);
         when(customItemService.hasMoneyValue(STONE)).thenReturn(true);
         when(commissionCatalogConfig.getRarityQuantity(Rarity.RARE)).thenReturn(new CommissionRarityQuantity(60, 50));
@@ -63,7 +66,7 @@ class SkillCustomItemCommissionCatalogRepositoryTest {
     @Test
     void findCatalogItemsByType_usesTheRarityOfACustomItem() {
         // given
-        when(commissionCatalogConfig.findAllHarvestTiers()).thenReturn(Map.of(TITANIUM, 2));
+        when(commissionCatalogConfig.harvestTiers()).thenReturn(Map.of(TITANIUM, 2));
         when(customItemService.getCustomMaterial(TITANIUM))
                 .thenReturn(new CustomMaterial(TITANIUM, new MaterialName("Titane"), new ItemTag("tesseract:titane"), Rarity.RARE));
 
@@ -75,7 +78,7 @@ class SkillCustomItemCommissionCatalogRepositoryTest {
     @Test
     void findCatalogItemsByType_treatsAVanillaItemAsCommon() {
         // given
-        when(commissionCatalogConfig.findAllHarvestTiers()).thenReturn(Map.of(STONE, 1));
+        when(commissionCatalogConfig.harvestTiers()).thenReturn(Map.of(STONE, 1));
 
         // when / then
         assertEquals(List.of(new CommissionCatalogItem(STONE, 1, 100, new ItemQuantity(300), 20)),
@@ -85,7 +88,7 @@ class SkillCustomItemCommissionCatalogRepositoryTest {
     @Test
     void findCatalogItemsByType_ignoresAnItemWithoutValue() {
         // given
-        when(commissionCatalogConfig.findAllHarvestTiers()).thenReturn(Map.of(TITANIUM, 1));
+        when(commissionCatalogConfig.harvestTiers()).thenReturn(Map.of(TITANIUM, 1));
         when(customItemService.hasMoneyValue(TITANIUM)).thenReturn(false);
 
         // when / then

@@ -3,6 +3,7 @@ package onl.tesseract.srp.commission.adapter.serverside.catalog;
 import lombok.extern.slf4j.Slf4j;
 import onl.tesseract.srp.commission.adapter.serverside.yaml.CommissionCatalogConfig;
 import onl.tesseract.srp.commission.adapter.serverside.yaml.CommissionRarityQuantity;
+import onl.tesseract.srp.commission.adapter.serverside.yaml.YamlCommissionCatalogConfigRepository;
 import onl.tesseract.srp.commission.domain.model.commission.CommissionCatalogItem;
 import onl.tesseract.srp.commission.domain.model.commission.CommissionType;
 import onl.tesseract.srp.commission.domain.port.serverside.CommissionCatalogRepository;
@@ -39,10 +40,10 @@ public class SkillCustomItemCommissionCatalogRepository implements CommissionCat
     private final CommissionCatalogConfig commissionCatalogConfig;
 
     public SkillCustomItemCommissionCatalogRepository(SkillService skillService, CustomItemService customItemService,
-                                                      CommissionCatalogConfig commissionCatalogConfig) {
+                                                      YamlCommissionCatalogConfigRepository catalogConfigRepository) {
         this.skillService = skillService;
         this.customItemService = customItemService;
-        this.commissionCatalogConfig = commissionCatalogConfig;
+        this.commissionCatalogConfig = catalogConfigRepository.getCatalogConfig();
     }
 
     @Override
@@ -79,7 +80,7 @@ public class SkillCustomItemCommissionCatalogRepository implements CommissionCat
 
     @Override
     public Map<MaterialName, Integer> findAllItemTiersByType(CommissionType commissionType) {
-        return commissionType == CommissionType.HARVEST ? commissionCatalogConfig.findAllHarvestTiers() : findAllCraftTiers();
+        return commissionType == CommissionType.HARVEST ? commissionCatalogConfig.harvestTiers() : findAllCraftTiers();
     }
 
     /** Un item fabriqué par plusieurs recettes prend le tier de la plus accessible. */
