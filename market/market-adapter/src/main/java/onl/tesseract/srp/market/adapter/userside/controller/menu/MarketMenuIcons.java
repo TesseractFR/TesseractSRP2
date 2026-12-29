@@ -38,12 +38,12 @@ public final class MarketMenuIcons {
 
     /** @return l'icône du retour au menu précédent */
     public static ItemStack createBackIcon() {
-        return createCustomButtonIcon(CustomMenuButton.MENU_RETURN_BUTTON, Component.text("Retour", NamedTextColor.GOLD),
+        return createCustomButtonIcon(CustomMenuButton.JOB_MENU_BACK_BUTTON, Component.text("Retour", NamedTextColor.GOLD),
                 new ItemLoreBuilder().action().append(text("Clique pour revenir", NamedTextColor.YELLOW)).newline().get());
     }
 
-    /** @return le « i » bleu des menus du projet, avec la description du menu */
+    /** @return le « i » doré des menus du marché, avec la description du menu */
     public static ItemStack createInformationIcon(List<Component> lore) {
-        return createCustomButtonIcon(CustomMenuButton.MENU_INFORMATION_BUTTON, Component.text("Informations", NamedTextColor.GOLD), lore);
+        return createCustomButtonIcon(CustomMenuButton.JOB_MENU_INFORMATION_BUTTON, Component.text("Informations", NamedTextColor.GOLD), lore);
     }
 }

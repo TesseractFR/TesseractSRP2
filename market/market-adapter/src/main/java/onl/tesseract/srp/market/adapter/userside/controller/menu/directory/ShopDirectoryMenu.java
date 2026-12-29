@@ -24,6 +24,7 @@ import static net.kyori.adventure.text.Component.text;
  * l'item ({@link ItemShopsMenu}).
  */
 public class ShopDirectoryMenu extends PagedMenu {
+    private static final String BACKGROUND_ID = "tesseract:shop_directory_menu";
     private static final int INFORMATION_COLUMN = 4;
 
     private final ShopDirectoryService shopDirectoryService;
@@ -33,7 +34,7 @@ public class ShopDirectoryMenu extends PagedMenu {
 
     public ShopDirectoryMenu(ShopDirectoryService shopDirectoryService, ShopOwnerDisplay shopOwnerDisplay,
                              ShopOwnerTeleporter shopOwnerTeleporter, MarketMessageFormatter marketMessageFormatter) {
-        super(Component.text("Annuaire des shops"), null);
+        super(ShopMenuTitle.create(BACKGROUND_ID), null);
         this.shopDirectoryService = shopDirectoryService;
         this.shopOwnerDisplay = shopOwnerDisplay;
         this.shopOwnerTeleporter = shopOwnerTeleporter;
