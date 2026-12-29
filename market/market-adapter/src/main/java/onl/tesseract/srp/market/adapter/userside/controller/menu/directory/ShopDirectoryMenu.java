@@ -43,19 +43,19 @@ public class ShopDirectoryMenu extends PagedMenu {
 
     private final ShopDirectoryService shopDirectoryService;
     private final ShopQuotaService shopQuotaService;
-    private final OwnerShopsMenuFactory ownerShopsMenuFactory;
+    private final ShopsMenuFactory shopsMenuFactory;
     private final GuildService guildService;
     private final ShopOwnerDisplay shopOwnerDisplay;
     private final ShopOwnerTeleporter shopOwnerTeleporter;
     private final MarketMessageFormatter marketMessageFormatter;
 
     public ShopDirectoryMenu(ShopDirectoryService shopDirectoryService, ShopQuotaService shopQuotaService,
-                             OwnerShopsMenuFactory ownerShopsMenuFactory, GuildService guildService,
+                             ShopsMenuFactory shopsMenuFactory, GuildService guildService,
                              ShopOwnerDisplay shopOwnerDisplay, ShopOwnerTeleporter shopOwnerTeleporter, MarketMessageFormatter marketMessageFormatter) {
         super(ShopMenuTitle.create(BACKGROUND_ID), null);
         this.shopDirectoryService = shopDirectoryService;
         this.shopQuotaService = shopQuotaService;
-        this.ownerShopsMenuFactory = ownerShopsMenuFactory;
+        this.shopsMenuFactory = shopsMenuFactory;
         this.guildService = guildService;
         this.shopOwnerDisplay = shopOwnerDisplay;
         this.shopOwnerTeleporter = shopOwnerTeleporter;
@@ -94,13 +94,13 @@ public class ShopDirectoryMenu extends PagedMenu {
                 .bullet().append(text("Ceux de ton campement", NamedTextColor.GRAY)).newline();
         ItemStack icon = createOwnerShopsIcon(Material.PLAYER_HEAD, "Tes shops", owner, lore);
         icon.editMeta(SkullMeta.class, meta -> meta.setPlayerProfile(viewer.getPlayerProfile()));
-        addButton(buttonSlot(CAMPEMENT_COLUMN), icon, () -> ownerShopsMenuFactory.create(owner, this).open(viewer));
+        addButton(buttonSlot(CAMPEMENT_COLUMN), icon, () -> shopsMenuFactory.create(owner, this).open(viewer));
     }
 
     private void placeGuildShopsButton(Player viewer, Guild guild) {
         ShopOwner owner = new GuildShopOwner(new GuildId(guild.getId()));
         addButton(buttonSlot(GUILD_COLUMN), createOwnerShopsIcon(Material.BLUE_BANNER, "Shops de ta guilde " + guild.getName(), owner,
-                new ItemLoreBuilder()), () -> ownerShopsMenuFactory.create(owner, this).open(viewer));
+                new ItemLoreBuilder()), () -> shopsMenuFactory.create(owner, this).open(viewer));
     }
 
     /** @return l'icône qui ouvre les shops du propriétaire, avec leur nombre sur sa limite à la suite de {@code lore} */

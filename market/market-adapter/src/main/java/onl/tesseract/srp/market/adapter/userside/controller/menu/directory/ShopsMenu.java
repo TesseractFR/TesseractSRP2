@@ -9,8 +9,6 @@ import onl.tesseract.srp.common.adapter.userside.menu.PagedMenuEntry;
 import onl.tesseract.srp.market.adapter.mapper.MaterialMapper;
 import onl.tesseract.srp.market.adapter.userside.controller.menu.MarketMenuIcons;
 import onl.tesseract.srp.market.adapter.userside.controller.message.MarketMessageFormatter;
-import onl.tesseract.srp.market.domain.model.shop.GuildShopOwner;
-import onl.tesseract.srp.market.domain.model.shop.PlayerShopOwner;
 import onl.tesseract.srp.market.domain.model.shop.Shop;
 import onl.tesseract.srp.market.domain.model.shop.ShopOwner;
 import onl.tesseract.srp.market.domain.model.shop.ShopQuota;
@@ -26,12 +24,10 @@ import java.util.List;
 import static net.kyori.adventure.text.Component.text;
 
 /**
- * Shops d'un seul propriétaire, ouverts depuis l'annuaire ou depuis le menu de son campement ou de sa guilde. Un clic
- * téléporte au spawn du campement ou de la guilde et repère le coffre.
+ * Shops d'un seul propriétaire, ouverts depuis l'annuaire ou depuis le menu de son territoire. Un clic téléporte au spawn
+ * de ce territoire et repère le coffre.
  */
-public class OwnerShopsMenu extends PagedMenu {
-    private static final String CAMPEMENT_BACKGROUND_ID = "tesseract:shop_campement_menu";
-    private static final String GUILD_BACKGROUND_ID = "tesseract:shop_guild_menu";
+public abstract class ShopsMenu extends PagedMenu {
     private static final int BACK_COLUMN = 0;
     private static final int INFORMATION_COLUMN = 4;
     private static final int CLOSE_COLUMN = 8;
@@ -43,18 +39,19 @@ public class OwnerShopsMenu extends PagedMenu {
     private final MarketMessageFormatter marketMessageFormatter;
 
     /** @param previous menu rouvert par le bouton de retour */
-    OwnerShopsMenu(ShopOwner owner, ShopDirectoryService shopDirectoryService, ShopQuotaService shopQuotaService,
-                   ShopOwnerTeleporter shopOwnerTeleporter, MarketMessageFormatter marketMessageFormatter, Menu previous) {
-        super(ShopMenuTitle.create(switch (owner) {
-            case PlayerShopOwner _ -> CAMPEMENT_BACKGROUND_ID;
-            case GuildShopOwner _ -> GUILD_BACKGROUND_ID;
-        }), previous);
+    protected ShopsMenu(String backgroundId, ShopOwner owner, ShopDirectoryService shopDirectoryService,
+                        ShopQuotaService shopQuotaService, ShopOwnerTeleporter shopOwnerTeleporter,
+                        MarketMessageFormatter marketMessageFormatter, Menu previous) {
+        super(ShopMenuTitle.create(backgroundId), previous);
         this.owner = owner;
         this.shopDirectoryService = shopDirectoryService;
         this.shopQuotaService = shopQuotaService;
         this.shopOwnerTeleporter = shopOwnerTeleporter;
         this.marketMessageFormatter = marketMessageFormatter;
     }
+
+    /** @return le libellé du nombre de shops, dans les informations du menu */
+    protected abstract String getShopCountLabel();
 
     @Override
     protected List<PagedMenuEntry> createEntries(Player viewer) {
@@ -70,7 +67,7 @@ public class OwnerShopsMenu extends PagedMenu {
         ShopQuota quota = shopQuotaService.getQuota(owner);
         addButton(buttonSlot(BACK_COLUMN), MarketMenuIcons.createBackIcon(), () -> previous.open(viewer));
         addButton(buttonSlot(INFORMATION_COLUMN), MarketMenuIcons.createInformationIcon(new ItemLoreBuilder()
-                .addField(text(owner instanceof GuildShopOwner ? "Shops de la guilde" : "Tes shops"),
+                .addField(text(getShopCountLabel()),
                         text(quota.ownedShops() + " / " + quota.maxShops(), NamedTextColor.WHITE))
                 .newline()
                 .append(text("Pour en créer un :", NamedTextColor.GRAY)).newline()
