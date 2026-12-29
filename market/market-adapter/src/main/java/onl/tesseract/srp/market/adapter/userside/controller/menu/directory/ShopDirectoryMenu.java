@@ -5,14 +5,20 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import onl.tesseract.lib.itembuilder.ItemLoreBuilder;
 import onl.tesseract.srp.common.adapter.userside.menu.PagedMenu;
 import onl.tesseract.srp.common.adapter.userside.menu.PagedMenuEntry;
+import onl.tesseract.srp.common.domain.model.PlayerId;
 import onl.tesseract.srp.market.adapter.mapper.MaterialMapper;
 import onl.tesseract.srp.market.adapter.userside.controller.menu.MarketMenuIcons;
 import onl.tesseract.srp.market.adapter.userside.controller.message.MarketMessageFormatter;
+import onl.tesseract.srp.market.domain.model.shop.PlayerShopOwner;
 import onl.tesseract.srp.market.domain.model.shop.Shop;
+import onl.tesseract.srp.market.domain.model.shop.ShopOwner;
+import onl.tesseract.srp.market.domain.model.shop.ShopQuota;
 import onl.tesseract.srp.market.domain.port.userside.shop.ShopDirectoryService;
+import onl.tesseract.srp.market.domain.port.userside.shop.ShopQuotaService;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.SkullMeta;
 
 import java.util.Comparator;
 import java.util.List;
@@ -25,18 +31,24 @@ import static net.kyori.adventure.text.Component.text;
  */
 public class ShopDirectoryMenu extends PagedMenu {
     private static final String BACKGROUND_ID = "tesseract:shop_directory_menu";
+    private static final int CAMPEMENT_COLUMN = 3;
     private static final int INFORMATION_COLUMN = 4;
     private static final int CLOSE_COLUMN = 7;
 
     private final ShopDirectoryService shopDirectoryService;
+    private final ShopQuotaService shopQuotaService;
+    private final OwnerShopsMenuFactory ownerShopsMenuFactory;
     private final ShopOwnerDisplay shopOwnerDisplay;
     private final ShopOwnerTeleporter shopOwnerTeleporter;
     private final MarketMessageFormatter marketMessageFormatter;
 
-    public ShopDirectoryMenu(ShopDirectoryService shopDirectoryService, ShopOwnerDisplay shopOwnerDisplay,
+    public ShopDirectoryMenu(ShopDirectoryService shopDirectoryService, ShopQuotaService shopQuotaService,
+                             OwnerShopsMenuFactory ownerShopsMenuFactory, ShopOwnerDisplay shopOwnerDisplay,
                              ShopOwnerTeleporter shopOwnerTeleporter, MarketMessageFormatter marketMessageFormatter) {
         super(ShopMenuTitle.create(BACKGROUND_ID), null);
         this.shopDirectoryService = shopDirectoryService;
+        this.shopQuotaService = shopQuotaService;
+        this.ownerShopsMenuFactory = ownerShopsMenuFactory;
         this.shopOwnerDisplay = shopOwnerDisplay;
         this.shopOwnerTeleporter = shopOwnerTeleporter;
         this.marketMessageFormatter = marketMessageFormatter;
@@ -55,6 +67,7 @@ public class ShopDirectoryMenu extends PagedMenu {
 
     @Override
     protected void placeButtonRow(Player viewer) {
+        placeCampementShopsButton(viewer);
         addButton(buttonSlot(INFORMATION_COLUMN), MarketMenuIcons.createInformationIcon(new ItemLoreBuilder()
                 .bullet().append(text("Les items vendus ou rachetés en shop", NamedTextColor.GRAY)).newline()
                 .bullet().append(text("Les plus échangés en premier", NamedTextColor.GRAY)).newline()
@@ -63,6 +76,25 @@ public class ShopDirectoryMenu extends PagedMenu {
                 .addField(text("Items"), text(getEntryCount(), NamedTextColor.WHITE))
                 .get()));
         addButton(buttonSlot(CLOSE_COLUMN), MarketMenuIcons.createCloseIcon(), this::close);
+    }
+
+    private void placeCampementShopsButton(Player viewer) {
+        ShopOwner owner = new PlayerShopOwner(new PlayerId(viewer.getUniqueId()));
+        ItemLoreBuilder lore = new ItemLoreBuilder()
+                .bullet().append(text("Ceux de ton campement", NamedTextColor.GRAY)).newline();
+        ItemStack icon = createOwnerShopsIcon(Material.PLAYER_HEAD, "Tes shops", owner, lore);
+        icon.editMeta(SkullMeta.class, meta -> meta.setPlayerProfile(viewer.getPlayerProfile()));
+        addButton(buttonSlot(CAMPEMENT_COLUMN), icon, () -> ownerShopsMenuFactory.create(owner, this).open(viewer));
+    }
+
+    /** @return l'icône qui ouvre les shops du propriétaire, avec leur nombre sur sa limite à la suite de {@code lore} */
+    private ItemStack createOwnerShopsIcon(Material material, String title, ShopOwner owner, ItemLoreBuilder lore) {
+        ShopQuota quota = shopQuotaService.getQuota(owner);
+        return MarketMenuIcons.createIcon(new ItemStack(material), text(title, NamedTextColor.GOLD), lore
+                .addField(text("Shops"), text(quota.ownedShops() + " / " + quota.maxShops(), NamedTextColor.WHITE))
+                .newline()
+                .action().append(text("Clique pour voir la liste", NamedTextColor.YELLOW)).newline()
+                .get());
     }
 
     private PagedMenuEntry createItemEntry(Player viewer, ItemShops item) {
