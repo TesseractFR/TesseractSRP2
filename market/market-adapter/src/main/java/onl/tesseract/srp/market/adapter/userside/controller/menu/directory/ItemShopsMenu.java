@@ -34,6 +34,7 @@ public class ItemShopsMenu extends Menu {
     private static final int BUTTON_ROW_START = OFFER_ROWS * ROW_SIZE;
     private static final int BACK_SLOT = BUTTON_ROW_START;
     private static final int INFORMATION_SLOT = BUTTON_ROW_START + 4;
+    private static final int CLOSE_SLOT = BUTTON_ROW_START + 8;
 
     private final Material material;
     private final List<Shop> shops;
@@ -67,6 +68,7 @@ public class ItemShopsMenu extends Menu {
                 .bullet().append(text("Les meilleurs prix en premier", NamedTextColor.GRAY)).newline()
                 .bullet().append(text("Commerce sur place, au coffre du shop", NamedTextColor.GRAY)).newline()
                 .get()));
+        addButton(CLOSE_SLOT, MarketMenuIcons.createCloseIcon(), this::close);
     }
 
     private void placeOffers(Player viewer, List<Shop> offers, int firstColumn, boolean sale, Map<ShopOwner, String> ownerNames) {
