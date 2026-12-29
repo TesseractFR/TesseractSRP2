@@ -29,7 +29,7 @@ public class MailboxMenu extends PagedMenu {
     private static final String BACKGROUND_ID = "tesseract:mailbox_menu";
     private static final int CLAIM_ALL_COLUMN = 2;
     private static final int INFORMATION_COLUMN = 4;
-    private static final int CLOSE_COLUMN = 7;
+    private static final int CLOSE_COLUMN = 8;
 
     private final MailReadingService mailReadingService;
     private final MailDeletionService mailDeletionService;
