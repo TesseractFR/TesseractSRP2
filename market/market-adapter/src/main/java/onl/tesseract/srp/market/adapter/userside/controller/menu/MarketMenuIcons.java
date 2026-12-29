@@ -29,7 +29,7 @@ public final class MarketMenuIcons {
     }
 
     /**
-     * @return le bouton ItemsAdder du projet (retour, information), avec ce nom et cette description
+     * @return le bouton ItemsAdder du projet (retour, fermeture, information), avec ce nom et cette description
      * @throws IllegalStateException si ItemsAdder ne connaît pas le bouton
      */
     private static ItemStack createCustomButtonIcon(CustomMenuButton button, Component name, List<Component> lore) {
@@ -40,6 +40,12 @@ public final class MarketMenuIcons {
     public static ItemStack createBackIcon() {
         return createCustomButtonIcon(CustomMenuButton.JOB_MENU_BACK_BUTTON, Component.text("Retour", NamedTextColor.GOLD),
                 new ItemLoreBuilder().action().append(text("Clique pour revenir", NamedTextColor.YELLOW)).newline().get());
+    }
+
+    /** @return l'icône qui ferme le menu */
+    public static ItemStack createCloseIcon() {
+        return createCustomButtonIcon(CustomMenuButton.JOB_MENU_CLOSE_BUTTON, Component.text("Fermer", NamedTextColor.GOLD),
+                new ItemLoreBuilder().action().append(text("Clique pour fermer", NamedTextColor.YELLOW)).newline().get());
     }
 
     /** @return le « i » doré des menus du marché, avec la description du menu */

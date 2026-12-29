@@ -26,6 +26,7 @@ import static net.kyori.adventure.text.Component.text;
 public class ShopDirectoryMenu extends PagedMenu {
     private static final String BACKGROUND_ID = "tesseract:shop_directory_menu";
     private static final int INFORMATION_COLUMN = 4;
+    private static final int CLOSE_COLUMN = 7;
 
     private final ShopDirectoryService shopDirectoryService;
     private final ShopOwnerDisplay shopOwnerDisplay;
@@ -61,6 +62,7 @@ public class ShopDirectoryMenu extends PagedMenu {
                 .newline()
                 .addField(text("Items"), text(getEntryCount(), NamedTextColor.WHITE))
                 .get()));
+        addButton(buttonSlot(CLOSE_COLUMN), MarketMenuIcons.createCloseIcon(), this::close);
     }
 
     private PagedMenuEntry createItemEntry(Player viewer, ItemShops item) {
