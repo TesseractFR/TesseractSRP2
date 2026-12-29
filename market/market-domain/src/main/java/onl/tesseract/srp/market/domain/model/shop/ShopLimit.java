@@ -11,9 +11,4 @@ public record ShopLimit(int value) {
             throw new IllegalArgumentException("Une limite de shops ne peut pas être négative : " + value);
         }
     }
-
-    /** @return {@code true} si cette limite est strictement supérieure à l'autre */
-    public boolean isAboveThan(ShopLimit other) {
-        return value > other.value;
-    }
 }

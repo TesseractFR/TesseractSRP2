@@ -15,6 +15,7 @@ import onl.tesseract.srp.market.domain.port.userside.shop.ShopAccessService;
 import onl.tesseract.srp.market.domain.port.userside.shop.ShopCreationService;
 import onl.tesseract.srp.market.domain.port.userside.shop.ShopDirectoryService;
 import onl.tesseract.srp.market.domain.port.userside.shop.ShopManagementService;
+import onl.tesseract.srp.market.domain.port.userside.shop.ShopQuotaService;
 import onl.tesseract.srp.market.domain.port.userside.shop.ShopTradeService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -34,13 +35,17 @@ public class MarketProvider {
     }
 
     @Bean
+    public ShopQuotaService shopQuotaService(ShopRepository shopRepository, PlayerRankPort playerRankPort,
+                                             GuildRankPort guildRankPort, ShopLimitConfigPort shopLimitConfigPort) {
+        return new ShopQuotaService(shopRepository, playerRankPort, guildRankPort, shopLimitConfigPort);
+    }
+
+    @Bean
     public ShopCreationService shopCreationService(ShopRepository shopRepository, TerritoryPort territoryPort,
                                                    GuildShopPermissionPort guildShopPermissionPort,
-                                                   PlayerRankPort playerRankPort, GuildRankPort guildRankPort,
-                                                   ShopLimitConfigPort shopLimitConfigPort,
-                                                   CustomItemPort customItemPort) {
-        return new ShopCreationService(shopRepository, territoryPort, guildShopPermissionPort, playerRankPort,
-                guildRankPort, shopLimitConfigPort, customItemPort);
+                                                   ShopQuotaService shopQuotaService, CustomItemPort customItemPort) {
+        return new ShopCreationService(shopRepository, territoryPort, guildShopPermissionPort, shopQuotaService,
+                customItemPort);
     }
 
     @Bean
