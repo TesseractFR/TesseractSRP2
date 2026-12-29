@@ -60,6 +60,18 @@ class ShopDirectoryServiceTest {
     }
 
     @Test
+    void findShopsByOwner_returnsOnlyTheShopsOfTheOwner() {
+        // given
+        MaterialName material = new MaterialName("STONE");
+        Shop playerShop = new Shop(new ShopId(1), PLAYER_OWNER, new ShopLocation("world", 0, 64, 0), material, TERMS);
+        Shop guildShop = new Shop(new ShopId(2), GUILD_OWNER, new ShopLocation("guilds", 0, 64, 0), material, TERMS);
+        when(shopRepository.findAll()).thenReturn(List.of(playerShop, guildShop));
+
+        // when / then
+        assertEquals(List.of(playerShop), shopDirectoryService.findShopsByOwner(PLAYER_OWNER));
+    }
+
+    @Test
     void getById_throwsWhenTheShopDoesNotExist() {
         // given
         ShopId shopId = new ShopId(1);
