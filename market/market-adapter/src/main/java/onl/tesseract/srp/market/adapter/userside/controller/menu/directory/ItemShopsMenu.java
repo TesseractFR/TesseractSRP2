@@ -22,13 +22,13 @@ import static net.kyori.adventure.text.Component.text;
 
 /**
  * Shops d'un item : à gauche ceux qui le vendent, du moins cher au plus cher, à droite ceux qui le rachètent, du mieux
- * payé au moins bien payé, séparés par une colonne sombre. Vingt offres au plus de chaque côté : les meilleures. Un clic
+ * payé au moins bien payé, séparés par une colonne vide. Vingt offres au plus de chaque côté : les meilleures. Un clic
  * téléporte au spawn du lieu du shop.
  */
 public class ItemShopsMenu extends Menu {
+    private static final String BACKGROUND_ID = "tesseract:shop_item_menu";
     private static final int OFFER_COLUMNS = 4;
     private static final int OFFER_ROWS = 5;
-    private static final int SEPARATOR_COLUMN = 4;
     private static final int BUYBACK_FIRST_COLUMN = 5;
     private static final int ROW_SIZE = 9;
     private static final int BUTTON_ROW_START = OFFER_ROWS * ROW_SIZE;
@@ -44,7 +44,7 @@ public class ItemShopsMenu extends Menu {
     /** @param previous l'annuaire, rouvert par le bouton de retour */
     public ItemShopsMenu(Material material, List<Shop> shops, ShopOwnerDisplay shopOwnerDisplay,
                          ShopOwnerTeleporter shopOwnerTeleporter, MarketMessageFormatter marketMessageFormatter, Menu previous) {
-        super(MenuSize.Six, Component.translatable(material), previous);
+        super(MenuSize.Six, ShopMenuTitle.create(BACKGROUND_ID), previous);
         this.material = material;
         this.shops = shops;
         this.shopOwnerDisplay = shopOwnerDisplay;
@@ -54,14 +54,6 @@ public class ItemShopsMenu extends Menu {
 
     @Override
     public void placeButtons(Player viewer) {
-        ItemStack separator = MarketMenuIcons.createIcon(new ItemStack(Material.BLACK_STAINED_GLASS_PANE), Component.empty(), List.of());
-        ItemStack background = MarketMenuIcons.createIcon(new ItemStack(Material.GRAY_STAINED_GLASS_PANE), Component.empty(), List.of());
-        for (int row = 0; row < OFFER_ROWS; row++) {
-            addButton(row * ROW_SIZE + SEPARATOR_COLUMN, separator);
-        }
-        for (int column = 0; column < ROW_SIZE; column++) {
-            addButton(BUTTON_ROW_START + column, background);
-        }
         Map<ShopOwner, String> ownerNames = new HashMap<>();
         Comparator<Shop> byPrice = Comparator.comparing(shop -> shop.getTerms().unitPrice().value());
         placeOffers(viewer, shops.stream().filter(shop -> shop.getTerms().isSelling()).sorted(byPrice).toList(), 0, true, ownerNames);
