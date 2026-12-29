@@ -30,6 +30,7 @@ public class AuctionHouseMenu extends PagedMenu {
     /** Le titre d'un coffre commence à 8 pixels du bord gauche du menu. */
     private static final int TEXTURE_OFFSET = -8;
     private static final int INFORMATION_COLUMN = 4;
+    private static final int CLOSE_COLUMN = 8;
     /** La base attribue les identifiants dans l'ordre de création : le plus grand est l'annonce la plus récente. */
     private static final Comparator<AuctionListing> MOST_RECENT_FIRST =
             Comparator.comparingLong((AuctionListing listing) -> listing.id().value()).reversed();
@@ -61,6 +62,7 @@ public class AuctionHouseMenu extends PagedMenu {
     @Override
     protected void placeButtonRow(Player viewer) {
         addButton(buttonSlot(INFORMATION_COLUMN), createInformationIcon());
+        addButton(buttonSlot(CLOSE_COLUMN), MarketMenuIcons.createCloseIcon(), this::close);
     }
 
     private static String getPlayerName(PlayerId player) {
