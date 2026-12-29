@@ -9,12 +9,16 @@ import onl.tesseract.srp.common.domain.model.PlayerId;
 import onl.tesseract.srp.market.adapter.mapper.MaterialMapper;
 import onl.tesseract.srp.market.adapter.userside.controller.menu.MarketMenuIcons;
 import onl.tesseract.srp.market.adapter.userside.controller.message.MarketMessageFormatter;
+import onl.tesseract.srp.market.domain.model.shop.GuildId;
+import onl.tesseract.srp.market.domain.model.shop.GuildShopOwner;
 import onl.tesseract.srp.market.domain.model.shop.PlayerShopOwner;
 import onl.tesseract.srp.market.domain.model.shop.Shop;
 import onl.tesseract.srp.market.domain.model.shop.ShopOwner;
 import onl.tesseract.srp.market.domain.model.shop.ShopQuota;
 import onl.tesseract.srp.market.domain.port.userside.shop.ShopDirectoryService;
 import onl.tesseract.srp.market.domain.port.userside.shop.ShopQuotaService;
+import onl.tesseract.srp.territory.domain.model.guild.Guild;
+import onl.tesseract.srp.territory.domain.port.userside.guild.GuildService;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -22,6 +26,7 @@ import org.bukkit.inventory.meta.SkullMeta;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 
 import static net.kyori.adventure.text.Component.text;
 
@@ -33,22 +38,25 @@ public class ShopDirectoryMenu extends PagedMenu {
     private static final String BACKGROUND_ID = "tesseract:shop_directory_menu";
     private static final int CAMPEMENT_COLUMN = 3;
     private static final int INFORMATION_COLUMN = 4;
+    private static final int GUILD_COLUMN = 5;
     private static final int CLOSE_COLUMN = 8;
 
     private final ShopDirectoryService shopDirectoryService;
     private final ShopQuotaService shopQuotaService;
     private final OwnerShopsMenuFactory ownerShopsMenuFactory;
+    private final GuildService guildService;
     private final ShopOwnerDisplay shopOwnerDisplay;
     private final ShopOwnerTeleporter shopOwnerTeleporter;
     private final MarketMessageFormatter marketMessageFormatter;
 
     public ShopDirectoryMenu(ShopDirectoryService shopDirectoryService, ShopQuotaService shopQuotaService,
-                             OwnerShopsMenuFactory ownerShopsMenuFactory, ShopOwnerDisplay shopOwnerDisplay,
-                             ShopOwnerTeleporter shopOwnerTeleporter, MarketMessageFormatter marketMessageFormatter) {
+                             OwnerShopsMenuFactory ownerShopsMenuFactory, GuildService guildService,
+                             ShopOwnerDisplay shopOwnerDisplay, ShopOwnerTeleporter shopOwnerTeleporter, MarketMessageFormatter marketMessageFormatter) {
         super(ShopMenuTitle.create(BACKGROUND_ID), null);
         this.shopDirectoryService = shopDirectoryService;
         this.shopQuotaService = shopQuotaService;
         this.ownerShopsMenuFactory = ownerShopsMenuFactory;
+        this.guildService = guildService;
         this.shopOwnerDisplay = shopOwnerDisplay;
         this.shopOwnerTeleporter = shopOwnerTeleporter;
         this.marketMessageFormatter = marketMessageFormatter;
@@ -68,6 +76,8 @@ public class ShopDirectoryMenu extends PagedMenu {
     @Override
     protected void placeButtonRow(Player viewer) {
         placeCampementShopsButton(viewer);
+        Optional.ofNullable(guildService.getGuildByMember(viewer.getUniqueId()))
+                .ifPresent(guild -> placeGuildShopsButton(viewer, guild));
         addButton(buttonSlot(INFORMATION_COLUMN), MarketMenuIcons.createInformationIcon(new ItemLoreBuilder()
                 .bullet().append(text("Les items vendus ou rachetés en shop", NamedTextColor.GRAY)).newline()
                 .bullet().append(text("Les plus échangés en premier", NamedTextColor.GRAY)).newline()
@@ -85,6 +95,12 @@ public class ShopDirectoryMenu extends PagedMenu {
         ItemStack icon = createOwnerShopsIcon(Material.PLAYER_HEAD, "Tes shops", owner, lore);
         icon.editMeta(SkullMeta.class, meta -> meta.setPlayerProfile(viewer.getPlayerProfile()));
         addButton(buttonSlot(CAMPEMENT_COLUMN), icon, () -> ownerShopsMenuFactory.create(owner, this).open(viewer));
+    }
+
+    private void placeGuildShopsButton(Player viewer, Guild guild) {
+        ShopOwner owner = new GuildShopOwner(new GuildId(guild.getId()));
+        addButton(buttonSlot(GUILD_COLUMN), createOwnerShopsIcon(Material.BLUE_BANNER, "Shops de ta guilde " + guild.getName(), owner,
+                new ItemLoreBuilder()), () -> ownerShopsMenuFactory.create(owner, this).open(viewer));
     }
 
     /** @return l'icône qui ouvre les shops du propriétaire, avec leur nombre sur sa limite à la suite de {@code lore} */
