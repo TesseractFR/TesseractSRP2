@@ -16,7 +16,9 @@ onl.tesseract.srp.commission.adapter
     │   ├── entity/CommissionBoardEntity, CommissionEntity, CommissionDeliveredItemCountEntity
     │   └── repository/CommissionBoardJpaRepository, CommissionJpaRepository,
     │       CommissionDeliveredItemCountJpaRepository   (Spring Data)
-    ├── yaml/YamlCommissionConfigRepository           → CommissionConfigRepository et CommissionCatalogConfig
+    ├── yaml
+    │   ├── YamlCommissionConfigRepository            → CommissionConfigRepository, les réglages
+    │   └── YamlCommissionCatalogConfigRepository     items de récolte et tirage par rareté, pour le catalogue
     └── catalog/SkillCustomItemCommissionCatalogRepository   → CommissionCatalogRepository
 ```
 

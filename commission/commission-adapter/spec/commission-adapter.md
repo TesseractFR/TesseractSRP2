@@ -20,7 +20,7 @@ flowchart TD
 onl.tesseract.srp.commission.adapter
 └── serverside
     ├── jpa/CommissionBoardRepositoryJpaAdapter, CommissionRepositoryJpaAdapter, mappers, entity, repository
-    ├── yaml/YamlCommissionConfigRepository, CommissionConfig
+    ├── yaml/YamlCommissionConfigRepository, YamlCommissionCatalogConfigRepository
     └── catalog/SkillCustomItemCommissionCatalogRepository
 ```
 
@@ -62,7 +62,9 @@ Le détail de qui a livré quoi n’est pas stocké ici : il relève du journal 
 
 ## Configuration
 
-`commissions.yml` règle les taux, les emplacements du spawn, les tirages par rareté et par qualité, les items de récolte et les paliers d’amélioration ; chaque clé y est commentée. Il est lu une fois au démarrage : une valeur invalide ou une clé obligatoire oubliée empêche le serveur de démarrer, au lieu de faire échouer un clic plus tard.
+`commissions.yml` règle les taux, les emplacements du spawn, les tirages par rareté et par qualité, les items de récolte et le bonus d’argent par niveau ; chaque clé y est commentée. Il est lu une fois au démarrage : une valeur invalide empêche le serveur de démarrer, au lieu de faire échouer un clic plus tard. Au tout premier démarrage, le fichier n’est pas encore copié : les réglages prennent leurs valeurs par défaut et aucun item n’est demandé jusqu’au redémarrage. Les réglages et les items demandés sont lus par deux classes séparées.
+
+Les paliers d’amélioration (`CommissionBoardUpgradeRepository`) n’ont pas encore d’implémentation.
 
 ## Catalogue
 
