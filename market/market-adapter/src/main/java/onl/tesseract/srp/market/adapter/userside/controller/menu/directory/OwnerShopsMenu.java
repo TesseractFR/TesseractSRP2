@@ -29,9 +29,9 @@ import static net.kyori.adventure.text.Component.text;
  */
 public class OwnerShopsMenu extends PagedMenu {
     private static final String CAMPEMENT_BACKGROUND_ID = "tesseract:shop_campement_menu";
-    private static final int BACK_COLUMN = 1;
+    private static final int BACK_COLUMN = 0;
     private static final int INFORMATION_COLUMN = 4;
-    private static final int CLOSE_COLUMN = 7;
+    private static final int CLOSE_COLUMN = 8;
 
     private final ShopOwner owner;
     private final ShopDirectoryService shopDirectoryService;
