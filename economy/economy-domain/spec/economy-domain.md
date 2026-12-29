@@ -3,17 +3,17 @@
 ## Modèle
 
 - Un `Account` a un identifiant (`AccountId`) et un solde (`AccountBalance`), tous deux obligatoires.
-- `AccountId` contient un UUID, obligatoire.
+- `AccountId` contient un UUID, obligatoire. Il est dans `common-domain`, pour que les titulaires puissent le garder.
 - `AccountBalance` contient un montant en lys, un `BigDecimal` obligatoire. Il peut être négatif.
 
 ## Règles
 
 - On consulte le solde d'un compte avec `getBalance()`.
 - Un compte peut ajouter de l'argent à son solde (`deposit`) et en retirer (`withdraw`). Le montant est un `MoneyValue`, donc jamais négatif.
-- Un retrait n'est jamais refusé : le solde peut devenir négatif.
+- Un retrait n'est jamais refusé : le solde peut devenir négatif. C'est à l'appelant de contrôler le solde avant, comme le fait le module `player`.
 - `deposit` et `withdraw` modifient directement le solde du compte.
 - Un `Account` ne sort jamais du module : les autres modules ne manipulent que des `AccountId`. Seul l'adapter de persistance de l'économie lit et enregistre un `Account`.
-- L'économie ne connaît pas les titulaires : le joueur ou la guilde garde l'identifiant de son compte.
+- L'économie ne connaît pas les titulaires : le joueur ou la guilde garde l'identifiant de son compte. Seul le module `player` utilise l'économie pour l'instant, par `EconomyPlayerMoneyRepository`.
 
 ## Transactions
 

@@ -1,7 +1,7 @@
 package onl.tesseract.srp.player.adapter.userside.config;
 
 import onl.tesseract.srp.common.domain.port.serverside.EventPublisher;
-import onl.tesseract.srp.player.domain.port.serverside.PlayerLedgerPort;
+import onl.tesseract.srp.player.domain.port.serverside.PlayerMoneyRepository;
 import onl.tesseract.srp.player.domain.port.serverside.PlayerRepository;
 import onl.tesseract.srp.player.domain.port.userside.PlayerIlluminationService;
 import onl.tesseract.srp.player.domain.port.userside.PlayerMoneyService;
@@ -15,21 +15,22 @@ import org.springframework.context.annotation.Configuration;
 public class PlayerProvider {
 
     @Bean
-    public SrpPlayerProfileService srpPlayerProfileService(PlayerRepository playerRepository) {
-        return new SrpPlayerProfileService(playerRepository);
+    public SrpPlayerProfileService srpPlayerProfileService(PlayerRepository playerRepository,
+                                                           PlayerMoneyRepository playerMoneyRepository) {
+        return new SrpPlayerProfileService(playerRepository, playerMoneyRepository);
     }
 
     @Bean
     public PlayerRankService playerRankService(SrpPlayerProfileService srpPlayerProfileService,
-                                               PlayerLedgerPort playerLedgerPort,
+                                               PlayerMoneyRepository playerMoneyRepository,
                                                EventPublisher eventPublisher) {
-        return new PlayerRankService(srpPlayerProfileService, playerLedgerPort, eventPublisher);
+        return new PlayerRankService(srpPlayerProfileService, playerMoneyRepository, eventPublisher);
     }
 
     @Bean
     public PlayerMoneyService playerMoneyService(SrpPlayerProfileService srpPlayerProfileService,
-                                                 PlayerLedgerPort playerLedgerPort) {
-        return new PlayerMoneyService(srpPlayerProfileService, playerLedgerPort);
+                                                 PlayerMoneyRepository playerMoneyRepository) {
+        return new PlayerMoneyService(srpPlayerProfileService, playerMoneyRepository);
     }
 
     @Bean

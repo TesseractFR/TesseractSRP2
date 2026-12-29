@@ -2,6 +2,8 @@ package onl.tesseract.srp.player.domain.model;
 
 import lombok.Getter;
 import onl.tesseract.core.title.Title;
+import onl.tesseract.srp.common.domain.model.MoneyValue;
+
 public enum PlayerRank {
     Survivant(
             new Title("Survivant", "Survivant", "Survivante"),
@@ -52,7 +54,7 @@ public enum PlayerRank {
     @Getter
     private final Title title;
     @Getter
-    private final int cost;
+    private final MoneyValue cost;
     @Getter
     private final int tpDelay;
     @Getter
@@ -60,7 +62,7 @@ public enum PlayerRank {
 
     PlayerRank(Title title, int cost, int tpDelay, int campLevel) {
         this.title = title;
-        this.cost = cost;
+        this.cost = MoneyValue.of(cost);
         this.tpDelay = tpDelay;
         this.campLevel = campLevel;
     }

@@ -1,23 +1,28 @@
 package onl.tesseract.srp.player.domain.port.userside;
 
+import onl.tesseract.srp.common.domain.model.AccountId;
 import onl.tesseract.srp.common.domain.model.PlayerId;
 import onl.tesseract.srp.common.domain.port.serverside.EventPublisher;
 import onl.tesseract.srp.player.domain.model.PlayerRank;
 import onl.tesseract.srp.player.domain.model.SrpPlayer;
 import onl.tesseract.srp.player.domain.model.event.PlayerRankChangedEvent;
-import onl.tesseract.srp.player.domain.port.serverside.PlayerLedgerPort;
+import onl.tesseract.srp.player.domain.port.serverside.PlayerMoneyRepository;
 import onl.tesseract.srp.player.domain.port.serverside.PlayerRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import org.mockito.InOrder;
 
 import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -27,24 +32,30 @@ import static org.mockito.Mockito.when;
 class PlayerRankServiceTest {
 
     private static final PlayerId PLAYER = new PlayerId(UUID.fromString("00000000-0000-0000-0000-000000000001"));
+    private static final AccountId ACCOUNT = new AccountId(UUID.fromString("00000000-0000-0000-0000-000000000002"));
 
     private PlayerRepository repository;
-    private PlayerLedgerPort playerLedgerPort;
+    private PlayerMoneyRepository playerMoneyRepository;
     private EventPublisher eventPublisher;
     private PlayerRankService service;
 
     @BeforeEach
     void setUp() {
         repository = mock(PlayerRepository.class);
-        playerLedgerPort = mock(PlayerLedgerPort.class);
+        playerMoneyRepository = mock(PlayerMoneyRepository.class);
         eventPublisher = mock(EventPublisher.class);
-        service = new PlayerRankService(new SrpPlayerProfileService(repository), playerLedgerPort, eventPublisher);
+        service = new PlayerRankService(
+                new SrpPlayerProfileService(repository, playerMoneyRepository), playerMoneyRepository, eventPublisher);
     }
 
-    private SrpPlayer storedPlayer(PlayerRank rank, int money) {
-        SrpPlayer player = new SrpPlayer(PLAYER, rank, money, rank.getTitle().getId(), 0);
+    private SrpPlayer storedPlayer(PlayerRank rank) {
+        SrpPlayer player = new SrpPlayer(PLAYER, rank, ACCOUNT, rank.getTitle().getId(), 0);
         when(repository.findById(PLAYER)).thenReturn(Optional.of(player));
         return player;
+    }
+
+    private void playerCanPay(PlayerRank rank, boolean canPay) {
+        when(playerMoneyRepository.canPay(ACCOUNT, rank.getCost())).thenReturn(canPay);
     }
 
     private PlayerRankChangedEvent publishedEvent() {
@@ -56,7 +67,7 @@ class PlayerRankServiceTest {
     @Test
     void changeRank_updatesRankAndTitleAndSaves() {
         // given
-        SrpPlayer player = storedPlayer(PlayerRank.Survivant, 0);
+        SrpPlayer player = storedPlayer(PlayerRank.Survivant);
 
         // when
         boolean changed = service.changeRank(PLAYER, PlayerRank.Baron);
@@ -71,7 +82,7 @@ class PlayerRankServiceTest {
     @Test
     void changeRank_publishesRankChangedEventWithNewRank() {
         // given
-        storedPlayer(PlayerRank.Survivant, 0);
+        storedPlayer(PlayerRank.Survivant);
 
         // when
         service.changeRank(PLAYER, PlayerRank.Baron);
@@ -80,13 +91,13 @@ class PlayerRankServiceTest {
         PlayerRankChangedEvent event = publishedEvent();
         assertEquals(PLAYER.value(), event.getPlayerId());
         assertEquals(PlayerRank.Baron, event.getNewRank());
-        verifyNoInteractions(playerLedgerPort);
+        verifyNoInteractions(playerMoneyRepository);
     }
 
     @Test
     void changeRank_returnsFalseWithoutSavingNorPublishingWhenRankIsAlreadySet() {
         // given
-        storedPlayer(PlayerRank.Baron, 0);
+        storedPlayer(PlayerRank.Baron);
 
         // when
         boolean changed = service.changeRank(PLAYER, PlayerRank.Baron);
@@ -98,10 +109,10 @@ class PlayerRankServiceTest {
     }
 
     @Test
-    void buyNextRank_chargesCostUpdatesTitleAndSaves() {
+    void buyNextRank_updatesRankAndTitleAndSaves() {
         // given
-        int cost = PlayerRank.Explorateur.getCost();
-        SrpPlayer player = storedPlayer(PlayerRank.Survivant, cost + 10);
+        SrpPlayer player = storedPlayer(PlayerRank.Survivant);
+        playerCanPay(PlayerRank.Explorateur, true);
 
         // when
         boolean bought = service.buyNextRank(PLAYER);
@@ -110,26 +121,57 @@ class PlayerRankServiceTest {
         assertTrue(bought);
         assertEquals(PlayerRank.Explorateur, player.getRank());
         assertEquals(PlayerRank.Explorateur.getTitle().getId(), player.getTitleID());
-        assertEquals(10, player.getMoney());
         verify(repository).save(player);
     }
 
     @Test
-    void buyNextRank_recordsPurchasedRankInLedger() {
+    void buyNextRank_paysPurchasedRankFromPlayerAccount() {
         // given
-        storedPlayer(PlayerRank.Survivant, PlayerRank.Explorateur.getCost());
+        storedPlayer(PlayerRank.Survivant);
+        playerCanPay(PlayerRank.Explorateur, true);
 
         // when
         service.buyNextRank(PLAYER);
 
         // then
-        verify(playerLedgerPort).recordRankPurchase(PLAYER, PlayerRank.Explorateur);
+        verify(playerMoneyRepository).payRank(ACCOUNT, PlayerRank.Explorateur);
+    }
+
+    @Test
+    void buyNextRank_paysBeforeSavingPlayer() {
+        // given
+        SrpPlayer player = storedPlayer(PlayerRank.Survivant);
+        playerCanPay(PlayerRank.Explorateur, true);
+
+        // when
+        service.buyNextRank(PLAYER);
+
+        // then
+        InOrder inOrder = inOrder(playerMoneyRepository, repository);
+        inOrder.verify(playerMoneyRepository).payRank(ACCOUNT, PlayerRank.Explorateur);
+        inOrder.verify(repository).save(player);
+    }
+
+    @Test
+    void buyNextRank_changesNothingWhenPaymentFails() {
+        // given
+        SrpPlayer player = storedPlayer(PlayerRank.Survivant);
+        playerCanPay(PlayerRank.Explorateur, true);
+        doThrow(new IllegalStateException()).when(playerMoneyRepository).payRank(ACCOUNT, PlayerRank.Explorateur);
+
+        // when / then
+        assertThrows(IllegalStateException.class, () -> service.buyNextRank(PLAYER));
+        assertEquals(PlayerRank.Survivant, player.getRank());
+        assertEquals(PlayerRank.Survivant.getTitle().getId(), player.getTitleID());
+        verify(repository, never()).save(any());
+        verifyNoInteractions(eventPublisher);
     }
 
     @Test
     void buyNextRank_publishesRankChangedEventWithPurchasedRank() {
         // given
-        storedPlayer(PlayerRank.Survivant, PlayerRank.Explorateur.getCost());
+        storedPlayer(PlayerRank.Survivant);
+        playerCanPay(PlayerRank.Explorateur, true);
 
         // when
         service.buyNextRank(PLAYER);
@@ -143,7 +185,8 @@ class PlayerRankServiceTest {
     @Test
     void buyNextRank_returnsFalseWithoutSavingWhenPlayerHasNotEnoughMoney() {
         // given
-        SrpPlayer player = storedPlayer(PlayerRank.Survivant, PlayerRank.Explorateur.getCost() - 1);
+        SrpPlayer player = storedPlayer(PlayerRank.Survivant);
+        playerCanPay(PlayerRank.Explorateur, false);
 
         // when
         boolean bought = service.buyNextRank(PLAYER);
@@ -152,13 +195,14 @@ class PlayerRankServiceTest {
         assertFalse(bought);
         assertEquals(PlayerRank.Survivant, player.getRank());
         verify(repository, never()).save(any());
-        verifyNoInteractions(playerLedgerPort, eventPublisher);
+        verify(playerMoneyRepository, never()).payRank(any(), any());
+        verifyNoInteractions(eventPublisher);
     }
 
     @Test
     void buyNextRank_returnsFalseWithoutSavingWhenPlayerHasLastRank() {
         // given
-        storedPlayer(PlayerRank.Empereur, Integer.MAX_VALUE);
+        storedPlayer(PlayerRank.Empereur);
 
         // when
         boolean bought = service.buyNextRank(PLAYER);
@@ -166,6 +210,6 @@ class PlayerRankServiceTest {
         // then
         assertFalse(bought);
         verify(repository, never()).save(any());
-        verifyNoInteractions(playerLedgerPort, eventPublisher);
+        verifyNoInteractions(playerMoneyRepository, eventPublisher);
     }
 }

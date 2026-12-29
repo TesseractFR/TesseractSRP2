@@ -2,6 +2,7 @@ package onl.tesseract.srp.player.domain.port.userside;
 
 import onl.tesseract.srp.common.domain.model.PlayerId;
 import onl.tesseract.srp.player.domain.model.SrpPlayer;
+import onl.tesseract.srp.player.domain.port.serverside.PlayerMoneyRepository;
 import onl.tesseract.srp.player.domain.port.serverside.PlayerRepository;
 
 import java.util.Objects;
@@ -10,9 +11,11 @@ import java.util.Objects;
 public class SrpPlayerProfileService {
 
     private final PlayerRepository repository;
+    private final PlayerMoneyRepository moneyRepository;
 
-    public SrpPlayerProfileService(PlayerRepository repository) {
+    public SrpPlayerProfileService(PlayerRepository repository, PlayerMoneyRepository moneyRepository) {
         this.repository = Objects.requireNonNull(repository);
+        this.moneyRepository = moneyRepository;
     }
 
     /**
@@ -21,7 +24,11 @@ public class SrpPlayerProfileService {
      * cette méthode ne renvoie donc jamais vide.
      */
     public SrpPlayer getPlayer(PlayerId playerId) {
-        return repository.findById(playerId).orElseGet(() -> new SrpPlayer(playerId));
+        return repository.findById(playerId).orElseGet(() -> {
+            SrpPlayer srpPlayer = new SrpPlayer(playerId, moneyRepository.initAccount());
+            repository.save(srpPlayer);
+            return srpPlayer;
+        });
     }
 
     /** Enregistre le profil du joueur. */
