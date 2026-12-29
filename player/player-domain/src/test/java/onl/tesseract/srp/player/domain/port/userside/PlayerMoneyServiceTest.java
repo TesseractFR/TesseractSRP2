@@ -1,9 +1,11 @@
 package onl.tesseract.srp.player.domain.port.userside;
 
+import onl.tesseract.srp.common.domain.model.AccountId;
+import onl.tesseract.srp.common.domain.model.MoneyValue;
 import onl.tesseract.srp.common.domain.model.PlayerId;
+import onl.tesseract.srp.player.domain.model.MoneyMovementReason;
 import onl.tesseract.srp.player.domain.model.SrpPlayer;
-import onl.tesseract.srp.player.domain.model.PlayerRank;
-import onl.tesseract.srp.player.domain.port.serverside.PlayerLedgerPort;
+import onl.tesseract.srp.player.domain.port.serverside.PlayerMoneyRepository;
 import onl.tesseract.srp.player.domain.port.serverside.PlayerRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -13,144 +15,111 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class PlayerMoneyServiceTest {
 
     private static final PlayerId PLAYER = new PlayerId(UUID.fromString("00000000-0000-0000-0000-000000000001"));
+    private static final AccountId ACCOUNT = new AccountId(UUID.fromString("00000000-0000-0000-0000-000000000002"));
+    private static final MoneyValue AMOUNT = MoneyValue.of(40);
+    private static final MoneyMovementReason REASON = new MoneyMovementReason("Job", "Salary", "Miner");
 
-    private PlayerRepository repository;
-    private PlayerLedgerPort playerLedgerPort;
+    private PlayerMoneyRepository playerMoneyRepository;
     private PlayerMoneyService service;
 
     @BeforeEach
     void setUp() {
-        repository = mock(PlayerRepository.class);
-        playerLedgerPort = mock(PlayerLedgerPort.class);
-        service = new PlayerMoneyService(new SrpPlayerProfileService(repository), playerLedgerPort);
-    }
-
-    private SrpPlayer storedPlayerWith(int amount) {
-        SrpPlayer player = new SrpPlayer(PLAYER, PlayerRank.Survivant, amount, "Survivant", 0);
-        when(repository.findById(PLAYER)).thenReturn(Optional.of(player));
-        return player;
+        PlayerRepository playerRepository = mock(PlayerRepository.class);
+        playerMoneyRepository = mock(PlayerMoneyRepository.class);
+        when(playerRepository.findById(PLAYER)).thenReturn(Optional.of(new SrpPlayer(PLAYER, ACCOUNT)));
+        service = new PlayerMoneyService(
+                new SrpPlayerProfileService(playerRepository, playerMoneyRepository), playerMoneyRepository);
     }
 
     @Test
-    void addMoney_addsAmountAndSaves() {
+    void getBalance_returnsBalanceOfPlayerAccount() {
         // given
-        SrpPlayer player = storedPlayerWith(100);
+        when(playerMoneyRepository.getBalance(ACCOUNT)).thenReturn(MoneyValue.of(100));
 
         // when
-        service.addMoney(PLAYER, 50);
+        MoneyValue balance = service.getBalance(PLAYER);
 
         // then
-        assertEquals(150, player.getMoney());
-        verify(repository).save(player);
+        assertEquals(MoneyValue.of(100), balance);
     }
 
     @Test
-    void addMoney_doesNotRecordInLedger() {
-        // given
-        storedPlayerWith(100);
-
+    void addMoney_creditsPlayerAccountWithReason() {
         // when
-        service.addMoney(PLAYER, 50);
+        service.addMoney(PLAYER, AMOUNT, REASON);
 
         // then
-        verifyNoInteractions(playerLedgerPort);
+        verify(playerMoneyRepository).credit(ACCOUNT, AMOUNT, REASON);
     }
 
     @Test
-    void addMoney_throwsWhenAmountIsNegative() {
-        // when / then
-        assertThrows(IllegalArgumentException.class, () -> service.addMoney(PLAYER, -1));
-        verifyNoInteractions(repository);
-    }
-
-    @Test
-    void removeMoney_withdrawsDownToZero() {
+    void removeMoney_debitsPlayerAccountWithReasonWhenMoneyIsEnough() {
         // given
-        SrpPlayer player = storedPlayerWith(100);
+        when(playerMoneyRepository.canPay(ACCOUNT, AMOUNT)).thenReturn(true);
 
         // when
-        boolean removed = service.removeMoney(PLAYER, 100);
+        boolean removed = service.removeMoney(PLAYER, AMOUNT, REASON);
 
         // then
         assertTrue(removed);
-        assertEquals(0, player.getMoney());
-        verify(repository).save(player);
+        verify(playerMoneyRepository).debit(ACCOUNT, AMOUNT, REASON);
     }
 
     @Test
-    void removeMoney_returnsFalseWithoutSavingWhenMoneyIsNotEnough() {
+    void removeMoney_returnsFalseWithoutDebitingWhenMoneyIsNotEnough() {
         // given
-        SrpPlayer player = storedPlayerWith(100);
+        when(playerMoneyRepository.canPay(ACCOUNT, AMOUNT)).thenReturn(false);
 
         // when
-        boolean removed = service.removeMoney(PLAYER, 101);
+        boolean removed = service.removeMoney(PLAYER, AMOUNT, REASON);
 
         // then
         assertFalse(removed);
-        assertEquals(100, player.getMoney());
-        verify(repository, never()).save(any());
+        verify(playerMoneyRepository, never()).debit(any(), any(), any());
     }
 
     @Test
-    void removeMoney_throwsWhenAmountIsNegative() {
-        // when / then
-        assertThrows(IllegalArgumentException.class, () -> service.removeMoney(PLAYER, -1));
-        verifyNoInteractions(repository);
-    }
-
-    @Test
-    void addMoneyAsStaff_addsSavesAndRecordsInLedger() {
-        // given
-        SrpPlayer player = storedPlayerWith(100);
-
+    void addMoneyAsStaff_creditsPlayerAccountWithStaffReason() {
         // when
-        service.addMoneyAsStaff(PLAYER, 40);
+        service.addMoneyAsStaff(PLAYER, AMOUNT);
 
         // then
-        assertEquals(140, player.getMoney());
-        verify(repository).save(player);
-        verify(playerLedgerPort).recordStaffMoneyAdjustment(PLAYER, 40);
+        verify(playerMoneyRepository).credit(ACCOUNT, AMOUNT, new MoneyMovementReason("Staff", "Give", ""));
     }
 
     @Test
-    void removeMoneyAsStaff_removesSavesAndRecordsNegativeAmountInLedger() {
+    void removeMoneyAsStaff_debitsPlayerAccountWithStaffReasonWhenMoneyIsEnough() {
         // given
-        SrpPlayer player = storedPlayerWith(100);
+        when(playerMoneyRepository.canPay(ACCOUNT, AMOUNT)).thenReturn(true);
 
         // when
-        boolean removed = service.removeMoneyAsStaff(PLAYER, 40);
+        boolean removed = service.removeMoneyAsStaff(PLAYER, AMOUNT);
 
         // then
         assertTrue(removed);
-        assertEquals(60, player.getMoney());
-        verify(repository).save(player);
-        verify(playerLedgerPort).recordStaffMoneyAdjustment(PLAYER, -40);
+        verify(playerMoneyRepository).debit(ACCOUNT, AMOUNT, new MoneyMovementReason("Staff", "Take", ""));
     }
 
     @Test
-    void removeMoneyAsStaff_returnsFalseWithoutRecordingWhenMoneyIsNotEnough() {
+    void removeMoneyAsStaff_returnsFalseWithoutDebitingWhenMoneyIsNotEnough() {
         // given
-        SrpPlayer player = storedPlayerWith(100);
+        when(playerMoneyRepository.canPay(ACCOUNT, AMOUNT)).thenReturn(false);
 
         // when
-        boolean removed = service.removeMoneyAsStaff(PLAYER, 101);
+        boolean removed = service.removeMoneyAsStaff(PLAYER, AMOUNT);
 
         // then
         assertFalse(removed);
-        assertEquals(100, player.getMoney());
-        verify(repository, never()).save(any());
-        verifyNoInteractions(playerLedgerPort);
+        verify(playerMoneyRepository, never()).debit(any(), any(), any());
     }
 }

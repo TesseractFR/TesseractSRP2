@@ -30,6 +30,11 @@
             <artifactId>player-domain</artifactId>
             <scope>provided</scope>
         </dependency>
+        <!-- Pour les comptes des joueurs -->
+        <dependency>
+            <groupId>onl.tesseract.srp</groupId>
+            <artifactId>economy-domain</artifactId>
+        </dependency>
         <dependency>
             <groupId>onl.tesseract.srp</groupId>
             <artifactId>common-domain</artifactId>

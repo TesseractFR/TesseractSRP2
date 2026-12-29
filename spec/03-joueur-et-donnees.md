@@ -8,7 +8,8 @@ Un joueur est identifié par son UUID. En base, une table centrale légère cont
 
 | Table | Clé | Contenu | Module | État |
 | --- | --- | --- | --- | --- |
-| t\_srp\_player | uuid | Grade, lys, titre, points d'illumination | commun | existe |
+| t\_srp\_player | uuid | Grade, lys (à remplacer par l'identifiant du compte), titre, points d'illumination | player | existe |
+| t\_economy\_account | id du compte | Solde en lys | économie | existe |
 | Préférences | player\_uuid | PvP activé ou non dans le monde des guildes, animation de téléportation | commun | à créer (ou colonnes de t\_srp\_player) |
 | Progression de métier | player\_uuid + nom du métier | Points de talent disponibles, niveau de chaque talent, XP et niveau | job | existe, XP et niveau à ajouter (voir `06`) |
 | Contrats | id du contrat | Acheteur d'origine (issued\_to), type, métier, matériau, quantité, qualité minimale, tier, récompense, dates d'émission et d'expiration | contrat | à créer |
@@ -19,7 +20,7 @@ Un joueur est identifié par son UUID. En base, une table centrale légère cont
 | Cosmétiques | player\_uuid + id | Possédés, équipés | succès | à créer |
 | Membre de guilde | player\_uuid | Guilde, rôle | territory | existe |
 | Campement | propriétaire (player\_uuid) | Nom, spawn, chunks, membres de confiance | territory | existe |
-| Journal des transactions | id | Date, joueur ou guilde, montant, raison, solde après | économie | à créer |
+| Journal des transactions (t\_economy\_transaction) | id | Date, comptes source et destination, montant, motif, sous-motif, détail | économie | existe |
 
 **Pas de clé étrangère vers le métier.** Les métiers sont définis dans des fichiers de configuration, pas en base. La ligne de progression porte donc le nom du métier (un texte), sans table « métier ».
 
