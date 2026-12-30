@@ -10,5 +10,5 @@ Les boutiques redistribuent l'argent entre joueurs et vers les banques de guilde
 | --- | --- | --- | --- |
 | Shop du spawn (admin shop) | Spawn | Vend des ressources de base et des items utilitaires, probablement peu d'items vanilla bruts. Ne rachète rien, sinon c'est un second robinet | Liste exacte des items vendus |
 | Shops de campement | Ciel, dès Explorateur | Boutique personnelle : vitrine d'un joueur, petit stock, vente à d'autres joueurs en privé ou entre amis | Plafond de boutiques par grade |
-| Shops de ville | Monde des guildes | Commerce public de la ville : plus de stock, passage de joueurs, les ventes alimentent la banque de la guilde | Taux de taxe, qui peut vendre |
+| Shops de ville | Mondes des guildes | Commerce public de la ville : plus de stock, passage de joueurs, les ventes alimentent la banque de la guilde | Taux de taxe, qui peut vendre |
 | Hôtel des ventes | Spawn | Marché global réservé aux items custom (le vanilla se vend dans les shops) | Taxe de vente (siphon), temps de jeu minimal pour les comptes neufs |

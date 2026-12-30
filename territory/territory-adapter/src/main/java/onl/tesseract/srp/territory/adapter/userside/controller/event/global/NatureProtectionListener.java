@@ -48,7 +48,7 @@ public class NatureProtectionListener extends ChunkProtectionListener {
 
     private Component protectionMessagePrefix(SrpWorld world) {
         return switch (world) {
-            case GuildWorld -> SrpChatFormats.GUILD_CHAT_ERROR;
+            case Novaterra, Infera, Oblivia -> SrpChatFormats.GUILD_CHAT_ERROR;
             case Elysea -> SrpChatFormats.CAMPEMENT_CHAT_ERROR;
             default -> Component.text("");
         };

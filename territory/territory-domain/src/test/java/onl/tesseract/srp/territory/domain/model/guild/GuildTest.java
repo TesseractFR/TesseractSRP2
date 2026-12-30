@@ -15,7 +15,7 @@ class GuildTest {
 
     @BeforeEach
     void setUp() {
-        guild = new Guild(UUID.randomUUID(), "Guilde", new Coordinate(0, 0, 0, new ChunkCoord(0, 0, "guildWorld")));
+        guild = new Guild(UUID.randomUUID(), "Guilde", new Coordinate(0, 0, 0, new ChunkCoord(0, 0, "novaterra")));
         guild.addMoney(100);
     }
 

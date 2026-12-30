@@ -13,13 +13,13 @@ class SrpWorldTest {
     @Test
     void findByWorldName_returnsMatchingWorld() {
         // given
-        WorldName worldName = new WorldName("guildworld");
+        WorldName worldName = new WorldName("novaterra");
 
         // when
         Optional<SrpWorld> world = SrpWorld.findByWorldName(worldName);
 
         // then
-        assertEquals(Optional.of(SrpWorld.GuildWorld), world);
+        assertEquals(Optional.of(SrpWorld.Novaterra), world);
     }
 
     @Test
