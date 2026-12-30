@@ -33,7 +33,7 @@ public class ShopDirectoryMenu extends PagedMenu {
     private static final String BACKGROUND_ID = "tesseract:shop_directory_menu";
     private static final int CAMPEMENT_COLUMN = 3;
     private static final int INFORMATION_COLUMN = 4;
-    private static final int CLOSE_COLUMN = 7;
+    private static final int CLOSE_COLUMN = 8;
 
     private final ShopDirectoryService shopDirectoryService;
     private final ShopQuotaService shopQuotaService;
