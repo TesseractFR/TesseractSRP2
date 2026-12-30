@@ -45,7 +45,7 @@ public class PlayerGuildMessagingRepositoryImpl implements PlayerGuildMessagingR
     }
     @Override public void playerNotAllowed(UUID p) { error(p, "Tu n'es pas autorisé(e) à utiliser cette commande."); }
     @Override public void playerInvalidWorld(UUID p) {
-        error(p, "Tu n'es pas dans le bon monde, cette commande n'est utilisable que dans le monde des guildes.");
+        error(p, "Tu n'es pas dans le bon monde, cette commande n'est utilisable que dans les mondes des guildes : Novaterra, Infera et Oblivia.");
     }
 
     // create

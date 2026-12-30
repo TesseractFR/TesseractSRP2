@@ -14,6 +14,8 @@ import onl.tesseract.srp.territory.domain.port.serverside.SrpPlayerRepository;
 import onl.tesseract.srp.territory.domain.port.serverside.TerritoryChunkRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 
 import java.util.List;
@@ -25,6 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
@@ -34,7 +37,7 @@ import static org.mockito.Mockito.when;
 
 class GuildServiceTest {
     private static final UUID LEADER_ID = UUID.randomUUID();
-    private static final String GUILD_WORLD = "guildworld";
+    private static final String GUILD_WORLD = "novaterra";
     private static final int GUILD_COST = 10_000;
 
     private GuildRepository guildRepository;
@@ -54,7 +57,7 @@ class GuildServiceTest {
         eventPublisher = mock(EventPublisher.class);
         guildService = new GuildService(guildRepository, territoryChunkRepository, playerRepository,
                 eventPublisher, moneyService, mock(PlayerGuildMessagingRepository.class));
-        guild = new Guild(LEADER_ID, "Guilde", new Coordinate(0, 0, 0, new ChunkCoord(0, 0, "guildWorld")));
+        guild = new Guild(LEADER_ID, "Guilde", new Coordinate(0, 0, 0, new ChunkCoord(0, 0, GUILD_WORLD)));
         when(guildRepository.findById(guild.getId())).thenReturn(Optional.of(guild));
         when(guildRepository.getById(guild.getId())).thenReturn(guild);
     }
@@ -127,15 +130,28 @@ class GuildServiceTest {
         assertEquals(List.of(LEADER_ID), guildService.getMemberIds(guild.getId()));
     }
 
-    @Test
-    void createGuild_savesGuildAndItsNineInitialChunks() {
+    @ParameterizedTest
+    @ValueSource(strings = {"novaterra", "infera", "oblivia"})
+    void createGuild_savesGuildAndItsNineInitialChunks(String guildWorld) {
         UUID founderId = UUID.randomUUID();
         allowGuildCreation(founderId);
 
-        guildService.createGuild(founderId, new Coordinate(0, 64, 0, new ChunkCoord(0, 0, GUILD_WORLD)), "Bastion");
+        guildService.createGuild(founderId, new Coordinate(0, 64, 0, new ChunkCoord(0, 0, guildWorld)), "Bastion");
 
         verify(guildRepository).save(any());
         verify(territoryChunkRepository, times(9)).save(any());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"elysea", "anterra"})
+    void createGuild_savesNothingOutsideGuildWorlds(String otherWorld) {
+        UUID founderId = UUID.randomUUID();
+        allowGuildCreation(founderId);
+
+        guildService.createGuild(founderId, new Coordinate(0, 64, 0, new ChunkCoord(0, 0, otherWorld)), "Bastion");
+
+        verify(guildRepository, never()).save(any());
+        verify(moneyService, never()).payCreation(any(), anyInt());
     }
 
     @Test
@@ -217,7 +233,7 @@ class GuildServiceTest {
     }
 
     /**
-     * Guilde du chef, au spawn (0, 0) du monde des guildes, avec ses 9 chunks initiaux (-1 à 1).
+     * Guilde du chef, au spawn (0, 0) de Novaterra, avec ses 9 chunks initiaux (-1 à 1).
      */
     private Guild createGuildWithInitialChunks() {
         Guild claimingGuild = new Guild(LEADER_ID, "Bastion", new Coordinate(0, 64, 0, new ChunkCoord(0, 0, GUILD_WORLD)));

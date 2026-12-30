@@ -12,7 +12,9 @@ public enum SrpWorld{
     Anterra("Anterra", new WorldName("anterra"),  true),
     Helya("Helya", new WorldName("helya"),  true),
     Nemesis("Némesis", new WorldName("nemesis"),  true),
-    GuildWorld("Uh", new WorldName("guildworld"), false),
+    Novaterra("Novaterra", new WorldName("novaterra"), false),
+    Infera("Infera", new WorldName("infera"), false),
+    Oblivia("Oblivia", new WorldName("oblivia"), false),
     ;
 
     private final String displayName;

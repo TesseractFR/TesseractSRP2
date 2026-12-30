@@ -73,7 +73,10 @@ public class GuildService extends TerritoryService<GuildChunk, Guild> {
 
     @Override
     public boolean isCorrectWorld(TerritoryWorld world) {
-        return world == TerritoryWorld.GUILDWORLD;
+        return switch (world) {
+            case NOVATERRA, INFERA, OBLIVIA -> true;
+            case ELYSEA -> false;
+        };
     }
 
     @Override
