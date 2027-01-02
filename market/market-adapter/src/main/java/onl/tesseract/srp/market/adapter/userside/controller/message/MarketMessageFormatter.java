@@ -16,6 +16,7 @@ import onl.tesseract.srp.market.domain.model.shop.ShopTerms;
 import onl.tesseract.srp.market.domain.model.shop.ShopTrade;
 
 import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
 
 import static onl.tesseract.srp.market.adapter.userside.controller.message.MarketChatFormats.SHOP_CHAT_ERROR;
@@ -142,6 +143,18 @@ public class MarketMessageFormatter {
     /** @return le montant suivi de l'unité, par exemple « 1200 lys » */
     public String formatAmount(MoneyValue amount) {
         return amount.value() + " lys";
+    }
+
+    /** @return par exemple « 2 j 5 h », « 3 h 12 min » ou « 4 min », arrondi à la minute inférieure */
+    public String formatRemainingTime(Instant expiresAt, Instant now) {
+        Duration remaining = Duration.between(now, expiresAt);
+        if (remaining.toDays() > 0) {
+            return remaining.toDays() + " j " + remaining.toHoursPart() + " h";
+        }
+        if (remaining.toHours() > 0) {
+            return remaining.toHours() + " h " + remaining.toMinutesPart() + " min";
+        }
+        return remaining.toMinutes() + " min";
     }
 
     public Component formatRefusal(MarketException refusal) {
