@@ -6,7 +6,7 @@ import onl.tesseract.srp.common.domain.model.world.SrpWorld;
 
 @Getter
 public enum TerritoryWorld {
-    ELYSEA(SrpWorld.Elysea, 10, 3),
+    AERIS(SrpWorld.Aeris, 10, 3),
     NOVATERRA(SrpWorld.Novaterra, 50, 10),
     INFERA(SrpWorld.Infera, 50, 10),
     OBLIVIA(SrpWorld.Oblivia, 50, 10);

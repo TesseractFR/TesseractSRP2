@@ -30,12 +30,13 @@ public class NatureProtectionListener extends ChunkProtectionListener {
     @Override
     public boolean hasProcessingResponsibility(Chunk chunk) {
         var chunkCoord = ChunkCoordMapper.toChunkCoord(chunk);
-        return isTerritoryWorld(chunkCoord.world())
+        return isProtectedWorld(chunkCoord.world())
                 && campementService.getByChunk(chunkCoord) == null && guildService.getByChunk(chunkCoord) == null;
     }
 
-    private boolean isTerritoryWorld(String worldName) {
-        return campementService.isCorrectWorld(worldName) || guildService.isCorrectWorld(worldName);
+    /** Tous les mondes SRP sauf les mondes ressources, où la casse et la pose sont libres. */
+    private boolean isProtectedWorld(String worldName) {
+        return SrpWorld.findByWorldName(new WorldName(worldName)).filter(world -> !world.isResourceWorld()).isPresent();
     }
 
     @Override
@@ -49,7 +50,7 @@ public class NatureProtectionListener extends ChunkProtectionListener {
     private Component protectionMessagePrefix(SrpWorld world) {
         return switch (world) {
             case Novaterra, Infera, Oblivia -> SrpChatFormats.GUILD_CHAT_ERROR;
-            case Elysea -> SrpChatFormats.CAMPEMENT_CHAT_ERROR;
+            case Aeris -> SrpChatFormats.CAMPEMENT_CHAT_ERROR;
             default -> Component.text("");
         };
     }

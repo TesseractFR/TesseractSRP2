@@ -143,7 +143,7 @@ class GuildServiceTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"elysea", "anterra"})
+    @ValueSource(strings = {"elysea", "aeris", "anterra"})
     void createGuild_savesNothingOutsideGuildWorlds(String otherWorld) {
         UUID founderId = UUID.randomUUID();
         allowGuildCreation(founderId);

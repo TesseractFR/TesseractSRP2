@@ -75,7 +75,7 @@ public class GuildService extends TerritoryService<GuildChunk, Guild> {
     public boolean isCorrectWorld(TerritoryWorld world) {
         return switch (world) {
             case NOVATERRA, INFERA, OBLIVIA -> true;
-            case ELYSEA -> false;
+            case AERIS -> false;
         };
     }
 
