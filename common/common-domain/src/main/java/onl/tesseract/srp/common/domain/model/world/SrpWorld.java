@@ -9,6 +9,7 @@ import java.util.Optional;
 public enum SrpWorld{
 
     Elysea("Elyséa", new WorldName("elysea"), false),
+    Aeris("Aeris", new WorldName("aeris"), false),
     Anterra("Anterra", new WorldName("anterra"),  true),
     Helya("Helya", new WorldName("helya"),  true),
     Nemesis("Némesis", new WorldName("nemesis"),  true),

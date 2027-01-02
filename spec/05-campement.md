@@ -4,7 +4,7 @@
 
 ## Le campement
 
-Le campement est la base privée du joueur dans le ciel : on y construit, on y décore et on y reçoit, mais on n'y fabrique pas. Toutes les structures d'artisanat sont dans les guildes.
+Le campement est la base privée du joueur dans le ciel, sur Aeris : on y construit, on y décore et on y reçoit, mais on n'y fabrique pas. Toutes les structures d'artisanat sont dans les guildes.
 
 **Données.** Propriétaire, nom, chunks revendiqués (contigus, au moins un), point de spawn, membres de confiance (2 à 3 amis), niveau (taille maximale, fixée par le grade), boutiques installées.
 

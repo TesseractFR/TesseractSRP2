@@ -38,7 +38,7 @@ public class PlayerCampementMessagingRepositoryImpl implements PlayerCampementMe
     }
     @Override public void playerNotAllowed(UUID p) { error(p, "Tu n'es pas autorisé(e) à utiliser cette commande."); }
     @Override public void playerInvalidWorld(UUID p) {
-        error(p, "Tu n'es pas dans le bon monde, cette commande n'est utilisable que dans le monde des campements.");
+        error(p, "Tu n'es pas dans le bon monde, cette commande n'est utilisable que dans le monde des campements : Aeris.");
     }
 
     // create
@@ -94,7 +94,7 @@ public class PlayerCampementMessagingRepositoryImpl implements PlayerCampementMe
         success(owner, "Un administrateur t'a créé un campement dans le chunk " + x + "," + z + ".");
     }
     @Override public void staffCreateAlreadyHasCampement(UUID s) { error(s, "Ce joueur possède déjà un campement."); }
-    @Override public void staffCreateInvalidWorld(UUID s) { error(s, "Tu ne peux pas créer de campement dans ce monde."); }
+    @Override public void staffCreateInvalidWorld(UUID s) { error(s, "Les campements se créent seulement dans Aeris."); }
     @Override public void staffCreateNearSpawn(UUID s) { error(s, "Trop proche du spawn pour créer un campement."); }
     @Override public void staffCreateTooClose(UUID s) { error(s, "Un autre territoire est trop proche d'ici."); }
     @Override public void staffCreateOnOtherTerritory(UUID s) { error(s, "Impossible de créer un campement ici, c'est un autre territoire."); }

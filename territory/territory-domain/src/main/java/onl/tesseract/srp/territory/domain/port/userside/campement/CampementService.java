@@ -58,7 +58,7 @@ public class CampementService extends TerritoryService<CampementChunk, Campement
 
     @Override
     public boolean isCorrectWorld(TerritoryWorld world) {
-        return world == TerritoryWorld.ELYSEA;
+        return world == TerritoryWorld.AERIS;
     }
 
     @Override

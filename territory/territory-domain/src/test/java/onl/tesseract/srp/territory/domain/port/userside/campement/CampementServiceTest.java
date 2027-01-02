@@ -26,7 +26,7 @@ import static org.mockito.Mockito.when;
 
 class CampementServiceTest {
     private static final UUID OWNER_ID = UUID.randomUUID();
-    private static final String WORLD = "elysea";
+    private static final String WORLD = "aeris";
 
     private CampementRepository campementRepository;
     private TerritoryChunkRepository territoryChunkRepository;
@@ -101,6 +101,14 @@ class CampementServiceTest {
 
         verify(campementRepository, never()).save(any());
         verify(territoryChunkRepository, never()).save(any());
+    }
+
+    @Test
+    void createCampementAsStaff_savesNothingInSpawnWorld() {
+        campementService.createCampementAsStaff(UUID.randomUUID(), UUID.randomUUID(),
+                new Coordinate(1600, 64, 1600, new ChunkCoord(100, 100, "elysea")));
+
+        verify(campementRepository, never()).save(any());
     }
 
     @Test
