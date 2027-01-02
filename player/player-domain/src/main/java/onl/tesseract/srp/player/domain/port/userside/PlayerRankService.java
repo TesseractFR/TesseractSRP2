@@ -1,27 +1,26 @@
 package onl.tesseract.srp.player.domain.port.userside;
 
+import lombok.NonNull;
 import onl.tesseract.srp.common.domain.model.PlayerId;
 import onl.tesseract.srp.common.domain.port.serverside.EventPublisher;
 import onl.tesseract.srp.player.domain.model.PlayerRank;
 import onl.tesseract.srp.player.domain.model.SrpPlayer;
 import onl.tesseract.srp.player.domain.model.event.PlayerRankChangedEvent;
-import onl.tesseract.srp.player.domain.port.serverside.PlayerLedgerPort;
-
-import java.util.Objects;
+import onl.tesseract.srp.player.domain.port.serverside.PlayerMoneyRepository;
 
 /** Progression du joueur dans les grades SRP. */
 public class PlayerRankService {
 
     private final SrpPlayerProfileService srpPlayerProfileService;
-    private final PlayerLedgerPort playerLedgerPort;
+    private final PlayerMoneyRepository playerMoneyRepository;
     private final EventPublisher eventPublisher;
 
-    public PlayerRankService(SrpPlayerProfileService srpPlayerProfileService,
-                             PlayerLedgerPort playerLedgerPort,
-                             EventPublisher eventPublisher) {
-        this.srpPlayerProfileService = Objects.requireNonNull(srpPlayerProfileService);
-        this.playerLedgerPort = Objects.requireNonNull(playerLedgerPort);
-        this.eventPublisher = Objects.requireNonNull(eventPublisher);
+    public PlayerRankService(@NonNull SrpPlayerProfileService srpPlayerProfileService,
+                             @NonNull PlayerMoneyRepository playerMoneyRepository,
+                             @NonNull EventPublisher eventPublisher) {
+        this.srpPlayerProfileService = srpPlayerProfileService;
+        this.playerMoneyRepository = playerMoneyRepository;
+        this.eventPublisher = eventPublisher;
     }
 
     /**
@@ -47,12 +46,19 @@ public class PlayerRankService {
      */
     public boolean buyNextRank(PlayerId playerId) {
         SrpPlayer player = srpPlayerProfileService.getPlayer(playerId);
-        if (!player.buyNextRank()) return false;
+        PlayerRank nextRank = player.getRank().next();
+        if(nextRank == null) {
+            return false;
+        }
+        if(!playerMoneyRepository.canPay(player.getAccountId(),nextRank.getCost())){
+            return false;
+        }
+
+        playerMoneyRepository.payRank(player.getAccountId(),nextRank);
+        player.setRank(nextRank);
         synchronizeTitle(player);
         srpPlayerProfileService.savePlayer(player);
-        PlayerRank purchasedRank = player.getRank();
-        playerLedgerPort.recordRankPurchase(playerId, purchasedRank);
-        eventPublisher.publish(new PlayerRankChangedEvent(playerId.value(), purchasedRank));
+        eventPublisher.publish(new PlayerRankChangedEvent(playerId.value(), nextRank));
         return true;
     }
 

@@ -2,11 +2,11 @@
 
 ## Objectif
 
-Fournir les concepts partagés par les autres domaines : identité des joueurs (`PlayerId`), monnaie (`MoneyValue`), coordonnées, qualité d’objet, monde SRP, événements et quelques résultats/erreurs métier. Le module ne porte pas d’API Bukkit dans ses modèles.
+Fournir les concepts partagés par les autres domaines : identité des joueurs (`PlayerId`), monnaie (`MoneyValue`), identifiant de compte (`AccountId`), coordonnées, qualité d’objet, monde SRP, événements et quelques résultats/erreurs métier. Le module ne porte pas d’API Bukkit dans ses modèles.
 
 ## Modèle et règles
 
-- Le profil SRP du joueur (`SrpPlayer`, `PlayerRank`, grades, argent, points d’illumination) vit dans le module dédié [player-domain](../../../player/player-domain/spec/player-domain.md). `commun-domain` ne garde que l’identifiant `PlayerId` et l’exception générique `NotEnoughMoneyException`.
+- Le profil SRP du joueur (`SrpPlayer`, `PlayerRank`, grades, points d’illumination) vit dans le module dédié [player-domain](../../../player/player-domain/spec/player-domain.md), et les comptes d’argent dans [economy-domain](../../../economy/economy-domain/spec/economy-domain.md). `commun-domain` ne garde que les identifiants `PlayerId` et `AccountId` et l’exception générique `NotEnoughMoneyException`.
 - `Coordinate` et `ChunkCoord` représentent les coordonnées monde et chunk utilisées par les domaines spatiaux. `WorldName` encapsule un nom de monde ; `SrpWorld` associe les mondes SRP à leur nom Bukkit.
 - `Quality` est un référentiel partagé. `InteractionAllowResult` et `StaffSetRoleResult` codifient des résultats d’opérations métier.
 - `EventPublisher` définit le port de publication sans imposer de bus d’événements.

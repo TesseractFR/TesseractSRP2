@@ -6,26 +6,27 @@ import onl.tesseract.commandBuilder.annotation.Argument;
 import onl.tesseract.commandBuilder.annotation.Command;
 import onl.tesseract.lib.command.argument.IntegerCommandArgument;
 import onl.tesseract.lib.command.argument.OfflineUUIDPlayerArg;
+import onl.tesseract.srp.common.domain.model.MoneyValue;
 import onl.tesseract.srp.common.domain.model.PlayerId;
+import onl.tesseract.srp.player.adapter.userside.controller.message.PlayerMoneyFormatter;
 import onl.tesseract.srp.player.domain.port.userside.PlayerMoneyService;
-import onl.tesseract.srp.player.domain.port.userside.SrpPlayerProfileService;
 import org.bukkit.command.CommandSender;
 
 @Command(name = "money")
 @org.springframework.stereotype.Component
 public class MoneyStaffCommand {
-    private final SrpPlayerProfileService srpPlayerProfileService;
     private final PlayerMoneyService playerMoneyService;
+    private final PlayerMoneyFormatter playerMoneyFormatter;
 
-    public MoneyStaffCommand(SrpPlayerProfileService srpPlayerProfileService, PlayerMoneyService playerMoneyService) {
-        this.srpPlayerProfileService = srpPlayerProfileService;
+    public MoneyStaffCommand(PlayerMoneyService playerMoneyService, PlayerMoneyFormatter playerMoneyFormatter) {
         this.playerMoneyService = playerMoneyService;
+        this.playerMoneyFormatter = playerMoneyFormatter;
     }
 
     @Command(name = "get")
     public void get(CommandSender sender, @Argument("player") OfflineUUIDPlayerArg playerArg) {
-        var player = srpPlayerProfileService.getPlayer(new PlayerId(playerArg.get().getUniqueId()));
-        sender.sendMessage(Component.text(player.getMoney() + " Lys"));
+        MoneyValue balance = playerMoneyService.getBalance(new PlayerId(playerArg.get().getUniqueId()));
+        sender.sendMessage(Component.text(playerMoneyFormatter.formatAmount(balance) + " Lys"));
     }
 
     @Command(name = "give", description = "Donner de l'argent à un joueur")
@@ -34,7 +35,7 @@ public class MoneyStaffCommand {
             sender.sendMessage(Component.text("Le montant doit être strictement positif", NamedTextColor.RED));
             return;
         }
-        playerMoneyService.addMoneyAsStaff(new PlayerId(playerArg.get().getUniqueId()), amountArg.get());
+        playerMoneyService.addMoneyAsStaff(new PlayerId(playerArg.get().getUniqueId()), MoneyValue.of(amountArg.get()));
         sender.sendMessage(Component.text( "Argent ajouté",NamedTextColor.GREEN));
     }
 
@@ -44,7 +45,7 @@ public class MoneyStaffCommand {
             sender.sendMessage(Component.text("Le montant doit être strictement positif", NamedTextColor.RED));
             return;
         }
-        boolean result = playerMoneyService.removeMoneyAsStaff(new PlayerId(playerArg.get().getUniqueId()), amountArg.get());
+        boolean result = playerMoneyService.removeMoneyAsStaff(new PlayerId(playerArg.get().getUniqueId()), MoneyValue.of(amountArg.get()));
         if (result) {
             sender.sendMessage(Component.text( "Argent retiré",NamedTextColor.GREEN));
         } else {

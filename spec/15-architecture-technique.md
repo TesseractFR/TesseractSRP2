@@ -14,7 +14,9 @@ Chaque couche s'appuie sur celle du dessous. Les modules à créer sont teintés
 
 | Module | Rôle | Reste à faire pour la v1 |
 | --- | --- | --- |
-| commun | Joueur (grade, argent, illumination), coordonnées, menus partagés | Règles sur les montants, monde absent |
+| commun | Types partagés (identifiants, montants), coordonnées, menus partagés | Monde absent |
+| player | Joueur : grade, compte d'argent, illumination, titre | Atomicité du paiement et du changement de grade |
+| économie | Comptes, transferts, journal des mouvements | Brancher les autres modules que player, taxes, plafonds de transfert |
 | teleportation | Téléportation différée : délai du grade, effets, animation, annulation si le joueur bouge | Déconnexion avant le premier contrôle, thread des timers |
 | customItem | Items custom, rareté, qualité, comptage dans l'inventaire | Inventaire plein, retrait en quantité insuffisante |
 | job | Métiers, loot, talents, modèle de mission de livraison | Achat de talents, sources « tuer » et « interagir », dépôt des missions |
@@ -26,7 +28,6 @@ Chaque couche s'appuie sur celle du dessous. Les modules à créer sont teintés
 
 | Module | Rôle |
 | --- | --- |
-| économie | Service monétaire unique, journal des mouvements, taxes, plafonds de transfert |
 | contrat | Tableau personnel, parchemins, contrats entre villes, délais, récompenses |
 | marché | Shops physiques, de campement et de ville, hôtel des ventes |
 | ailes | Boosts, 4 améliorations, points d'illumination (aujourd'hui dans le plugin) |
@@ -57,10 +58,10 @@ Pour chaque module à créer : les entités, les commandes et le principe. Les d
 
 **économie**
 
-- Entités : `Transaction` (joueur, montant, raison, date), `CompteGuilde` (banque).
+- Entités : `Account` et `Transaction` (comptes source et destination, montant, motif, date) existent ; `CompteGuilde` (banque) reste à créer.
 - Commandes : `/balance`, `/pay`, admin `/eco give|take`.
 - Principe : seule porte pour l'argent, journal obligatoire, plafond de transfert pour les comptes neufs.
-- À faire : raisons de mouvement (enum), taxes, plafonds.
+- À faire : taxes, plafonds. Les motifs sont des textes fournis par chaque module.
 
 **contrat**
 

@@ -11,11 +11,11 @@ La vision indique que les grades et leurs avantages sont définis dans la config
 
 **À clarifier :** quelles propriétés restent codées dans `PlayerRank`, lesquelles viennent des fichiers de configuration, et comment la condition d’achat par contrats s’intègre à `buyNextRank`.
 
-### Monnaie : service central prévu, mutations exposées dans le profil joueur
+### Monnaie : service central créé, pas encore utilisé partout
 
-La vision pose une porte unique pour toute modification monétaire, avec raison et journal des transactions ([architecture technique](./15-architecture-technique.md), [contrats et économie](./08-contrats-et-economie.md)). `SrpPlayer` expose cependant `addMoney` et `PlayerMoneyService` expose un ajustement de solde qui persiste directement le joueur ([player-domain](../player/player-domain/spec/player-domain.md)). En parallèle, l’adaptateur territorial injecte un `MoneyServiceImpl` provisoire dont les opérations sont des bouchons ([territory-adapter](../territory/territory-adapter/spec/territory-adapter.md)).
+La vision pose une porte unique pour toute modification monétaire, avec raison et journal des transactions ([architecture technique](./15-architecture-technique.md), [contrats et économie](./08-contrats-et-economie.md)). Le module économie tient ce rôle ([economy-domain](../economy/economy-domain/spec/economy-domain.md)) et `PlayerMoneyService` passe par lui, avec un motif pour chaque mouvement ([player-domain](../player/player-domain/spec/player-domain.md)). En revanche, l’adaptateur territorial injecte un `MoneyServiceImpl` provisoire dont les opérations sont des bouchons ([territory-adapter](../territory/territory-adapter/spec/territory-adapter.md)).
 
-**À clarifier :** faire de l’ajustement de solde une opération interne au service économique, ou documenter explicitement les cas autorisés hors de celui-ci. La vision prévoit un ledger, mais aucun module économie ni sa spec n’existe encore.
+**Reste à faire :** relier la banque de guilde à l’économie.
 
 ### Sources de récolte : la vision inclut tuer et interagir, l’adaptateur métier ne traite que la casse
 
@@ -48,7 +48,7 @@ Les points ci-dessous sont des écarts de couverture documentaire. Les specs gé
 | Concept général | Référence générale | État de la documentation module |
 |---|---|---|
 | Contrats de joueur et de guilde, renouvellement, livraison, récompenses et expiration | [Contrats et économie](./08-contrats-et-economie.md) | Aucun module `contrat` ; seuls les modèles de `JobMission` (mission de livraison métier) sont décrits dans [job-domain](../job/job-domain/spec/job-domain.md). Leur relation avec les contrats généraux n’est pas définie. |
-| Journal monétaire, plafonds et transferts joueur à joueur | [Architecture technique](./15-architecture-technique.md), [contrats et économie](./08-contrats-et-economie.md) | Aucun module `économie`; `MoneyServiceImpl` territorial est documenté comme bouchon dans [territory-adapter](../territory/territory-adapter/spec/territory-adapter.md). |
+| Plafonds et transferts joueur à joueur | [Architecture technique](./15-architecture-technique.md), [contrats et économie](./08-contrats-et-economie.md) | Le journal et les transferts entre comptes sont décrits dans [economy-domain](../economy/economy-domain/spec/economy-domain.md), mais ni les plafonds ni l’envoi d’argent entre joueurs. |
 | Boutiques de campement et de ville, shop du spawn et hôtel des ventes | [Boutiques et hôtel des ventes](./13-boutiques-et-hotel-des-ventes.md) | Aucun module `marché`. |
 | Boosts et améliorations des ailes, illumination | [Ailes](./12-ailes.md) | Aucun module `ailes`; la vision précise que l’implémentation actuelle est encore dans le plugin. |
 | Jauge communautaire, événements et donjons | [Events et jauge](./11-events-et-jauge.md) | Aucun module `events`. |
@@ -66,6 +66,6 @@ Les points ci-dessous sont des écarts de couverture documentaire. Les specs gé
 ## Décisions proposées pour fermer les écarts
 
 1. Étiqueter chaque règle générale comme **décidée**, **proposée**, **hors v1** ou **à confirmer**; les modules peuvent alors distinguer règle cible et comportement actuel.
-2. Définir une source de vérité pour les rangs et la monnaie, puis aligner `player-domain` et la future spec économie dessus.
+2. Définir une source de vérité pour les rangs. Pour la monnaie, c’est le module économie.
 3. Ajouter les specs de modules manquantes ou marquer explicitement leurs concepts comme non spécifiés à ce stade.
 4. Ajouter dans les specs concernées les règles chiffrées qui affectent l’équilibrage, notamment le taux de réussite du craft et les mécanismes de progression de talents.
