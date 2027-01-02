@@ -8,7 +8,7 @@ Un joueur est identifié par son UUID. En base, une table centrale légère cont
 
 | Table | Clé | Contenu | Module | État |
 | --- | --- | --- | --- | --- |
-| t\_srp\_player | uuid | Grade, lys (à remplacer par l'identifiant du compte), titre, points d'illumination | player | existe |
+| t\_srp\_player | uuid | Grade, identifiant du compte, titre, points d'illumination | player | existe |
 | t\_economy\_account | id du compte | Solde en lys | économie | existe |
 | Préférences | player\_uuid | PvP activé ou non dans le monde des guildes, animation de téléportation | commun | à créer (ou colonnes de t\_srp\_player) |
 | Progression de métier | player\_uuid + nom du métier | Points de talent disponibles, niveau de chaque talent, XP et niveau | job | existe, XP et niveau à ajouter (voir `06`) |

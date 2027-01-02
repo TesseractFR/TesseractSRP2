@@ -33,7 +33,7 @@ Les opérations sur le joueur sont réparties en quatre services, un par cas d�
 
 | Port | Rôle | Implémentation |
 | --- | --- | --- |
-| `PlayerRepository` (serverside) | lecture (`findById`, vide si le joueur n’a rien enregistré) et sauvegarde du profil | `JpaPlayerRepository` dans `player-adapter` |
+| `PlayerRepository` (serverside) | lecture (`findById`, vide si le joueur n’a rien enregistré) et sauvegarde du profil | `PlayerRepositoryJpaAdapter` dans `player-adapter` |
 | `PlayerMoneyRepository` (serverside) | compte du joueur : création (`initAccount`), solde (`getBalance`, `canPay`), mouvements inscrits dans l’historique (`credit`, `debit`, `payRank`). `debit` et `payRank` ne contrôlent pas le solde : le service appelle `canPay` avant | `EconomyPlayerMoneyRepository` dans `player-adapter`, au-dessus du module économie |
 | `EventPublisher` (de `common-domain`) | publication de `PlayerRankChangedEvent` | `DomainEventPublisher` dans `common-adapter` |
 

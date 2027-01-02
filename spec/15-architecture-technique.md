@@ -15,7 +15,7 @@ Chaque couche s'appuie sur celle du dessous. Les modules à créer sont teintés
 | Module | Rôle | Reste à faire pour la v1 |
 | --- | --- | --- |
 | commun | Types partagés (identifiants, montants), coordonnées, menus partagés | Monde absent |
-| player | Joueur : grade, compte d'argent, illumination, titre | Enregistrer l'identifiant du compte, créer les comptes des joueurs existants |
+| player | Joueur : grade, compte d'argent, illumination, titre | Atomicité du paiement et du changement de grade |
 | économie | Comptes, transferts, journal des mouvements | Brancher les autres modules que player, taxes, plafonds de transfert |
 | teleportation | Téléportation différée : délai du grade, effets, animation, annulation si le joueur bouge | Déconnexion avant le premier contrôle, thread des timers |
 | customItem | Items custom, rareté, qualité, comptage dans l'inventaire | Inventaire plein, retrait en quantité insuffisante |

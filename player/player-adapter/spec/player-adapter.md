@@ -21,11 +21,13 @@ flowchart LR
 
 `EconomyPlayerMoneyRepository` implémente `PlayerMoneyRepository` avec les services de `economy-domain` : `AccountCreationService` crée le compte, `AccountTransactionService` donne le solde et fait les mouvements. C’est l’économie qui écrit l’historique. L’achat d’un grade y est inscrit avec le motif `Player`, le sous-motif `Rank` et le nom du grade en détail.
 
+`PlayerMoneyFormatter` met en forme les montants affichés, sans décimales inutiles.
+
 ## Persistance du profil SRP
 
-`SrpPlayerEntity` mappe la table `t_srp_player` : UUID (clé), grade stocké comme chaîne d’enum, argent, identifiant de titre et points d’illumination. L’entité est cacheable avec la stratégie Hibernate `READ_WRITE`. `toDomain` et `fromDomain` convertissent entre l’entité et `SrpPlayer`. L’entité garde encore l’ancien solde et ne stocke pas l’`AccountId` du joueur : voir [todo](./todo.md).
+`SrpPlayerEntity` mappe la table `t_srp_player` : UUID (clé), grade stocké comme chaîne d’enum, identifiant du compte (`account_id`, UUID en texte, obligatoire), identifiant de titre et points d’illumination. `toDomain` et `fromDomain` convertissent entre l’entité et `SrpPlayer`.
 
-`SrpPlayerJpaRepository` est le dépôt Spring Data JPA. `JpaPlayerRepository` implémente `PlayerRepository` : `findById` cherche par UUID et retourne un `Optional` vide en l’absence de ligne ; `save` mappe vers l’entité, persiste, puis retourne le modèle reconstruit.
+`SrpPlayerJpaRepository` est le dépôt Spring Data JPA. `PlayerRepositoryJpaAdapter` implémente `PlayerRepository` et garde les profils dans un `AggregateCache`, une heure après leur dernier accès : `findById` retourne un `Optional` vide en l’absence de ligne ; `save` enregistre le profil et retourne la même instance.
 
 ## Commandes et menu
 

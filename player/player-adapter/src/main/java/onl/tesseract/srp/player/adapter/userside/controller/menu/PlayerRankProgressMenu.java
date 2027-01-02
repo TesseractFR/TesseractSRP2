@@ -11,31 +11,40 @@ import onl.tesseract.lib.profile.PlayerProfileService;
 import onl.tesseract.lib.task.TaskScheduler;
 import onl.tesseract.lib.itembuilder.ItemLoreBuilder;
 import onl.tesseract.srp.common.adapter.userside.menu.BiMenu;
+import onl.tesseract.srp.common.domain.model.MoneyValue;
 import onl.tesseract.srp.common.domain.model.PlayerId;
+import onl.tesseract.srp.player.adapter.userside.controller.message.PlayerMoneyFormatter;
 import onl.tesseract.srp.player.domain.model.PlayerRank;
 import onl.tesseract.srp.player.domain.model.SrpPlayer;
+import onl.tesseract.srp.player.domain.port.userside.PlayerMoneyService;
 import onl.tesseract.srp.player.domain.port.userside.PlayerRankService;
 import onl.tesseract.srp.player.domain.port.userside.SrpPlayerProfileService;
 import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
 public class PlayerRankProgressMenu extends BiMenu {
     private static final int SCROLL_SPREAD = 4;
+    private static final int PROGRESS_PANES = 3;
 
     private final UUID playerID;
     private final SrpPlayerProfileService srpPlayerProfileService;
     private final PlayerRankService playerRankService;
+    private final PlayerMoneyService playerMoneyService;
+    private final PlayerMoneyFormatter playerMoneyFormatter;
     private final PlayerProfileService profileService;
     private final TaskScheduler scheduler;
 
     public PlayerRankProgressMenu(UUID playerID,
                                   SrpPlayerProfileService srpPlayerProfileService,
                                   PlayerRankService playerRankService,
+                                  PlayerMoneyService playerMoneyService,
+                                  PlayerMoneyFormatter playerMoneyFormatter,
                                   PlayerProfileService profileService,
                                   TaskScheduler scheduler,
                                   Menu previous) {
@@ -43,6 +52,8 @@ public class PlayerRankProgressMenu extends BiMenu {
         this.playerID = playerID;
         this.srpPlayerProfileService = srpPlayerProfileService;
         this.playerRankService = playerRankService;
+        this.playerMoneyService = playerMoneyService;
+        this.playerMoneyFormatter = playerMoneyFormatter;
         this.profileService = profileService;
         this.scheduler = scheduler;
     }
@@ -113,14 +124,14 @@ public class PlayerRankProgressMenu extends BiMenu {
 
             int ratio;
             if (rank.compareTo(player.getRank()) < 0) {
-                ratio = 3;
+                ratio = PROGRESS_PANES;
             } else if (rank.compareTo(player.getRank()) > 0) {
                 ratio = 0;
             } else {
-                ratio = (int) (3f * player.getMoney() / nextRank.getCost());
+                ratio = computeProgress(playerMoneyService.getBalance(player.getUniqueId()), nextRank.getCost());
             }
 
-            for (int i = 1; i <= 3; i++) {
+            for (int i = 1; i <= PROGRESS_PANES; i++) {
                 Material material = ratio < i
                         ? Material.RED_STAINED_GLASS_PANE
                         : Material.GREEN_STAINED_GLASS_PANE;
@@ -130,6 +141,12 @@ public class PlayerRankProgressMenu extends BiMenu {
         return buttons;
     }
 
+    /** Nombre de vitres vertes : la part du coût couverte par le solde, arrondie à l'inférieur. */
+    private int computeProgress(MoneyValue balance, MoneyValue cost) {
+        BigDecimal panes = BigDecimal.valueOf(PROGRESS_PANES);
+        return balance.value().multiply(panes).divideToIntegralValue(cost.value()).min(panes).intValue();
+    }
+
     private Button getRankButton(SrpPlayer player, PlayerRank rank, Player viewer) {
         ItemLoreBuilder lore = new ItemLoreBuilder().newline();
         if (rank == player.getRank()) {
@@ -137,7 +154,7 @@ public class PlayerRankProgressMenu extends BiMenu {
         } else if (rank == player.getRank().next()) {
             lore.append("Prochain grade", NamedTextColor.GREEN)
                     .newline()
-                    .append("Coût : " + rank.getCost() + " lys", NamedTextColor.GRAY);
+                    .append("Coût : " + playerMoneyFormatter.formatAmount(rank.getCost()) + " lys", NamedTextColor.GRAY);
         } else if (rank.compareTo(player.getRank()) < 0) {
             lore.append("Obtenu", NamedTextColor.GRAY);
         } else {
@@ -172,7 +189,8 @@ public class PlayerRankProgressMenu extends BiMenu {
                         .name("Mes informations", NamedTextColor.GREEN)
                         .lore()
                         .newline()
-                        .addField(Component.text("Argent"), Component.text(player.getMoney() + " Lys",NamedTextColor.GOLD))
+                        .addField(Component.text("Argent"), Component.text(
+                                playerMoneyFormatter.formatAmount(playerMoneyService.getBalance(player.getUniqueId())) + " Lys", NamedTextColor.GOLD))
                         .addField(Component.text("Grade"), Component.text(player.getRank().toString(),NamedTextColor.GOLD))
                         .buildLore()
                         .build(),

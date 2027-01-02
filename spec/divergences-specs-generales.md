@@ -15,7 +15,7 @@ La vision indique que les grades et leurs avantages sont définis dans la config
 
 La vision pose une porte unique pour toute modification monétaire, avec raison et journal des transactions ([architecture technique](./15-architecture-technique.md), [contrats et économie](./08-contrats-et-economie.md)). Le module économie tient ce rôle ([economy-domain](../economy/economy-domain/spec/economy-domain.md)) et `PlayerMoneyService` passe par lui, avec un motif pour chaque mouvement ([player-domain](../player/player-domain/spec/player-domain.md)). En revanche, l’adaptateur territorial injecte un `MoneyServiceImpl` provisoire dont les opérations sont des bouchons ([territory-adapter](../territory/territory-adapter/spec/territory-adapter.md)).
 
-**Reste à faire :** relier la banque de guilde à l’économie, et enregistrer le compte de chaque joueur en base ([player-adapter](../player/player-adapter/spec/todo.md)).
+**Reste à faire :** relier la banque de guilde à l’économie.
 
 ### Sources de récolte : la vision inclut tuer et interagir, l’adaptateur métier ne traite que la casse
 
