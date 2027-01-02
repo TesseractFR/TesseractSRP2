@@ -24,11 +24,10 @@ import java.util.List;
 import static net.kyori.adventure.text.Component.text;
 
 /**
- * Shops d'un seul propriétaire, ouverts depuis l'annuaire ou depuis le menu de son campement. Un clic téléporte au spawn
- * du campement et repère le coffre.
+ * Shops d'un seul propriétaire, ouverts depuis l'annuaire ou depuis le menu de son territoire. Un clic téléporte au spawn
+ * de ce territoire et repère le coffre.
  */
-public class OwnerShopsMenu extends PagedMenu {
-    private static final String CAMPEMENT_BACKGROUND_ID = "tesseract:shop_campement_menu";
+public abstract class ShopsMenu extends PagedMenu {
     private static final int BACK_COLUMN = 0;
     private static final int INFORMATION_COLUMN = 4;
     private static final int CLOSE_COLUMN = 8;
@@ -40,15 +39,19 @@ public class OwnerShopsMenu extends PagedMenu {
     private final MarketMessageFormatter marketMessageFormatter;
 
     /** @param previous menu rouvert par le bouton de retour */
-    OwnerShopsMenu(ShopOwner owner, ShopDirectoryService shopDirectoryService, ShopQuotaService shopQuotaService,
-                   ShopOwnerTeleporter shopOwnerTeleporter, MarketMessageFormatter marketMessageFormatter, Menu previous) {
-        super(ShopMenuTitle.create(CAMPEMENT_BACKGROUND_ID), previous);
+    protected ShopsMenu(String backgroundId, ShopOwner owner, ShopDirectoryService shopDirectoryService,
+                        ShopQuotaService shopQuotaService, ShopOwnerTeleporter shopOwnerTeleporter,
+                        MarketMessageFormatter marketMessageFormatter, Menu previous) {
+        super(ShopMenuTitle.create(backgroundId), previous);
         this.owner = owner;
         this.shopDirectoryService = shopDirectoryService;
         this.shopQuotaService = shopQuotaService;
         this.shopOwnerTeleporter = shopOwnerTeleporter;
         this.marketMessageFormatter = marketMessageFormatter;
     }
+
+    /** @return le libellé du nombre de shops, dans les informations du menu */
+    protected abstract String getShopCountLabel();
 
     @Override
     protected List<PagedMenuEntry> createEntries(Player viewer) {
@@ -64,7 +67,8 @@ public class OwnerShopsMenu extends PagedMenu {
         ShopQuota quota = shopQuotaService.getQuota(owner);
         addButton(buttonSlot(BACK_COLUMN), MarketMenuIcons.createBackIcon(), () -> previous.open(viewer));
         addButton(buttonSlot(INFORMATION_COLUMN), MarketMenuIcons.createInformationIcon(new ItemLoreBuilder()
-                .addField(text("Tes shops"), text(quota.ownedShops() + " / " + quota.maxShops(), NamedTextColor.WHITE))
+                .addField(text(getShopCountLabel()),
+                        text(quota.ownedShops() + " / " + quota.maxShops(), NamedTextColor.WHITE))
                 .newline()
                 .append(text("Pour en créer un :", NamedTextColor.GRAY)).newline()
                 .bullet().append(text("Prends l'item à échanger en main", NamedTextColor.GRAY)).newline()
