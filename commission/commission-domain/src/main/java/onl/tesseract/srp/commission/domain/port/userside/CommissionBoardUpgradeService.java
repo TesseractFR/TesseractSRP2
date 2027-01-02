@@ -14,7 +14,7 @@ import onl.tesseract.srp.commission.domain.model.exception.CommissionBoardUpgrad
 import onl.tesseract.srp.commission.domain.model.exception.NotEnoughBankMoneyException;
 import onl.tesseract.srp.commission.domain.model.exception.NotEnoughDeliveredItemsException;
 import onl.tesseract.srp.commission.domain.port.serverside.CommissionBoardRepository;
-import onl.tesseract.srp.commission.domain.port.serverside.CommissionConfigRepository;
+import onl.tesseract.srp.commission.domain.port.serverside.CommissionBoardUpgradeRepository;
 import onl.tesseract.srp.commission.domain.port.serverside.CommissionRepository;
 import onl.tesseract.srp.commission.domain.port.serverside.GuildBankPort;
 import onl.tesseract.srp.common.domain.model.MoneyValue;
@@ -25,7 +25,7 @@ import java.util.Optional;
 /** Améliore un tableau de guilde : conditions des paliers et achat payé par la banque de la guilde. */
 public class CommissionBoardUpgradeService {
     private final CommissionBoardRepository commissionBoardRepository;
-    private final CommissionConfigRepository commissionConfigRepository;
+    private final CommissionBoardUpgradeRepository commissionBoardUpgradeRepository;
     private final CommissionRepository commissionRepository;
     private final GuildBankPort guildBankPort;
     private final CommissionBoardService commissionBoardService;
@@ -33,13 +33,13 @@ public class CommissionBoardUpgradeService {
     private final CommissionBoardRefillService commissionBoardRefillService;
 
     public CommissionBoardUpgradeService(CommissionBoardRepository commissionBoardRepository,
-                                         CommissionConfigRepository commissionConfigRepository,
+                                         CommissionBoardUpgradeRepository commissionBoardUpgradeRepository,
                                          CommissionRepository commissionRepository, GuildBankPort guildBankPort,
                                          CommissionBoardService commissionBoardService,
                                          CommissionBoardAccessService commissionBoardAccessService,
                                          CommissionBoardRefillService commissionBoardRefillService) {
         this.commissionBoardRepository = commissionBoardRepository;
-        this.commissionConfigRepository = commissionConfigRepository;
+        this.commissionBoardUpgradeRepository = commissionBoardUpgradeRepository;
         this.commissionRepository = commissionRepository;
         this.guildBankPort = guildBankPort;
         this.commissionBoardService = commissionBoardService;
@@ -71,11 +71,6 @@ public class CommissionBoardUpgradeService {
             level++;
         }
         return level;
-    }
-
-    /** @return taux du bonus d'argent à ce niveau d'amélioration */
-    public double getMoneyBonusRate(int moneyBonusLevel) {
-        return commissionConfigRepository.getMoneyBonusRate(moneyBonusLevel);
     }
 
     /** @return solde de la banque de la guilde */
@@ -117,7 +112,7 @@ public class CommissionBoardUpgradeService {
 
     private Optional<CommissionBoardUpgradeStep> findNextUpgradeStep(GuildCommissionBoard commissionBoard,
                                                                      CommissionBoardUpgradeType upgradeType) {
-        return commissionConfigRepository.findUpgradeStep(upgradeType, commissionBoard.getLevels().getLevel(upgradeType) + 1);
+        return commissionBoardUpgradeRepository.findUpgradeStep(upgradeType, commissionBoard.getLevels().getLevel(upgradeType) + 1);
     }
 
     private CommissionBoardUpgradeConditions evaluateConditions(GuildCommissionBoard commissionBoard, CommissionBoardUpgradeStep step) {
@@ -130,7 +125,7 @@ public class CommissionBoardUpgradeService {
     }
 
     private boolean isUnlockedAtBoardTier(CommissionBoardUpgradeType upgradeType, int upgradeLevel, int boardTier) {
-        return commissionConfigRepository.findUpgradeStep(upgradeType, upgradeLevel)
+        return commissionBoardUpgradeRepository.findUpgradeStep(upgradeType, upgradeLevel)
                 .filter(step -> step.requiredBoardTier() <= boardTier)
                 .isPresent();
     }

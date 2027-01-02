@@ -86,6 +86,7 @@ Le domaine n’a aucune annotation Spring. Il utilise `PlayerId`, `MaterialName`
 | `CommissionRepository` | Lire et remplacer les commissions d’un tableau ; `recordDelivery` enregistre atomiquement la progression et les compteurs ; `countDeliveredItemsAtLeast` lit les items livrés par type et qualité |
 | `CommissionCatalogRepository` | Catalogue par type et tier, valeur d’un item |
 | `CommissionConfigRepository` | Valeurs lues dans le fichier de configuration |
+| `CommissionBoardUpgradeRepository` | Paliers d’amélioration des tableaux de guilde |
 | `GuildMembershipPort` | Appartenance et rôle d’un joueur, membres d’une guilde |
 | `GuildBankPort` | Solde et débit de la banque pour les améliorations |
 | `GuildIncomePort` | Versement à la guilde de la taxe et de l’XP d’une livraison |

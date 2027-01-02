@@ -37,7 +37,7 @@ commission-domain
     │   └── CommissionBoardRefillService       tirage et remplacement des commissions
     └── serverside                   ce dont le domaine a besoin, implémenté par l'adapter
         ├── CommissionBoardRepository, CommissionRepository     persistance
-        ├── CommissionCatalogRepository, CommissionConfigRepository
+        ├── CommissionCatalogRepository, CommissionConfigRepository, CommissionBoardUpgradeRepository
         ├── GuildMembershipPort, GuildBankPort, GuildIncomePort
         └── PlayerMaterialPort, PlayerPaymentPort
 ```
@@ -167,7 +167,8 @@ Le gain et la taxe sont des `MoneyValue`, qui peuvent valoir zéro : une petite 
 | | `countDeliveredItemsAtLeast(board, type, minimalQuality)` | `ItemQuantity` des items livrés sur des commissions de ce type qui demandaient cette qualité ou une qualité supérieure |
 | | `replaceCommissions(removed, added)` | Retire et ajoute des commissions en une transaction |
 | `CommissionCatalogRepository` | `findCatalogItemsByType(type)`, `getUnitValue`, `findAllItemTiersByType(type)` | Catalogue et valeur des items ; le catalogue ne contient que des items avec un prix. Un item sorti du catalogue depuis la génération de la commission n'a pas de tier |
-| `CommissionConfigRepository` | `getSpawnRewardRate`, `getMoneyBonusRate`, `getGuildXpPerLys`, `getDefaultUsageTaxRate`, `getQualityWeights`, `getQuantityRate(qualité)`, `getSpawnSlotsPerType`, `findUpgradeStep` | Valeurs de configuration ; `findUpgradeStep` vide au niveau maximal |
+| `CommissionConfigRepository` | `getSpawnRewardRate`, `getMoneyBonusRate`, `getGuildXpPerLys`, `getDefaultUsageTaxRate`, `getQualityWeights`, `getQuantityRate(qualité)`, `getSpawnSlotsPerType` | Valeurs de configuration |
+| `CommissionBoardUpgradeRepository` | `findUpgradeStep(type, niveau)` | Palier d'amélioration, vide au niveau maximal |
 | `GuildMembershipPort` | `isMember`, `canManageBoard`, `findMembersByGuild` | Appartenance, rôle et membres |
 | `GuildBankPort` | `getBankBalance`, `withdraw` | Banque, en `MoneyValue` ; `withdraw` lève `NotEnoughBankMoneyException` sans rien retirer si les fonds manquent |
 | `GuildIncomePort` | `addCommissionIncome(guildId, MoneyValue usageTax, xp)` | Verse à la guilde la taxe, éventuellement nulle, et l'XP d'une livraison |
@@ -202,6 +203,7 @@ Elle est arrondie à l'unité et vaut au moins 1 lys. Le tirage ne regarde ni le
 
 - `openSpawnBoard()`, `openGuildBoard(guildId)` : préparent le tableau qu'un joueur ouvre. Ils lisent le tableau, ou le créent s'il n'existe pas, puis appellent `refillBoard`. Le tableau d'une guilde est créé avec la taxe `getDefaultUsageTaxRate()` ; la changer en configuration ne modifie pas les tableaux existants. Le tableau du spawn suit `getSpawnSlotsPerType()` à chaque appel : un slot ajouté est rempli aussitôt, et les commissions d'un slot retiré restent en base sans être affichées.
 - `getSpawnRewardRate()` : part payée au spawn, pour le bouton d'information du menu.
+- `getMoneyBonusRate(niveau)` : taux du bonus d'argent, pour le menu de gestion.
 - `getById(boardId)` : lève `CommissionBoardNotFoundException` s'il n'existe pas.
 - `findVisibleCommissionsByPlayer(player, board)` : les commissions des parties auxquelles le joueur a accès, dans l'ordre d'affichage.
 - `findAllCommissionTiers(commissions)` : tier de l'item de chaque commission, pour l'affichage, en lisant le catalogue une fois par type ; rien n'est stocké sur la commission. Une commission dont l'item a quitté le catalogue n'y figure pas : le menu n'affiche alors que le type.
@@ -280,7 +282,7 @@ Risque accepté : la banque est débitée avant l'enregistrement du tableau, san
 
 Une amélioration ne touche pas aux commissions en cours : elle s'applique à la prochaine génération. Le bonus d'argent ne change pas les récompenses déjà figées.
 
-`findNextUpgradeConditions`, `getMaxLevelAtBoardTier` (le plus haut niveau qu'une amélioration peut atteindre au tier actuel du tableau), `getMoneyBonusRate` et `getBankBalance` servent à l'affichage du menu de gestion.
+`findNextUpgradeConditions`, `getMaxLevelAtBoardTier` (le plus haut niveau qu'une amélioration peut atteindre au tier actuel du tableau) et `getBankBalance` servent à l'affichage du menu de gestion.
 
 ### 5.5 `CommissionBoardTaxService`
 

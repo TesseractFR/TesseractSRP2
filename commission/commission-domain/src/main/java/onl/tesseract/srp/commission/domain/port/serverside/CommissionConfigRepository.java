@@ -1,13 +1,9 @@
 package onl.tesseract.srp.commission.domain.port.serverside;
 
-import onl.tesseract.srp.commission.domain.model.board.CommissionBoardUpgradeStep;
-import onl.tesseract.srp.commission.domain.model.board.CommissionBoardUpgradeType;
 import onl.tesseract.srp.commission.domain.model.board.UsageTaxRate;
 import onl.tesseract.srp.commission.domain.model.commission.CommissionQualityWeights;
 import onl.tesseract.srp.commission.domain.model.commission.QuantityRate;
 import onl.tesseract.srp.common.domain.model.enums.Quality;
-
-import java.util.Optional;
 
 /** Port d'accès aux paramètres de configuration des commissions. */
 public interface CommissionConfigRepository {
@@ -31,10 +27,4 @@ public interface CommissionConfigRepository {
 
     /** @return nombre de commissions par type sur le tableau du spawn */
     int getSpawnSlotsPerType();
-
-    /**
-     * @param upgradeLevel niveau à atteindre
-     * @return le palier, ou {@link Optional#empty()} si ce niveau n'existe pas : l'amélioration est au maximum
-     */
-    Optional<CommissionBoardUpgradeStep> findUpgradeStep(CommissionBoardUpgradeType upgradeType, int upgradeLevel);
 }
